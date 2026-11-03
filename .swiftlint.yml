@@ -1,0 +1,28 @@
+included:
+  - Minglezy
+  - MinglezyUITests
+  - Packages/MinglezyKit/Sources
+  - Packages/MinglezyKit/Tests
+
+excluded:
+  - Packages/MinglezyKit/.build
+
+disabled_rules:
+  - trailing_comma # géré par swift-format
+  - todo
+
+opt_in_rules:
+  - empty_count
+  - first_where
+  - force_unwrapping
+  - implicitly_unwrapped_optional
+
+line_length:
+  warning: 140
+  error: 200
+  ignores_comments: true
+
+identifier_name:
+  excluded:
+    - id
+    - db
