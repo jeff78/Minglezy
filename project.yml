@@ -87,4 +87,5 @@ schemes:
       gatherCoverageData: true
       targets:
         - package: MinglezyKit/MinglezyCoreTests
+        - package: MinglezyKit/MinglezyEditorTests
         - MinglezyUITests

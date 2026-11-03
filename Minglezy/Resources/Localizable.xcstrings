@@ -7,7 +7,10 @@
     "Espaces" : {
 
     },
-    "Minglezy n'arrive pas à ouvrir vos données" : {
+    "Minglezy n'arrive pas à ouvrir tes données" : {
+
+    },
+    "Nouvelle note" : {
 
     },
     "Recherche" : {
@@ -16,7 +19,7 @@
     "Tâches" : {
 
     },
-    "Vos notes sont toujours sur cet iPhone. Fermez l'app puis rouvrez-la, et redémarrez l'iPhone si le problème continue." : {
+    "Tes notes sont toujours sur cet iPhone. Ferme l'app puis rouvre-la, et redémarre l'iPhone si le problème continue." : {
 
     }
   },

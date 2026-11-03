@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		06F1B35D103AFCC344AAA75A /* MinglezyUI in Frameworks */ = {isa = PBXBuildFile; productRef = 77A9194B7BFBC48F913E13C2 /* MinglezyUI */; };
+		52EA163D099A3D75049DCEE1 /* NotesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97AAEF4E4BF27B92E962898E /* NotesTests.swift */; };
 		58DED535D3FF3F18518208D8 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA65E7E5B20F029C55A8E7D7 /* RootView.swift */; };
 		6929A5869BCC8AC722B5A6E1 /* MinglezyCore in Frameworks */ = {isa = PBXBuildFile; productRef = 6031CD0D090DC89E633981D1 /* MinglezyCore */; };
 		781E93ECD92650FEBF6F2AC8 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = CF8635780869360BA7946C19 /* Localizable.xcstrings */; };
@@ -31,9 +32,10 @@
 		1EE6133DB525B2BDEC7EE863 /* MinglezyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MinglezyApp.swift; sourceTree = "<group>"; };
 		5A11020FFEED568DFEBC987A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		7F5F6B6CD976D1E79751C357 /* LaunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchTests.swift; sourceTree = "<group>"; };
+		97AAEF4E4BF27B92E962898E /* NotesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesTests.swift; sourceTree = "<group>"; };
 		CB88B01AD5E2581D1A2704AD /* MinglezyUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MinglezyUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		CF8635780869360BA7946C19 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
-		D599323B21D05D4D9B3FB86B /* Minglezy.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Minglezy.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D599323B21D05D4D9B3FB86B /* Minglezy.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Minglezy.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D655B1E732DB07C8B0A7F0EE /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		EA65E7E5B20F029C55A8E7D7 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		FFBED578FAE5E36AE34691EC /* MinglezyKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = MinglezyKit; path = Packages/MinglezyKit; sourceTree = SOURCE_ROOT; };
@@ -57,6 +59,7 @@
 			isa = PBXGroup;
 			children = (
 				7F5F6B6CD976D1E79751C357 /* LaunchTests.swift */,
+				97AAEF4E4BF27B92E962898E /* NotesTests.swift */,
 			);
 			path = MinglezyUITests;
 			sourceTree = "<group>";
@@ -237,6 +240,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				EB8FDA9C19B94CE53C723607 /* LaunchTests.swift in Sources */,
+				52EA163D099A3D75049DCEE1 /* NotesTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -266,6 +270,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = 6B6KFTF52B;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				INFOPLIST_FILE = Minglezy/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -284,6 +289,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = 6B6KFTF52B;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				INFOPLIST_FILE = Minglezy/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (

@@ -3,19 +3,21 @@ import SwiftUI
 
 @main
 struct MinglezyApp: App {
-    /// La base est ouverte une seule fois, au lancement.
+    /// Les services sont créés une seule fois, au lancement.
     /// En cas d'échec, l'app ne bascule jamais vers une base vide en silence.
-    private let database: Result<AppDatabase, any Error>
+    private let services: Result<AppServices, any Error>
 
     init() {
-        database = Result { try AppDatabase.openShared() }
+        // Les tests d'interface repartent d'une base vide.
+        let resetData = ProcessInfo.processInfo.arguments.contains("-reset-data")
+        services = Result { try AppServices.live(resetData: resetData) }
     }
 
     var body: some Scene {
         WindowGroup {
-            switch database {
-            case .success:
-                RootView()
+            switch services {
+            case .success(let services):
+                RootView(services: services)
             case .failure:
                 DatabaseErrorView()
             }
