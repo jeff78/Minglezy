@@ -1,27 +1,17 @@
 {
-  "sourceLanguage" : "fr",
-  "strings" : {
-    "Accueil" : {
-
-    },
-    "Espaces" : {
-
-    },
-    "Minglezy n'arrive pas à ouvrir tes données" : {
-
-    },
-    "Nouvelle note" : {
-
-    },
-    "Recherche" : {
-
-    },
-    "Tâches" : {
-
-    },
-    "Tes notes sont toujours sur cet iPhone. Ferme l'app puis rouvre-la, et redémarre l'iPhone si le problème continue." : {
-
-    }
+  "sourceLanguage": "fr",
+  "strings": {
+    "Accueil": {},
+    "Espaces": {},
+    "Minglezy n'arrive pas à ouvrir tes données": {},
+    "Note": {},
+    "Nouvelle note": {},
+    "Nouvelle tâche": {},
+    "Photo": {},
+    "Recherche": {},
+    "Tes notes sont toujours sur cet iPhone. Ferme l'app puis rouvre-la, et redémarre l'iPhone si le problème continue.": {},
+    "Tâche": {},
+    "Tâches": {}
   },
-  "version" : "1.0"
+  "version": "1.0"
 }

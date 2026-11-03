@@ -49,6 +49,7 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         ITSAppUsesNonExemptEncryption: false
+        NSCameraUsageDescription: Minglezy utilise l'appareil photo pour ajouter une photo à tes notes.
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.minglezy.app
