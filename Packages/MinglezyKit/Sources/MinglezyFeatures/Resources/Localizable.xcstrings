@@ -1,72 +1,65 @@
 {
-  "sourceLanguage" : "fr",
-  "strings" : {
-    "" : {
-
-    },
-    "Accueil" : {
-
-    },
-    "Appuie sur le bouton plus pour écrire ta première note." : {
-
-    },
-    "Aucun espace" : {
-
-    },
-    "Aucune tâche" : {
-
-    },
-    "Cherche un mot dans tes notes et tes tâches, même sans connexion." : {
-
-    },
-    "Commence à écrire" : {
-
-    },
-    "Espaces" : {
-
-    },
-    "Les tâches que tu crées apparaîtront ici avec leur échéance." : {
-
-    },
-    "Note sans titre" : {
-
-    },
-    "Notes et tâches" : {
-
-    },
-    "Plus d'actions" : {
-
-    },
-    "Range tes notes dans des dossiers et suis tes projets ici." : {
-
-    },
-    "Récentes" : {
-
-    },
-    "Recherche" : {
-
-    },
-    "Retrouve tout" : {
-
-    },
-    "Supprimer" : {
-
-    },
-    "Supprimer la note" : {
-
-    },
-    "Tâches" : {
-
-    },
-    "Terminé" : {
-
-    },
-    "Titre" : {
-
-    },
-    "Tout commence ici" : {
-
-    }
+  "sourceLanguage": "fr",
+  "strings": {
+    "": {},
+    "Accueil": {},
+    "Ajouter une tâche": {},
+    "Annuler": {},
+    "Appuie sur le bouton plus pour écrire ta première note.": {},
+    "Aucun espace": {},
+    "Aucune": {},
+    "Aucune tâche": {},
+    "Aujourd'hui": {},
+    "Basse": {},
+    "Cette note n'existe plus.": {},
+    "Cherche un mot dans tes notes et tes tâches, même sans connexion.": {},
+    "Commence à écrire": {},
+    "Date": {},
+    "Demain": {},
+    "Détails": {},
+    "En retard": {},
+    "Espaces": {},
+    "Haute": {},
+    "Hier": {},
+    "Les notifications sont désactivées": {},
+    "Les tâches que tu crées apparaîtront ici avec leur échéance.": {},
+    "Moyenne": {},
+    "Note sans titre": {},
+    "Notes et tâches": {},
+    "Nouvelle tâche": {},
+    "Ouvrir les réglages": {},
+    "Plus d'actions": {},
+    "Pour recevoir ce rappel, autorise les notifications pour Minglezy dans les réglages de ton iPhone.": {},
+    "Prendre une photo": {},
+    "Priorité": {},
+    "Priorité basse": {},
+    "Priorité moyenne": {},
+    "Priorité haute": {},
+    "Quand": {},
+    "Range tes notes dans des dossiers et suis tes projets ici.": {},
+    "Rappel": {},
+    "Rappel programmé": {},
+    "Recherche": {},
+    "Retrouve tout": {},
+    "Rouvrir": {},
+    "Rouvrir la tâche": {},
+    "Récentes": {},
+    "Sans date": {},
+    "Supprimer": {},
+    "Supprimer la note": {},
+    "Supprimer la tâche": {},
+    "Terminer": {},
+    "Terminer la tâche": {},
+    "Terminé": {},
+    "Terminées": {},
+    "Titre": {},
+    "Tout commence ici": {},
+    "Transformer en tâche": {},
+    "Tâche": {},
+    "Tâches": {},
+    "Voir la note d'origine": {},
+    "À venir": {},
+    "Échéance": {}
   },
-  "version" : "1.0"
+  "version": "1.0"
 }

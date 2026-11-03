@@ -1,23 +1,144 @@
+import MinglezyCore
+import Observation
 import SwiftUI
 
-/// Liste des tâches (contenu au jalon 2).
+/// Suit les tâches dans la base : les listes se mettent à jour à chaque modification.
+@MainActor
+@Observable
+final class TaskListModel {
+    private(set) var lists = TaskLists()
+    private(set) var hasLoaded = false
+
+    func observe(_ repository: TaskRepository) async {
+        do {
+            for try await lists in repository.observeLists() {
+                self.lists = lists
+                hasLoaded = true
+            }
+        } catch {
+            hasLoaded = true
+        }
+    }
+}
+
+/// Liste des tâches, regroupées par échéance.
 public struct TasksView: View {
-    public init() {}
+    private let services: AppServices
+    @State private var model = TaskListModel()
+    @State private var editing: Editing?
+
+    /// La tâche ouverte dans la feuille, existante ou toute neuve.
+    private struct Editing: Identifiable {
+        let task: TaskItem
+        let isNew: Bool
+        var id: UUID { task.id }
+    }
+
+    public init(services: AppServices) {
+        self.services = services
+    }
 
     public var body: some View {
-        ContentUnavailableView {
-            Label {
-                Text("Aucune tâche", bundle: .module)
-            } icon: {
-                Image(systemName: "checklist")
+        let sections = TaskGrouping.sections(for: model.lists.open)
+        Group {
+            if !model.hasLoaded {
+                // Une vue vide n'exécuterait jamais le chargement ci-dessous : on garde toujours un contenu.
+                Color.clear
+            } else if sections.isEmpty && model.lists.done.isEmpty {
+                ContentUnavailableView {
+                    Label {
+                        Text("Aucune tâche", bundle: .module)
+                    } icon: {
+                        Image(systemName: "checklist")
+                    }
+                } description: {
+                    Text("Les tâches que tu crées apparaîtront ici avec leur échéance.", bundle: .module)
+                } actions: {
+                    Button {
+                        editing = Editing(task: TaskItem(), isNew: true)
+                    } label: {
+                        Text("Ajouter une tâche", bundle: .module)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .accessibilityIdentifier("tasks.add")
+                }
+            } else {
+                List {
+                    ForEach(sections) { section in
+                        Section {
+                            ForEach(section.tasks) { task in
+                                row(for: task)
+                            }
+                        } header: {
+                            header(for: section.kind)
+                        }
+                    }
+                    if !model.lists.done.isEmpty {
+                        Section {
+                            ForEach(model.lists.done) { task in
+                                row(for: task)
+                            }
+                        } header: {
+                            Text("Terminées", bundle: .module)
+                        }
+                    }
+                }
+                .contentMargins(.bottom, 80, for: .scrollContent)
             }
-        } description: {
-            Text("Les tâches que tu crées apparaîtront ici avec leur échéance.", bundle: .module)
         }
         .navigationTitle(Text("Tâches", bundle: .module))
+        .task { await model.observe(services.tasks) }
+        .sheet(item: $editing) { target in
+            TaskEditorScreen(task: target.task, services: services, isNew: target.isNew)
+        }
+    }
+
+    private func row(for task: TaskItem) -> some View {
+        TaskRow(
+            task: task,
+            onToggle: { toggle(task) },
+            onOpen: { editing = Editing(task: task, isNew: false) }
+        )
+        .swipeActions(edge: .trailing) {
+            Button(role: .destructive) {
+                Task { try? await services.tasks.trash(id: task.id) }
+            } label: {
+                Label {
+                    Text("Supprimer", bundle: .module)
+                } icon: {
+                    Image(systemName: "trash")
+                }
+            }
+            Button {
+                toggle(task)
+            } label: {
+                Label {
+                    task.status == .done ? Text("Rouvrir", bundle: .module) : Text("Terminer", bundle: .module)
+                } icon: {
+                    Image(systemName: task.status == .done ? "arrow.uturn.backward" : "checkmark")
+                }
+            }
+            .tint(.green)
+        }
+    }
+
+    @ViewBuilder
+    private func header(for kind: TaskSection.Kind) -> some View {
+        switch kind {
+        case .overdue: Text("En retard", bundle: .module).foregroundStyle(.red)
+        case .today: Text("Aujourd'hui", bundle: .module)
+        case .upcoming: Text("À venir", bundle: .module)
+        case .noDate: Text("Sans date", bundle: .module)
+        }
+    }
+
+    private func toggle(_ task: TaskItem) {
+        Task { try? await services.tasks.setDone(task.status == .todo, id: task.id) }
     }
 }
 
 #Preview {
-    NavigationStack { TasksView() }
+    if let services = try? AppServices.inMemory() {
+        NavigationStack { TasksView(services: services) }
+    }
 }

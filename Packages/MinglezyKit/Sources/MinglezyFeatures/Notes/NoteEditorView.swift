@@ -8,20 +8,31 @@ import UIKit
 public struct NoteEditorView: View {
     @State private var model: NoteEditorModel
     @State private var showPhotoPicker = false
+    @State private var showCamera = false
     @State private var photoItem: PhotosPickerItem?
+    @State private var convertedTask: TaskItem?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
 
     private let services: AppServices
     private let autofocus: Bool
+    private let startWithPhoto: Bool
 
     /// - Parameters:
     ///   - isNew: la note n'existe pas encore en base, elle y entre dès qu'on y écrit quelque chose.
     ///   - autofocus: ouvre le clavier dans le contenu dès l'affichage.
-    public init(note: Note, services: AppServices, isNew: Bool = false, autofocus: Bool = false) {
+    ///   - startWithPhoto: ouvre tout de suite le choix d'une photo.
+    public init(
+        note: Note,
+        services: AppServices,
+        isNew: Bool = false,
+        autofocus: Bool = false,
+        startWithPhoto: Bool = false
+    ) {
         _model = State(initialValue: NoteEditorModel(note: note, notes: services.notes, isNew: isNew))
         self.services = services
         self.autofocus = autofocus
+        self.startWithPhoto = startWithPhoto
     }
 
     public var body: some View {
@@ -58,6 +69,29 @@ public struct NoteEditorView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
+                    Button {
+                        Task {
+                            guard let snapshot = await model.persistedSnapshot() else { return }
+                            convertedTask = TaskItem(convertingFrom: snapshot)
+                        }
+                    } label: {
+                        Label {
+                            Text("Transformer en tâche", bundle: .module)
+                        } icon: {
+                            Image(systemName: "checklist")
+                        }
+                    }
+                    if CameraPicker.isAvailable {
+                        Button {
+                            showCamera = true
+                        } label: {
+                            Label {
+                                Text("Prendre une photo", bundle: .module)
+                            } icon: {
+                                Image(systemName: "camera")
+                            }
+                        }
+                    }
                     Button(role: .destructive) {
                         Task {
                             await model.delete()
@@ -77,6 +111,21 @@ public struct NoteEditorView: View {
             }
         }
         .photosPicker(isPresented: $showPhotoPicker, selection: $photoItem, matching: .images)
+        .sheet(item: $convertedTask) { task in
+            TaskEditorScreen(task: task, services: services, isNew: true)
+        }
+        .fullScreenCover(isPresented: $showCamera) {
+            CameraPicker { data in
+                Task { await insertPhoto(data: data) }
+            }
+            .ignoresSafeArea()
+        }
+        .task {
+            guard startWithPhoto else { return }
+            try? await Task.sleep(for: .milliseconds(400))
+            // Sans appareil photo, comme sur le simulateur, on propose la photothèque.
+            if CameraPicker.isAvailable { showCamera = true } else { showPhotoPicker = true }
+        }
         .onChange(of: photoItem) { _, item in
             guard let item else { return }
             Task { await addPhoto(item) }
@@ -97,8 +146,12 @@ public struct NoteEditorView: View {
 
     private func addPhoto(_ item: PhotosPickerItem) async {
         defer { photoItem = nil }
-        guard let data = try? await item.loadTransferable(type: Data.self),
-            let id = await model.addImage(data),
+        guard let data = try? await item.loadTransferable(type: Data.self) else { return }
+        await insertPhoto(data: data)
+    }
+
+    private func insertPhoto(data: Data) async {
+        guard let id = await model.addImage(data),
             let stored = services.attachments.data(for: id),
             let image = UIImage(data: stored)
         else { return }
@@ -111,24 +164,33 @@ public struct NewNoteScreen: View {
     @Environment(\.dismiss) private var dismiss
     private let note: Note
     private let services: AppServices
+    private let startWithPhoto: Bool
 
-    public init(note: Note, services: AppServices) {
+    public init(note: Note, services: AppServices, startWithPhoto: Bool = false) {
         self.note = note
         self.services = services
+        self.startWithPhoto = startWithPhoto
     }
 
     public var body: some View {
         NavigationStack {
-            NoteEditorView(note: note, services: services, isNew: true, autofocus: true)
-                .toolbar {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button {
-                            dismiss()
-                        } label: {
-                            Text("Terminé", bundle: .module)
-                        }
+            NoteEditorView(
+                note: note,
+                services: services,
+                isNew: true,
+                autofocus: !startWithPhoto,
+                startWithPhoto: startWithPhoto
+            )
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button {
+                        dismiss()
+                    } label: {
+                        Text("Terminé", bundle: .module)
                     }
+                    .accessibilityIdentifier("note.done")
                 }
+            }
         }
     }
 }

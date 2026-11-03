@@ -56,6 +56,14 @@ final class NoteEditorModel {
         }
     }
 
+    /// La note telle qu'elle est maintenant, enregistrée en base. `nil` si rien n'est écrit.
+    func persistedSnapshot() async -> Note? {
+        captureContent()
+        isDirty = true
+        await flush()
+        return isPersisted && !note.isBlank ? note : nil
+    }
+
     func flush() async {
         guard isDirty, !isDeleted else { return }
         isDirty = false

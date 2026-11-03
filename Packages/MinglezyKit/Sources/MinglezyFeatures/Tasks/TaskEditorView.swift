@@ -1,0 +1,176 @@
+import MinglezyCore
+import SwiftUI
+
+/// Écran de création ou de modification d'une tâche, présenté en feuille.
+public struct TaskEditorScreen: View {
+    @State private var model: TaskEditorModel
+    @FocusState private var titleFocused: Bool
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
+
+    private let services: AppServices
+    private let isNew: Bool
+
+    public init(task: TaskItem, services: AppServices, isNew: Bool) {
+        _model = State(initialValue: TaskEditorModel(task: task, services: services, isNew: isNew))
+        self.services = services
+        self.isNew = isNew
+    }
+
+    public var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    TextField("", text: $model.title, prompt: Text("Titre", bundle: .module), axis: .vertical)
+                        .focused($titleFocused)
+                        .accessibilityIdentifier("task.title")
+                    TextField("", text: $model.details, prompt: Text("Détails", bundle: .module), axis: .vertical)
+                        .lineLimit(2...6)
+                        .accessibilityIdentifier("task.details")
+                }
+
+                Section {
+                    Toggle(isOn: Binding(get: { model.dueDate != nil }, set: { model.setDueEnabled($0) })) {
+                        Text("Échéance", bundle: .module)
+                    }
+                    if model.dueDate != nil {
+                        DatePicker(
+                            selection: Binding(
+                                get: { model.dueDate ?? .now },
+                                set: { model.dueDate = Calendar.current.startOfDay(for: $0) }
+                            ),
+                            displayedComponents: .date
+                        ) {
+                            Text("Date", bundle: .module)
+                        }
+                    }
+                    Picker(selection: $model.priority) {
+                        Text("Aucune", bundle: .module).tag(TaskItem.Priority.unset)
+                        Text("Basse", bundle: .module).tag(TaskItem.Priority.low)
+                        Text("Moyenne", bundle: .module).tag(TaskItem.Priority.medium)
+                        Text("Haute", bundle: .module).tag(TaskItem.Priority.high)
+                    } label: {
+                        Text("Priorité", bundle: .module)
+                    }
+                    .pickerStyle(.segmented)
+                }
+
+                Section {
+                    Toggle(isOn: Binding(get: { model.reminderDate != nil }, set: { setReminder($0) })) {
+                        Text("Rappel", bundle: .module)
+                    }
+                    if model.reminderDate != nil {
+                        DatePicker(
+                            selection: Binding(get: { model.reminderDate ?? .now }, set: { model.reminderDate = $0 }),
+                            displayedComponents: [.date, .hourAndMinute]
+                        ) {
+                            Text("Quand", bundle: .module)
+                        }
+                    }
+                }
+
+                if let sourceNoteId = model.sourceNoteId {
+                    Section {
+                        NavigationLink {
+                            OriginNoteView(noteId: sourceNoteId, services: services)
+                        } label: {
+                            Label {
+                                Text("Voir la note d'origine", bundle: .module)
+                            } icon: {
+                                Image(systemName: "note.text")
+                            }
+                        }
+                    }
+                }
+
+                if model.canDelete {
+                    Section {
+                        Button(role: .destructive) {
+                            Task {
+                                await model.delete()
+                                dismiss()
+                            }
+                        } label: {
+                            Text("Supprimer la tâche", bundle: .module)
+                        }
+                    }
+                }
+            }
+            .navigationTitle(isNew ? Text("Nouvelle tâche", bundle: .module) : Text("Tâche", bundle: .module))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button {
+                        dismiss()
+                    } label: {
+                        Text("Terminé", bundle: .module)
+                    }
+                    .accessibilityIdentifier("task.done")
+                }
+            }
+            .alert(
+                Text("Les notifications sont désactivées", bundle: .module),
+                isPresented: $model.showsPermissionAlert
+            ) {
+                Button {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                } label: {
+                    Text("Ouvrir les réglages", bundle: .module)
+                }
+                Button(role: .cancel) {
+                } label: {
+                    Text("Annuler", bundle: .module)
+                }
+            } message: {
+                Text(
+                    "Pour recevoir ce rappel, autorise les notifications pour Minglezy dans les réglages de ton iPhone.",
+                    bundle: .module
+                )
+            }
+        }
+        .onAppear {
+            if isNew { titleFocused = true }
+        }
+        .onDisappear {
+            Task { await model.finish() }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            guard phase != .active else { return }
+            Task { await model.flush() }
+        }
+    }
+
+    private func setReminder(_ enabled: Bool) {
+        Task { await model.setReminderEnabled(enabled) }
+    }
+}
+
+/// Charge la note d'origine d'une tâche et l'ouvre. Affiche un message si elle a été supprimée.
+struct OriginNoteView: View {
+    let noteId: UUID
+    let services: AppServices
+    @State private var note: Note?
+    @State private var hasLoaded = false
+
+    var body: some View {
+        Group {
+            if let note {
+                NoteEditorView(note: note, services: services)
+            } else if hasLoaded {
+                ContentUnavailableView {
+                    Label {
+                        Text("Cette note n'existe plus.", bundle: .module)
+                    } icon: {
+                        Image(systemName: "note.text")
+                    }
+                }
+            }
+        }
+        .task {
+            let loaded = try? await services.notes.note(id: noteId)
+            note = loaded.flatMap { $0.deletedAt == nil ? $0 : nil }
+            hasLoaded = true
+        }
+    }
+}
