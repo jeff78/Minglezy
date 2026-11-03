@@ -38,7 +38,6 @@ extension BlockEditorEngine: UITextViewDelegate {
         guard !isApplying else { return }
         let selection = textView.selectedRange
         defer { previousSelectionLocation = textView.selectedRange.location }
-        let storage = textView.textStorage
         guard selection.length == 0 else { return }
         keepCaretAfterMarker(movingBackward: previousSelectionLocation == selection.location + 1)
     }
