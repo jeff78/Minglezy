@@ -14,6 +14,7 @@
 		781E93ECD92650FEBF6F2AC8 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = CF8635780869360BA7946C19 /* Localizable.xcstrings */; };
 		84DB64312E924FDFE61436B1 /* MinglezyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EE6133DB525B2BDEC7EE863 /* MinglezyApp.swift */; };
 		89D896CB04B77D1C8B0D732C /* MinglezyFeatures in Frameworks */ = {isa = PBXBuildFile; productRef = 8B7A9AF90353287E2EBF3A52 /* MinglezyFeatures */; };
+		DC486BE72141835A9ADD3AC6 /* TasksTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49F411B28C824F07BE3BCC24 /* TasksTests.swift */; };
 		DFB49E5DDBE04836DC5D4F87 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5A11020FFEED568DFEBC987A /* Assets.xcassets */; };
 		EB8FDA9C19B94CE53C723607 /* LaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F5F6B6CD976D1E79751C357 /* LaunchTests.swift */; };
 /* End PBXBuildFile section */
@@ -30,6 +31,7 @@
 
 /* Begin PBXFileReference section */
 		1EE6133DB525B2BDEC7EE863 /* MinglezyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MinglezyApp.swift; sourceTree = "<group>"; };
+		49F411B28C824F07BE3BCC24 /* TasksTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TasksTests.swift; sourceTree = "<group>"; };
 		5A11020FFEED568DFEBC987A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		7F5F6B6CD976D1E79751C357 /* LaunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchTests.swift; sourceTree = "<group>"; };
 		97AAEF4E4BF27B92E962898E /* NotesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesTests.swift; sourceTree = "<group>"; };
@@ -60,6 +62,7 @@
 			children = (
 				7F5F6B6CD976D1E79751C357 /* LaunchTests.swift */,
 				97AAEF4E4BF27B92E962898E /* NotesTests.swift */,
+				49F411B28C824F07BE3BCC24 /* TasksTests.swift */,
 			);
 			path = MinglezyUITests;
 			sourceTree = "<group>";
@@ -241,6 +244,7 @@
 			files = (
 				EB8FDA9C19B94CE53C723607 /* LaunchTests.swift in Sources */,
 				52EA163D099A3D75049DCEE1 /* NotesTests.swift in Sources */,
+				DC486BE72141835A9ADD3AC6 /* TasksTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

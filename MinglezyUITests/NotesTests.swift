@@ -5,6 +5,20 @@ final class NotesTests: XCTestCase {
         continueAfterFailure = false
     }
 
+    /// Balaie une ligne vers la gauche jusqu'à voir l'action Supprimer, puis la touche.
+    /// Le geste ne s'ouvre pas toujours du premier coup dans les tests.
+    @MainActor
+    private func swipeToDelete(_ row: XCUIElement, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+        for _ in 1...3 {
+            row.swipeLeft()
+            if app.buttons["Supprimer"].waitForExistence(timeout: 2) {
+                app.buttons["Supprimer"].tap()
+                return
+            }
+        }
+        XCTFail("L'action Supprimer n'est pas apparue après le balayage", file: file, line: line)
+    }
+
     @MainActor
     private func launch(reset: Bool) -> XCUIApplication {
         let app = XCUIApplication()
@@ -104,8 +118,7 @@ final class NotesTests: XCTestCase {
 
         let row = app.staticTexts["À supprimer"]
         XCTAssertTrue(row.waitForExistence(timeout: 5))
-        row.swipeLeft()
-        app.buttons["Supprimer"].tap()
+        swipeToDelete(row, in: app)
 
         XCTAssertTrue(app.staticTexts["Tout commence ici"].waitForExistence(timeout: 5))
     }
@@ -116,7 +129,9 @@ final class NotesTests: XCTestCase {
         let body = openNewNote(in: app)
         body.typeText("Brouillon")
         app.buttons["Plus d'actions"].tap()
-        app.buttons["Supprimer la note"].tap()
+        let delete = app.buttons["Supprimer la note"]
+        XCTAssertTrue(delete.waitForExistence(timeout: 5))
+        delete.tap()
 
         XCTAssertTrue(app.staticTexts["Tout commence ici"].waitForExistence(timeout: 5))
     }

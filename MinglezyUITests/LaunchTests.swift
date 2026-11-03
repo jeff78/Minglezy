@@ -24,9 +24,10 @@ final class LaunchTests: XCTestCase {
         app.launchArguments = ["-reset-data"]
         app.launch()
 
-        for label in ["Accueil", "Tâches", "Espaces"] {
+        // Le bouton plus crée une note partout, sauf dans l'onglet Tâches où il crée une tâche.
+        for (label, button) in [("Accueil", "Nouvelle note"), ("Tâches", "Nouvelle tâche"), ("Espaces", "Nouvelle note")] {
             app.tabBars.buttons[label].tap()
-            XCTAssertTrue(app.buttons["Nouvelle note"].waitForExistence(timeout: 3), "Bouton plus absent sur \(label)")
+            XCTAssertTrue(app.buttons[button].waitForExistence(timeout: 3), "Bouton plus absent sur \(label)")
         }
     }
 }
