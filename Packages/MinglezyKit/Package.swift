@@ -14,7 +14,7 @@ let package = Package(
         .library(name: "MinglezyUI", targets: ["MinglezyUI"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/groue/GRDB.swift.git", from: "7.12.0"),
+        .package(url: "https://github.com/groue/GRDB.swift.git", from: "7.12.0")
     ],
     targets: [
         .target(
@@ -28,12 +28,17 @@ let package = Package(
         .target(name: "MinglezyUI"),
         .target(
             name: "MinglezyEditor",
-            dependencies: ["MinglezyCore", "MinglezyUI"]
+            dependencies: ["MinglezyCore", "MinglezyUI"],
+            resources: [.process("Resources")]
         ),
         .target(
             name: "MinglezyFeatures",
             dependencies: ["MinglezyCore", "MinglezyUI", "MinglezyEditor"],
             resources: [.process("Resources")]
+        ),
+        .testTarget(
+            name: "MinglezyEditorTests",
+            dependencies: ["MinglezyEditor", "MinglezyCore"]
         ),
         .testTarget(
             name: "MinglezyCoreTests",

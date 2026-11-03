@@ -1,0 +1,85 @@
+import MinglezyCore
+import Observation
+import SwiftUI
+import UIKit
+
+/// Pont entre l'éditeur UIKit et SwiftUI : lit le contenu et envoie les commandes.
+@MainActor
+@Observable
+public final class EditorController {
+    /// Vrai tant que le texte est vide, pour afficher une invite.
+    public private(set) var isEmpty = true
+    /// Appelé à chaque modification du contenu.
+    @ObservationIgnored public var onChange: (() -> Void)?
+    /// Appelé quand l'utilisateur appuie sur le bouton image du clavier.
+    @ObservationIgnored public var onRequestImage: (() -> Void)?
+    @ObservationIgnored private weak var engine: BlockEditorEngine?
+
+    public init() {}
+
+    /// Le contenu actuel, ou `nil` si l'éditeur n'est plus à l'écran.
+    public func currentBlocks() -> [NoteBlock]? {
+        engine?.currentBlocks()
+    }
+
+    public func insertImage(id: UUID, image: UIImage) {
+        engine?.insertImage(id: id, image: image)
+    }
+
+    public func focus() {
+        engine?.focus()
+    }
+
+    func attach(_ engine: BlockEditorEngine) {
+        self.engine = engine
+        engine.onChange = { [weak self] in self?.onChange?() }
+        engine.onEmptyChange = { [weak self] isEmpty in
+            if self?.isEmpty != isEmpty { self?.isEmpty = isEmpty }
+        }
+        engine.onRequestImage = { [weak self] in self?.onRequestImage?() }
+        isEmpty = engine.textView.textStorage.length == 0
+    }
+}
+
+/// L'éditeur de notes, utilisable dans SwiftUI. Le contenu initial est chargé une seule fois.
+public struct BlockEditor: UIViewRepresentable {
+    private let blocks: [NoteBlock]
+    private let controller: EditorController
+    private let imageProvider: (UUID) -> UIImage?
+    private let autofocus: Bool
+
+    public init(
+        blocks: [NoteBlock],
+        controller: EditorController,
+        autofocus: Bool = false,
+        imageProvider: @escaping (UUID) -> UIImage?
+    ) {
+        self.blocks = blocks
+        self.controller = controller
+        self.autofocus = autofocus
+        self.imageProvider = imageProvider
+    }
+
+    public func makeCoordinator() -> Coordinator {
+        Coordinator(imageProvider: imageProvider)
+    }
+
+    public func makeUIView(context: Context) -> BlockTextView {
+        let engine = context.coordinator.engine
+        engine.load(blocks)
+        controller.attach(engine)
+        engine.textView.focusOnAppear = autofocus
+        return engine.textView
+    }
+
+    public func updateUIView(_ uiView: BlockTextView, context: Context) {}
+
+    @MainActor
+    public final class Coordinator {
+        let engine: BlockEditorEngine
+
+        init(imageProvider: @escaping (UUID) -> UIImage?) {
+            engine = BlockEditorEngine(imageProvider: imageProvider)
+        }
+    }
+}
