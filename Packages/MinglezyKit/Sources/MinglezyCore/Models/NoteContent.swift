@@ -1,0 +1,51 @@
+import Foundation
+
+/// Conversion entre la liste de blocs et ses formes stockées.
+public enum NoteContent {
+    public static func encode(_ blocks: [NoteBlock]) -> String {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        guard let data = try? encoder.encode(blocks), let json = String(data: data, encoding: .utf8) else {
+            return "[]"
+        }
+        return json
+    }
+
+    public static func decode(_ json: String) -> [NoteBlock] {
+        guard let data = json.data(using: .utf8) else { return [] }
+        return (try? JSONDecoder().decode([NoteBlock].self, from: data)) ?? []
+    }
+
+    /// Retire les blocs vides de la fin. Une note sans aucun contenu devient une liste vide.
+    public static func normalized(_ blocks: [NoteBlock]) -> [NoteBlock] {
+        var result = blocks
+        while let last = result.last, last.isBlank {
+            result.removeLast()
+        }
+        return result
+    }
+
+    /// Texte brut utilisé par la recherche et l'export. Les images sont ignorées.
+    public static func plainText(of blocks: [NoteBlock]) -> String {
+        blocks.filter { $0.kind != .image }.map(\.text).joined(separator: "\n")
+    }
+}
+
+extension Note {
+    /// Les blocs de la note, décodés depuis le JSON stocké.
+    public var blockList: [NoteBlock] {
+        NoteContent.decode(blocks)
+    }
+
+    /// Remplace le contenu et recalcule le texte brut.
+    public mutating func setBlocks(_ list: [NoteBlock]) {
+        let normalized = NoteContent.normalized(list)
+        blocks = NoteContent.encode(normalized)
+        plainText = NoteContent.plainText(of: normalized)
+    }
+
+    /// Vrai tant que l'utilisateur n'a rien écrit, ni titre ni contenu.
+    public var isBlank: Bool {
+        title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && blocks == "[]"
+    }
+}
