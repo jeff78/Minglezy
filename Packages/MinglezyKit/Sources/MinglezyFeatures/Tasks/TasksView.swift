@@ -12,7 +12,7 @@ public struct TasksView: View {
                 Image(systemName: "checklist")
             }
         } description: {
-            Text("Les tâches que vous créez apparaîtront ici avec leur échéance.", bundle: .module)
+            Text("Les tâches que tu crées apparaîtront ici avec leur échéance.", bundle: .module)
         }
         .navigationTitle(Text("Tâches", bundle: .module))
     }

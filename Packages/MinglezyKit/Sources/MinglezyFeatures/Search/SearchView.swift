@@ -11,12 +11,12 @@ public struct SearchView: View {
             if query.isEmpty {
                 ContentUnavailableView {
                     Label {
-                        Text("Retrouvez tout", bundle: .module)
+                        Text("Retrouve tout", bundle: .module)
                     } icon: {
                         Image(systemName: "magnifyingglass")
                     }
                 } description: {
-                    Text("Cherchez un mot dans vos notes et vos tâches, même sans connexion.", bundle: .module)
+                    Text("Cherche un mot dans tes notes et tes tâches, même sans connexion.", bundle: .module)
                 }
             } else {
                 ContentUnavailableView.search(text: query)

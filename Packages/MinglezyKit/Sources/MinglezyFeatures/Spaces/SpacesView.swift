@@ -12,7 +12,7 @@ public struct SpacesView: View {
                 Image(systemName: "folder")
             }
         } description: {
-            Text("Rangez vos notes dans des dossiers et suivez vos projets ici.", bundle: .module)
+            Text("Range tes notes dans des dossiers et suis tes projets ici.", bundle: .module)
         }
         .navigationTitle(Text("Espaces", bundle: .module))
     }

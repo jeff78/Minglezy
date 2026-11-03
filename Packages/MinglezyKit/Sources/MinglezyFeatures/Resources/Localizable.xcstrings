@@ -1,7 +1,13 @@
 {
   "sourceLanguage" : "fr",
   "strings" : {
+    "" : {
+
+    },
     "Accueil" : {
+
+    },
+    "Appuie sur le bouton plus pour écrire ta première note." : {
 
     },
     "Aucun espace" : {
@@ -10,34 +16,55 @@
     "Aucune tâche" : {
 
     },
-    "Cherchez un mot dans vos notes et vos tâches, même sans connexion." : {
+    "Cherche un mot dans tes notes et tes tâches, même sans connexion." : {
+
+    },
+    "Commence à écrire" : {
 
     },
     "Espaces" : {
 
     },
-    "Les tâches que vous créez apparaîtront ici avec leur échéance." : {
+    "Les tâches que tu crées apparaîtront ici avec leur échéance." : {
+
+    },
+    "Note sans titre" : {
 
     },
     "Notes et tâches" : {
 
     },
-    "Rangez vos notes dans des dossiers et suivez vos projets ici." : {
+    "Plus d'actions" : {
+
+    },
+    "Range tes notes dans des dossiers et suis tes projets ici." : {
+
+    },
+    "Récentes" : {
 
     },
     "Recherche" : {
 
     },
-    "Retrouvez tout" : {
+    "Retrouve tout" : {
+
+    },
+    "Supprimer" : {
+
+    },
+    "Supprimer la note" : {
 
     },
     "Tâches" : {
 
     },
-    "Tout commence ici" : {
+    "Terminé" : {
 
     },
-    "Vos notes récentes, vos tâches du jour et vos favoris apparaîtront ici." : {
+    "Titre" : {
+
+    },
+    "Tout commence ici" : {
 
     }
   },
