@@ -20,7 +20,7 @@ Chaque décision indique sa date, ce qui a été choisi et pourquoi. Les décisi
 - **Pourquoi pas SwiftData :** pas de recherche plein texte, pas de contrôle des conflits, pas de contraintes d'unicité, relations toutes facultatives avec CloudKit. Deux principes non négociables seraient compromis (recherche rapide, aucune perte de données).
 - **Portabilité :** le schéma SQLite et les migrations se reprennent tels quels sur Android ou ailleurs ; le transport de synchronisation peut être remplacé sans toucher à l'app.
 - **Dépendance tierce :** GRDB.swift (licence MIT, compatible concurrence stricte Swift 6). Aucune alternative Apple n'offre FTS5 et des migrations contrôlées.
-- **À prévoir :** pour la fusion « par champ » au jalon 5, conserver la dernière version synchronisée de chaque enregistrement (ancêtre commun). La colonne est prévue dès le schéma initial.
+- **À prévoir :** pour la fusion « par champ » au jalon 5, conserver la dernière version synchronisée de chaque enregistrement (ancêtre commun), avec les métadonnées CloudKit, dans une table dédiée. Ajouter cette table au jalon 5 est une migration simple, sans données à reprendre puisque l'app n'est pas encore publiée ; les modèles restent ainsi libres de tout détail CloudKit.
 
 ## D3. Éditeur : un seul UITextView (TextKit 2) sur un modèle de blocs
 
@@ -54,3 +54,29 @@ Chaque décision indique sa date, ce qui a été choisi et pourquoi. Les décisi
 - Tous les textes visibles dans l'app (interface, onboarding, suggestions, alertes, états vides, fiche App Store) sont écrits en phrases françaises naturelles.
 - Pas de tirets, de deux-points ni de points-virgules inutiles. On écrit « Ta note est enregistrée sur cet iPhone. » plutôt que « Note : enregistrée localement ».
 - Cette règle concerne les textes destinés aux utilisateurs, pas le code ni la documentation technique.
+- L'app vouvoie l'utilisateur, comme les apps d'Apple en français. *(Proposé au jalon 0, à confirmer.)*
+
+## D7. Pas de clés étrangères sur les références synchronisées
+
+*Jalon 0.*
+
+- **Choix :** `spaceId`, `parentId`, `noteId` et `sourceNoteId` sont des colonnes indexées, sans contrainte de clé étrangère.
+- **Pourquoi :** CloudKit ne garantit pas l'ordre d'arrivée des enregistrements. Une note peut arriver avant son espace, et une contrainte ferait échouer l'insertion. L'app traite une référence inconnue comme « pas d'espace » jusqu'à l'arrivée de l'espace. Couvert par un test.
+- La règle « un seul niveau d'imbrication » est vérifiée par le code de `MinglezyCore`, pas par la base.
+
+## D8. Dates stockées à la milliseconde
+
+*Jalon 0.*
+
+- GRDB stocke les dates en texte UTC à la milliseconde (format par défaut), ce qui permet des comparaisons SQL directes (`dueAt < maintenant`).
+- Conséquence : un `Date.now` relu depuis la base peut différer de quelques microsecondes. L'app affiche toujours les valeurs relues depuis la base (observation GRDB), et les tests utilisent des dates fixes.
+
+## D9. Outillage du projet
+
+*Jalon 0.*
+
+- **XcodeGen** génère `Minglezy.xcodeproj` à partir de `project.yml`. C'est un outil de développement, pas une dépendance de l'app. Le `.xcodeproj` généré est commité, car Xcode Cloud en a besoin dès le clonage.
+- Un seul package local `Packages/MinglezyKit` regroupe les modules `MinglezyCore`, `MinglezySync`, `MinglezyEditor`, `MinglezyFeatures` et `MinglezyUI` (chacun est une cible distincte, donc les dépendances entre modules restent contrôlées). `MinglezyStore` s'y ajoutera au jalon 8.
+- Les dossiers `Folders` et `Projects` du brief sont réunis dans `MinglezyFeatures/Spaces` (D4).
+- **SwiftLint** (installé avec Homebrew, en local et dans `ci_scripts/ci_post_clone.sh` pour Xcode Cloud) tourne à chaque build. **swift-format** est fourni avec Xcode (`xcrun swift-format`).
+- Chaque module de fonctionnalités a son propre `Localizable.xcstrings` (langue source français) et utilise `bundle: .module`.
