@@ -54,7 +54,7 @@ Chaque décision indique sa date, ce qui a été choisi et pourquoi. Les décisi
 - Tous les textes visibles dans l'app (interface, onboarding, suggestions, alertes, états vides, fiche App Store) sont écrits en phrases françaises naturelles.
 - Pas de tirets, de deux-points ni de points-virgules inutiles. On écrit « Ta note est enregistrée sur cet iPhone. » plutôt que « Note : enregistrée localement ».
 - Cette règle concerne les textes destinés aux utilisateurs, pas le code ni la documentation technique.
-- L'app vouvoie l'utilisateur, comme les apps d'Apple en français. *(Proposé au jalon 0, à confirmer.)*
+- L'app tutoie l'utilisateur (« Appuie sur le bouton plus pour écrire ta première note. »). Décision de Jeff, jalon 1.
 
 ## D7. Pas de clés étrangères sur les références synchronisées
 
@@ -80,3 +80,66 @@ Chaque décision indique sa date, ce qui a été choisi et pourquoi. Les décisi
 - Les dossiers `Folders` et `Projects` du brief sont réunis dans `MinglezyFeatures/Spaces` (D4).
 - **SwiftLint** (installé avec Homebrew, en local et dans `ci_scripts/ci_post_clone.sh` pour Xcode Cloud) tourne à chaque build. **swift-format** est fourni avec Xcode (`xcrun swift-format`).
 - Chaque module de fonctionnalités a son propre `Localizable.xcstrings` (langue source français) et utilise `bundle: .module`.
+
+---
+
+## Jalon 1 : notes locales
+
+### D3 (suite). Résultat de l'essai de l'éditeur TextKit 2
+
+*Jalon 1.*
+
+L'éditeur `UITextView` TextKit 2 sur modèle de blocs est **validé**. Critères testés sur le simulateur iPhone 17 :
+
+| Critère | Résultat |
+|---|---|
+| Frappe fluide sur 5 000 mots | Pire frappe sur 30 : 13 ms, vue à l'écran |
+| Case cochable d'un toucher | Oui, vérifié par capture (rond plein, texte barré) |
+| Insertion d'image | Oui, réduite à la largeur de la ligne |
+| Aller-retour blocs et texte sans perte | Oui, couvert par des tests |
+| Dynamic Type | Rechargement à chaque changement de taille, non vérifié visuellement |
+| VoiceOver | Non testé |
+| Annuler et rétablir | Limité, voir ci-dessous |
+
+Points à surveiller :
+
+- **Ouverture d'une note de 5 000 mots : 0,8 s** sur le simulateur d'un Mac, ce qui est trop lent pour un iPhone de trois ans. À optimiser au jalon 7, par exemple en ne créant pas toutes les images de puces au chargement. Les notes courantes ne sont pas concernées.
+- **Annuler** : les modifications faites directement dans le texte (Entrée dans une liste, boutons de la barre, case cochée, image) ne sont pas connues de l'historique de UIKit. Il est vidé après chacune pour ne jamais rejouer une action sur des positions fausses. Annuler la frappe de texte simple fonctionne.
+- **Mesures sur simulateur** : à refaire sur un vrai iPhone avant la publication.
+
+Règles découvertes pendant l'essai, toutes couvertes par des tests :
+
+- le genre d'un paragraphe se déduit de son premier caractère (puce, case, image) ou de l'attribut d'intertitre ;
+- après un changement de structure, le curseur est replacé explicitement après la puce, car UIKit n'envoie aucune notification quand la position ne change pas ;
+- une puce qui se retrouve au milieu d'un texte, après une fusion de paragraphes, est retirée ;
+- un texte collé à une image est conservé dans un paragraphe séparé à l'enregistrement.
+
+### D10. Enregistrement automatique et notes vides
+
+- Une note neuve n'existe qu'en mémoire. Elle entre en base à la première saisie, 0,5 s après la dernière frappe.
+- Elle est aussi enregistrée quand l'app passe en arrière-plan et quand on quitte l'écran.
+- Une note laissée vide n'est jamais gardée. Si elle avait déjà été enregistrée, elle part à la corbeille.
+- Les notes vides sont aussi exclues de la liste des récentes, au cas où.
+
+### D11. Suppression et corbeille
+
+- Supprimer met `deletedAt` à la date du jour, la note reste en base. L'écran de la corbeille et la purge après 30 jours arrivent au jalon 3.
+- En attendant, une note supprimée n'est plus visible dans l'app, mais elle n'est pas perdue.
+
+### D12. Images
+
+- Les images sont réduites à 1 600 pixels au plus grand côté et enregistrées en JPEG (qualité 0,8) dans `Application Support/Attachments`, sous le nom `identifiant.jpg`.
+- Le JPEG n'a pas de transparence : une image transparente aura un fond noir. À revoir si le cas se présente.
+- Les fichiers d'images supprimées de leur note restent sur le disque. Le nettoyage sera fait avec l'export au jalon 7.
+
+### D13. Bouton de création et navigation
+
+- Le bouton plus est posé sur l'écran racine de Accueil, Tâches et Espaces, pas sur la pile de navigation, pour ne pas flotter sur l'éditeur. Il est absent de l'onglet Recherche, où la barre de recherche occupe déjà le bas de l'écran.
+- La création ouvre l'éditeur en plein écran avec le clavier actif. L'appui long qui propose tâche et photo viendra avec le jalon 2.
+- La barre d'onglets est masquée dans l'éditeur d'une note.
+- Les liens (adresses web, courriels) sont détectés automatiquement et soulignés. Dans l'éditeur, un appui long ouvre le lien, un appui simple place le curseur.
+
+### D14. Tests d'interface
+
+- L'argument de lancement `-reset-data` repart d'une base vide. Il n'est lu que par l'app, jamais par un utilisateur.
+- Les captures des tests sont jointes au résultat de test. Pour les extraire : `xcrun xcresulttool export attachments --path <résultat.xcresult> --output-path <dossier>`.

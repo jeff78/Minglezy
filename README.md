@@ -45,6 +45,8 @@ Dans Xcode : ⌘U. Les tests du package seuls se lancent aussi depuis `Packages/
 
 > Ne pas placer le DerivedData dans `~/Documents` (option `-derivedDataPath`) : le simulateur n'a pas le droit d'y lire les tests unitaires.
 
+Les tests d'interface lancent l'app avec `-reset-data`, qui repart d'une base vide. Leurs captures d'écran sont jointes au résultat de test (`-resultBundlePath`).
+
 ## Qualité du code
 
 - SwiftLint tourne à chaque build (règles dans `.swiftlint.yml`), ou à la main avec `swiftlint lint`.
