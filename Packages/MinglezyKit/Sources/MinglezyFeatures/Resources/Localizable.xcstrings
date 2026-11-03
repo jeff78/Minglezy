@@ -1,0 +1,45 @@
+{
+  "sourceLanguage" : "fr",
+  "strings" : {
+    "Accueil" : {
+
+    },
+    "Aucun espace" : {
+
+    },
+    "Aucune tâche" : {
+
+    },
+    "Cherchez un mot dans vos notes et vos tâches, même sans connexion." : {
+
+    },
+    "Espaces" : {
+
+    },
+    "Les tâches que vous créez apparaîtront ici avec leur échéance." : {
+
+    },
+    "Notes et tâches" : {
+
+    },
+    "Rangez vos notes dans des dossiers et suivez vos projets ici." : {
+
+    },
+    "Recherche" : {
+
+    },
+    "Retrouvez tout" : {
+
+    },
+    "Tâches" : {
+
+    },
+    "Tout commence ici" : {
+
+    },
+    "Vos notes récentes, vos tâches du jour et vos favoris apparaîtront ici." : {
+
+    }
+  },
+  "version" : "1.0"
+}
