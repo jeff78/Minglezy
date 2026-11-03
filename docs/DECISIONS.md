@@ -143,3 +143,47 @@ Règles découvertes pendant l'essai, toutes couvertes par des tests :
 
 - L'argument de lancement `-reset-data` repart d'une base vide. Il n'est lu que par l'app, jamais par un utilisateur.
 - Les captures des tests sont jointes au résultat de test. Pour les extraire : `xcrun xcresulttool export attachments --path <résultat.xcresult> --output-path <dossier>`.
+
+---
+
+## Jalon 2 : tâches et rappels
+
+### D15. Tâches : échéance, priorité, regroupement
+
+- L'**échéance** est une date sans heure, enregistrée au début du jour. Le **rappel** est séparé : une date et une heure précises, choisies librement (champ `reminderAt`).
+- Les tâches ouvertes sont regroupées en **En retard, Aujourd'hui, À venir, Sans date**. Dans un groupe, la priorité haute passe d'abord, puis l'échéance la plus proche, puis la plus ancienne.
+- La **priorité** a trois niveaux et peut être absente (retour de Jeff : basse et normale se ressemblaient). Dans la liste : drapeau **rouge** pour haute, **orange** pour moyenne, **bleu** pour basse, aucun drapeau sans priorité. C'est le choix par défaut.
+- Valeurs enregistrées : 0 aucune, 1 basse, 2 moyenne, 3 haute. Ordre dans un groupe : haute, moyenne, sans priorité, basse. La migration `v2-priorite-aucune` passe les anciennes tâches « normales » (2) à « aucune » (0). La valeur par défaut de la colonne reste 2, sans effet, car l'app écrit toujours la priorité.
+- Une tâche du jour dont l'heure est passée n'est pas en retard : seule la date compte.
+- Les tâches terminées sont dans une section à part, limitée aux 30 plus récentes pour garder la liste légère.
+- L'accueil montre les tâches en retard et celles du jour, au-dessus des notes récentes.
+- Une tâche est terminée par la case, ou par balayage. Le balayage propose aussi de la supprimer. Comme pour les notes, la suppression est logique (D11).
+
+### D16. Rappels et notifications locales
+
+- La permission est demandée **la première fois qu'on active un rappel**, jamais au lancement. Si elle est refusée, l'interrupteur reste éteint et une alerte explique comment les réactiver dans les réglages.
+- `ReminderScheduling` est un protocole : le vrai planificateur utilise `UNUserNotificationCenter`, les tests utilisent un faux. Chaque enregistrement, fin, réouverture ou suppression d'une tâche réaligne la notification (remplacée ou retirée).
+- Aucune notification n'est programmée pour un rappel déjà passé, une tâche terminée ou supprimée. Cette règle est testée sans le système.
+- L'app affiche aussi les rappels quand elle est ouverte, sinon ils passeraient inaperçus.
+- **Limite connue** : iOS ne garde que 64 notifications locales programmées en même temps. Au-delà, il faudra reprogrammer les plus proches au lancement. À traiter si le cas se présente.
+- **Non fait** : toucher une notification ouvre l'app, mais pas la tâche concernée.
+
+### D17. Conversion et lien avec la note d'origine
+
+- « Transformer en tâche » (menu de la note) crée une tâche dont le titre est celui de la note, ou sa première ligne si elle n'en a pas. Le reste du texte devient les détails.
+- La note est conservée telle quelle. La tâche garde `sourceNoteId` et propose « Voir la note d'origine ». Si la note a été supprimée, un message le dit.
+- Une tâche neuve déjà remplie, comme celle-ci, est enregistrée à la fermeture même si on n'y touche pas.
+- **Pas encore fait** : ligne cochable vers tâche, et élément vers projet. Le jalon 2 du brief ne prévoit que note vers tâche. Jeff a confirmé que la ligne cochable vers tâche se fait avec les espaces, au jalon 3.
+
+### D18. Bouton de création et appareil photo
+
+- Un appui crée ce que l'onglet appelle : une **note** sur Accueil et Espaces, une **tâche** sur l'onglet Tâches (retour de Jeff : l'appui long seul n'était pas intuitif). Un appui long propose **Note, Tâche ou Photo** partout.
+- L'écran vide de l'onglet Tâches a aussi un bouton « Ajouter une tâche ».
+- « Photo » ouvre une note neuve avec l'**appareil photo**. S'il n'y en a pas, la photothèque s'ouvre à la place. Le menu de la note propose aussi « Prendre une photo ».
+- La permission de l'appareil photo est demandée par le système à la première prise de vue. Le texte affiché est dans `project.yml` (`NSCameraUsageDescription`).
+- **Vérifié** : l'appareil photo s'ouvre tout seul depuis le menu. **Non vérifié** : la prise de vue elle-même, car la caméra du simulateur ne produit pas de photo. À essayer sur un vrai iPhone.
+- Sur le simulateur d'Xcode 26.6, `isSourceTypeAvailable(.camera)` est vrai : le repli sur la photothèque n'y est donc pas exercé.
+
+### Leçon d'interface à retenir
+
+- Une vue SwiftUI qui n'affiche rien n'exécute jamais son `.task`. Un écran qui attend son premier chargement avant d'afficher quoi que ce soit restait donc blanc pour toujours, on l'a vu sur l'onglet Tâches. Les écrans gardent toujours un contenu, même transparent, pendant le chargement.
