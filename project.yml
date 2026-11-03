@@ -1,0 +1,90 @@
+# Source du projet Xcode. Après modification : `xcodegen generate`.
+name: Minglezy
+
+options:
+  bundleIdPrefix: com.minglezy
+  deploymentTarget:
+    iOS: "26.0"
+  developmentLanguage: fr
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    TARGETED_DEVICE_FAMILY: "1"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
+
+packages:
+  MinglezyKit:
+    path: Packages/MinglezyKit
+
+targets:
+  Minglezy:
+    type: application
+    platform: iOS
+    sources:
+      - path: Minglezy
+    dependencies:
+      - package: MinglezyKit
+        product: MinglezyCore
+      - package: MinglezyKit
+        product: MinglezyFeatures
+      - package: MinglezyKit
+        product: MinglezyUI
+    info:
+      path: Minglezy/Info.plist
+      properties:
+        CFBundleDisplayName: Minglezy
+        CFBundleDevelopmentRegion: fr
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.minglezy.app
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        # Le script SwiftLint lit tout le dépôt.
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+    preBuildScripts:
+      - name: SwiftLint
+        basedOnDependencyAnalysis: false
+        script: |
+          export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+          if command -v swiftlint >/dev/null 2>&1; then
+            swiftlint lint --quiet --config "${SRCROOT}/.swiftlint.yml" "${SRCROOT}"
+          else
+            echo "warning: SwiftLint n'est pas installé (brew install swiftlint)"
+          fi
+
+  MinglezyUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: MinglezyUITests
+    dependencies:
+      - target: Minglezy
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  Minglezy:
+    build:
+      targets:
+        Minglezy: all
+    test:
+      gatherCoverageData: true
+      targets:
+        - package: MinglezyKit/MinglezyCoreTests
+        - MinglezyUITests

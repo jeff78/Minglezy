@@ -1,0 +1,519 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		06F1B35D103AFCC344AAA75A /* MinglezyUI in Frameworks */ = {isa = PBXBuildFile; productRef = 77A9194B7BFBC48F913E13C2 /* MinglezyUI */; };
+		58DED535D3FF3F18518208D8 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA65E7E5B20F029C55A8E7D7 /* RootView.swift */; };
+		6929A5869BCC8AC722B5A6E1 /* MinglezyCore in Frameworks */ = {isa = PBXBuildFile; productRef = 6031CD0D090DC89E633981D1 /* MinglezyCore */; };
+		781E93ECD92650FEBF6F2AC8 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = CF8635780869360BA7946C19 /* Localizable.xcstrings */; };
+		84DB64312E924FDFE61436B1 /* MinglezyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EE6133DB525B2BDEC7EE863 /* MinglezyApp.swift */; };
+		89D896CB04B77D1C8B0D732C /* MinglezyFeatures in Frameworks */ = {isa = PBXBuildFile; productRef = 8B7A9AF90353287E2EBF3A52 /* MinglezyFeatures */; };
+		DFB49E5DDBE04836DC5D4F87 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5A11020FFEED568DFEBC987A /* Assets.xcassets */; };
+		EB8FDA9C19B94CE53C723607 /* LaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F5F6B6CD976D1E79751C357 /* LaunchTests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		62414EE84A74331A8DF59797 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4BDD0F62FB41AB865BBD7175 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D8CE58CE29DC102378F8DE37;
+			remoteInfo = Minglezy;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		1EE6133DB525B2BDEC7EE863 /* MinglezyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MinglezyApp.swift; sourceTree = "<group>"; };
+		5A11020FFEED568DFEBC987A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		7F5F6B6CD976D1E79751C357 /* LaunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchTests.swift; sourceTree = "<group>"; };
+		CB88B01AD5E2581D1A2704AD /* MinglezyUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MinglezyUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		CF8635780869360BA7946C19 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		D599323B21D05D4D9B3FB86B /* Minglezy.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Minglezy.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D655B1E732DB07C8B0A7F0EE /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		EA65E7E5B20F029C55A8E7D7 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		FFBED578FAE5E36AE34691EC /* MinglezyKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = MinglezyKit; path = Packages/MinglezyKit; sourceTree = SOURCE_ROOT; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		92FEDFC6489CA381BB7C6D91 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6929A5869BCC8AC722B5A6E1 /* MinglezyCore in Frameworks */,
+				89D896CB04B77D1C8B0D732C /* MinglezyFeatures in Frameworks */,
+				06F1B35D103AFCC344AAA75A /* MinglezyUI in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		010909398AECBD18EA632207 /* MinglezyUITests */ = {
+			isa = PBXGroup;
+			children = (
+				7F5F6B6CD976D1E79751C357 /* LaunchTests.swift */,
+			);
+			path = MinglezyUITests;
+			sourceTree = "<group>";
+		};
+		3DD44E6AEB927C3E70CD8058 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				5A11020FFEED568DFEBC987A /* Assets.xcassets */,
+				CF8635780869360BA7946C19 /* Localizable.xcstrings */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		4498C05633268C0A3D8755A8 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				FFBED578FAE5E36AE34691EC /* MinglezyKit */,
+			);
+			path = Packages;
+			sourceTree = "<group>";
+		};
+		46D416D890C130830DAA0E53 /* Minglezy */ = {
+			isa = PBXGroup;
+			children = (
+				E63212F14F2FFE2B0F0457B9 /* App */,
+				3DD44E6AEB927C3E70CD8058 /* Resources */,
+				D655B1E732DB07C8B0A7F0EE /* Info.plist */,
+			);
+			path = Minglezy;
+			sourceTree = "<group>";
+		};
+		78D0C259B2AE3F98B8BFF593 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				D599323B21D05D4D9B3FB86B /* Minglezy.app */,
+				CB88B01AD5E2581D1A2704AD /* MinglezyUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		B3D002C98785EE8C8FA79A67 = {
+			isa = PBXGroup;
+			children = (
+				46D416D890C130830DAA0E53 /* Minglezy */,
+				010909398AECBD18EA632207 /* MinglezyUITests */,
+				4498C05633268C0A3D8755A8 /* Packages */,
+				78D0C259B2AE3F98B8BFF593 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		E63212F14F2FFE2B0F0457B9 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				1EE6133DB525B2BDEC7EE863 /* MinglezyApp.swift */,
+				EA65E7E5B20F029C55A8E7D7 /* RootView.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A5229230C078943E6E54E603 /* MinglezyUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 374C7B0F8E84BF09682513BF /* Build configuration list for PBXNativeTarget "MinglezyUITests" */;
+			buildPhases = (
+				894363FC71803FA47C55410C /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				DA95FB2CF107C6ADC0EAA06B /* PBXTargetDependency */,
+			);
+			name = MinglezyUITests;
+			packageProductDependencies = (
+			);
+			productName = MinglezyUITests;
+			productReference = CB88B01AD5E2581D1A2704AD /* MinglezyUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		D8CE58CE29DC102378F8DE37 /* Minglezy */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D23B4C971BB5CB2AE97BAB1C /* Build configuration list for PBXNativeTarget "Minglezy" */;
+			buildPhases = (
+				70B49AC5582908006A0A7828 /* SwiftLint */,
+				CEAB5ED855C97CF4B34F2DAF /* Sources */,
+				043952713012BDDE38A0B6D9 /* Resources */,
+				92FEDFC6489CA381BB7C6D91 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Minglezy;
+			packageProductDependencies = (
+				6031CD0D090DC89E633981D1 /* MinglezyCore */,
+				8B7A9AF90353287E2EBF3A52 /* MinglezyFeatures */,
+				77A9194B7BFBC48F913E13C2 /* MinglezyUI */,
+			);
+			productName = Minglezy;
+			productReference = D599323B21D05D4D9B3FB86B /* Minglezy.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		4BDD0F62FB41AB865BBD7175 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					A5229230C078943E6E54E603 = {
+						TestTargetID = D8CE58CE29DC102378F8DE37;
+					};
+				};
+			};
+			buildConfigurationList = 4A10314E73CD1759C61BF288 /* Build configuration list for PBXProject "Minglezy" */;
+			developmentRegion = fr;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				fr,
+			);
+			mainGroup = B3D002C98785EE8C8FA79A67;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				DD825CEE7DF38A9E7EAEED13 /* XCLocalSwiftPackageReference "Packages/MinglezyKit" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 78D0C259B2AE3F98B8BFF593 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				D8CE58CE29DC102378F8DE37 /* Minglezy */,
+				A5229230C078943E6E54E603 /* MinglezyUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		043952713012BDDE38A0B6D9 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DFB49E5DDBE04836DC5D4F87 /* Assets.xcassets in Resources */,
+				781E93ECD92650FEBF6F2AC8 /* Localizable.xcstrings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		70B49AC5582908006A0A7828 /* SwiftLint */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = SwiftLint;
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "export PATH=\"/opt/homebrew/bin:/usr/local/bin:$PATH\"\nif command -v swiftlint >/dev/null 2>&1; then\n  swiftlint lint --quiet --config \"${SRCROOT}/.swiftlint.yml\" \"${SRCROOT}\"\nelse\n  echo \"warning: SwiftLint n'est pas installé (brew install swiftlint)\"\nfi\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		894363FC71803FA47C55410C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EB8FDA9C19B94CE53C723607 /* LaunchTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CEAB5ED855C97CF4B34F2DAF /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				84DB64312E924FDFE61436B1 /* MinglezyApp.swift in Sources */,
+				58DED535D3FF3F18518208D8 /* RootView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		DA95FB2CF107C6ADC0EAA06B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D8CE58CE29DC102378F8DE37 /* Minglezy */;
+			targetProxy = 62414EE84A74331A8DF59797 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		22400D60E5A4CCE9D98404E4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				INFOPLIST_FILE = Minglezy/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.minglezy.app;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		54B7861E75D4FBCBE5C84BCE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				INFOPLIST_FILE = Minglezy/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.minglezy.app;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		897CBC839765A090F80CCEBD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		BEA65CF9B64DCF51A6D377A0 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.minglezy.MinglezyUITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Minglezy;
+			};
+			name = Release;
+		};
+		D3F120F4CA2B9FCB20103554 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.minglezy.MinglezyUITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Minglezy;
+			};
+			name = Debug;
+		};
+		EC3BE5D28E0D83EC92380810 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		374C7B0F8E84BF09682513BF /* Build configuration list for PBXNativeTarget "MinglezyUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D3F120F4CA2B9FCB20103554 /* Debug */,
+				BEA65CF9B64DCF51A6D377A0 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		4A10314E73CD1759C61BF288 /* Build configuration list for PBXProject "Minglezy" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EC3BE5D28E0D83EC92380810 /* Debug */,
+				897CBC839765A090F80CCEBD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		D23B4C971BB5CB2AE97BAB1C /* Build configuration list for PBXNativeTarget "Minglezy" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				22400D60E5A4CCE9D98404E4 /* Debug */,
+				54B7861E75D4FBCBE5C84BCE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		DD825CEE7DF38A9E7EAEED13 /* XCLocalSwiftPackageReference "Packages/MinglezyKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/MinglezyKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		6031CD0D090DC89E633981D1 /* MinglezyCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MinglezyCore;
+		};
+		77A9194B7BFBC48F913E13C2 /* MinglezyUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MinglezyUI;
+		};
+		8B7A9AF90353287E2EBF3A52 /* MinglezyFeatures */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MinglezyFeatures;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 4BDD0F62FB41AB865BBD7175 /* Project object */;
+}

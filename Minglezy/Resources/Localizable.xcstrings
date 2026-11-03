@@ -1,0 +1,24 @@
+{
+  "sourceLanguage" : "fr",
+  "strings" : {
+    "Accueil" : {
+
+    },
+    "Espaces" : {
+
+    },
+    "Minglezy n'arrive pas à ouvrir vos données" : {
+
+    },
+    "Recherche" : {
+
+    },
+    "Tâches" : {
+
+    },
+    "Vos notes sont toujours sur cet iPhone. Fermez l'app puis rouvrez-la, et redémarrez l'iPhone si le problème continue." : {
+
+    }
+  },
+  "version" : "1.0"
+}
