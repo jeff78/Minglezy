@@ -4,12 +4,20 @@ import Foundation
 public final class AppServices: Sendable {
     public let database: AppDatabase
     public let attachments: AttachmentStore
+    public let reminders: any ReminderScheduling
     public let notes: NoteRepository
+    public let tasks: TaskRepository
 
-    public init(database: AppDatabase, attachments: AttachmentStore) {
+    public init(
+        database: AppDatabase,
+        attachments: AttachmentStore,
+        reminders: any ReminderScheduling = NoReminderScheduler()
+    ) {
         self.database = database
         self.attachments = attachments
+        self.reminders = reminders
         self.notes = NoteRepository(database: database, attachments: attachments)
+        self.tasks = TaskRepository(database: database, reminders: reminders)
     }
 
     /// Services réels, stockés dans Application Support.
@@ -31,13 +39,18 @@ public final class AppServices: Sendable {
 
         return AppServices(
             database: try AppDatabase.openShared(),
-            attachments: AttachmentStore(directory: attachmentsDirectory)
+            attachments: AttachmentStore(directory: attachmentsDirectory),
+            reminders: SystemReminderScheduler()
         )
     }
 
     /// Services jetables, en mémoire, pour les tests et les aperçus.
-    public static func inMemory() throws -> AppServices {
+    public static func inMemory(reminders: any ReminderScheduling = NoReminderScheduler()) throws -> AppServices {
         let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
-        return AppServices(database: try AppDatabase.inMemory(), attachments: AttachmentStore(directory: directory))
+        return AppServices(
+            database: try AppDatabase.inMemory(),
+            attachments: AttachmentStore(directory: directory),
+            reminders: reminders
+        )
     }
 }

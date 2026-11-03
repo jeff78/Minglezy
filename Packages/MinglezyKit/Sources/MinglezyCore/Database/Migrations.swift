@@ -37,7 +37,8 @@ extension AppDatabase {
                 table.column("details", .text).notNull().defaults(to: "")
                 table.column("dueAt", .datetime).indexed()
                 table.column("reminderAt", .datetime)
-                table.column("priority", .integer).notNull().defaults(to: TaskItem.Priority.normal.rawValue)
+                // Une migration publiée ne dépend jamais du modèle : 2 était « normale » à l'époque (voir v2).
+                table.column("priority", .integer).notNull().defaults(to: 2)
                 table.column("status", .text).notNull()
                 table.column("completedAt", .datetime)
                 table.column("spaceId", .blob).indexed()
@@ -53,6 +54,14 @@ extension AppDatabase {
                 table.column("width", .integer)
                 table.column("height", .integer)
             }
+        }
+
+        // La priorité gagne un niveau « aucune » et un niveau « moyenne ».
+        // Avant : 1 basse, 2 normale, 3 haute. Après : 0 aucune, 1 basse, 2 moyenne, 3 haute.
+        // Les anciennes tâches « normales » n'avaient pas de priorité choisie : elles passent à « aucune ».
+        // La valeur par défaut de la colonne reste 2, sans effet : l'app écrit toujours la priorité.
+        migrator.registerMigration("v2-priorite-aucune") { db in
+            try db.execute(sql: "UPDATE task SET priority = 0 WHERE priority = 2")
         }
 
         return migrator

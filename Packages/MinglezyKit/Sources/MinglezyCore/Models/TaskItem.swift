@@ -3,13 +3,26 @@ import GRDB
 
 /// Une tâche. Nommée `TaskItem` pour ne pas masquer `Task` de Swift Concurrency.
 public struct TaskItem: Codable, Sendable, Identifiable, Equatable, Hashable {
+    /// Une tâche n'a pas forcément de priorité : `unset` est le choix par défaut, sans drapeau.
+    /// Les valeurs enregistrées sont 0 (aucune) puis 1 à 3, comme au brief.
     public enum Priority: Int, Codable, Sendable, CaseIterable, Comparable {
+        case unset = 0
         case low = 1
-        case normal = 2
+        case medium = 2
         case high = 3
 
+        /// Ordre d'importance : haute, moyenne, sans priorité, basse.
+        private var rank: Int {
+            switch self {
+            case .low: 0
+            case .unset: 1
+            case .medium: 2
+            case .high: 3
+            }
+        }
+
         public static func < (lhs: Priority, rhs: Priority) -> Bool {
-            lhs.rawValue < rhs.rawValue
+            lhs.rank < rhs.rank
         }
     }
 
@@ -40,7 +53,7 @@ public struct TaskItem: Codable, Sendable, Identifiable, Equatable, Hashable {
         details: String = "",
         dueAt: Date? = nil,
         reminderAt: Date? = nil,
-        priority: Priority = .normal,
+        priority: Priority = .unset,
         status: Status = .todo,
         spaceId: UUID? = nil,
         sourceNoteId: UUID? = nil,

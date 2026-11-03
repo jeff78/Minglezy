@@ -25,7 +25,29 @@ struct AppDatabaseTests {
         _ = try AppDatabase(queue)
         _ = try AppDatabase(queue)
         let applied = try queue.read { try AppDatabase.migrator.appliedMigrations($0) }
-        #expect(applied == ["v1-schema"])
+        #expect(applied == ["v1-schema", "v2-priorite-aucune"])
+    }
+
+    @Test("La migration des priorités garde basse et haute, et passe « normale » à « aucune »")
+    func priorityMigrationKeepsLowAndHigh() throws {
+        let queue = try DatabaseQueue()
+        try AppDatabase.migrator.migrate(queue, upTo: "v1-schema")
+        try queue.write { db in
+            for (title, priority) in [("basse", 1), ("normale", 2), ("haute", 3)] {
+                try db.execute(
+                    sql: """
+                        INSERT INTO task (id, createdAt, updatedAt, title, details, priority, status, isFavorite)
+                        VALUES (?, '2026-01-01 00:00:00.000', '2026-01-01 00:00:00.000', ?, '', ?, 'todo', 0)
+                        """,
+                    arguments: [UUID(), title, priority]
+                )
+            }
+        }
+        _ = try AppDatabase(queue)
+
+        let tasks = try queue.read { try TaskItem.fetchAll($0) }
+        let byTitle = Dictionary(uniqueKeysWithValues: tasks.map { ($0.title, $0.priority) })
+        #expect(byTitle == ["basse": .low, "normale": .unset, "haute": .high])
     }
 
     @Test("Une note est relue à l'identique")
