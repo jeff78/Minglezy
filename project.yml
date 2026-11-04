@@ -38,6 +38,8 @@ targets:
         product: MinglezyUI
       - package: MinglezyKit
         product: MinglezySync
+      - package: MinglezyKit
+        product: MinglezyStore
     entitlements:
       path: Minglezy/Minglezy.entitlements
       properties:
@@ -84,6 +86,24 @@ targets:
             echo "warning: SwiftLint n'est pas installé (brew install swiftlint)"
           fi
 
+  # Les achats se testent dans l'app hôte : StoreKitTest ne sert pas de produits aux tests de package sans hôte.
+  MinglezyStoreTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: MinglezyStoreTests
+      - path: StoreKit/Minglezy.storekit
+        buildPhase: resources
+    dependencies:
+      - target: Minglezy
+      - package: MinglezyKit
+        product: MinglezyStore
+      - package: MinglezyKit
+        product: MinglezyCore
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+
   MinglezyUITests:
     type: bundle.ui-testing
     platform: iOS
@@ -100,10 +120,15 @@ schemes:
     build:
       targets:
         Minglezy: all
+    # Les achats de Minglezy Plus se testent dans le simulateur avec ce fichier, sans compte sandbox.
+    run:
+      storeKitConfiguration: StoreKit/Minglezy.storekit
     test:
+      storeKitConfiguration: StoreKit/Minglezy.storekit
       gatherCoverageData: true
       targets:
         - package: MinglezyKit/MinglezyCoreTests
         - package: MinglezyKit/MinglezySyncTests
         - package: MinglezyKit/MinglezyEditorTests
+        - MinglezyStoreTests
         - MinglezyUITests
