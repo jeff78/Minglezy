@@ -17,6 +17,9 @@ final class TaskExtractionModel {
     private(set) var state: State = .checking
     var selected: Set<UUID> = []
     private(set) var created = 0
+    /// Vrai dès que la création commence, et jusqu'à la fermeture de l'écran : un second toucher sur le bouton,
+    /// même pendant l'animation de fermeture, ne crée pas les tâches une deuxième fois.
+    private(set) var isCreating = false
 
     let note: Note
     private let services: AppServices
@@ -45,8 +48,11 @@ final class TaskExtractionModel {
     }
 
     /// Crée les tâches cochées, reliées à la note d'origine et rangées dans son espace.
-    func createSelected() async {
-        guard case .found(let tasks) = state else { return }
+    /// Renvoie `false` si une création est déjà en cours.
+    @discardableResult
+    func createSelected() async -> Bool {
+        guard !isCreating, case .found(let tasks) = state else { return false }
+        isCreating = true
         let calendar = Calendar.current
         for task in tasks where selected.contains(task.id) {
             let item = TaskItem(
@@ -58,6 +64,7 @@ final class TaskExtractionModel {
             try? await services.tasks.save(item)
             created += 1
         }
+        return true
     }
 
     func toggle(_ task: ExtractedTask) {
@@ -170,7 +177,7 @@ struct TaskExtractionSheet: View {
             }
             Button {
                 Task {
-                    await model.createSelected()
+                    guard await model.createSelected() else { return }
                     done += 1
                     dismiss()
                 }
@@ -181,7 +188,7 @@ struct TaskExtractionSheet: View {
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
-            .disabled(model.selected.isEmpty)
+            .disabled(model.selected.isEmpty || model.isCreating)
             .padding(16)
             .accessibilityIdentifier("extraction.create")
         }
