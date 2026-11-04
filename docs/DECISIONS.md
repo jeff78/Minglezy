@@ -418,6 +418,54 @@ Jamais lus par un utilisateur : `-reset-data` (base vide, sans iCloud, sans bien
 - **Scanner un document** (VisionKit) ajoute les pages à la note comme des images. D5 le place dans la première offre Plus, alors que le brief (section 5) le range en phase 2 : la décision validée prime. **Non vérifié** : le scanner n'existe pas sur le simulateur, la fonction y est masquée, le code n'a jamais tourné.
 - Plus ne réserve rien de ce qui existe déjà : notes, tâches, espaces, recherche, synchronisation iCloud, export, tâches récurrentes restent gratuits (D5).
 
+## Revue de sécurité et de fiabilité
+
+*Proposées le 4 novembre 2026, à valider par Jeff. Elles précisent D10, D30, D32, D36, D39, D41 et D44 sans les remplacer.*
+
+### D47. Arguments de test absents de l'app publiée
+
+- **Choix :** les arguments de D41 passent par `TestLaunch` (cible de l'app), qui ne les transmet qu'en configuration Debug. En Release, la liste est vide. `OnboardingState.shouldShow` ne lit plus `ProcessInfo` lui-même, l'app lui passe les arguments.
+- **Pourquoi :** ils étaient lus dans l'app publiée. `-fake-plus` ouvrait Minglezy Plus sans payer, `-reset-data` effaçait la base et les images, `-demo-data` mêlait des données d'exemple à celles de l'utilisateur et les envoyait vers son iCloud. Une app iPhone peut être lancée avec des arguments sur un Mac à puce Apple (`open … --args`), ce que l'App Store autorise par défaut, ou sur un iPhone débridé.
+- Les tests d'interface tournent en Debug : rien ne change pour eux.
+
+### D48. Effacer ses données iCloud reste définitif
+
+- « Supprimer mes données iCloud » arrête le moteur **avant** d'effacer la zone. Un envoi en cours tombait sur la zone effacée et la faisait recréer avec toutes les notes. Si l'effacement échoue, la synchronisation reprend comme avant.
+- `userDeletedZone` (données effacées depuis les réglages iCloud de l'iPhone) arrête la synchronisation au lieu de recréer la zone, comme Apple le demande. Avant, cette erreur était traitée comme une zone à créer.
+- `zoneNotFound` pour un élément que le serveur a déjà eu (sa dernière version synchronisée est connue) veut dire que la zone a été effacée depuis un autre appareil : même arrêt, état « données iCloud supprimées depuis un autre appareil » (D32). Sans version connue, au premier envoi ou après un changement de compte, la zone est créée comme avant.
+- **Contrepartie :** après une remise à zéro de l'environnement de développement CloudKit, il faut rallumer la synchronisation à la main.
+
+### D49. Synchronisation, deux trous bouchés
+
+- Un élément modifié pendant son envoi restait dans la file sans être redonné au moteur, qui l'avait oublié avec l'envoi réussi. Il ne partait qu'à la prochaine écriture ou au prochain lancement, et la dernière frappe d'une note manquait sur les autres appareils. La file est maintenant redonnée au moteur à la fin de chaque envoi.
+- Des changements reçus mais non appliqués (disque plein, erreur de la base) étaient perdus pour cet iPhone, car le moteur les croyait reçus. Son état n'est alors plus enregistré, et le prochain démarrage relit toute la zone. Les versions connues sont gardées, donc rien n'est dupliqué. **Limite :** une suppression manquée ne revient pas avec cette relecture.
+
+### D50. Enregistrement automatique sans perte
+
+- GRDB abandonne une écriture lancée dans une tâche annulée (`CancellationError`). Fermer une note, une tâche ou un espace annulait l'attente de l'enregistrement automatique, et avec elle l'écriture en cours : la dernière frappe pouvait être perdue. Les enregistrements passent maintenant par `SaveQueue` : un seul à la fois, chacun dans sa propre tâche que rien n'annule.
+- Deux enregistrements simultanés d'une note partaient de la même version connue. Le second prenait le premier pour une modification venue d'ailleurs et créait une copie en conflit (D30). Ils se suivent désormais, et ce qui est saisi pendant une écriture n'est plus écrasé par la version que renvoie la base.
+- Après une copie en conflit, le champ du titre affiche le titre de la copie. Avant, l'enregistrement suivant lui remettait l'ancien titre et plus rien ne la distinguait de l'original.
+- `saveEdited` garde un favori ou un rangement fait ailleurs pendant l'édition, sauf si l'éditeur l'a changé lui aussi. D30 l'annonçait, mais l'enregistrement le défaisait.
+- Supprimer une note neuve pendant son premier enregistrement la laissait en dehors de la corbeille : la suppression attend maintenant la fin de l'écriture.
+- Couvert par la nouvelle cible `MinglezyFeaturesTests` : six tests, qui échouent tous sur l'ancienne version de `NoteEditorModel`.
+- **Leçon :** ne jamais annuler une tâche qui écrit en base, seulement celle qui attend.
+
+### D51. Export, rappels, abonnement
+
+- **CSV :** un champ qui commence par `=`, `+`, `-`, `@`, une tabulation ou un retour chariot reçoit une apostrophe en tête. Sans elle, un tableur l'exécute comme une formule (injection de formule, par exemple un texte collé depuis un courriel ou un titre proposé par l'IA), et Excel transformait déjà « +33 6… » ou « - acheter du pain » en erreur. Excel masque l'apostrophe, Numbers peut l'afficher.
+- **Noms de fichiers de l'archive :** 200 octets au plus, en plus des 80 caractères de D36. Un titre en hindi ou en emoji donnait un nom de plus de 255 octets, impossible à extraire sur macOS, Linux ou Windows.
+- **Archives temporaires :** chaque export laissait une copie complète des notes et des images dans le dossier temporaire, y compris de ce qui a été supprimé depuis. Elles sont rangées dans `tmp/Exports` et effacées au lancement suivant.
+- **Rappels :** la notification d'une tâche est aussi retirée quand les notifications ont été coupées depuis. iOS garde les rappels programmés, et une tâche terminée ou supprimée entre-temps sonnait le jour où elles étaient réautorisées. Seul l'état « jamais demandé » ne touche toujours pas au système (D16, D39).
+- **Abonnement :** si l'App Store ne renvoie aucun état pour le groupe, par exemple tant que `PlusProducts.groupID` n'est pas l'identifiant réel (D43), l'accès se lit dans les transactions vérifiées au lieu d'être refusé à un abonné.
+- **Extraction des tâches :** un second toucher sur « Créer » ne crée plus les tâches deux fois.
+
+### Repéré pendant la revue, non corrigé
+
+- Une note de plus d'environ 1 Mo de texte dépasse la taille maximale d'un enregistrement CloudKit. Elle ne peut pas partir, et si l'erreur renvoyée est `limitExceeded`, elle serait renvoyée en boucle. Non vérifié, à traiter si le cas se présente (par exemple en envoyant les blocs comme fichier).
+- L'état `cloudDataDeleted` dit « depuis un autre appareil », alors que l'effacement peut aussi venir des réglages iCloud de cet iPhone (D48). Texte à revoir si tu le souhaites.
+- `PlusLinks.privacyPolicy` pointe vers `minglezy.app`. Avant la publication, vérifier que ce domaine t'appartient : sinon, le lien de l'écran d'abonnement mènerait chez quelqu'un d'autre.
+- Les tâches n'ont toujours pas la protection de `saveEdited` (D30).
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.
