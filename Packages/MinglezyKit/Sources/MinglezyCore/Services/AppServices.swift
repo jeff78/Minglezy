@@ -11,6 +11,7 @@ public final class AppServices: Sendable {
     public let trash: TrashRepository
     public let search: SearchRepository
     public let suggestions: SuggestionService
+    public let export: ExportService
     public let sync: any SyncControlling
 
     public init(
@@ -30,6 +31,7 @@ public final class AppServices: Sendable {
         self.spaces = SpaceRepository(database: database)
         self.search = SearchRepository(database: database)
         self.suggestions = SuggestionService(database: database, notes: notes, tasks: tasks)
+        self.export = ExportService(database: database, attachments: attachments)
         self.trash = TrashRepository(database: database, attachments: attachments, reminders: reminders)
     }
 

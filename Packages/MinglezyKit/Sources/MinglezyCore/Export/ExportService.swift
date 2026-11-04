@@ -1,0 +1,145 @@
+import Foundation
+import GRDB
+
+/// Ce que contient une archive d'export.
+public struct ExportSummary: Sendable, Equatable {
+    public var notes: Int
+    public var tasks: Int
+    public var images: Int
+}
+
+/// Noms de fichiers et de dossiers de l'archive : sans caractère interdit, sans doublon.
+enum ExportPaths {
+    private static let forbidden: Set<Character> = ["/", "\\", ":", "*", "?", "\"", "<", ">", "|"]
+
+    /// Un nom utilisable sur tous les systèmes. Les caractères interdits deviennent « - », les points
+    /// en tête sont retirés (fichier caché) et le nom est coupé à 80 caractères.
+    static func clean(_ raw: String, fallback: String) -> String {
+        let normalized = raw.precomposedStringWithCanonicalMapping
+        let replaced = String(
+            normalized.map { character in
+                forbidden.contains(character) || character.unicodeScalars.contains { $0.value < 32 } ? "-" : character
+            }
+        )
+        var name = replaced.trimmingCharacters(in: .whitespacesAndNewlines)
+        while name.hasPrefix(".") { name.removeFirst() }
+        name = String(name.prefix(80)).trimmingCharacters(in: .whitespacesAndNewlines)
+        return name.isEmpty ? fallback : name
+    }
+
+    /// Ajoute « 2 », « 3 »… tant que le nom est déjà pris dans le dossier. La casse ne compte pas :
+    /// macOS et Windows ne distinguent pas « Idée » de « idée ».
+    static func unique(_ base: String, ext: String = "", taken: inout Set<String>) -> String {
+        var candidate = base + ext
+        var counter = 2
+        while taken.contains(candidate.lowercased()) {
+            candidate = "\(base) \(counter)\(ext)"
+            counter += 1
+        }
+        taken.insert(candidate.lowercased())
+        return candidate
+    }
+}
+
+/// Exporte toutes les données en une archive ZIP : notes en Markdown rangées comme les dossiers,
+/// images, tâches en Markdown et en CSV. Rien n'est envoyé nulle part, tout est construit sur l'appareil.
+///
+/// ```
+/// Notes/            une sous-arborescence par dossier ou projet, un fichier .md par note
+/// Images/           les images des notes
+/// Taches.md
+/// Taches.csv
+/// ```
+public final class ExportService: Sendable {
+    private let database: AppDatabase
+    private let attachments: AttachmentStore
+
+    public init(database: AppDatabase, attachments: AttachmentStore) {
+        self.database = database
+        self.attachments = attachments
+    }
+
+    /// Construit l'archive dans un dossier temporaire et renvoie son adresse. Les éléments à la corbeille n'y figurent pas.
+    @concurrent
+    public func makeArchive(now: Date = .now) async throws -> (url: URL, summary: ExportSummary) {
+        let (notes, tasks, spaces) = try await database.reader.read { db in
+            (
+                try Note.filter(Column("deletedAt") == nil).order(Column("createdAt")).fetchAll(db).filter { !$0.isBlank },
+                try TaskItem.filter(Column("deletedAt") == nil).order(Column("createdAt")).fetchAll(db),
+                try Space.fetchAll(db)
+            )
+        }
+
+        let directory = FileManager.default.temporaryDirectory.appending(path: "export-\(UUID().uuidString)", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let url = directory.appending(path: "Minglezy-\(ExportDates.day(now)).zip")
+        let zip = try ZipWriter(url: url, modified: now)
+
+        let layout = Layout(spaces: spaces)
+        var summary = ExportSummary(notes: 0, tasks: tasks.count, images: 0)
+        var folders: [String: Set<String>] = [:]
+        var writtenImages: Set<UUID> = []
+
+        for note in notes {
+            let folder = layout.folderPath(for: note.spaceId)
+            let name = ExportPaths.unique(
+                ExportPaths.clean(note.suggestedTitle ?? "", fallback: "Sans titre"),
+                ext: ".md",
+                taken: &folders[folder, default: []]
+            )
+            // Depuis « Notes/Maison/Idée.md », les images sont à « ../../Images ».
+            let depth = folder.split(separator: "/").count
+            let prefix = String(repeating: "../", count: depth)
+
+            let markdown = NoteMarkdown.render(note) { id in
+                guard self.attachments.data(for: id) != nil else { return nil }
+                return "\(prefix)Images/\(self.attachments.fileName(for: id))"
+            }
+            try zip.add(path: "\(folder)/\(name)", data: Data(markdown.utf8))
+            summary.notes += 1
+
+            for block in note.blockList where block.kind == .image {
+                guard let id = block.attachmentId, writtenImages.insert(id).inserted, let data = attachments.data(for: id) else { continue }
+                try zip.add(path: "Images/\(attachments.fileName(for: id))", data: data)
+                summary.images += 1
+            }
+        }
+
+        let spaceNames = Dictionary(spaces.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+        let noteTitles = Dictionary(notes.map { ($0.id, $0.suggestedTitle ?? "") }, uniquingKeysWith: { first, _ in first })
+        let markdown = TaskExport.markdown(tasks) { spaceNames[$0] }
+        let csv = TaskExport.csv(tasks) {
+            spaceNames[$0]
+        } noteTitle: {
+            noteTitles[$0]
+        }
+        try zip.add(path: "Taches.md", data: Data(markdown.utf8))
+        try zip.add(path: "Taches.csv", data: Data(csv.utf8))
+        try zip.finish()
+        return (url, summary)
+    }
+
+    /// Les dossiers de l'archive pour chaque espace, sur deux niveaux comme dans l'app (décision D19).
+    private struct Layout {
+        private var paths: [UUID: String] = [:]
+
+        init(spaces: [Space]) {
+            let tree = SpaceTree(spaces: spaces)
+            var takenAtRoot: Set<String> = []
+            for root in tree.roots {
+                let rootName = ExportPaths.unique(ExportPaths.clean(root.name, fallback: "Sans nom"), taken: &takenAtRoot)
+                paths[root.id] = "Notes/\(rootName)"
+                var taken: Set<String> = []
+                for child in tree.children(of: root.id) {
+                    let childName = ExportPaths.unique(ExportPaths.clean(child.name, fallback: "Sans nom"), taken: &taken)
+                    paths[child.id] = "Notes/\(rootName)/\(childName)"
+                }
+            }
+        }
+
+        /// Le dossier d'une note. Sans espace, ou dans un espace disparu ou à la corbeille : à la racine des notes.
+        func folderPath(for spaceId: UUID?) -> String {
+            spaceId.flatMap { paths[$0] } ?? "Notes"
+        }
+    }
+}
