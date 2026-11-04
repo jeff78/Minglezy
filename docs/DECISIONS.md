@@ -258,6 +258,59 @@ Règles découvertes pendant l'essai, toutes couvertes par des tests :
 - Sans saisie, l'écran invite à chercher. Sans résultat, il affiche le message du système « Aucun résultat ».
 - **Pas fait, à décider** : chercher le nom des dossiers et des projets, filtrer par type ou par espace, garder un historique des recherches. Le brief demande seulement le titre et le contenu des notes et des tâches.
 
+## Jalon 5 : synchronisation iCloud
+
+### D28. Trois couches, dont une seule parle à CloudKit
+
+- **`SyncStore`** (module `MinglezySync`) dit quoi envoyer, retient ce que le serveur a accepté et applique ce qui vient d'ailleurs. Il ne connaît ni CloudKit ni le réseau, donc il est testé en entier.
+- **`CloudKitSyncService`** est un acteur mince, délégué de `CKSyncEngine`. Il traduit les événements du moteur en appels au `SyncStore`. `CloudKitMapping` convertit nos enregistrements neutres (`SyncRecord`) en `CKRecord` et classe les erreurs.
+- Les écrans ne voient que le protocole `SyncControlling` (dans `MinglezyCore`) : état affiché, interrupteur, « synchroniser maintenant », « supprimer mes données iCloud ». Les aperçus et les tests utilisent `NoSync`.
+- Le brief demandait un faux `CKSyncEngine`. Cette classe ne peut pas être remplacée, donc le faux est un **faux iCloud** (`FakeCloud`, dans les tests) : un serveur en mémoire qui refuse un enregistrement périmé comme CloudKit, garde un journal des changements et peut être coupé du réseau. Chaque `FakeDevice` a sa propre base et fait ce que fait le moteur : envoyer la file puis récupérer les changements.
+
+### D29. La file d'envoi est dans la base, alimentée par des déclencheurs
+
+- La migration `v4-synchronisation` ajoute trois tables. `syncPending` est la file (type, identifiant, opération `save` ou `delete`). `syncRecord` garde la dernière version synchronisée de chaque élément et ses métadonnées CloudKit. `syncMeta` garde l'état du moteur et le réglage « synchroniser ».
+- Des **déclencheurs SQL** sur `note`, `task`, `space` et `attachment` remplissent la file à chaque ajout, modification ou suppression. Aucun écran n'a à y penser, et la purge de la corbeille, le rangement ou les modifications en masse sont couverts comme les autres. Une suppression pour de bon devient une opération `delete`.
+- Les éléments déjà en base au moment de la migration partent au premier envoi.
+- Un élément est retiré de la file quand le serveur l'accepte **et** que sa version locale est toujours celle qui a été envoyée. Modifié pendant l'envoi, il reste dans la file.
+- Appliquer un changement venu d'iCloud passe aussi par les déclencheurs, puis retire l'élément de la file dans la même transaction, pour ne pas le renvoyer en écho.
+- Les longs textes de l'ancêtre commun sont gardés sous forme d'empreinte SHA-256 : on a seulement besoin de savoir s'ils ont changé.
+
+### D30. Conflits
+
+- Tâches, dossiers et projets : **fusion champ par champ** à partir de la dernière version synchronisée. Un champ modifié d'un seul côté suit ce côté. Un champ modifié des deux côtés prend la modification la plus récente (`updatedAt`). À égalité, on départage sur la valeur elle-même pour que tous les appareils choisissent pareil.
+- Notes : le titre et le texte modifiés des deux côtés ne sont **jamais fusionnés**. La version du serveur garde l'identifiant, la version de cet appareil devient une nouvelle note « *titre* (copie en conflit) », ou « Note (copie en conflit) » sans titre. Ses images sont dupliquées pour qu'elle vive sa propre vie. Les autres champs d'une note (espace, favori, corbeille) se fusionnent comme ceux d'une tâche.
+- Corbeille contre modification : la note reste à la corbeille avec le nouveau texte, donc récupérable.
+- Supprimé sur le serveur mais modifié ici : on garde la version locale et on la renvoie. Un élément purgé ici n'est jamais ressuscité par un changement venu d'ailleurs.
+- Sans ancêtre connu (après un changement de compte), toute différence compte comme un conflit. Rien n'est perdu, au pire une copie est créée.
+- **L'éditeur ne peut pas écraser une note reçue pendant la frappe.** `NoteRepository.saveEdited` compare la base à la note telle que l'éditeur la connaissait : si la date a changé et que le contenu n'est plus le même, la frappe continue dans une copie en conflit. Un changement qui ne touche pas au contenu, comme un favori, n'est pas un conflit.
+- Les tâches n'ont pas cette protection : l'écran d'une tâche réécrit tous ses champs, donc une modification venue d'ailleurs sur un champ que tu n'as pas touché peut être annulée si la feuille était ouverte au même moment. Cas rare, à reprendre si cela se voit.
+
+### D31. Ce qui voyage, et comment
+
+- Zone CloudKit « Minglezy » dans la base **privée**. Un enregistrement par élément, nommé par son UUID, avec le type `Note`, `Task`, `Space` ou `Attachment`.
+- Les **textes de l'utilisateur** (titre et contenu d'une note, titre et détails d'une tâche, nom d'un espace) passent par `encryptedValues` : chiffrés de bout en bout, même Apple ne peut pas les lire. Les dates, états et liens restent des champs ordinaires.
+- Le texte brut d'une note et le nom du fichier d'une image se déduisent du reste et ne voyagent pas.
+- Les **images** voyagent en `CKAsset` dans l'enregistrement de la pièce jointe. Une image dont le fichier manque n'est pas envoyée. À la réception le fichier est copié dans le dossier des images avant d'écrire la ligne en base. Une note peut arriver avant ses images, qui apparaissent quand elles arrivent.
+- Une note, une tâche ou un espace reçu déclenche les mêmes effets qu'une écriture locale : index de recherche tenu à jour, rappel reprogrammé.
+
+### D32. Comptes, quota, réseau
+
+- Le moteur ne démarre que si un compte iCloud est disponible. Sinon l'app fonctionne en local et les réglages disent pourquoi (pas de compte, iCloud limité). Elle écoute `CKAccountChanged` pour démarrer dès qu'un compte arrive.
+- **Changement ou fin de compte : les données locales sont conservées, jamais effacées.** Le moteur oublie ce qu'il savait du serveur et remet tout en file ; tout part vers le nouveau compte et se fusionne avec ce qu'il contient. L'exemple d'Apple efface les données locales dans ce cas, ce qui contredit « aucune perte de données ». Contrepartie à connaître : sur un iPhone prêté ou revendu sans réinitialisation, les notes de l'ancien utilisateur partiraient vers le compte du nouveau.
+- Stockage iCloud plein : message dans les réglages, les changements restent dans la file, l'app reste entièrement utilisable.
+- Réseau : `NWPathMonitor` affiche « hors ligne ». Les erreurs passagères sont réessayées par `CKSyncEngine`.
+- Erreurs d'envoi : conflit (fusion puis nouvel envoi), élément inconnu du serveur (renvoyé comme neuf), zone absente (créée puis nouvel envoi).
+- **Supprimer mes données iCloud** efface la zone CloudKit, coupe la synchronisation et laisse les données sur l'iPhone. Les autres appareils s'arrêtent aussi (état « données iCloud supprimées depuis un autre appareil ») sans rien effacer. Réactiver l'interrupteur renvoie tout. Si l'effacement échoue, par exemple sans réseau, rien n'est changé et une alerte l'explique.
+
+### D33. Réglages, tests et ce qui reste à vérifier
+
+- Le bouton d'engrenage de l'accueil ouvre les **Réglages** : interrupteur, état en une phrase, « Synchroniser maintenant », « Supprimer mes données iCloud » avec confirmation. Il y avait au plus quatre onglets à garder, donc les réglages ne sont pas un onglet.
+- Les tests d'interface (`-reset-data`) utilisent `NoSync` et ne touchent jamais iCloud. Un test relance l'app avec le vrai service sur un simulateur sans compte iCloud : l'app reste utilisable et le dit.
+- 51 tests couvrent la fusion, la file, la correspondance CloudKit (dont le chiffrement et les erreurs) et vingt scénarios à deux appareils : premier échange et réinstallation, hors ligne puis retour du réseau, champs différents, même champ, conflit de contenu avec copie et images, corbeille contre modification, purge, élément perdu par le serveur, changement de compte. Casser volontairement la copie en conflit fait échouer trois d'entre eux.
+- **Non vérifié, car cela demande iCloud et un compte développeur** : le comportement réel de `CKSyncEngine` (événements, nouvelles tentatives, notifications silencieuses), la création du schéma CloudKit et la zone, le chiffrement par `encryptedValues` côté serveur. Le code d'adaptation est écrit d'après les en-têtes du SDK mais n'a jamais parlé à iCloud.
+- **À faire par Jeff avant l'essai sur appareil** : choisir l'équipe de signature dans Xcode, créer le conteneur `iCloud.com.minglezy.app` (Signing & Capabilities, iCloud, CloudKit), essayer avec deux iPhone connectés au même compte, puis déployer le schéma de Development vers Production dans la console CloudKit avant la première version TestFlight.
+
 ## Leçon d'interface à retenir
 
 - Une vue SwiftUI qui n'affiche rien n'exécute jamais son `.task`. Un écran qui attend son premier chargement avant d'afficher quoi que ce soit restait donc blanc pour toujours, on l'a vu sur l'onglet Tâches. Les écrans gardent toujours un contenu, même transparent, pendant le chargement.
