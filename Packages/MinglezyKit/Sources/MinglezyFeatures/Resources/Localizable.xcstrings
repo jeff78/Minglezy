@@ -1,112 +1,324 @@
 {
-  "sourceLanguage": "fr",
-  "strings": {
-    "": {},
-    "^[%lld note](inflect: true)": {},
-    "^[%lld tâche](inflect: true)": {},
-    "À venir": {},
-    "Accueil": {},
-    "Actif": {},
-    "Ajouter": {},
-    "Ajouter aux favoris": {},
-    "Ajouter une tâche": {},
-    "Annuler": {},
-    "Appuie sur le bouton plus pour écrire ta première note.": {},
-    "Aucun": {},
-    "Aucun espace": {},
-    "Aucune": {},
-    "Aucune tâche": {},
-    "Aujourd'hui": {},
-    "Basse": {},
-    "Ce que tu supprimes reste ici 30 jours, au cas où.": {},
-    "Cet espace n'existe plus.": {},
-    "Cette note n'existe plus.": {},
-    "Cherche un mot dans tes notes et tes tâches, même sans connexion.": {},
-    "Commence à écrire": {},
-    "Corbeille": {},
-    "Crée un dossier ou un projet dans l'onglet Espaces pour y ranger tes notes et tes tâches.": {},
-    "Créer un dossier": {},
-    "Créer un projet": {},
-    "Dans le dossier": {},
-    "Date": {},
-    "Demain": {},
-    "Détails": {},
-    "Disparaît dans ^[%lld jour](inflect: true)": {},
-    "Dossier": {},
-    "Dossiers": {},
-    "Dossiers et projets": {},
-    "Échéance": {},
-    "En retard": {},
-    "Espace": {},
-    "Espaces": {},
-    "Favori": {},
-    "Favoris": {},
-    "Haute": {},
-    "Hier": {},
-    "La corbeille est vide": {},
-    "Les notes et les tâches qu'il contient ne sont pas supprimées.": {},
-    "Les notifications sont désactivées": {},
-    "Les tâches que tu crées apparaîtront ici avec leur échéance.": {},
-    "Modifier": {},
-    "Moyenne": {},
-    "Nom": {},
-    "Note": {},
-    "Note sans titre": {},
-    "Notes": {},
-    "Notes et tâches": {},
-    "Nouveau dossier": {},
-    "Nouveau projet": {},
-    "Nouvelle tâche": {},
-    "Ouvrir les réglages": {},
-    "Photo": {},
-    "Plus d'actions": {},
-    "Pour recevoir ce rappel, autorise les notifications pour Minglezy dans les réglages de ton iPhone.": {},
-    "Prendre une photo": {},
-    "Priorité": {},
-    "Priorité basse": {},
-    "Priorité haute": {},
-    "Priorité moyenne": {},
-    "Projet": {},
-    "Projet terminé": {},
-    "Projets": {},
-    "Projets terminés": {},
-    "Quand": {},
-    "Range tes notes dans des dossiers et suis tes projets ici.": {},
-    "Ranger dans": {},
-    "Rappel": {},
-    "Rappel programmé": {},
-    "Récentes": {},
-    "Recherche": {},
-    "Restaurer": {},
-    "Restaurer %@": {},
-    "Retirer des favoris": {},
-    "Retrouve tout": {},
-    "Rien ici pour l'instant": {},
-    "Rouvrir": {},
-    "Rouvrir la tâche": {},
-    "Rouvrir le projet": {},
-    "Sans date": {},
-    "Sans espace": {},
-    "Statut": {},
-    "Supprimer": {},
-    "Supprimer la note": {},
-    "Supprimer la tâche": {},
-    "Tâche": {},
-    "Tâches": {},
-    "Terminé": {},
-    "Terminées": {},
-    "Terminer": {},
-    "Terminer la tâche": {},
-    "Terminer le projet": {},
-    "Titre": {},
-    "Touche le bouton plus pour ajouter une note ou une tâche.": {},
-    "Tout commence ici": {},
-    "Transformer en projet": {},
-    "Transformer en tâche": {},
-    "Transformer la ligne en tâche": {},
-    "Type": {},
-    "Un dossier sert à ranger. Un projet a un objectif, ses tâches ouvertes en haut et un statut.": {},
-    "Voir la note d'origine": {}
+  "sourceLanguage" : "fr",
+  "strings" : {
+    "" : {
+
+    },
+    "^[%lld note](inflect: true)" : {
+
+    },
+    "^[%lld tâche](inflect: true)" : {
+
+    },
+    "À venir" : {
+
+    },
+    "Accueil" : {
+
+    },
+    "Actif" : {
+
+    },
+    "Ajouter" : {
+
+    },
+    "Ajouter aux favoris" : {
+
+    },
+    "Ajouter une tâche" : {
+
+    },
+    "Annuler" : {
+
+    },
+    "Appuie sur le bouton plus pour écrire ta première note." : {
+
+    },
+    "Aucun" : {
+
+    },
+    "Aucun espace" : {
+
+    },
+    "Aucune" : {
+
+    },
+    "Aucune tâche" : {
+
+    },
+    "Aujourd'hui" : {
+
+    },
+    "Basse" : {
+
+    },
+    "Ce que tu supprimes reste ici 30 jours, au cas où." : {
+
+    },
+    "Cet espace n'existe plus." : {
+
+    },
+    "Cette note n'existe plus." : {
+
+    },
+    "Cherche un mot dans tes notes et tes tâches, même sans connexion." : {
+
+    },
+    "Commence à écrire" : {
+
+    },
+    "Corbeille" : {
+
+    },
+    "Crée un dossier ou un projet dans l'onglet Espaces pour y ranger tes notes et tes tâches." : {
+
+    },
+    "Créer un dossier" : {
+
+    },
+    "Créer un projet" : {
+
+    },
+    "Dans le dossier" : {
+
+    },
+    "Date" : {
+
+    },
+    "Demain" : {
+
+    },
+    "Détails" : {
+
+    },
+    "Disparaît dans ^[%lld jour](inflect: true)" : {
+
+    },
+    "Dossier" : {
+
+    },
+    "Dossiers" : {
+
+    },
+    "Dossiers et projets" : {
+
+    },
+    "Échéance" : {
+
+    },
+    "En retard" : {
+
+    },
+    "Espace" : {
+
+    },
+    "Espaces" : {
+
+    },
+    "Favori" : {
+
+    },
+    "Favoris" : {
+
+    },
+    "Haute" : {
+
+    },
+    "Hier" : {
+
+    },
+    "La corbeille est vide" : {
+
+    },
+    "Les notes et les tâches qu'il contient ne sont pas supprimées." : {
+
+    },
+    "Les notifications sont désactivées" : {
+
+    },
+    "Les tâches que tu crées apparaîtront ici avec leur échéance." : {
+
+    },
+    "Modifier" : {
+
+    },
+    "Moyenne" : {
+
+    },
+    "Nom" : {
+
+    },
+    "Note" : {
+
+    },
+    "Note sans titre" : {
+
+    },
+    "Notes" : {
+
+    },
+    "Notes et tâches" : {
+
+    },
+    "Nouveau dossier" : {
+
+    },
+    "Nouveau projet" : {
+
+    },
+    "Nouvelle tâche" : {
+
+    },
+    "Ouvrir les réglages" : {
+
+    },
+    "Photo" : {
+
+    },
+    "Plus d'actions" : {
+
+    },
+    "Pour recevoir ce rappel, autorise les notifications pour Minglezy dans les réglages de ton iPhone." : {
+
+    },
+    "Prendre une photo" : {
+
+    },
+    "Priorité" : {
+
+    },
+    "Priorité basse" : {
+
+    },
+    "Priorité haute" : {
+
+    },
+    "Priorité moyenne" : {
+
+    },
+    "Projet" : {
+
+    },
+    "Projet terminé" : {
+
+    },
+    "Projets" : {
+
+    },
+    "Projets terminés" : {
+
+    },
+    "Quand" : {
+
+    },
+    "Range tes notes dans des dossiers et suis tes projets ici." : {
+
+    },
+    "Ranger dans" : {
+
+    },
+    "Rappel" : {
+
+    },
+    "Rappel programmé" : {
+
+    },
+    "Récentes" : {
+
+    },
+    "Recherche" : {
+
+    },
+    "Restaurer" : {
+
+    },
+    "Restaurer %@" : {
+
+    },
+    "Retirer des favoris" : {
+
+    },
+    "Retrouve tout" : {
+
+    },
+    "Rien ici pour l'instant" : {
+
+    },
+    "Rouvrir" : {
+
+    },
+    "Rouvrir la tâche" : {
+
+    },
+    "Rouvrir le projet" : {
+
+    },
+    "Sans date" : {
+
+    },
+    "Sans espace" : {
+
+    },
+    "Statut" : {
+
+    },
+    "Supprimer" : {
+
+    },
+    "Supprimer la note" : {
+
+    },
+    "Supprimer la tâche" : {
+
+    },
+    "Tâche" : {
+
+    },
+    "Tâches" : {
+
+    },
+    "Terminé" : {
+
+    },
+    "Terminées" : {
+
+    },
+    "Terminer" : {
+
+    },
+    "Terminer la tâche" : {
+
+    },
+    "Terminer le projet" : {
+
+    },
+    "Titre" : {
+
+    },
+    "Touche le bouton plus pour ajouter une note ou une tâche." : {
+
+    },
+    "Tout commence ici" : {
+
+    },
+    "Transformer en projet" : {
+
+    },
+    "Transformer en tâche" : {
+
+    },
+    "Transformer la ligne en tâche" : {
+
+    },
+    "Type" : {
+
+    },
+    "Un dossier sert à ranger. Un projet a un objectif, ses tâches ouvertes en haut et un statut." : {
+
+    },
+    "Voir la note d'origine" : {
+
+    }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }
