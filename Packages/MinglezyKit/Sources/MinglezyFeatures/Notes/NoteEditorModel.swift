@@ -26,6 +26,8 @@ final class NoteEditorModel {
     @ObservationIgnored private var isPersisted: Bool
     @ObservationIgnored private var isDirty = false
     @ObservationIgnored private var isDeleted = false
+    /// La note telle que la base la gardait à l'ouverture ou au dernier enregistrement, pour repérer une modification venue d'ailleurs.
+    @ObservationIgnored private var known: Note?
     @ObservationIgnored private var saveTask: Task<Void, Never>?
     @ObservationIgnored private let notes: NoteRepository
     @ObservationIgnored private let spaces: SpaceRepository
@@ -37,6 +39,7 @@ final class NoteEditorModel {
         self.isFavorite = note.isFavorite
         self.spaceId = note.spaceId
         self.isPersisted = !isNew
+        self.known = isNew ? nil : note
         self.title = note.title
         self.blocks = note.blockList
         controller.onChange = { [weak self] in self?.markDirty() }
@@ -102,7 +105,9 @@ final class NoteEditorModel {
         guard isPersisted || !note.isBlank else { return }
         note.updatedAt = .now
         do {
-            try await notes.save(note)
+            // Si la synchronisation a modifié la note pendant l'édition, rien n'est écrasé : on continue dans une copie.
+            note = try await notes.saveEdited(note, basedOn: known)
+            known = note
             isPersisted = true
             saveFailed = false
         } catch {
