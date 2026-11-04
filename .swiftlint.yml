@@ -1,6 +1,7 @@
 included:
   - Minglezy
   - MinglezyUITests
+  - MinglezyStoreTests
   - Packages/MinglezyKit/Sources
   - Packages/MinglezyKit/Tests
 
@@ -16,6 +17,10 @@ opt_in_rules:
   - first_where
   - force_unwrapping
   - implicitly_unwrapped_optional
+
+# swift-format place l'accolade ouvrante seule sur sa ligne quand une condition tient sur plusieurs lignes.
+opening_brace:
+  ignore_multiline_statement_conditions: true
 
 line_length:
   warning: 140
