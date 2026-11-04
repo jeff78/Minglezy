@@ -29,7 +29,13 @@ public enum ReminderPlan {
 }
 
 /// Planificateur réel, branché sur le centre de notifications du système.
+///
+/// Les demandes passent par une file séquentielle : l'appelant (enregistrement d'une tâche, réception d'iCloud)
+/// n'attend jamais le système de notifications, qui peut être lent ou absent. Dans la file, chaque tâche est traitée
+/// dans l'ordre pour qu'un retrait ne double jamais un ajout.
 public final class SystemReminderScheduler: ReminderScheduling {
+    private let queue = ReminderQueue()
+
     public init() {}
 
     private var center: UNUserNotificationCenter { .current() }
@@ -43,6 +49,35 @@ public final class SystemReminderScheduler: ReminderScheduling {
     }
 
     public func sync(_ task: TaskItem) async {
+        await queue.enqueue(task)
+    }
+}
+
+private actor ReminderQueue {
+    private var pending: [TaskItem] = []
+    private var isDraining = false
+
+    func enqueue(_ task: TaskItem) {
+        pending.append(task)
+        guard !isDraining else { return }
+        isDraining = true
+        Task { await drain() }
+    }
+
+    private func drain() async {
+        while !pending.isEmpty {
+            await Self.schedule(pending.removeFirst())
+        }
+        isDraining = false
+    }
+
+    private static func schedule(_ task: TaskItem) async {
+        let center = UNUserNotificationCenter.current()
+        // Sans autorisation, programmer ne sert à rien. La permission n'est demandée qu'au premier rappel choisi
+        // par l'utilisateur (décision D16) : une tâche reçue d'iCloud ou installée par un modèle n'y touche pas.
+        let status = await center.notificationSettings().authorizationStatus
+        guard status == .authorized || status == .provisional || status == .ephemeral else { return }
+
         let identifier = task.id.uuidString
         center.removePendingNotificationRequests(withIdentifiers: [identifier])
         guard let fireDate = ReminderPlan.fireDate(for: task) else { return }
