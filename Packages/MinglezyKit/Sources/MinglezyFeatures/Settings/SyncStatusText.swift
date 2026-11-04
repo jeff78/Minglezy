@@ -11,11 +11,19 @@ struct SyncStatusText: View {
             Text("La synchronisation n'est pas disponible dans cette version.", bundle: .module)
         case .disabled:
             Text("La synchronisation est coupée. Tes notes restent sur cet iPhone.", bundle: .module)
-        case .cloudDataDeleted:
+        case .cloudDataDeleted(.otherDevice):
             Text(
                 """
                 Tes données iCloud ont été supprimées depuis un autre appareil. La synchronisation s'est arrêtée et \
                 tes notes restent sur cet iPhone.
+                """,
+                bundle: .module
+            )
+        case .cloudDataDeleted(.iCloudSettings):
+            Text(
+                """
+                Tes données iCloud ont été supprimées depuis les réglages d'iCloud. La synchronisation s'est arrêtée \
+                et tes notes restent sur cet iPhone.
                 """,
                 bundle: .module
             )

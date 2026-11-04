@@ -105,23 +105,26 @@ extension CloudKitSyncService {
                 await stopEngine()
                 await forgetServer()
                 await launchEngine()
-            case .deleted, .purged:
-                // L'utilisateur a effacé ses données iCloud, ici ou ailleurs : on s'arrête sans rien effacer d'ici.
-                await stopAfterCloudDeletion()
+            case .deleted:
+                // « Supprimer mes données iCloud » sur un autre appareil : on s'arrête sans rien effacer d'ici.
+                await stopAfterCloudDeletion(.otherDevice)
+            case .purged:
+                // Effacées depuis la gestion du stockage d'iCloud, sur cet iPhone ou ailleurs.
+                await stopAfterCloudDeletion(.iCloudSettings)
             @unknown default:
                 break
             }
         }
     }
 
-    /// Les données iCloud ont été effacées, ici ou ailleurs. On s'arrête sans rien effacer de l'iPhone, et rien ne repart
-    /// vers iCloud tant que l'utilisateur ne rallume pas la synchronisation dans les réglages.
-    func stopAfterCloudDeletion() async {
+    /// Les données iCloud ont été effacées hors de cet appareil, ou depuis les réglages d'iCloud. On s'arrête sans rien
+    /// effacer de l'iPhone, et rien ne repart vers iCloud tant que l'utilisateur ne rallume pas la synchronisation.
+    func stopAfterCloudDeletion(_ source: CloudDataDeletion) async {
         logger.notice("Zone iCloud supprimée : synchronisation arrêtée, données locales conservées")
         await stopEngine()
         await forgetServer()
         try? await store.setMeta(MetaKey.isEnabled, Data("0".utf8))
-        broadcaster.send(.cloudDataDeleted)
+        broadcaster.send(.cloudDataDeleted(source))
     }
 
     func handleFetched(_ changes: CKSyncEngine.Event.FetchedRecordZoneChanges) async {
@@ -194,7 +197,7 @@ extension CloudKitSyncService {
         case .zoneNotFound:
             await handleMissingZone(for: record.recordID)
         case .zoneDeletedByUser:
-            await stopAfterCloudDeletion()
+            await stopAfterCloudDeletion(.iCloudSettings)
         case .quotaExceeded:
             problem = .quotaExceeded
             broadcaster.send(.quotaExceeded)
@@ -212,7 +215,7 @@ extension CloudKitSyncService {
     /// annulerait l'effacement voulu par l'utilisateur. Sinon, elle n'a jamais été créée : on la crée, puis on renvoie.
     func handleMissingZone(for recordID: CKRecord.ID) async {
         if let id = CloudKitMapping.id(of: recordID), (try? await store.hasServerRecord(id: id)) == true {
-            await stopAfterCloudDeletion()
+            await stopAfterCloudDeletion(.otherDevice)
             return
         }
         engine?.state.add(pendingDatabaseChanges: [.saveZone(CKRecordZone(zoneID: CloudKitMapping.zoneID))])

@@ -7,8 +7,9 @@ public enum SyncStatus: Sendable, Equatable {
     case unavailable
     /// L'utilisateur a coupé la synchronisation.
     case disabled
-    /// Les données iCloud ont été supprimées depuis un autre appareil : la synchronisation s'est arrêtée.
-    case cloudDataDeleted
+    /// Les données iCloud ont été supprimées ailleurs que dans les réglages de Minglezy sur cet iPhone :
+    /// la synchronisation s'est arrêtée.
+    case cloudDataDeleted(CloudDataDeletion)
     /// Aucun compte iCloud n'est connecté à cet iPhone.
     case noAccount
     /// iCloud est limité sur cet iPhone (contrôle parental, profil de gestion).
@@ -20,6 +21,14 @@ public enum SyncStatus: Sendable, Equatable {
     case syncing
     case upToDate(lastSync: Date?)
     case failed
+}
+
+/// D'où vient l'effacement des données iCloud, pour le dire exactement à l'utilisateur.
+public enum CloudDataDeletion: Sendable, Equatable {
+    /// « Supprimer mes données iCloud » dans Minglezy, sur un autre appareil.
+    case otherDevice
+    /// La gestion du stockage des réglages d'iCloud, sur cet iPhone ou ailleurs.
+    case iCloudSettings
 }
 
 /// Ce que l'app demande à la synchronisation. Le moteur CloudKit vit dans `MinglezySync`,
