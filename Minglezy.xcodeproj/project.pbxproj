@@ -15,6 +15,7 @@
 		84DB64312E924FDFE61436B1 /* MinglezyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EE6133DB525B2BDEC7EE863 /* MinglezyApp.swift */; };
 		89D896CB04B77D1C8B0D732C /* MinglezyFeatures in Frameworks */ = {isa = PBXBuildFile; productRef = 8B7A9AF90353287E2EBF3A52 /* MinglezyFeatures */; };
 		983024F8F3015A1801DD29F5 /* SpacesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 871008DC28ABCFE5C7AAE224 /* SpacesTests.swift */; };
+		B4FDE2B1F45F5C2E9F539646 /* SearchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E87FA4AC24240CA13F2033AA /* SearchTests.swift */; };
 		DC486BE72141835A9ADD3AC6 /* TasksTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49F411B28C824F07BE3BCC24 /* TasksTests.swift */; };
 		DFB49E5DDBE04836DC5D4F87 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5A11020FFEED568DFEBC987A /* Assets.xcassets */; };
 		EB8FDA9C19B94CE53C723607 /* LaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F5F6B6CD976D1E79751C357 /* LaunchTests.swift */; };
@@ -41,6 +42,7 @@
 		CF8635780869360BA7946C19 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		D599323B21D05D4D9B3FB86B /* Minglezy.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Minglezy.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D655B1E732DB07C8B0A7F0EE /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		E87FA4AC24240CA13F2033AA /* SearchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchTests.swift; sourceTree = "<group>"; };
 		EA65E7E5B20F029C55A8E7D7 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		FFBED578FAE5E36AE34691EC /* MinglezyKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = MinglezyKit; path = Packages/MinglezyKit; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
@@ -64,6 +66,7 @@
 			children = (
 				7F5F6B6CD976D1E79751C357 /* LaunchTests.swift */,
 				97AAEF4E4BF27B92E962898E /* NotesTests.swift */,
+				E87FA4AC24240CA13F2033AA /* SearchTests.swift */,
 				871008DC28ABCFE5C7AAE224 /* SpacesTests.swift */,
 				49F411B28C824F07BE3BCC24 /* TasksTests.swift */,
 			);
@@ -247,6 +250,7 @@
 			files = (
 				EB8FDA9C19B94CE53C723607 /* LaunchTests.swift in Sources */,
 				52EA163D099A3D75049DCEE1 /* NotesTests.swift in Sources */,
+				B4FDE2B1F45F5C2E9F539646 /* SearchTests.swift in Sources */,
 				983024F8F3015A1801DD29F5 /* SpacesTests.swift in Sources */,
 				DC486BE72141835A9ADD3AC6 /* TasksTests.swift in Sources */,
 			);
