@@ -129,4 +129,20 @@ struct RealSequenceTests {
         print("MESURE chargement \(loadTime), pire frappe sur 30 \(worst)")
         #expect(worst < .milliseconds(50))
     }
+
+    @Test("Une liste de 1 000 puces et cases s'ouvre vite")
+    func longListOnScreen() {
+        let blocks = (0..<1_000).map { index in
+            NoteBlock(kind: index % 2 == 0 ? .bullet : .checkbox, text: "Élément \(index) de la liste", isChecked: index % 4 == 1)
+        }
+        let clock = ContinuousClock()
+        var engine: BlockEditorEngine?
+        let loadTime = clock.measure {
+            engine = makeEngineInWindow(blocks)
+            engine?.textView.layoutIfNeeded()
+        }
+        print("MESURE liste de 1 000 lignes, chargement \(loadTime)")
+        #expect(loadTime < .milliseconds(500))
+        #expect(engine?.currentBlocks().count == 1_000)
+    }
 }
