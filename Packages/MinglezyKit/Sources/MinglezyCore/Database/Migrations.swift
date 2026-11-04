@@ -88,7 +88,74 @@ extension AppDatabase {
             }
         }
 
+        // Synchronisation iCloud (jalon 5). `syncPending` est la file des changements à envoyer, alimentée par des
+        // déclencheurs : toute écriture locale (écran, conversion, purge de la corbeille) y laisse une trace.
+        // `syncRecord` garde la dernière version vue sur le serveur de chaque élément (l'ancêtre commun pour
+        // fusionner champ par champ) et les métadonnées CloudKit. `syncMeta` garde l'état du moteur et les réglages.
+        migrator.registerMigration("v4-synchronisation") { db in
+            try db.execute(
+                sql: """
+                    CREATE TABLE syncPending (
+                        kind TEXT NOT NULL,
+                        recordId BLOB NOT NULL,
+                        operation TEXT NOT NULL,
+                        PRIMARY KEY (kind, recordId)
+                    );
+                    CREATE TABLE syncRecord (
+                        kind TEXT NOT NULL,
+                        recordId BLOB NOT NULL,
+                        systemFields BLOB,
+                        base TEXT NOT NULL,
+                        PRIMARY KEY (kind, recordId)
+                    );
+                    CREATE TABLE syncMeta (
+                        key TEXT PRIMARY KEY,
+                        value BLOB NOT NULL
+                    );
+                    """
+            )
+            for source in SyncSource.all {
+                try db.execute(sql: source.triggersAndBackfill)
+            }
+        }
+
         return migrator
+    }
+}
+
+/// Une table synchronisée et le nom de son type d'élément dans `syncPending`.
+private struct SyncSource {
+    let table: String
+    let kind: String
+
+    static let all = [
+        SyncSource(table: "note", kind: "note"),
+        SyncSource(table: "task", kind: "task"),
+        SyncSource(table: "space", kind: "space"),
+        SyncSource(table: "attachment", kind: "attachment"),
+    ]
+
+    /// Un ajout ou une modification demande un envoi. Une suppression pour de bon (purge de la corbeille)
+    /// demande la suppression côté serveur. Les éléments déjà en base partent au premier envoi.
+    var triggersAndBackfill: String {
+        """
+        CREATE TRIGGER \(table)SyncInsert AFTER INSERT ON \(table)
+        BEGIN
+            INSERT OR REPLACE INTO syncPending (kind, recordId, operation) VALUES ('\(kind)', new.id, 'save');
+        END;
+
+        CREATE TRIGGER \(table)SyncUpdate AFTER UPDATE ON \(table)
+        BEGIN
+            INSERT OR REPLACE INTO syncPending (kind, recordId, operation) VALUES ('\(kind)', new.id, 'save');
+        END;
+
+        CREATE TRIGGER \(table)SyncDelete AFTER DELETE ON \(table)
+        BEGIN
+            INSERT OR REPLACE INTO syncPending (kind, recordId, operation) VALUES ('\(kind)', old.id, 'delete');
+        END;
+
+        INSERT OR IGNORE INTO syncPending (kind, recordId, operation) SELECT '\(kind)', id, 'save' FROM \(table);
+        """
     }
 }
 

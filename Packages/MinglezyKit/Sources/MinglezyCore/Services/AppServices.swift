@@ -10,15 +10,18 @@ public final class AppServices: Sendable {
     public let spaces: SpaceRepository
     public let trash: TrashRepository
     public let search: SearchRepository
+    public let sync: any SyncControlling
 
     public init(
         database: AppDatabase,
         attachments: AttachmentStore,
-        reminders: any ReminderScheduling = NoReminderScheduler()
+        reminders: any ReminderScheduling = NoReminderScheduler(),
+        sync: any SyncControlling = NoSync()
     ) {
         self.database = database
         self.attachments = attachments
         self.reminders = reminders
+        self.sync = sync
         self.notes = NoteRepository(database: database, attachments: attachments)
         self.tasks = TaskRepository(database: database, reminders: reminders)
         self.spaces = SpaceRepository(database: database)
@@ -28,7 +31,11 @@ public final class AppServices: Sendable {
 
     /// Services réels, stockés dans Application Support.
     /// `resetData` efface d'abord toutes les données, pour les tests d'interface.
-    public static func live(resetData: Bool = false) throws -> AppServices {
+    /// `makeSync` fabrique la synchronisation à partir de la base, des images et des rappels.
+    public static func live(
+        resetData: Bool = false,
+        makeSync: (AppDatabase, AttachmentStore, any ReminderScheduling) -> any SyncControlling = { _, _, _ in NoSync() }
+    ) throws -> AppServices {
         let fileManager = FileManager.default
         let support = try fileManager.url(
             for: .applicationSupportDirectory,
@@ -43,20 +50,28 @@ public final class AppServices: Sendable {
             try? fileManager.removeItem(at: attachmentsDirectory)
         }
 
+        let database = try AppDatabase.openShared()
+        let attachments = AttachmentStore(directory: attachmentsDirectory)
+        let reminders = SystemReminderScheduler()
         return AppServices(
-            database: try AppDatabase.openShared(),
-            attachments: AttachmentStore(directory: attachmentsDirectory),
-            reminders: SystemReminderScheduler()
+            database: database,
+            attachments: attachments,
+            reminders: reminders,
+            sync: makeSync(database, attachments, reminders)
         )
     }
 
     /// Services jetables, en mémoire, pour les tests et les aperçus.
-    public static func inMemory(reminders: any ReminderScheduling = NoReminderScheduler()) throws -> AppServices {
+    public static func inMemory(
+        reminders: any ReminderScheduling = NoReminderScheduler(),
+        sync: any SyncControlling = NoSync()
+    ) throws -> AppServices {
         let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
         return AppServices(
             database: try AppDatabase.inMemory(),
             attachments: AttachmentStore(directory: directory),
-            reminders: reminders
+            reminders: reminders,
+            sync: sync
         )
     }
 }

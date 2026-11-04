@@ -13,7 +13,7 @@ struct AppDatabaseTests {
     @Test("Les migrations créent toutes les tables")
     func migrationsCreateTables() throws {
         let database = try AppDatabase.inMemory()
-        for table in ["space", "note", "task", "attachment", "searchIndex", "searchEntry"] {
+        for table in ["space", "note", "task", "attachment", "searchIndex", "searchEntry", "syncPending", "syncRecord", "syncMeta"] {
             let exists = try database.reader.read { try $0.tableExists(table) }
             #expect(exists, "Table manquante \(table)")
         }
@@ -25,7 +25,7 @@ struct AppDatabaseTests {
         _ = try AppDatabase(queue)
         _ = try AppDatabase(queue)
         let applied = try queue.read { try AppDatabase.migrator.appliedMigrations($0) }
-        #expect(applied == ["v1-schema", "v2-priorite-aucune", "v3-recherche"])
+        #expect(applied == ["v1-schema", "v2-priorite-aucune", "v3-recherche", "v4-synchronisation"])
     }
 
     @Test("La migration des priorités garde basse et haute, et passe « normale » à « aucune »")
@@ -48,6 +48,51 @@ struct AppDatabaseTests {
         let tasks = try queue.read { try TaskItem.fetchAll($0) }
         let byTitle = Dictionary(uniqueKeysWithValues: tasks.map { ($0.title, $0.priority) })
         #expect(byTitle == ["basse": .low, "normale": .unset, "haute": .high])
+    }
+
+    @Test("La migration de synchronisation met en file les données déjà présentes")
+    func syncMigrationQueuesExistingData() throws {
+        let queue = try DatabaseQueue()
+        try AppDatabase.migrator.migrate(queue, upTo: "v3-recherche")
+        let note = Note(title: "Ancienne note", plainText: "texte", now: now)
+        let task = TaskItem(title: "Ancienne tâche", now: now)
+        try queue.write { db in
+            try note.insert(db)
+            try task.insert(db)
+        }
+
+        _ = try AppDatabase(queue)
+
+        let pending = try queue.read { db in
+            try Row.fetchAll(db, sql: "SELECT kind, recordId, operation FROM syncPending").map { row -> String in
+                let id: UUID = row["recordId"]
+                return "\(row["kind"] as String) \(id) \(row["operation"] as String)"
+            }
+        }
+        #expect(Set(pending) == ["note \(note.id) save", "task \(task.id) save"])
+    }
+
+    @Test("Chaque écriture, modification ou suppression laisse une trace pour la synchronisation")
+    func triggersTrackEveryWrite() throws {
+        let database = try AppDatabase.inMemory()
+        let note = Note(title: "Idée", now: now)
+        func pending() throws -> [String] {
+            try database.reader.read { db in
+                try Row.fetchAll(db, sql: "SELECT operation FROM syncPending").map { $0["operation"] as String }
+            }
+        }
+
+        try database.writer.write { try note.insert($0) }
+        #expect(try pending() == ["save"])
+
+        try database.writer.write { db in try db.execute(sql: "DELETE FROM syncPending") }
+        try database.writer.write { db in
+            _ = try Note.filter(key: note.id).updateAll(db, Column("isFavorite").set(to: true))
+        }
+        #expect(try pending() == ["save"])
+
+        try database.writer.write { db in _ = try Note.deleteOne(db, key: note.id) }
+        #expect(try pending() == ["delete"])
     }
 
     @Test("Une note est relue à l'identique")
