@@ -57,7 +57,7 @@ Les tests d'interface lancent l'app avec `-reset-data`, qui repart d'une base vi
 | Dossier | Rôle |
 |---|---|
 | `Minglezy/` | Cible app : point d'entrée, onglets, ressources |
-| `Packages/MinglezyKit/Sources/MinglezyCore` | Modèles, base GRDB, migrations, requêtes |
+| `Packages/MinglezyKit/Sources/MinglezyCore` | Modèles, base GRDB, migrations, requêtes, recherche plein texte FTS5 |
 | `Packages/MinglezyKit/Sources/MinglezySync` | Synchronisation CloudKit (jalon 5) |
 | `Packages/MinglezyKit/Sources/MinglezyEditor` | Éditeur de notes TextKit 2 (jalon 1) |
 | `Packages/MinglezyKit/Sources/MinglezyFeatures` | Écrans par domaine : Home, Tasks, Spaces, Search |

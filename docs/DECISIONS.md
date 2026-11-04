@@ -229,6 +229,35 @@ Règles découvertes pendant l'essai, toutes couvertes par des tests :
 - Dans un espace, le bouton « + » de la barre du haut propose Note, Tâche et Photo, rangées dans cet espace. Dans un dossier racine, il propose aussi Dossier et Projet.
 - Le menu « … » d'un espace permet de le modifier, de terminer ou rouvrir un projet, et de le supprimer.
 
+---
+
+## Jalon 4 : recherche
+
+### D25. Index plein texte
+
+- Une table virtuelle FTS5 `searchIndex` (colonnes titre et texte) et une table `searchEntry` qui relie chaque ligne de l'index à son élément (type et identifiant). Les identifiants sont des UUID, alors qu'une table FTS5 veut un entier.
+- Des **déclencheurs** SQL sur `note` et `task` tiennent l'index à jour (ajout, modification du titre, du texte ou de la date de suppression, effacement). L'index suit donc toute écriture, quelle que soit son origine : un écran, la synchronisation du jalon 5 ou la purge de la corbeille.
+- Sont indexés les éléments **vivants** dont le titre ou le texte n'est pas vide : le titre et le texte brut pour une note, le titre et les détails pour une tâche, terminée ou non. Un élément mis à la corbeille sort de l'index et y revient s'il est restauré. Ranger un élément ou le mettre en favori ne change rien aux résultats.
+- Le tokenizer est `unicode61 remove_diacritics 2`, avec des préfixes de 2 et 3 lettres indexés pour accélérer les débuts de mots. La casse et les accents sont ignorés : « ecole », « école » et « ÉCOLE » trouvent tous une note qui contient « École ».
+- La migration `v3-recherche` indexe aussi les éléments déjà en base.
+
+### D26. Requête, classement et extraits
+
+- Chaque mot tapé est cherché comme **début de mot** (« dentis » trouve « dentiste »). **Tous les mots sont exigés**, dans n'importe quel ordre.
+- Les mots sont mis entre guillemets avant d'être envoyés à FTS5. `AND`, `OR` et `NOT` tapés par l'utilisateur sont donc cherchés comme des mots ordinaires, et les guillemets, tirets, étoiles ou deux-points sont écartés. Aucune saisie ne fait d'erreur.
+- Les mots d'une seule lettre sont ignorés, sauf s'il n'y a rien d'autre : « l'école » cherche « école », pas « l ». Une saisie sans mot ne donne aucun résultat.
+- Les résultats sont classés par pertinence (`bm25`), le **titre comptant huit fois plus que le texte**. Il y en a 50 au plus.
+- Chaque résultat a un extrait d'environ quatorze mots où les mots trouvés sont encadrés par deux caractères d'usage privé, que l'écran met en valeur. Ces caractères ne risquent pas de se trouver dans un vrai texte.
+- **Vitesse.** Le brief demande moins de 200 ms pour 10 000 éléments. Un test crée 8 000 notes et 2 000 tâches et garde le meilleur de trois essais par requête, parce que les suites de tests tournent en parallèle et qu'une mesure unique dépend alors de la charge de la machine.
+
+### D27. Écran de recherche
+
+- Le champ de recherche est celui de l'onglet Recherche. Les résultats arrivent 150 ms après la dernière frappe, et une frappe de plus annule la recherche précédente.
+- Les résultats sont en deux sections, **Notes** puis **Tâches**. Chaque ligne a une icône, le titre et un extrait de deux lignes au plus, avec les mots trouvés en couleur et en gras. Une note sans titre prend sa première ligne.
+- Toucher une note l'ouvre dans l'éditeur. Toucher une tâche ouvre sa feuille, et la recherche est relancée à la fermeture, car la tâche a pu changer.
+- Sans saisie, l'écran invite à chercher. Sans résultat, il affiche le message du système « Aucun résultat ».
+- **Pas fait, à décider** : chercher le nom des dossiers et des projets, filtrer par type ou par espace, garder un historique des recherches. Le brief demande seulement le titre et le contenu des notes et des tâches.
+
 ## Leçon d'interface à retenir
 
 - Une vue SwiftUI qui n'affiche rien n'exécute jamais son `.task`. Un écran qui attend son premier chargement avant d'afficher quoi que ce soit restait donc blanc pour toujours, on l'a vu sur l'onglet Tâches. Les écrans gardent toujours un contenu, même transparent, pendant le chargement.
