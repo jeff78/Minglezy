@@ -28,6 +28,12 @@ struct RootView: View {
             _ = try? await services.trash.purgeExpired()
         }
         .task {
+            // Données d'exemple pour les captures de la fiche App Store (`-demo-data`), jamais chez un utilisateur.
+            if ProcessInfo.processInfo.arguments.contains("-demo-data") {
+                try? await DemoData.install(into: services)
+            }
+        }
+        .task {
             // La synchronisation tourne en arrière-plan : l'app n'attend jamais iCloud pour s'afficher.
             await services.sync.start()
         }
