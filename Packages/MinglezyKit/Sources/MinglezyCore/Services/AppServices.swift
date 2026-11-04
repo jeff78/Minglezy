@@ -10,6 +10,7 @@ public final class AppServices: Sendable {
     public let spaces: SpaceRepository
     public let trash: TrashRepository
     public let search: SearchRepository
+    public let suggestions: SuggestionService
     public let sync: any SyncControlling
 
     public init(
@@ -22,10 +23,13 @@ public final class AppServices: Sendable {
         self.attachments = attachments
         self.reminders = reminders
         self.sync = sync
-        self.notes = NoteRepository(database: database, attachments: attachments)
-        self.tasks = TaskRepository(database: database, reminders: reminders)
+        let notes = NoteRepository(database: database, attachments: attachments)
+        let tasks = TaskRepository(database: database, reminders: reminders)
+        self.notes = notes
+        self.tasks = tasks
         self.spaces = SpaceRepository(database: database)
         self.search = SearchRepository(database: database)
+        self.suggestions = SuggestionService(database: database, notes: notes, tasks: tasks)
         self.trash = TrashRepository(database: database, attachments: attachments, reminders: reminders)
     }
 

@@ -78,6 +78,33 @@ public final class SpaceRepository: Sendable {
         }
     }
 
+    /// Crée les dossiers, les projets et la note d'exemple d'un modèle de départ. Renvoie ce qui a été créé.
+    @discardableResult
+    public func install(_ template: StarterTemplate, now: Date = .now) async throws -> (spaces: [Space], note: Note?) {
+        let plan = template.plan
+        return try await database.writer.write { db in
+            var spaces: [Space] = []
+            for name in plan.folders {
+                let folder = Space(kind: .folder, name: name, now: now)
+                try folder.insert(db)
+                spaces.append(folder)
+            }
+            for name in plan.projects {
+                let project = Space(kind: .project, name: name, now: now)
+                try project.insert(db)
+                spaces.append(project)
+            }
+            var note: Note?
+            if let example = plan.exampleNote {
+                var created = Note(title: example.title, now: now)
+                created.setBlocks(example.blocks)
+                try created.insert(db)
+                note = created
+            }
+            return (spaces, note)
+        }
+    }
+
     public func space(id: UUID) async throws -> Space? {
         try await database.reader.read { db in
             try Space.fetchOne(db, key: id)
