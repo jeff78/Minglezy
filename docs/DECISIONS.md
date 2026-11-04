@@ -420,7 +420,7 @@ Jamais lus par un utilisateur : `-reset-data` (base vide, sans iCloud, sans bien
 
 ## Revue de sécurité et de fiabilité
 
-*Proposées le 4 novembre 2026, à valider par Jeff. Elles précisent D10, D30, D32, D36, D39, D41 et D44 sans les remplacer.*
+*Proposées le 4 novembre 2026, à valider par Jeff. Elles précisent D10, D30, D32, D33, D36, D39, D41 et D44. D54 remplace le point de D45 sur l'adresse de la politique de confidentialité.*
 
 ### D47. Arguments de test absents de l'app publiée
 
@@ -459,12 +459,28 @@ Jamais lus par un utilisateur : `-reset-data` (base vide, sans iCloud, sans bien
 - **Abonnement :** si l'App Store ne renvoie aucun état pour le groupe, par exemple tant que `PlusProducts.groupID` n'est pas l'identifiant réel (D43), l'accès se lit dans les transactions vérifiées au lieu d'être refusé à un abonné.
 - **Extraction des tâches :** un second toucher sur « Créer » ne crée plus les tâches deux fois.
 
-### Repéré pendant la revue, non corrigé
+### D52. Longues notes vers iCloud
 
-- Une note de plus d'environ 1 Mo de texte dépasse la taille maximale d'un enregistrement CloudKit. Elle ne peut pas partir, et si l'erreur renvoyée est `limitExceeded`, elle serait renvoyée en boucle. Non vérifié, à traiter si le cas se présente (par exemple en envoyant les blocs comme fichier).
-- L'état `cloudDataDeleted` dit « depuis un autre appareil », alors que l'effacement peut aussi venir des réglages iCloud de cet iPhone (D48). Texte à revoir si tu le souhaites.
-- `PlusLinks.privacyPolicy` pointe vers `minglezy.app`. Avant la publication, vérifier que ce domaine t'appartient : sinon, le lien de l'écran d'abonnement mènerait chez quelqu'un d'autre.
-- Les tâches n'ont toujours pas la protection de `saveEdited` (D30).
+- Un enregistrement CloudKit ne peut pas dépasser 1 Mo, fichiers à part. Au-delà de 200 Ko, le contenu d'une note voyage donc **compressé** (LZFSE) dans le champ `blocksPacked`, chiffré de bout en bout comme le texte. Un `CKAsset` aurait été plus simple, mais il n'est pas chiffré de bout en bout pour tous les comptes. Une note raccourcie efface sa version compressée sur le serveur.
+- Un élément qui dépasse encore 800 Ko une fois compressé (plusieurs millions de caractères) **ne part pas**. Avant, le serveur l'aurait refusé et il aurait pu être renvoyé sans fin. Il reste en attente sur l'iPhone, les réglages disent « Une note ou une tâche est trop longue pour iCloud », et il part dès qu'il a été raccourci. Une version déjà mesurée n'est pas recompressée à chaque envoi.
+- Un contenu compressé illisible fait ignorer la note reçue au lieu de la vider, ce qui effacerait le texte gardé sur l'iPhone.
+- Le champ `blocksPacked` (octets, chiffré) s'ajoute au schéma CloudKit. **Avant de déployer le schéma en Production (D33)**, il doit exister en Development : synchronise une fois une note de plus de 200 Ko, ou ajoute-le à la main dans la console CloudKit sur le type `Note`. Sinon, en Production, l'envoi d'une longue note échouerait.
+
+### D53. Le message d'effacement dit d'où il vient
+
+- L'état « données iCloud supprimées » précise sa source. « Depuis un autre appareil » quand Minglezy les a effacées ailleurs (zone supprimée, ou absente alors que le serveur avait déjà nos éléments). « Depuis les réglages d'iCloud » quand l'utilisateur les a effacées dans la gestion du stockage (`purged`, `userDeletedZone`), sur cet iPhone ou ailleurs. Avant, le premier message servait aux deux cas.
+
+### D54. La politique de confidentialité s'affiche dans l'app
+
+- **Constat :** au 4 novembre 2026, `minglezy.app` ne répond pas dans le DNS (NXDOMAIN). Le domaine n'est enregistré par personne, et quiconque l'achèterait choisirait ce qu'affiche le lien « Confidentialité » de l'écran d'abonnement.
+- **Choix :** l'écran d'abonnement ouvre `PrivacyPolicyView` (StoreKit le permet avec `subscriptionStorePolicyDestination(for:destination:)`), qui reprend `docs/PRIVACY.md`. L'app ne dépend plus d'aucun domaine pour la confidentialité. `PlusLinks.privacyPolicy` disparaît, ce point de D45 est remplacé. Les conditions restent le contrat de licence d'Apple, sur apple.com.
+- **Reste à faire :** App Store Connect demande quand même une adresse pour la politique, à héberger sur un domaine qui t'appartient. Les deux textes doivent rester identiques. La politique n'a pas encore d'adresse de contact : je n'ai pas mis ton adresse personnelle dans l'app.
+
+### D55. Les tâches ont la protection des notes
+
+- `TaskRepository.saveEdited` fait pour une tâche ce que D30 fait pour une note. Si la base a changé pendant l'édition, chaque champ que l'écran n'a pas modifié prend la valeur de la base, et un champ modifié des deux côtés garde la valeur de l'écran. Une tâche terminée sur un autre iPhone ne repasse plus « à faire » quand on change son titre ici, et ce qui a changé ailleurs s'affiche dans l'écran sans relancer d'enregistrement.
+- Comme pour une note, la corbeille n'est pas reprise : une tâche qu'on est en train de modifier en ressort.
+- La limite écrite dans D30 (« les tâches n'ont pas cette protection ») est levée.
 
 ## Leçons d'interface à retenir
 

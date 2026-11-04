@@ -93,10 +93,10 @@ Ce qui demande ton compte Apple Developer, dans cet ordre :
 1. **Équipe de signature** : dans Xcode, cible Minglezy, *Signing & Capabilities*, choisir l'équipe. Le dépôt n'en contient pas volontairement.
 2. **Conteneur iCloud** : cocher `iCloud.com.minglezy.app` (CloudKit). Il est déclaré dans `project.yml`, il doit exister dans le portail.
 3. **Essai sur deux iPhone** connectés au même compte iCloud (voir D33) : c'est la première fois que la synchronisation parle à CloudKit.
-4. **Schéma CloudKit** : après l'essai, dans la console CloudKit, *Deploy Schema Changes* de Development vers Production. Sans cela, la synchronisation ne marche pas pour les testeurs TestFlight.
-5. **App Store Connect** : créer l'app (identifiant `com.minglezy.app`), remplir la fiche ci-dessus, l'étiquette de confidentialité et la politique de confidentialité.
+4. **Schéma CloudKit** : après l'essai, dans la console CloudKit, *Deploy Schema Changes* de Development vers Production. Sans cela, la synchronisation ne marche pas pour les testeurs TestFlight. Vérifie avant que le type `Note` a bien le champ `blocksPacked` : synchronise une fois une note de plus de 200 Ko, ou crée-le à la main (voir D52).
+5. **App Store Connect** : créer l'app (identifiant `com.minglezy.app`), remplir la fiche ci-dessus, l'étiquette de confidentialité et l'adresse de la politique de confidentialité. Héberge le texte de `docs/PRIVACY.md` sur un domaine qui t'appartient : `minglezy.app` n'était enregistré par personne au 4 novembre 2026. L'app, elle, affiche sa propre copie (voir D54).
 6. **Xcode Cloud** : *Integrate, Create Workflow*, relier le dépôt GitLab, action Archive puis distribution TestFlight interne. Xcode Cloud incrémente le numéro de build.
-7. **Minglezy Plus** : créer les deux abonnements dans App Store Connect avec les identifiants de `StoreKit/Minglezy.storekit`, puis **remplacer `PlusProducts.groupID`** par l'identifiant numérique du groupe donné par App Store Connect (voir D43). Héberger la politique de confidentialité et mettre à jour `PlusLinks.privacyPolicy`.
+7. **Minglezy Plus** : créer les deux abonnements dans App Store Connect avec les identifiants de `StoreKit/Minglezy.storekit`, puis **remplacer `PlusProducts.groupID`** par l'identifiant numérique du groupe donné par App Store Connect (voir D43).
 8. **Programme App Store Small Business** : à demander pour la commission de 15 %.
 
 Ce que la bêta TestFlight doit vérifier, car le simulateur ne le dit pas : le démarrage à froid sur un iPhone de trois ans (principe « ouverture instantanée », moins d'une seconde jusqu'à la saisie), la synchronisation entre deux appareils, les rappels qui sonnent app fermée, la prise de photo avec l'appareil photo, l'ouverture d'une très longue note.
