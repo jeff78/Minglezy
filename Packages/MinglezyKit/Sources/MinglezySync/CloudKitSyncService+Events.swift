@@ -105,15 +105,21 @@ extension CloudKitSyncService {
                 await launchEngine()
             case .deleted, .purged:
                 // L'utilisateur a effacé ses données iCloud, ici ou ailleurs : on s'arrête sans rien effacer d'ici.
-                logger.notice("Zone iCloud supprimée : synchronisation arrêtée, données locales conservées")
-                await stopEngine()
-                await forgetServer()
-                try? await store.setMeta(MetaKey.isEnabled, Data("0".utf8))
-                broadcaster.send(.cloudDataDeleted)
+                await stopAfterCloudDeletion()
             @unknown default:
                 break
             }
         }
+    }
+
+    /// Les données iCloud ont été effacées, ici ou ailleurs. On s'arrête sans rien effacer de l'iPhone, et rien ne repart
+    /// vers iCloud tant que l'utilisateur ne rallume pas la synchronisation dans les réglages.
+    func stopAfterCloudDeletion() async {
+        logger.notice("Zone iCloud supprimée : synchronisation arrêtée, données locales conservées")
+        await stopEngine()
+        await forgetServer()
+        try? await store.setMeta(MetaKey.isEnabled, Data("0".utf8))
+        broadcaster.send(.cloudDataDeleted)
     }
 
     func handleFetched(_ changes: CKSyncEngine.Event.FetchedRecordZoneChanges) async {
@@ -173,8 +179,9 @@ extension CloudKitSyncService {
             }
             await requeue(record.recordID)
         case .zoneNotFound:
-            engine?.state.add(pendingDatabaseChanges: [.saveZone(CKRecordZone(zoneID: CloudKitMapping.zoneID))])
-            await requeue(record.recordID)
+            await handleMissingZone(for: record.recordID)
+        case .zoneDeletedByUser:
+            await stopAfterCloudDeletion()
         case .quotaExceeded:
             problem = .quotaExceeded
             broadcaster.send(.quotaExceeded)
@@ -186,6 +193,17 @@ extension CloudKitSyncService {
             logger.error("Envoi refusé : \(error.localizedDescription, privacy: .public)")
             problem = .failed
         }
+    }
+
+    /// La zone n'existe pas. Si elle a déjà reçu cet élément, elle a été effacée depuis un autre appareil, et la recréer
+    /// annulerait l'effacement voulu par l'utilisateur. Sinon, elle n'a jamais été créée : on la crée, puis on renvoie.
+    func handleMissingZone(for recordID: CKRecord.ID) async {
+        if let id = CloudKitMapping.id(of: recordID), (try? await store.hasServerRecord(id: id)) == true {
+            await stopAfterCloudDeletion()
+            return
+        }
+        engine?.state.add(pendingDatabaseChanges: [.saveZone(CKRecordZone(zoneID: CloudKitMapping.zoneID))])
+        await requeue(recordID)
     }
 
     // MARK: - État affiché

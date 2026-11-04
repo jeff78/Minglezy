@@ -108,6 +108,14 @@ public final class SyncStore: Sendable {
         }
     }
 
+    /// Vrai si le serveur a déjà eu cet élément : on garde alors sa dernière version synchronisée.
+    /// Une zone qui l'a contenu et qui a disparu a été effacée, elle n'est pas simplement à créer.
+    public func hasServerRecord(id: UUID) async throws -> Bool {
+        try await database.reader.read { db in
+            try Bool.fetchOne(db, sql: "SELECT EXISTS (SELECT 1 FROM syncRecord WHERE recordId = ?)", arguments: [id]) ?? false
+        }
+    }
+
     /// Le serveur n'a plus cet élément : on oublie ses métadonnées pour le renvoyer comme neuf.
     public func forgetServerRecord(id: UUID) async throws {
         try await database.writer.write { db in

@@ -87,6 +87,9 @@ public actor CloudKitSyncService: SyncControlling, CKSyncEngineDelegate {
     }
 
     public func deleteCloudData() async -> Bool {
+        // Le moteur s'arrête d'abord. Un envoi encore en cours tomberait sur la zone effacée et la ferait recréer,
+        // avec toutes les notes dedans, juste après que l'utilisateur a demandé leur effacement.
+        await stopEngine()
         do {
             let result = try await container.privateCloudDatabase.modifyRecordZones(
                 saving: [],
@@ -96,18 +99,25 @@ public actor CloudKitSyncService: SyncControlling, CKSyncEngineDelegate {
                 (error as? CKError)?.code != .zoneNotFound
             {
                 logger.error("Zone non supprimée : \(error.localizedDescription, privacy: .public)")
+                await resumeAfterFailedDeletion()
                 return false
             }
         } catch {
             logger.error("Suppression des données iCloud impossible : \(error.localizedDescription, privacy: .public)")
+            await resumeAfterFailedDeletion()
             return false
         }
         // Les données restent sur cet iPhone. Tout repartira vers iCloud si l'utilisateur réactive la synchronisation.
-        await stopEngine()
         await forgetServer()
         try? await store.setMeta(MetaKey.isEnabled, Data("0".utf8))
         broadcaster.send(.disabled)
         return true
+    }
+
+    /// L'effacement n'a pas eu lieu, rien n'a changé : la synchronisation reprend si elle était allumée.
+    private func resumeAfterFailedDeletion() async {
+        guard await isEnabled() else { return }
+        await launchEngine()
     }
 
     // MARK: - Démarrage et arrêt

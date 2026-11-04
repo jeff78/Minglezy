@@ -152,8 +152,11 @@ enum CloudKitMapping {
         case conflict(CKRecord)
         /// Le serveur ne connaît plus l'enregistrement : le renvoyer comme neuf.
         case unknownItem
-        /// La zone n'existe pas (encore) : la créer puis renvoyer.
+        /// La zone n'existe pas : jamais créée, ou effacée depuis un autre appareil.
         case zoneNotFound
+        /// L'utilisateur a effacé les données de l'app depuis les réglages iCloud de l'iPhone. Apple demande de ne rien
+        /// renvoyer sans son accord : la zone n'est jamais recréée d'office.
+        case zoneDeletedByUser
         /// Le stockage iCloud de l'utilisateur est plein.
         case quotaExceeded
         /// Un autre enregistrement du lot a échoué : renvoyer celui-ci.
@@ -170,7 +173,8 @@ enum CloudKitMapping {
             if let server = error.serverRecord { return .conflict(server) }
             return .retry
         case .unknownItem: return .unknownItem
-        case .zoneNotFound, .userDeletedZone: return .zoneNotFound
+        case .zoneNotFound: return .zoneNotFound
+        case .userDeletedZone: return .zoneDeletedByUser
         case .quotaExceeded: return .quotaExceeded
         case .batchRequestFailed, .limitExceeded: return .retry
         case .networkUnavailable, .networkFailure, .serviceUnavailable, .requestRateLimited, .zoneBusy,

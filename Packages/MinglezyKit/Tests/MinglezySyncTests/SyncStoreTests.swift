@@ -27,6 +27,23 @@ struct SyncStoreTests {
         )
     }
 
+    @Test("On sait si le serveur a déjà eu un élément, pour ne pas recréer une zone effacée ailleurs")
+    func knowsWhatTheServerHad() async throws {
+        let device = try FakeDevice()
+        let note = Note(title: "Idée", blocks: #"[{"kind":"paragraph","text":"x"}]"#, plainText: "x")
+        try await device.services.notes.save(note)
+        #expect(try await device.store.hasServerRecord(id: note.id) == false)
+
+        try await device.store.didSave([
+            SyncRecord(key: RecordKey(.note, note.id), fields: SyncCodec.fields(of: try #require(await device.note(note.id))))
+        ])
+        #expect(try await device.store.hasServerRecord(id: note.id))
+
+        // Après un changement de compte ou un effacement, on ne sait plus rien du serveur : la zone sera recréée.
+        try await device.store.forgetServerState()
+        #expect(try await device.store.hasServerRecord(id: note.id) == false)
+    }
+
     @Test("Les modifications en masse (corbeille, rangement, favoris) sont aussi vues")
     func bulkUpdatesAreQueued() async throws {
         let device = try FakeDevice()

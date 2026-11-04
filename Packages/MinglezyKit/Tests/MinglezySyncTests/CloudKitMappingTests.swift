@@ -138,6 +138,7 @@ struct CloudKitMappingTests {
             case .conflict: "conflit"
             case .unknownItem: "inconnu"
             case .zoneNotFound: "zone"
+            case .zoneDeletedByUser: "zone effacée"
             case .quotaExceeded: "quota"
             case .retry: "renvoi"
             case .transient: "transitoire"
@@ -146,7 +147,8 @@ struct CloudKitMappingTests {
         }
         #expect(kind(.unknownItem) == "inconnu")
         #expect(kind(.zoneNotFound) == "zone")
-        #expect(kind(.userDeletedZone) == "zone")
+        // Effacée par l'utilisateur dans les réglages iCloud : surtout pas recréée et remplie à nouveau d'office.
+        #expect(kind(.userDeletedZone) == "zone effacée")
         #expect(kind(.quotaExceeded) == "quota")
         #expect(kind(.batchRequestFailed) == "renvoi")
         #expect(kind(.networkUnavailable) == "transitoire")
