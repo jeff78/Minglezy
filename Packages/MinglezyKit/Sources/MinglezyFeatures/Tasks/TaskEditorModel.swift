@@ -27,6 +27,7 @@ final class TaskEditorModel {
     @ObservationIgnored private var isDirty = false
     @ObservationIgnored private var isDeleted = false
     @ObservationIgnored private var saveTask: Task<Void, Never>?
+    @ObservationIgnored private let saves = SaveQueue()
     @ObservationIgnored private let services: AppServices
 
     init(task: TaskItem, services: AppServices, isNew: Bool) {
@@ -82,7 +83,12 @@ final class TaskEditorModel {
         }
     }
 
+    /// Enregistre la tâche si elle a changé, après les enregistrements déjà demandés (voir `SaveQueue`).
     func flush() async {
+        await saves.run { [weak self] in await self?.save() }
+    }
+
+    private func save() async {
         guard isDirty, !isDeleted else { return }
         isDirty = false
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -129,6 +135,8 @@ final class TaskEditorModel {
     func delete() async {
         saveTask?.cancel()
         isDeleted = true
+        // Un enregistrement en cours se termine d'abord : la tâche qu'il vient de créer part aussi à la corbeille.
+        await saves.drain()
         if isPersisted {
             try? await services.tasks.trash(id: task.id)
         }

@@ -24,16 +24,21 @@ public final class NoteRepository: Sendable {
     /// enregistrement. Si la base a changé depuis ET que le titre ou le texte n'est plus celui que l'éditeur
     /// connaissait (par exemple après un échange avec iCloud), la version de l'éditeur est gardée dans une copie
     /// « (copie en conflit) » et la note de la base n'est pas touchée. Un changement qui ne touche pas au
-    /// contenu, comme un favori, n'est pas un conflit. Renvoie la note enregistrée, telle que la base la garde,
-    /// c'est-à-dire la copie en cas de conflit.
+    /// contenu, comme un favori ou un rangement, n'est pas un conflit et il est gardé, sauf si l'éditeur l'a changé
+    /// lui aussi. Renvoie la note enregistrée, telle que la base la garde, c'est-à-dire la copie en cas de conflit.
     public func saveEdited(_ note: Note, basedOn known: Note?) async throws -> Note {
         try await database.writer.write { db in
+            var note = note
             if let known, let current = try Note.fetchOne(db, key: note.id),
-                Self.milliseconds(current.updatedAt) != Self.milliseconds(known.updatedAt),
-                current.title != known.title || current.blocks != known.blocks
+                Self.milliseconds(current.updatedAt) != Self.milliseconds(known.updatedAt)
             {
-                let copy = try Self.insertConflictCopy(of: note, attachments: self.attachments, in: db)
-                return try Note.fetchOne(db, key: copy.id) ?? copy
+                if current.title != known.title || current.blocks != known.blocks {
+                    let copy = try Self.insertConflictCopy(of: note, attachments: self.attachments, in: db)
+                    return try Note.fetchOne(db, key: copy.id) ?? copy
+                }
+                // Mis en favori ou rangé ailleurs pendant l'édition : l'enregistrement ne le défait pas.
+                if note.isFavorite == known.isFavorite { note.isFavorite = current.isFavorite }
+                if note.spaceId == known.spaceId { note.spaceId = current.spaceId }
             }
             try note.save(db)
             // On renvoie la note telle que la base la garde : ses dates sont à la milliseconde (D8).

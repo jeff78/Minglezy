@@ -52,6 +52,7 @@ Les tests d'interface lancent l'app avec `-reset-data`, qui repart d'une base vi
 | `MinglezyCoreTests` | Base, notes, tâches, espaces, recherche, suggestions, modèles de départ, export |
 | `MinglezySyncTests` | Fusion, file d'envoi, correspondance CloudKit, scénarios à deux appareils avec un faux iCloud |
 | `MinglezyEditorTests` | Éditeur de notes et mesures de fluidité |
+| `MinglezyFeaturesTests` | Enregistrement automatique de l'éditeur de notes (rien n'est perdu à la fermeture, pas de fausse copie en conflit) |
 | `MinglezyAITests` | Extraction de tâches (utilise le vrai modèle si Apple Intelligence est disponible sur le Mac) |
 | `MinglezyStoreTests` | Abonnement Minglezy Plus avec `StoreKit/Minglezy.storekit`, sans compte sandbox |
 | `MinglezyUITests` | Parcours de bout en bout, audits d'accessibilité, captures de la fiche App Store |

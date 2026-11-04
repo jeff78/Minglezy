@@ -272,6 +272,33 @@ struct EditedNoteTests {
         #expect(saved.id == original.id)
         let count = try await services.database.reader.read { try Note.fetchCount($0) }
         #expect(count == 1)
+        // Le favori posé ailleurs n'est pas défait par l'enregistrement de l'éditeur, qui ne l'a pas touché.
+        #expect(saved.isFavorite)
+        #expect(saved.plainText == "Pain et lait")
+    }
+
+    @Test("Un rangement fait ailleurs pendant l'édition est gardé, sauf si l'éditeur a rangé la note lui aussi")
+    func externalMoveIsKept() async throws {
+        let services = try AppServices.inMemory()
+        let home = Space(kind: .folder, name: "Maison")
+        let work = Space(kind: .folder, name: "Travail")
+        try await services.spaces.save(home)
+        try await services.spaces.save(work)
+        let original = note("Courses", "Pain")
+        try await services.notes.save(original)
+        let opened = try #require(try await services.notes.note(id: original.id))
+
+        try await services.notes.move(id: original.id, to: home.id, now: opened.updatedAt.addingTimeInterval(60))
+        var typed = opened
+        typed.setBlocks([NoteBlock(text: "Pain et lait")])
+        let kept = try await services.notes.saveEdited(typed, basedOn: opened)
+        #expect(kept.spaceId == home.id)
+
+        try await services.notes.move(id: original.id, to: home.id, now: kept.updatedAt.addingTimeInterval(60))
+        var movedHere = kept
+        movedHere.spaceId = work.id
+        let chosen = try await services.notes.saveEdited(movedHere, basedOn: kept)
+        #expect(chosen.spaceId == work.id)
     }
 
     @Test("La copie en conflit duplique les images de la version de l'éditeur")

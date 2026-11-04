@@ -133,5 +133,6 @@ schemes:
         - package: MinglezyKit/MinglezySyncTests
         - package: MinglezyKit/MinglezyEditorTests
         - package: MinglezyKit/MinglezyAITests
+        - package: MinglezyKit/MinglezyFeaturesTests
         - MinglezyStoreTests
         - MinglezyUITests

@@ -31,6 +31,7 @@ final class NoteEditorModel {
     /// La note telle que la base la gardait à l'ouverture ou au dernier enregistrement, pour repérer une modification venue d'ailleurs.
     @ObservationIgnored private var known: Note?
     @ObservationIgnored private var saveTask: Task<Void, Never>?
+    @ObservationIgnored private let saves = SaveQueue()
     @ObservationIgnored private let notes: NoteRepository
     @ObservationIgnored private let spaces: SpaceRepository
 
@@ -102,20 +103,54 @@ final class NoteEditorModel {
         return isPersisted && !note.isBlank ? note : nil
     }
 
+    /// Enregistre la note si elle a changé, après les enregistrements déjà demandés (voir `SaveQueue`).
     func flush() async {
+        await saves.run { [weak self] in await self?.save() }
+    }
+
+    private func save() async {
         guard isDirty, !isDeleted else { return }
         isDirty = false
         guard isPersisted || !note.isBlank else { return }
         note.updatedAt = .now
+        let sent = note
         do {
             // Si la synchronisation a modifié la note pendant l'édition, rien n'est écrasé : on continue dans une copie.
-            note = try await notes.saveEdited(note, basedOn: known)
-            known = note
+            let saved = try await notes.saveEdited(sent, basedOn: known)
+            known = saved
             isPersisted = true
             saveFailed = false
+            adopt(saved, sent: sent)
         } catch {
             isDirty = true
             saveFailed = true
+        }
+    }
+
+    /// Suit la note telle que la base l'a gardée, sans perdre ce qui a été saisi pendant l'écriture : ce texte-là
+    /// repart au prochain enregistrement.
+    private func adopt(_ saved: Note, sent: Note) {
+        var next = saved
+        if note.title != sent.title { next.title = note.title }
+        if note.blocks != sent.blocks {
+            next.blocks = note.blocks
+            next.plainText = note.plainText
+        }
+        if note.isFavorite != sent.isFavorite { next.isFavorite = note.isFavorite }
+        if note.spaceId != sent.spaceId { next.spaceId = note.spaceId }
+        if next.title != saved.title || next.blocks != saved.blocks || next.isFavorite != saved.isFavorite
+            || next.spaceId != saved.spaceId
+        {
+            isDirty = true
+        }
+        note = next
+        // Un favori ou un rangement fait sur un autre appareil pendant l'édition s'affiche aussitôt.
+        isFavorite = next.isFavorite
+        spaceId = next.spaceId
+        // La frappe continue dans une copie en conflit. Le champ du titre le montre, sinon le prochain
+        // enregistrement remettrait l'ancien titre à la copie et rien ne la distinguerait plus de l'original.
+        if saved.id != sent.id, title == sent.title {
+            title = saved.title
         }
     }
 
@@ -137,6 +172,8 @@ final class NoteEditorModel {
     func delete() async {
         saveTask?.cancel()
         isDeleted = true
+        // Un enregistrement en cours se termine d'abord : la note qu'il vient de créer part aussi à la corbeille.
+        await saves.drain()
         if isPersisted {
             try? await notes.trash(id: note.id)
         }

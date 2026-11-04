@@ -21,6 +21,7 @@ final class SpaceEditorModel {
     @ObservationIgnored private var isDirty = false
     @ObservationIgnored private var isDeleted = false
     @ObservationIgnored private var saveTask: Task<Void, Never>?
+    @ObservationIgnored private let saves = SaveQueue()
     @ObservationIgnored private let services: AppServices
 
     init(space: Space, services: AppServices, isNew: Bool) {
@@ -57,7 +58,12 @@ final class SpaceEditorModel {
         }
     }
 
+    /// Enregistre l'espace s'il a changé, après les enregistrements déjà demandés (voir `SaveQueue`).
     func flush() async {
+        await saves.run { [weak self] in await self?.save() }
+    }
+
+    private func save() async {
         guard isDirty, !isDeleted else { return }
         isDirty = false
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -84,6 +90,8 @@ final class SpaceEditorModel {
     func delete() async {
         saveTask?.cancel()
         isDeleted = true
+        // Un enregistrement en cours se termine d'abord : l'espace qu'il vient de créer part aussi à la corbeille.
+        await saves.drain()
         if isPersisted {
             try? await services.spaces.trash(id: space.id)
         }

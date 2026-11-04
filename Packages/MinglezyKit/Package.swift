@@ -67,6 +67,10 @@ let package = Package(
             dependencies: ["MinglezyAI", "MinglezyCore"]
         ),
         .testTarget(
+            name: "MinglezyFeaturesTests",
+            dependencies: ["MinglezyFeatures", "MinglezyCore"]
+        ),
+        .testTarget(
             name: "MinglezyCoreTests",
             dependencies: [
                 "MinglezyCore",
