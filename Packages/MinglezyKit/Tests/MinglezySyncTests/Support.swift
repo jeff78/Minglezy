@@ -17,6 +17,19 @@ final class FakeCloud: @unchecked Sendable {
         case missing
     }
 
+    private struct JournalEntry {
+        let token: Int
+        let key: RecordKey
+        let isDeletion: Bool
+    }
+
+    /// Ce qui a changé sur le serveur depuis un jeton.
+    struct Changes {
+        var saves: [SyncRecord]
+        var deletions: [RecordKey]
+        var token: Int
+    }
+
     private struct Stored {
         var fields: SyncFields
         var asset: Data?
@@ -24,7 +37,7 @@ final class FakeCloud: @unchecked Sendable {
     }
 
     private var records: [RecordKey: Stored] = [:]
-    private var journal: [(token: Int, key: RecordKey, isDeletion: Bool)] = []
+    private var journal: [JournalEntry] = []
     private var counter = 0
     private let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
 
@@ -36,7 +49,7 @@ final class FakeCloud: @unchecked Sendable {
     func fields(of key: RecordKey) -> SyncFields? { records[key]?.fields }
 
     func save(_ record: SyncRecord) -> SaveResult {
-        let sentVersion = record.systemFields.flatMap { Int(String(decoding: $0, as: UTF8.self)) }
+        let sentVersion = record.systemFields.flatMap { String(bytes: $0, encoding: .utf8).flatMap { Int($0) } }
         if let existing = records[record.key] {
             if sentVersion != existing.version { return .conflict(syncRecord(for: record.key, existing)) }
         } else if sentVersion != nil {
@@ -49,18 +62,18 @@ final class FakeCloud: @unchecked Sendable {
             version: counter
         )
         records[record.key] = stored
-        journal.append((counter, record.key, false))
+        journal.append(JournalEntry(token: counter, key: record.key, isDeletion: false))
         return .saved(syncRecord(for: record.key, stored))
     }
 
     func delete(_ key: RecordKey) {
         guard records.removeValue(forKey: key) != nil else { return }
         counter += 1
-        journal.append((counter, key, true))
+        journal.append(JournalEntry(token: counter, key: key, isDeletion: true))
     }
 
     /// Ce qui a changé depuis `token`, et le nouveau jeton.
-    func changes(since token: Int) -> (saves: [SyncRecord], deletions: [RecordKey], token: Int) {
+    func changes(since token: Int) -> Changes {
         var latest: [RecordKey: (token: Int, isDeletion: Bool)] = [:]
         for entry in journal where entry.token > token {
             latest[entry.key] = (entry.token, entry.isDeletion)
@@ -74,7 +87,7 @@ final class FakeCloud: @unchecked Sendable {
                 saves.append(syncRecord(for: key, stored))
             }
         }
-        return (saves, deletions, counter)
+        return Changes(saves: saves, deletions: deletions, token: counter)
     }
 
     private func syncRecord(for key: RecordKey, _ stored: Stored) -> SyncRecord {

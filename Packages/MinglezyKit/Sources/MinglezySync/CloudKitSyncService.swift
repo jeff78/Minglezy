@@ -114,7 +114,7 @@ public actor CloudKitSyncService: SyncControlling, CKSyncEngineDelegate {
 
     func isEnabled() async -> Bool {
         guard let data = try? await store.meta(MetaKey.isEnabled) else { return true }
-        return String(decoding: data, as: UTF8.self) != "0"
+        return String(bytes: data, encoding: .utf8) != "0"
     }
 
     /// Crée le moteur si un compte iCloud est connecté. Sinon l'app reste en local et affiche pourquoi.

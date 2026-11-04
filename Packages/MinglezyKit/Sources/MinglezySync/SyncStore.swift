@@ -293,7 +293,7 @@ extension SyncStore {
         let json = try JSONEncoder().encode(record.fields.compact)
         try db.execute(
             sql: "INSERT OR REPLACE INTO syncRecord (kind, recordId, systemFields, base) VALUES (?, ?, ?, ?)",
-            arguments: [record.key.kind.rawValue, record.key.id, record.systemFields, String(decoding: json, as: UTF8.self)]
+            arguments: [record.key.kind.rawValue, record.key.id, record.systemFields, String(bytes: json, encoding: .utf8) ?? "{}"]
         )
     }
 

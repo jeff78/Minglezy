@@ -44,7 +44,7 @@ private struct ZipReader {
             let extraLength = u16(cursor + 30)
             let commentLength = u16(cursor + 32)
             let localOffset = u32(cursor + 42)
-            let name = String(decoding: bytes[(cursor + 46)..<(cursor + 46 + nameLength)], as: UTF8.self)
+            let name = String(bytes: bytes[(cursor + 46)..<(cursor + 46 + nameLength)], encoding: .utf8) ?? ""
             try #require(flags & 0x0800 != 0, "Les noms doivent être déclarés en UTF-8")
 
             // L'en-tête local répète le nom : les données viennent juste après.
@@ -58,16 +58,12 @@ private struct ZipReader {
                 data = Data(stored)
             } else {
                 var output = Data(count: max(size, 1))
-                let written = output.withUnsafeMutableBytes { destination in
-                    Data(stored).withUnsafeBytes { source in
-                        compression_decode_buffer(
-                            destination.bindMemory(to: UInt8.self).baseAddress!,
-                            size,
-                            source.bindMemory(to: UInt8.self).baseAddress!,
-                            compressedSize,
-                            nil,
-                            COMPRESSION_ZLIB
-                        )
+                let written = output.withUnsafeMutableBytes { destination -> Int in
+                    Data(stored).withUnsafeBytes { source -> Int in
+                        guard let target = destination.bindMemory(to: UInt8.self).baseAddress,
+                            let input = source.bindMemory(to: UInt8.self).baseAddress
+                        else { return 0 }
+                        return compression_decode_buffer(target, size, input, compressedSize, nil, COMPRESSION_ZLIB)
                     }
                 }
                 try #require(written == size)
@@ -80,7 +76,7 @@ private struct ZipReader {
     }
 
     func text(_ name: String) -> String? {
-        items.first { $0.name == name }.map { String(decoding: $0.data, as: UTF8.self) }
+        items.first { $0.name == name }.flatMap { String(bytes: $0.data, encoding: .utf8) }
     }
 
     var names: [String] { items.map(\.name).sorted() }
