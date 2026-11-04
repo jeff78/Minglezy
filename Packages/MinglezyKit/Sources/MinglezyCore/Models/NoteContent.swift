@@ -48,4 +48,15 @@ extension Note {
     public var isBlank: Bool {
         title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && blocks == "[]"
     }
+
+    /// Le titre de la note, ou sa première ligne de texte à défaut. `nil` si elle est vide.
+    public var suggestedTitle: String? {
+        let own = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !own.isEmpty { return own }
+        return
+            plainText
+            .split(separator: "\n", omittingEmptySubsequences: true)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .first { !$0.isEmpty }
+    }
 }

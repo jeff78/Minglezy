@@ -50,6 +50,37 @@ public final class TaskRepository: Sendable {
         if let updated { await reminders.sync(updated) }
     }
 
+    /// Range la tâche dans un espace, ou la sort de son espace quand `spaceId` est `nil`.
+    public func move(id: UUID, to spaceId: UUID?, now: Date = .now) async throws {
+        try await database.writer.write { db in
+            _ =
+                try TaskItem
+                .filter(key: id)
+                .updateAll(db, Column("spaceId").set(to: spaceId), Column("updatedAt").set(to: now))
+        }
+    }
+
+    public func setFavorite(_ isFavorite: Bool, id: UUID, now: Date = .now) async throws {
+        try await database.writer.write { db in
+            _ =
+                try TaskItem
+                .filter(key: id)
+                .updateAll(db, Column("isFavorite").set(to: isFavorite), Column("updatedAt").set(to: now))
+        }
+    }
+
+    /// Les tâches en favori, ouvertes ou terminées.
+    public func observeFavorites() -> AsyncValueObservation<[TaskItem]> {
+        ValueObservation
+            .tracking { db in
+                try TaskItem
+                    .filter(Column("deletedAt") == nil && Column("isFavorite") == true)
+                    .order(Column("updatedAt").desc)
+                    .fetchAll(db)
+            }
+            .values(in: database.reader)
+    }
+
     /// Les tâches ouvertes et les plus récemment terminées. La liste se met à jour
     /// à chaque changement de la base.
     public func observeLists(doneLimit: Int = 30) -> AsyncValueObservation<TaskLists> {

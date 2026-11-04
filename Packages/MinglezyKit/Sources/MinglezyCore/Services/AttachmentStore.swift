@@ -29,4 +29,8 @@ public final class AttachmentStore: Sendable {
     public func data(for id: UUID) -> Data? {
         try? Data(contentsOf: fileURL(for: id))
     }
+
+    public func remove(id: UUID) {
+        try? FileManager.default.removeItem(at: fileURL(for: id))
+    }
 }

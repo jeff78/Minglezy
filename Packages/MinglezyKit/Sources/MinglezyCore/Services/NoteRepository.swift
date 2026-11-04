@@ -34,6 +34,38 @@ public final class NoteRepository: Sendable {
         }
     }
 
+    /// Range la note dans un espace, ou la sort de son espace quand `spaceId` est `nil`.
+    public func move(id: UUID, to spaceId: UUID?, now: Date = .now) async throws {
+        try await database.writer.write { db in
+            _ =
+                try Note
+                .filter(key: id)
+                .updateAll(db, Column("spaceId").set(to: spaceId), Column("updatedAt").set(to: now))
+        }
+    }
+
+    public func setFavorite(_ isFavorite: Bool, id: UUID, now: Date = .now) async throws {
+        try await database.writer.write { db in
+            _ =
+                try Note
+                .filter(key: id)
+                .updateAll(db, Column("isFavorite").set(to: isFavorite), Column("updatedAt").set(to: now))
+        }
+    }
+
+    /// Les notes en favori, de la plus récente à la plus ancienne.
+    public func observeFavorites() -> AsyncValueObservation<[Note]> {
+        ValueObservation
+            .tracking { db in
+                try Note
+                    .filter(Column("deletedAt") == nil && Column("isFavorite") == true)
+                    .filter(Column("title") != "" || Column("blocks") != "[]")
+                    .order(Column("updatedAt").desc)
+                    .fetchAll(db)
+            }
+            .values(in: database.reader)
+    }
+
     /// Notes récentes, de la plus récente à la plus ancienne. Les notes supprimées
     /// et celles où rien n'a été écrit n'apparaissent pas. La liste se met à jour
     /// à chaque changement de la base.

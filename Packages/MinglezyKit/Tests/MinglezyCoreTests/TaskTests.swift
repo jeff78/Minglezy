@@ -4,7 +4,7 @@ import Testing
 @testable import MinglezyCore
 
 /// Faux planificateur : garde la trace des tâches synchronisées.
-private final class SpyScheduler: ReminderScheduling, @unchecked Sendable {
+final class SpyScheduler: ReminderScheduling, @unchecked Sendable {
     private let lock = NSLock()
     private var synced: [TaskItem] = []
     var permission = true

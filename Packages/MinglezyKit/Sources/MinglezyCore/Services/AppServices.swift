@@ -7,6 +7,8 @@ public final class AppServices: Sendable {
     public let reminders: any ReminderScheduling
     public let notes: NoteRepository
     public let tasks: TaskRepository
+    public let spaces: SpaceRepository
+    public let trash: TrashRepository
 
     public init(
         database: AppDatabase,
@@ -18,6 +20,8 @@ public final class AppServices: Sendable {
         self.reminders = reminders
         self.notes = NoteRepository(database: database, attachments: attachments)
         self.tasks = TaskRepository(database: database, reminders: reminders)
+        self.spaces = SpaceRepository(database: database)
+        self.trash = TrashRepository(database: database, attachments: attachments, reminders: reminders)
     }
 
     /// Services réels, stockés dans Application Support.
