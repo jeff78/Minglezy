@@ -23,6 +23,14 @@ extension CloudKitSyncService {
             await handleFetched(changes)
         case .sentRecordZoneChanges(let sent):
             await handleSent(sent)
+        default:
+            handleProgress(event, of: syncEngine)
+        }
+    }
+
+    /// Les événements qui ne portent pas de données : début et fin d'un échange, zone non créée.
+    private func handleProgress(_ event: CKSyncEngine.Event, of syncEngine: CKSyncEngine) {
+        switch event {
         case .sentDatabaseChanges(let sent):
             for failure in sent.failedZoneSaves {
                 logger.error("Zone non créée : \(failure.error.localizedDescription, privacy: .public)")
@@ -34,9 +42,7 @@ extension CloudKitSyncService {
             if let error = done.error { noteFailure(error) }
         case .didFetchChanges, .didSendChanges:
             finishRound(of: syncEngine)
-        case .willFetchRecordZoneChanges:
-            break
-        @unknown default:
+        default:
             break
         }
     }

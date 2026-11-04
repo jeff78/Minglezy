@@ -7,22 +7,22 @@ import UIKit
 
 /// Écran d'édition d'une note : un titre, puis le contenu riche.
 public struct NoteEditorView: View {
-    @State private var model: NoteEditorModel
+    @State var model: NoteEditorModel
     @State private var showPhotoPicker = false
     @State private var showCamera = false
-    @State private var photoItem: PhotosPickerItem?
-    @State private var convertedTask: TaskItem?
+    @State var photoItem: PhotosPickerItem?
+    @State var convertedTask: TaskItem?
     @State private var showSpacePicker = false
     @State private var space: Space?
     @State private var conversions = 0
-    @State private var showsPaywall = false
-    @State private var extractionNote: Note?
-    @State private var showsScanner = false
+    @State var showsPaywall = false
+    @State var extractionNote: Note?
+    @State var showsScanner = false
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @Environment(SuggestionCenter.self) private var suggestionCenter: SuggestionCenter?
 
-    private let services: AppServices
+    let services: AppServices
     private let autofocus: Bool
     private let startWithPhoto: Bool
 
@@ -266,52 +266,6 @@ public struct NoteEditorView: View {
         .padding(.bottom, 6)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityIdentifier("note.space")
-    }
-
-    /// Repère les tâches de la note avec l'IA. Réservé à Minglezy Plus.
-    private func extractTasks() {
-        Task {
-            guard await services.entitlements.isPlusActive() else {
-                showsPaywall = true
-                return
-            }
-            guard let snapshot = await model.persistedSnapshot() else { return }
-            extractionNote = snapshot
-        }
-    }
-
-    /// Scanne un document et l'ajoute à la note. Réservé à Minglezy Plus.
-    private func scanDocument() {
-        Task {
-            guard await services.entitlements.isPlusActive() else {
-                showsPaywall = true
-                return
-            }
-            showsScanner = true
-        }
-    }
-
-    /// Crée une tâche avec le texte de la case à cocher où se trouve le curseur.
-    private func convertLine() {
-        guard let text = model.controller.openCheckboxTextAtCaret() else { return }
-        Task {
-            guard let snapshot = await model.persistedSnapshot() else { return }
-            convertedTask = TaskItem(title: text, spaceId: snapshot.spaceId, sourceNoteId: snapshot.id)
-        }
-    }
-
-    private func addPhoto(_ item: PhotosPickerItem) async {
-        defer { photoItem = nil }
-        guard let data = try? await item.loadTransferable(type: Data.self) else { return }
-        await insertPhoto(data: data)
-    }
-
-    private func insertPhoto(data: Data) async {
-        guard let id = await model.addImage(data),
-            let stored = services.attachments.data(for: id),
-            let image = UIImage(data: stored)
-        else { return }
-        model.controller.insertImage(id: id, image: image)
     }
 }
 

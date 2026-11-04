@@ -3,26 +3,57 @@ import Foundation
 /// Des données d'exemple pour les captures d'écran de la fiche App Store et les démonstrations.
 /// Elles ne sont installées que par l'argument de lancement `-demo-data`, jamais chez un utilisateur.
 public enum DemoData {
-    public static func install(into services: AppServices, now: Date = .now, calendar: Calendar = .current) async throws {
-        let day = calendar.startOfDay(for: now)
-        func offset(_ days: Int) -> Date { calendar.date(byAdding: .day, value: days, to: day) ?? day }
+    private struct Spaces {
+        let home: Space
+        let work: Space
+        let trip: Space
+        let thesis: Space
+
+        init(now: Date) {
+            home = Space(kind: .folder, name: "Maison", now: now)
+            work = Space(kind: .folder, name: "Travail", now: now)
+            trip = Space(kind: .project, name: "Voyage à Lisbonne", now: now)
+            thesis = Space(kind: .project, name: "Mémoire de master", now: now)
+        }
+
+        var all: [Space] { [home, work, trip, thesis] }
+    }
+
+    /// Les dates relatives à aujourd'hui.
+    private struct Days {
+        let now: Date
+        let calendar: Calendar
+
+        func offset(_ days: Int) -> Date {
+            let day = calendar.startOfDay(for: now)
+            return calendar.date(byAdding: .day, value: days, to: day) ?? day
+        }
+
         func at(_ hour: Int, days: Int) -> Date {
             calendar.date(bySettingHour: hour, minute: 0, second: 0, of: offset(days)) ?? now
         }
+    }
 
-        let home = Space(kind: .folder, name: "Maison", now: now)
-        let work = Space(kind: .folder, name: "Travail", now: now)
-        let trip = Space(kind: .project, name: "Voyage à Lisbonne", now: now)
-        let thesis = Space(kind: .project, name: "Mémoire de master", now: now)
-        for space in [home, work, trip, thesis] { try await services.spaces.save(space) }
+    public static func install(into services: AppServices, now: Date = .now, calendar: Calendar = .current) async throws {
+        let spaces = Spaces(now: now)
+        for space in spaces.all { try await services.spaces.save(space) }
+        for note in notes(in: spaces, now: now) { try await services.notes.save(note) }
+        for task in tasks(in: spaces, days: Days(now: now, calendar: calendar), now: now) { try await services.tasks.save(task) }
+    }
 
+    private static func notes(in spaces: Spaces, now: Date) -> [Note] {
+        weekendAndWorkNotes(in: spaces, now: now) + tripAndStudyNotes(in: spaces, now: now)
+    }
+
+    private static func weekendAndWorkNotes(in spaces: Spaces, now: Date) -> [Note] {
+        let work = spaces.work
         func note(_ title: String, _ blocks: [NoteBlock], space: Space? = nil, favorite: Bool = false, minutesAgo: Int) -> Note {
             var note = Note(title: title, spaceId: space?.id, isFavorite: favorite, now: now.addingTimeInterval(Double(-minutesAgo) * 60))
             note.setBlocks(blocks)
             return note
         }
 
-        let notes = [
+        return [
             note(
                 "Idées pour le week-end",
                 [
@@ -50,6 +81,20 @@ public enum DemoData {
                 space: work,
                 minutesAgo: 90
             ),
+        ]
+    }
+
+    private static func tripAndStudyNotes(in spaces: Spaces, now: Date) -> [Note] {
+        let home = spaces.home
+        let trip = spaces.trip
+        let thesis = spaces.thesis
+        func note(_ title: String, _ blocks: [NoteBlock], space: Space? = nil, favorite: Bool = false, minutesAgo: Int) -> Note {
+            var note = Note(title: title, spaceId: space?.id, isFavorite: favorite, now: now.addingTimeInterval(Double(-minutesAgo) * 60))
+            note.setBlocks(blocks)
+            return note
+        }
+
+        return [
             note(
                 "Itinéraire Lisbonne",
                 [
@@ -84,20 +129,27 @@ public enum DemoData {
                 minutesAgo: 2_900
             ),
         ]
-        for note in notes { try await services.notes.save(note) }
+    }
 
-        let tasks = [
+    private static func tasks(in spaces: Spaces, days: Days, now: Date) -> [TaskItem] {
+        let home = spaces.home
+        let work = spaces.work
+        let trip = spaces.trip
+        let thesis = spaces.thesis
+        func offset(_ count: Int) -> Date { days.offset(count) }
+        func at(_ hour: Int, days count: Int) -> Date { days.at(hour, days: count) }
+        var done = TaskItem(title: "Imprimer les cartes d'embarquement", dueAt: offset(-2), spaceId: trip.id, now: now)
+        done.status = .done
+        done.completedAt = now.addingTimeInterval(-3_600)
+
+        return [
             TaskItem(title: "Rendre le chapitre 2 à ma directrice", dueAt: offset(-1), priority: .high, spaceId: thesis.id, now: now),
             TaskItem(title: "Appeler le dentiste", dueAt: offset(0), reminderAt: at(17, days: 0), priority: .medium, now: now),
             TaskItem(title: "Envoyer le planning mis à jour", dueAt: offset(0), priority: .high, spaceId: work.id, now: now),
             TaskItem(title: "Réserver les billets de train", dueAt: offset(3), priority: .medium, spaceId: trip.id, now: now),
             TaskItem(title: "Renouveler l'assurance habitation", dueAt: offset(9), spaceId: home.id, now: now),
             TaskItem(title: "Ranger le bureau", priority: .low, now: now),
+            done,
         ]
-        for task in tasks { try await services.tasks.save(task) }
-        var done = TaskItem(title: "Imprimer les cartes d'embarquement", dueAt: offset(-2), spaceId: trip.id, now: now)
-        done.status = .done
-        done.completedAt = now.addingTimeInterval(-3_600)
-        try await services.tasks.save(done)
     }
 }
