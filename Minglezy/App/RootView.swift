@@ -16,7 +16,7 @@ struct RootView: View {
                 NavigationStack { TasksView(services: services).createButton(for: .task) { creation = $0 } }
             }
             Tab("Espaces", systemImage: "folder") {
-                NavigationStack { SpacesView().createButton { creation = $0 } }
+                NavigationStack { SpacesView(services: services).createButton(for: .space) { creation = $0 } }
             }
             Tab("Recherche", systemImage: "magnifyingglass", role: .search) {
                 NavigationStack { SearchView() }
@@ -30,7 +30,13 @@ struct RootView: View {
                 NewNoteScreen(note: note, services: services, startWithPhoto: true)
             case .task(let task):
                 TaskEditorScreen(task: task, services: services, isNew: true)
+            case .space(let space):
+                SpaceEditorScreen(space: space, services: services, isNew: true)
             }
+        }
+        .task {
+            // Ce qui est à la corbeille depuis plus de 30 jours disparaît pour de bon.
+            try? await services.trash.purgeExpired()
         }
     }
 }
@@ -40,30 +46,66 @@ enum Creation: Identifiable {
     case note(Note)
     case photo(Note)
     case task(TaskItem)
+    case space(Space)
 
     var id: UUID {
         switch self {
         case .note(let note), .photo(let note): note.id
         case .task(let task): task.id
+        case .space(let space): space.id
         }
     }
 }
 
-/// Ce qu'un simple appui sur le bouton plus crée, selon l'onglet où l'on se trouve.
+/// Ce que le bouton plus propose, selon l'onglet où l'on se trouve.
 enum CreationTarget {
+    /// Un appui crée une note, un appui long propose aussi une tâche ou une photo.
     case note
+    /// Un appui crée une tâche, un appui long propose aussi une note ou une photo.
     case task
+    /// Un appui ouvre le choix entre un dossier et un projet.
+    case space
 }
 
 extension View {
     /// Bouton rond flottant dans le coin bas droit, à portée du pouce.
-    /// Un appui crée ce que l'onglet appelle : une note partout, une tâche dans l'onglet Tâches.
-    /// Un appui long propose aussi les autres choix.
     fileprivate func createButton(
         for target: CreationTarget = .note,
         _ onCreate: @escaping (Creation) -> Void
     ) -> some View {
         overlay(alignment: .bottomTrailing) {
+            CreateButton(target: target, onCreate: onCreate)
+                .buttonStyle(.glassProminent)
+                .buttonBorderShape(.circle)
+                .controlSize(.large)
+                .padding(.trailing, 20)
+                .padding(.bottom, 12)
+        }
+    }
+}
+
+private struct CreateButton: View {
+    let target: CreationTarget
+    let onCreate: (Creation) -> Void
+
+    var body: some View {
+        switch target {
+        case .space:
+            Menu {
+                Button {
+                    onCreate(.space(Space(kind: .folder, name: "")))
+                } label: {
+                    Label("Dossier", systemImage: "folder")
+                }
+                Button {
+                    onCreate(.space(Space(kind: .project, name: "")))
+                } label: {
+                    Label("Projet", systemImage: "target")
+                }
+            } label: {
+                plus
+            }
+        case .note, .task:
             Menu {
                 Button {
                     onCreate(.note(Note()))
@@ -81,29 +123,26 @@ extension View {
                     Label("Photo", systemImage: "photo")
                 }
             } label: {
-                Label {
-                    switch target {
-                    case .note: Text("Nouvelle note")
-                    case .task: Text("Nouvelle tâche")
-                    }
-                } icon: {
-                    Image(systemName: "plus")
-                }
-                .labelStyle(.iconOnly)
-                .font(.title2.weight(.semibold))
-                .frame(width: 44, height: 44)
+                plus
             } primaryAction: {
-                switch target {
-                case .note: onCreate(.note(Note()))
-                case .task: onCreate(.task(TaskItem()))
-                }
+                onCreate(target == .task ? .task(TaskItem()) : .note(Note()))
             }
-            .buttonStyle(.glassProminent)
-            .buttonBorderShape(.circle)
-            .controlSize(.large)
-            .padding(.trailing, 20)
-            .padding(.bottom, 12)
         }
+    }
+
+    private var plus: some View {
+        Label {
+            switch target {
+            case .note: Text("Nouvelle note")
+            case .task: Text("Nouvelle tâche")
+            case .space: Text("Nouvel espace")
+            }
+        } icon: {
+            Image(systemName: "plus")
+        }
+        .labelStyle(.iconOnly)
+        .font(.title2.weight(.semibold))
+        .frame(width: 44, height: 44)
     }
 }
 
