@@ -95,8 +95,12 @@ final class TasksTests: XCTestCase {
         app.buttons["Photo"].tap()
 
         // La prise de vue elle-même ne peut pas être testée : la caméra du simulateur ne produit pas de photo.
+        // Avec une caméra, l'appareil photo s'ouvre. Sans caméra, comme sur le simulateur d'Xcode 27, l'app se replie
+        // sur la photothèque (décision D18). Dans les deux cas, un sélecteur de photos s'ouvre tout seul.
         let shutter = app.buttons["PhotoCapture"]
-        XCTAssertTrue(shutter.waitForExistence(timeout: 10), "L'appareil photo doit s'ouvrir tout seul")
+        let library = app.buttons.matching(NSPredicate(format: "label IN {'Collections', 'Albums'}")).firstMatch
+        let opened = shutter.waitForExistence(timeout: 10) || library.waitForExistence(timeout: 5)
+        XCTAssertTrue(opened, "L'appareil photo, ou à défaut la photothèque, doit s'ouvrir tout seul")
     }
 
     func testPlusButtonOnTasksTabCreatesATask() {
