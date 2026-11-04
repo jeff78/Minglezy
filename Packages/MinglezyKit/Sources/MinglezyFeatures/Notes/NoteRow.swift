@@ -1,4 +1,5 @@
 import MinglezyCore
+import MinglezyUI
 import SwiftUI
 
 /// Une ligne de liste de notes : titre, début du texte et date.
@@ -11,7 +12,7 @@ struct NoteRow: View {
             HStack(spacing: 6) {
                 Text(summary.title)
                     .font(.headline)
-                    .lineLimit(1)
+                    .adaptiveLineLimit(1)
                 if note.isFavorite {
                     Image(systemName: "star.fill")
                         .font(.caption)
@@ -22,12 +23,12 @@ struct NoteRow: View {
             if !summary.preview.isEmpty {
                 Text(summary.preview)
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2)
+                    .foregroundStyle(.readableSecondary)
+                    .adaptiveLineLimit(2)
             }
             Text(note.updatedAt, format: .relative(presentation: .named))
                 .font(.caption)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.readableSecondary)
         }
         .padding(.vertical, 2)
         .accessibilityElement(children: .combine)

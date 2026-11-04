@@ -1,4 +1,5 @@
 import MinglezyCore
+import MinglezyUI
 import Observation
 import SwiftUI
 
@@ -122,18 +123,18 @@ struct SearchResultRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: icon)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.readableSecondary)
                 .frame(width: 24)
                 .padding(.top, 2)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.headline)
-                    .lineLimit(1)
+                    .adaptiveLineLimit(1)
                 if !snippet.isEmpty {
                     Text(SearchHighlight.attributed(snippet))
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(2)
+                        .foregroundStyle(.readableSecondary)
+                        .adaptiveLineLimit(2)
                 }
             }
         }

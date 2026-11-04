@@ -1,4 +1,5 @@
 import MinglezyCore
+import MinglezyUI
 import Observation
 import SwiftUI
 
@@ -72,7 +73,7 @@ struct SpaceRow: View {
                 if let summary = SpaceCountText.summary(notes: noteCount, tasks: taskCount) {
                     Text(summary)
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.readableSecondary)
                 }
             }
         }

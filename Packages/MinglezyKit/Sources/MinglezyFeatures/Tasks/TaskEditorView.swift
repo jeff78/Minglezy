@@ -1,4 +1,5 @@
 import MinglezyCore
+import MinglezyUI
 import SwiftUI
 
 /// Écran de création ou de modification d'une tâche, présenté en feuille.
@@ -85,9 +86,9 @@ public struct TaskEditorScreen: View {
                             }
                             Spacer()
                             if let space {
-                                Text(space.name).foregroundStyle(.secondary)
+                                Text(space.name).foregroundStyle(.readableSecondary)
                             } else {
-                                Text("Sans espace", bundle: .module).foregroundStyle(.secondary)
+                                Text("Sans espace", bundle: .module).foregroundStyle(.readableSecondary)
                             }
                         }
                         .contentShape(Rectangle())

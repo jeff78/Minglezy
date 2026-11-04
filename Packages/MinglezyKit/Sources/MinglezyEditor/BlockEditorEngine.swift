@@ -54,6 +54,8 @@ public final class BlockEditorEngine: NSObject {
         textView.textContainer.lineFragmentPadding = 0
         textView.typingAttributes = BlockStyle.attributes(for: .paragraph)
         textView.accessibilityIdentifier = "note.body"
+        // Sans étiquette, VoiceOver ne dirait rien d'une note encore vide.
+        textView.accessibilityLabel = String(localized: "Contenu de la note", bundle: .module)
         textView.inputAccessoryView = makeToolbar()
 
         let tap = UITapGestureRecognizer(target: self, action: #selector(handleTap(_:)))

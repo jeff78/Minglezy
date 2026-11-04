@@ -30,4 +30,20 @@ final class LaunchTests: XCTestCase {
             XCTAssertTrue(app.buttons[button].waitForExistence(timeout: 3), "Bouton plus absent sur \(label)")
         }
     }
+
+    @MainActor
+    func testCreateButtonStaysInTheBottomRightCorner() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-reset-data"]
+        app.launch()
+
+        for label in ["Accueil", "Tâches", "Espaces"] {
+            app.tabBars.buttons[label].tap()
+            let button = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Nouvel'")).firstMatch
+            XCTAssertTrue(button.waitForExistence(timeout: 3))
+            let screen = app.windows.firstMatch.frame
+            XCTAssertGreaterThan(button.frame.midX, screen.width * 0.75, "Le bouton plus est à droite, à portée du pouce (\(label))")
+            XCTAssertGreaterThan(button.frame.midY, screen.height * 0.75, "Le bouton plus est en bas (\(label))")
+        }
+    }
 }

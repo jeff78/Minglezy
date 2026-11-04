@@ -1,5 +1,6 @@
 import MinglezyCore
 import MinglezyEditor
+import MinglezyUI
 import PhotosUI
 import SwiftUI
 import UIKit
@@ -62,7 +63,7 @@ public struct NoteEditorView: View {
                 }
                 if model.controller.isEmpty {
                     Text("Commence à écrire", bundle: .module)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.readableSecondary)
                         .padding(.horizontal, 16)
                         .padding(.top, 8)
                         .allowsHitTesting(false)

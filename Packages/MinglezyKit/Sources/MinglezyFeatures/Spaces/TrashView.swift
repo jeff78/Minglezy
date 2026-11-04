@@ -1,4 +1,5 @@
 import MinglezyCore
+import MinglezyUI
 import Observation
 import SwiftUI
 
@@ -87,15 +88,15 @@ struct TrashView: View {
     private func row(icon: String, title: String, deletedAt: Date?, restore: @escaping () async -> Void) -> some View {
         HStack(spacing: 12) {
             Image(systemName: icon)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.readableSecondary)
                 .frame(width: 24)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .lineLimit(1)
+                    .adaptiveLineLimit(1)
                 if let deletedAt {
                     Text(daysLeftText(deletedAt: deletedAt))
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.readableSecondary)
                 }
             }
             Spacer(minLength: 8)

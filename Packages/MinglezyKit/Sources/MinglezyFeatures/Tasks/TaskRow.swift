@@ -1,4 +1,5 @@
 import MinglezyCore
+import MinglezyUI
 import SwiftUI
 
 /// Texte de l'échéance d'une tâche : « Aujourd'hui », « Demain », « Hier » ou une date courte.
@@ -42,7 +43,7 @@ struct TaskRow: View {
                         Text(task.title)
                             .strikethrough(isDone)
                             .foregroundStyle(isDone ? .secondary : .primary)
-                            .lineLimit(2)
+                            .adaptiveLineLimit(2)
                             .multilineTextAlignment(.leading)
                         if let due = task.dueAt {
                             Text(TaskDueText.text(for: due))
@@ -61,7 +62,7 @@ struct TaskRow: View {
                     }
                     if task.reminderAt != nil, !isDone {
                         Image(systemName: "bell")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.readableSecondary)
                             .accessibilityLabel(Text("Rappel programmé", bundle: .module))
                     }
                 }

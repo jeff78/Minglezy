@@ -1,4 +1,5 @@
 import MinglezyCore
+import MinglezyUI
 import SwiftUI
 
 /// Feuille qui propose les espaces où ranger une note ou une tâche : un choix et c'est fait.
@@ -36,7 +37,7 @@ struct SpacePickerSheet: View {
                 if model.hasLoaded, model.overview.tree.roots.isEmpty {
                     Text("Crée un dossier ou un projet dans l'onglet Espaces pour y ranger tes notes et tes tâches.", bundle: .module)
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.readableSecondary)
                 }
             }
             .navigationTitle(Text("Ranger dans", bundle: .module))
