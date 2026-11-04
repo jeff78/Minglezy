@@ -73,14 +73,18 @@ private actor ReminderQueue {
 
     private static func schedule(_ task: TaskItem) async {
         let center = UNUserNotificationCenter.current()
-        // Sans autorisation, programmer ne sert à rien. La permission n'est demandée qu'au premier rappel choisi
-        // par l'utilisateur (décision D16) : une tâche reçue d'iCloud ou installée par un modèle n'y touche pas.
+        // La permission n'est demandée qu'au premier rappel choisi par l'utilisateur (décision D16). Tant qu'elle ne
+        // l'a pas été, rien n'a pu être programmé : une tâche reçue d'iCloud ou installée par un modèle n'y touche pas.
         let status = await center.notificationSettings().authorizationStatus
-        guard status == .authorized || status == .provisional || status == .ephemeral else { return }
+        guard status != .notDetermined else { return }
 
+        // Le retrait se fait même si les notifications ont été coupées depuis : iOS garde les rappels déjà programmés,
+        // et une tâche terminée ou supprimée entre-temps sonnerait le jour où elles sont réautorisées.
         let identifier = task.id.uuidString
         center.removePendingNotificationRequests(withIdentifiers: [identifier])
-        guard let fireDate = ReminderPlan.fireDate(for: task) else { return }
+        guard status == .authorized || status == .provisional || status == .ephemeral,
+            let fireDate = ReminderPlan.fireDate(for: task)
+        else { return }
 
         let content = UNMutableNotificationContent()
         content.title = task.title
