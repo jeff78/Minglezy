@@ -173,17 +173,62 @@ Règles découvertes pendant l'essai, toutes couvertes par des tests :
 - « Transformer en tâche » (menu de la note) crée une tâche dont le titre est celui de la note, ou sa première ligne si elle n'en a pas. Le reste du texte devient les détails.
 - La note est conservée telle quelle. La tâche garde `sourceNoteId` et propose « Voir la note d'origine ». Si la note a été supprimée, un message le dit.
 - Une tâche neuve déjà remplie, comme celle-ci, est enregistrée à la fermeture même si on n'y touche pas.
-- **Pas encore fait** : ligne cochable vers tâche, et élément vers projet. Le jalon 2 du brief ne prévoit que note vers tâche. Jeff a confirmé que la ligne cochable vers tâche se fait avec les espaces, au jalon 3.
+- La ligne cochable vers tâche et l'élément vers projet sont faits au jalon 3 (voir D23).
 
 ### D18. Bouton de création et appareil photo
 
-- Un appui crée ce que l'onglet appelle : une **note** sur Accueil et Espaces, une **tâche** sur l'onglet Tâches (retour de Jeff : l'appui long seul n'était pas intuitif). Un appui long propose **Note, Tâche ou Photo** partout.
+- Un appui crée ce que l'onglet appelle : une **note** sur Accueil, une **tâche** sur l'onglet Tâches (retour de Jeff : l'appui long seul n'était pas intuitif), et sur Espaces un menu **Dossier ou Projet** (voir D24). Un appui long propose **Note, Tâche ou Photo** sur Accueil et Tâches.
 - L'écran vide de l'onglet Tâches a aussi un bouton « Ajouter une tâche ».
 - « Photo » ouvre une note neuve avec l'**appareil photo**. S'il n'y en a pas, la photothèque s'ouvre à la place. Le menu de la note propose aussi « Prendre une photo ».
 - La permission de l'appareil photo est demandée par le système à la première prise de vue. Le texte affiché est dans `project.yml` (`NSCameraUsageDescription`).
 - **Vérifié** : l'appareil photo s'ouvre tout seul depuis le menu. **Non vérifié** : la prise de vue elle-même, car la caméra du simulateur ne produit pas de photo. À essayer sur un vrai iPhone.
 - Sur le simulateur d'Xcode 26.6, `isSourceTypeAvailable(.camera)` est vrai : le repli sur la photothèque n'y est donc pas exercé.
 
-### Leçon d'interface à retenir
+---
+
+## Jalon 3 : organisation
+
+### D19. Dossiers et projets
+
+- Deux niveaux au plus (D4) : à la racine, des dossiers et des projets. Dans un **dossier racine**, d'autres dossiers et des projets. Un projet ne contient pas d'espaces.
+- Un dossier qui contient déjà des espaces ne peut ni devenir un projet ni descendre dans un autre dossier. Le dépôt refuse ces rangements (`SpaceError`), et l'éditeur ne les propose pas.
+- Les espaces sont classés par nom. Le champ `sortOrder` est réservé pour un classement à la main, qui n'est pas dans le MVP.
+- Un projet est « actif » ou « terminé ». La liste des espaces sépare **Dossiers, Projets, Projets terminés**.
+- Le contenu d'un espace s'affiche dans cet ordre : espaces qu'il contient, **tâches ouvertes**, **notes**, tâches terminées. Les tâches viennent donc avant les notes, comme le demande le brief.
+- Les effectifs sous le nom comptent les notes non vides et les tâches ouvertes rangées directement dans l'espace, pas celles de ses sous-espaces.
+
+### D20. Supprimer un espace ne supprime jamais son contenu
+
+- L'espace part à la corbeille. Ses notes, ses tâches et ses sous-espaces gardent leur rattachement mais s'affichent sans espace (les sous-espaces remontent à la racine). Si l'espace est restauré, tout revient avec lui.
+- Quand la purge efface définitivement un espace, ce qui pointait vers lui perd son `spaceId` : rien ne pointe vers un espace disparu.
+
+### D21. Ranger, favoris
+
+- **Ranger en deux gestes.** Depuis une liste : un balayage complet vers la droite, ou un appui long puis « Ranger dans », puis le choix de l'espace. Depuis une note ou une tâche ouverte : le bouton sous le titre (ou la ligne « Espace » d'une tâche), puis le choix.
+- Le choix propose « Sans espace », puis tous les dossiers et projets, avec une coche sur l'espace actuel.
+- Les **favoris** concernent les notes et les tâches. Le brief ne prévoit `isFavorite` que sur ces deux tables, donc pas sur les espaces. Ils sont dans la section **Favoris** de l'accueil, sous les tâches du jour.
+- Ranger ou mettre en favori met `updatedAt` à jour, pour la synchronisation du jalon 5. Effet voulu mais visible : la note remonte dans les récentes.
+
+### D22. Corbeille
+
+- On y accède par l'icône de corbeille de l'onglet Espaces. Elle liste notes, tâches et espaces supprimés depuis moins de 30 jours, avec le nombre de jours restants. Les notes restées vides n'y apparaissent pas.
+- **Restaurer en un geste** : le bouton « Restaurer » de la ligne, ou un balayage vers la droite. Une tâche restaurée reprogramme son rappel s'il est encore à venir.
+- La **purge** s'exécute à chaque lancement de l'app : ce qui est supprimé depuis plus de 30 jours est effacé pour de bon, avec les images des notes concernées.
+- **Pas fait, à décider** : « Supprimer définitivement » et « Vider la corbeille ». Avec la synchronisation (jalon 5), une suppression définitive devra aussi être envoyée aux autres appareils.
+
+### D23. Conversions
+
+- **Ligne cochable vers tâche.** Le menu « … » de la note propose « Transformer la ligne en tâche » quand le curseur est dans une case non cochée qui contient du texte. La tâche reprend ce texte, l'espace de la note, et le lien vers la note d'origine.
+- La ligne reste dans la note. Cocher la ligne ne termine pas la tâche, et inversement : il n'y a pas de synchronisation entre les deux.
+- **Note ou tâche vers projet.** « Transformer en projet » crée un projet du même nom et y range l'élément, qui est conservé. Le projet est créé dans le dossier de l'élément si celui-ci était dans un dossier racine, sinon à la racine.
+- Un dossier peut devenir un projet, et inversement, depuis l'éditeur d'espace tant qu'il ne contient pas d'espaces (D4).
+
+### D24. Bouton plus et création dans un espace
+
+- Sur l'onglet Espaces, le bouton plus ouvre un menu **Dossier ou Projet** d'un simple appui, puis un petit formulaire pour le nom.
+- Dans un espace, le bouton « + » de la barre du haut propose Note, Tâche et Photo, rangées dans cet espace. Dans un dossier racine, il propose aussi Dossier et Projet.
+- Le menu « … » d'un espace permet de le modifier, de terminer ou rouvrir un projet, et de le supprimer.
+
+## Leçon d'interface à retenir
 
 - Une vue SwiftUI qui n'affiche rien n'exécute jamais son `.task`. Un écran qui attend son premier chargement avant d'afficher quoi que ce soit restait donc blanc pour toujours, on l'a vu sur l'onglet Tâches. Les écrans gardent toujours un contenu, même transparent, pendant le chargement.
