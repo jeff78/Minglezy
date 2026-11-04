@@ -19,7 +19,7 @@ struct RootView: View {
                 NavigationStack { SpacesView(services: services).createButton(for: .space) { creation = $0 } }
             }
             Tab("Recherche", systemImage: "magnifyingglass", role: .search) {
-                NavigationStack { SearchView() }
+                NavigationStack { SearchView(services: services) }
             }
         }
         .fullScreenCover(item: $creation) { creation in
