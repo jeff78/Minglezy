@@ -1,4 +1,5 @@
 import MinglezyCore
+import MinglezySync
 import SwiftUI
 import UserNotifications
 
@@ -21,9 +22,14 @@ struct MinglezyApp: App {
 
     init() {
         UNUserNotificationCenter.current().delegate = notificationDelegate
-        // Les tests d'interface repartent d'une base vide.
+        // Les tests d'interface repartent d'une base vide, et ne touchent pas à iCloud.
         let resetData = ProcessInfo.processInfo.arguments.contains("-reset-data")
-        services = Result { try AppServices.live(resetData: resetData) }
+        services = Result {
+            try AppServices.live(resetData: resetData) { database, attachments, reminders in
+                if resetData { return NoSync() }
+                return CloudKitSyncService(database: database, attachments: attachments, reminders: reminders)
+            }
+        }
     }
 
     var body: some Scene {

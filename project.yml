@@ -36,6 +36,18 @@ targets:
         product: MinglezyFeatures
       - package: MinglezyKit
         product: MinglezyUI
+      - package: MinglezyKit
+        product: MinglezySync
+    entitlements:
+      path: Minglezy/Minglezy.entitlements
+      properties:
+        # Synchronisation CloudKit (jalon 5). Le conteneur se crée dans le portail Apple Developer.
+        com.apple.developer.icloud-container-identifiers:
+          - iCloud.com.minglezy.app
+        com.apple.developer.icloud-services:
+          - CloudKit
+        # CKSyncEngine reçoit les changements des autres appareils par notification silencieuse.
+        aps-environment: development
     info:
       path: Minglezy/Info.plist
       properties:
@@ -49,6 +61,8 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         ITSAppUsesNonExemptEncryption: false
+        UIBackgroundModes:
+          - remote-notification
         NSCameraUsageDescription: Minglezy utilise l'appareil photo pour ajouter une photo à tes notes.
     settings:
       base:
@@ -88,5 +102,6 @@ schemes:
       gatherCoverageData: true
       targets:
         - package: MinglezyKit/MinglezyCoreTests
+        - package: MinglezyKit/MinglezySyncTests
         - package: MinglezyKit/MinglezyEditorTests
         - MinglezyUITests

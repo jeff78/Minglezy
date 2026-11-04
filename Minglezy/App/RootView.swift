@@ -36,7 +36,11 @@ struct RootView: View {
         }
         .task {
             // Ce qui est à la corbeille depuis plus de 30 jours disparaît pour de bon.
-            try? await services.trash.purgeExpired()
+            _ = try? await services.trash.purgeExpired()
+        }
+        .task {
+            // La synchronisation tourne en arrière-plan : l'app n'attend jamais iCloud pour s'afficher.
+            await services.sync.start()
         }
     }
 }

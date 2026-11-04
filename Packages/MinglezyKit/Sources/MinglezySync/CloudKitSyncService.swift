@@ -1,0 +1,277 @@
+import CloudKit
+import Foundation
+import MinglezyCore
+import Network
+import OSLog
+
+/// Synchronisation avec la base privée CloudKit de l'utilisateur, par `CKSyncEngine`.
+///
+/// Le moteur ne fait que traduire : tout ce qui touche aux données (quoi envoyer, comment fusionner)
+/// est dans `SyncStore`, testé sans réseau. L'app continue de lire et d'écrire en local dans tous les cas.
+public actor CloudKitSyncService: SyncControlling, CKSyncEngineDelegate {
+    /// Clés de `syncMeta`.
+    enum MetaKey {
+        static let engineState = "engineState"
+        static let isEnabled = "isEnabled"
+    }
+
+    /// Nombre d'éléments envoyés à CloudKit en une fois (la limite du service est de 400).
+    static let batchSize = 200
+
+    let container: CKContainer
+    let store: SyncStore
+    nonisolated let broadcaster = SyncStatusBroadcaster(initial: .syncing)
+    let logger = Logger(subsystem: "com.minglezy.app", category: "sync")
+
+    var engine: CKSyncEngine?
+    var hasStarted = false
+    var pendingObservation: Task<Void, Never>?
+    var accountObservation: Task<Void, Never>?
+    var pathMonitor: NWPathMonitor?
+    var isOnline = true
+    /// Les changements déjà confiés au moteur, pour ne pas les lui redonner à chaque écriture.
+    var registered: Set<PendingChange> = []
+    /// Un problème en cours (stockage plein, réseau absent) à afficher à la place de « à jour ».
+    var problem: SyncStatus?
+
+    public init(
+        database: AppDatabase,
+        attachments: AttachmentStore,
+        reminders: any ReminderScheduling,
+        containerIdentifier: String = "iCloud.com.minglezy.app"
+    ) {
+        self.container = CKContainer(identifier: containerIdentifier)
+        self.store = SyncStore(database: database, attachments: attachments, reminders: reminders)
+    }
+
+    // MARK: - SyncControlling
+
+    public nonisolated func updates() -> AsyncStream<SyncStatus> {
+        broadcaster.updates()
+    }
+
+    public func start() async {
+        guard !hasStarted else { return }
+        hasStarted = true
+        watchAccount()
+        watchNetwork()
+        guard await isEnabled() else {
+            broadcaster.send(.disabled)
+            return
+        }
+        await launchEngine()
+    }
+
+    public func setEnabled(_ enabled: Bool) async {
+        try? await store.setMeta(MetaKey.isEnabled, Data((enabled ? "1" : "0").utf8))
+        if enabled {
+            hasStarted = true
+            watchAccount()
+            watchNetwork()
+            await launchEngine()
+        } else {
+            await stopEngine()
+            broadcaster.send(.disabled)
+        }
+    }
+
+    public func syncNow() async {
+        guard let engine else { return }
+        do {
+            try await engine.fetchChanges()
+            try await engine.sendChanges()
+        } catch {
+            logger.error("Échange manuel impossible : \(error.localizedDescription, privacy: .public)")
+            noteFailure(error)
+        }
+    }
+
+    public func deleteCloudData() async -> Bool {
+        do {
+            let result = try await container.privateCloudDatabase.modifyRecordZones(
+                saving: [],
+                deleting: [CloudKitMapping.zoneID]
+            )
+            if let deletion = result.deleteResults[CloudKitMapping.zoneID], case .failure(let error) = deletion,
+                (error as? CKError)?.code != .zoneNotFound
+            {
+                logger.error("Zone non supprimée : \(error.localizedDescription, privacy: .public)")
+                return false
+            }
+        } catch {
+            logger.error("Suppression des données iCloud impossible : \(error.localizedDescription, privacy: .public)")
+            return false
+        }
+        // Les données restent sur cet iPhone. Tout repartira vers iCloud si l'utilisateur réactive la synchronisation.
+        await stopEngine()
+        await forgetServer()
+        try? await store.setMeta(MetaKey.isEnabled, Data("0".utf8))
+        broadcaster.send(.disabled)
+        return true
+    }
+
+    // MARK: - Démarrage et arrêt
+
+    func isEnabled() async -> Bool {
+        guard let data = try? await store.meta(MetaKey.isEnabled) else { return true }
+        return String(decoding: data, as: UTF8.self) != "0"
+    }
+
+    /// Crée le moteur si un compte iCloud est connecté. Sinon l'app reste en local et affiche pourquoi.
+    func launchEngine() async {
+        await stopEngine()
+        let account: CKAccountStatus
+        do {
+            account = try await container.accountStatus()
+        } catch {
+            logger.error("Statut du compte iCloud illisible : \(error.localizedDescription, privacy: .public)")
+            broadcaster.send(.failed)
+            return
+        }
+        switch account {
+        case .available:
+            break
+        case .noAccount:
+            broadcaster.send(.noAccount)
+            return
+        case .restricted:
+            broadcaster.send(.restricted)
+            return
+        case .couldNotDetermine, .temporarilyUnavailable:
+            broadcaster.send(.failed)
+            return
+        @unknown default:
+            broadcaster.send(.failed)
+            return
+        }
+
+        let saved = (try? await store.meta(MetaKey.engineState)).flatMap {
+            try? JSONDecoder().decode(CKSyncEngine.State.Serialization.self, from: $0)
+        }
+        var configuration = CKSyncEngine.Configuration(
+            database: container.privateCloudDatabase,
+            stateSerialization: saved,
+            delegate: self
+        )
+        configuration.automaticallySync = true
+        let engine = CKSyncEngine(configuration)
+        self.engine = engine
+        problem = nil
+        broadcaster.send(isOnline ? .syncing : .offline)
+
+        if saved == nil {
+            engine.state.add(pendingDatabaseChanges: [.saveZone(CKRecordZone(zoneID: CloudKitMapping.zoneID))])
+        }
+        observePendingChanges()
+    }
+
+    func stopEngine() async {
+        pendingObservation?.cancel()
+        pendingObservation = nil
+        registered.removeAll()
+        if let engine {
+            await engine.cancelOperations()
+        }
+        engine = nil
+    }
+
+    /// Oublie tout ce qu'on sait du serveur et remet tout dans la file : au prochain démarrage du moteur,
+    /// tout est envoyé et fusionné avec ce que contient le compte.
+    func forgetServer() async {
+        try? await store.setMeta(MetaKey.engineState, nil)
+        try? await store.forgetServerState()
+        try? await store.markEverythingPending()
+    }
+
+    // MARK: - Compte et réseau
+
+    func watchAccount() {
+        guard accountObservation == nil else { return }
+        accountObservation = Task { [weak self] in
+            for await _ in NotificationCenter.default.notifications(named: .CKAccountChanged) {
+                guard let self else { return }
+                await self.accountDidChange()
+            }
+        }
+    }
+
+    func accountDidChange() async {
+        guard await isEnabled() else { return }
+        await launchEngine()
+    }
+
+    func watchNetwork() {
+        guard pathMonitor == nil else { return }
+        let monitor = NWPathMonitor()
+        pathMonitor = monitor
+        let updates = AsyncStream<Bool> { continuation in
+            monitor.pathUpdateHandler = { continuation.yield($0.status == .satisfied) }
+            monitor.start(queue: DispatchQueue(label: "com.minglezy.sync.network"))
+        }
+        Task { [weak self] in
+            for await online in updates {
+                await self?.networkDidChange(online: online)
+            }
+        }
+    }
+
+    func networkDidChange(online: Bool) {
+        isOnline = online
+        guard engine != nil else { return }
+        if !online {
+            broadcaster.send(.offline)
+        } else if broadcaster.current == .offline {
+            problem = nil
+            broadcaster.send(.syncing)
+        }
+    }
+
+    // MARK: - File d'envoi
+
+    /// Confie au moteur chaque changement local, dès qu'il apparaît dans la file.
+    func observePendingChanges() {
+        pendingObservation?.cancel()
+        pendingObservation = Task { [weak self, store] in
+            do {
+                for try await changes in store.observePendingChanges() {
+                    guard let self else { return }
+                    await self.register(changes)
+                }
+            } catch {
+                self?.logger.error("Suivi de la file d'envoi arrêté : \(error.localizedDescription, privacy: .public)")
+            }
+        }
+    }
+
+    func register(_ changes: [PendingChange]) {
+        guard let engine else { return }
+        let current = Set(changes)
+        // Un élément qui a changé de nature (envoi puis suppression) ne doit plus être envoyé.
+        let outdated = registered.subtracting(current)
+        registered.formIntersection(current)
+
+        let fresh = current.subtracting(registered)
+        guard !fresh.isEmpty || !outdated.isEmpty else { return }
+        registered.formUnion(fresh)
+
+        // Un élément envoyé puis supprimé avant l'envoi : seule la suppression compte.
+        let replacedSaves = outdated.filter { $0.operation == .save && current.contains(PendingChange(key: $0.key, operation: .delete)) }
+        if !replacedSaves.isEmpty {
+            engine.state.remove(pendingRecordZoneChanges: replacedSaves.map(Self.pendingChange(for:)))
+        }
+        engine.state.add(pendingRecordZoneChanges: fresh.map(Self.pendingChange(for:)))
+    }
+
+    static func pendingChange(for change: PendingChange) -> CKSyncEngine.PendingRecordZoneChange {
+        let recordID = CloudKitMapping.recordID(for: change.key)
+        return change.operation == .save ? .saveRecord(recordID) : .deleteRecord(recordID)
+    }
+
+    /// Remet un changement dans la file du moteur, par exemple après un conflit fusionné.
+    func requeue(_ recordID: CKRecord.ID) async {
+        guard let engine, let id = CloudKitMapping.id(of: recordID) else { return }
+        guard let pending = try? await store.pendingChanges().first(where: { $0.key.id == id }) else { return }
+        registered.insert(pending)
+        engine.state.add(pendingRecordZoneChanges: [Self.pendingChange(for: pending)])
+    }
+}
