@@ -332,6 +332,58 @@ Règles découvertes pendant l'essai, toutes couvertes par des tests :
 - **Ignorer sans conséquence** : la croix, ou douze secondes sans réponse, ferment le bandeau. Une suggestion ignorée ne revient pas pour la même note et le même type (liste gardée sur l'appareil, 300 entrées au plus).
 - Accepter range la note, ou crée les tâches avec le lien vers la note d'origine et l'espace de la note. La note est conservée.
 
-## Leçon d'interface à retenir
+## Jalon 7 : export et publication
 
+### D36. Export
+
+- Réglages, « Exporter mes notes et mes tâches » : un `ShareLink` propose un fichier ZIP dans la feuille de partage iOS. L'archive est construite **à ce moment-là** (`Transferable` avec `FileRepresentation`), sur l'appareil, sans réseau.
+- Contenu : `Notes/` reprend l'arborescence des dossiers et des projets (deux niveaux, D19) avec un fichier `.md` par note, `Images/` garde les images, `Taches.md` et `Taches.csv` contiennent toutes les tâches. Les éléments à la corbeille et les notes vides n'y figurent pas.
+- Une note en Markdown : métadonnées en tête (création, modification, favori) puis titre, intertitres `##`, puces `-`, cases `- [ ]` et `- [x]`, images `![](../Images/…)` avec le bon nombre de `../`. Un texte qui commence comme du Markdown (« - », « # », « 1. ») est protégé par une barre oblique inverse. Une image dont le fichier manque est omise sans casser la note.
+- Noms de fichiers : caractères interdits remplacés, points en tête retirés, 80 caractères au plus, doublons numérotés sans tenir compte de la casse (« Idée », « Idée 2 »). Une note dans un espace disparu va à la racine de `Notes/`.
+- CSV selon la RFC 4180, en UTF-8 avec marque d'ordre des octets pour qu'Excel lise les accents. Dates en ISO 8601 en heure locale. Une échéance est un début de jour local : elle est écrite avec le calendrier local, pas en UTC, sinon elle glisserait d'un jour.
+- **Écrivain ZIP maison** (`ZipWriter`, environ 150 lignes, aucune dépendance) : deflate par le framework Compression, stocké tel quel quand la compression ne gagne rien (JPEG), noms déclarés en UTF-8. Vérifié par un lecteur indépendant dans les tests, **et par `unzip -t` sur le Mac** (accents des noms compris).
+- Limites du format ZIP classique : 65 535 entrées et 4 Go. Au-delà, l'export échoue au lieu de produire une archive illisible. Cela couvre largement 10 000 notes.
+- Le nettoyage des images de notes supprimées, annoncé en D12, n'est pas fait : la purge de la corbeille efface déjà les images des notes purgées, et un fichier d'image retiré d'une note encore vivante reste sur le disque (sans effet sur l'export, qui part des blocs).
+
+### D37. Accessibilité
+
+- `AccessibilityTests` lance l'audit automatique d'Apple (`performAccessibilityAudit`) sur Accueil (vide, avec contenu, en très grand texte), Tâches, Espaces, Recherche, Réglages, éditeur, bienvenue et choix du modèle.
+- **Corrigé** : le corps de la note n'avait aucune étiquette VoiceOver ; le texte secondaire en gris système (environ 3,3 pour 1) est remplacé dans mes vues par `.readableSecondary` (4,5 pour 1 au moins, clair et sombre) ; les titres de lignes étaient coupés en « Réunion d… » aux tailles d'accessibilité, `adaptiveLineLimit` les laisse s'étendre ; le bouton « Commencer » est plein et non en verre, car le verre faisait chuter le contraste du texte blanc.
+- **Écarté, avec la raison dans le code du test** : « texte coupé » et « Dynamic Type » se déclenchent à tort sur des composants système (légendes de réglages, états vides) dont le texte passe en entier sur plusieurs lignes, vérifié sur capture. Les contrastes « presque réussis » (titres de section système), le bouton « Terminé » dessiné par le système sur du verre, les contrôles désactivés et la date relative qui change pendant l'audit sont ignorés. « Texte coupé » reste actif sur l'accueil.
+- **Non vérifié** : VoiceOver avec un vrai lecteur d'écran, l'ordre de lecture, les très grandes tailles hors de l'accueil. Les zones tactiles d'au moins 44 pt sont couvertes par l'audit.
+- Un test vérifie que le bouton plus reste en bas à droite : une capture avait montré qu'il se **centrait** quand le bandeau de suggestion était absent, car la pile qui les porte se réduisait à la largeur du bouton.
+
+### D38. Performances mesurées
+
+| Mesure | Résultat |
+|---|---|
+| Ouverture d'une note de 5 000 mots, à l'écran | 137 ms (le jalon 1 notait 0,8 s) |
+| Liste de 1 000 puces et cases à l'écran | 154 ms |
+| Pire frappe sur 30 dans une note de 5 000 mots | 2 ms |
+| Recherche sur 10 000 éléments | voir D26 |
+
+- Ces chiffres viennent d'un simulateur sur un Mac récent. **Le démarrage à froid jusqu'à la saisie en moins d'une seconde sur un iPhone de trois ans reste à mesurer sur l'appareil** (principe de la section 3 du brief). Architecturalement, rien n'attend le réseau au lancement : la base s'ouvre en local et la synchronisation démarre ensuite en tâche de fond.
+- Les marqueurs de puces ne sont pas mis en cache : à 154 ms pour 1 000 lignes, ce n'est pas nécessaire.
+
+### D39. Rappels : une file qui ne bloque jamais
+
+- En montant les données d'exemple, l'appel système `removePendingNotificationRequests` a **bloqué un fil** sur un simulateur, et avec lui l'enregistrement de toutes les tâches suivantes. La base et la synchronisation ne doivent jamais dépendre de la réactivité du démon de notifications.
+- `SystemReminderScheduler` passe donc par une **file séquentielle** (acteur) : l'appelant rend la main tout de suite, chaque demande est traitée dans l'ordre. Elle ne touche au système que si les notifications sont **autorisées** (D16 : la permission n'est demandée qu'au premier rappel choisi). Une tâche reçue d'iCloud ou installée par un modèle ne programme donc rien si l'utilisateur n'a pas encore accepté.
+- **Limite** : si la permission est accordée plus tard, les tâches déjà présentes ne sont pas reprogrammées. À traiter avec la limite des 64 notifications (D16).
+
+### D40. Préparation de la publication
+
+- Version 1.0.0, clés de version de l'`Info.plist` branchées sur les réglages, `PrivacyInfo.xcprivacy` (aucun suivi, aucune donnée collectée, `UserDefaults` avec la raison `CA92.1`), icône 1024 px sans transparence (dessinée par script, voir `docs/APPSTORE.md`), fiche App Store et brouillon de politique de confidentialité dans `docs/`.
+- **Captures d'écran** produites par `ScreenshotTests` à partir de données d'exemple (`DemoData`, argument `-demo-data`), au format 6,9 pouces. Elles sont dans `docs/appstore/screenshots`.
+- **Archive Release pour appareil, sans signature : réussie** (`xcodebuild archive … CODE_SIGNING_ALLOWED=NO`). Elle n'a pas été signée ni envoyée : il faut l'équipe de signature (liste dans `docs/APPSTORE.md`).
+- **Non fait** : l'icône n'est pas une création de designer, le texte de la fiche n'a pas été relu par toi, aucune version anglaise.
+
+### D41. Arguments de lancement réservés aux tests
+
+Jamais lus par un utilisateur : `-reset-data` (base vide, sans iCloud, sans bienvenue), `-first-launch` (montre la bienvenue), `-demo-data` (données d'exemple), `-fake-plus` et `-fake-plus-off` (Plus actif ou non, sans dépendre de l'état StoreKit du simulateur), `-fake-ai` et `-fake-ai-off` (IA aux réponses fixes, ou éteinte).
+
+## Leçons d'interface à retenir
+
+- Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.
+- Un appel à `UNUserNotificationCenter` peut bloquer : jamais sur le chemin d'une écriture en base ou d'une synchronisation (D39).
 - Une vue SwiftUI qui n'affiche rien n'exécute jamais son `.task`. Un écran qui attend son premier chargement avant d'afficher quoi que ce soit restait donc blanc pour toujours, on l'a vu sur l'onglet Tâches. Les écrans gardent toujours un contenu, même transparent, pendant le chargement.
