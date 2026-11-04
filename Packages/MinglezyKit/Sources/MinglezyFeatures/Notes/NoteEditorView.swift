@@ -16,6 +16,7 @@ public struct NoteEditorView: View {
     @State private var conversions = 0
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(SuggestionCenter.self) private var suggestionCenter: SuggestionCenter?
 
     private let services: AppServices
     private let autofocus: Bool
@@ -188,7 +189,14 @@ public struct NoteEditorView: View {
         }
         .onDisappear {
             model.captureContent()
-            Task { await model.finish() }
+            let center = suggestionCenter
+            Task {
+                await model.finish()
+                // À la sortie, une seule suggestion discrète : ranger la note ou la transformer en tâches.
+                if let center, let suggestion = await model.suggestion(using: services.suggestions) {
+                    center.present(suggestion)
+                }
+            }
         }
         .onChange(of: scenePhase) { _, phase in
             guard phase != .active else { return }

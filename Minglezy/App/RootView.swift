@@ -6,17 +6,51 @@ import SwiftUI
 struct RootView: View {
     let services: AppServices
     @State private var creation: Creation?
+    @State private var suggestions = SuggestionCenter()
+    @State private var showsOnboarding: Bool
+
+    init(services: AppServices) {
+        self.services = services
+        // La bienvenue ne s'affiche qu'au tout premier lancement, sur une base vide.
+        _showsOnboarding = State(initialValue: OnboardingState.shouldShow(services: services))
+    }
 
     var body: some View {
+        ZStack {
+            if showsOnboarding {
+                OnboardingView(services: services) { finishOnboarding() }
+            } else {
+                tabs
+            }
+        }
+        .task {
+            // Ce qui est à la corbeille depuis plus de 30 jours disparaît pour de bon.
+            _ = try? await services.trash.purgeExpired()
+        }
+        .task {
+            // La synchronisation tourne en arrière-plan : l'app n'attend jamais iCloud pour s'afficher.
+            await services.sync.start()
+        }
+    }
+
+    private var tabs: some View {
         TabView {
             Tab("Accueil", systemImage: "house") {
-                NavigationStack { HomeView(services: services).createButton { creation = $0 } }
+                NavigationStack {
+                    HomeView(services: services).createButton(suggestions: suggestions, services: services) { creation = $0 }
+                }
             }
             Tab("Tâches", systemImage: "checklist") {
-                NavigationStack { TasksView(services: services).createButton(for: .task) { creation = $0 } }
+                NavigationStack {
+                    TasksView(services: services)
+                        .createButton(for: .task, suggestions: suggestions, services: services) { creation = $0 }
+                }
             }
             Tab("Espaces", systemImage: "folder") {
-                NavigationStack { SpacesView(services: services).createButton(for: .space) { creation = $0 } }
+                NavigationStack {
+                    SpacesView(services: services)
+                        .createButton(for: .space, suggestions: suggestions, services: services) { creation = $0 }
+                }
             }
             Tab("Recherche", systemImage: "magnifyingglass", role: .search) {
                 NavigationStack { SearchView(services: services) }
@@ -34,13 +68,17 @@ struct RootView: View {
                 SpaceEditorScreen(space: space, services: services, isNew: true)
             }
         }
-        .task {
-            // Ce qui est à la corbeille depuis plus de 30 jours disparaît pour de bon.
-            _ = try? await services.trash.purgeExpired()
-        }
-        .task {
-            // La synchronisation tourne en arrière-plan : l'app n'attend jamais iCloud pour s'afficher.
-            await services.sync.start()
+        .environment(suggestions)
+    }
+
+    /// Après la bienvenue, l'utilisateur arrive directement dans une note vide, clavier ouvert.
+    private func finishOnboarding() {
+        OnboardingState.markDone()
+        showsOnboarding = false
+        Task {
+            // Le temps que les onglets soient en place avant de présenter la note.
+            try? await Task.sleep(for: .milliseconds(350))
+            creation = .note(Note())
         }
     }
 }
@@ -73,17 +111,25 @@ enum CreationTarget {
 
 extension View {
     /// Bouton rond flottant dans le coin bas droit, à portée du pouce.
+    /// Le bandeau de suggestion se pose juste au-dessus du bouton plus, à portée du pouce.
     fileprivate func createButton(
         for target: CreationTarget = .note,
+        suggestions: SuggestionCenter,
+        services: AppServices,
         _ onCreate: @escaping (Creation) -> Void
     ) -> some View {
-        overlay(alignment: .bottomTrailing) {
-            CreateButton(target: target, onCreate: onCreate)
-                .buttonStyle(.glassProminent)
-                .buttonBorderShape(.circle)
-                .controlSize(.large)
-                .padding(.trailing, 20)
-                .padding(.bottom, 12)
+        overlay(alignment: .bottom) {
+            VStack(alignment: .trailing, spacing: 12) {
+                SuggestionBanner(center: suggestions, services: services)
+                CreateButton(target: target, onCreate: onCreate)
+                    .buttonStyle(.glassProminent)
+                    .buttonBorderShape(.circle)
+                    .controlSize(.large)
+            }
+            // Pleine largeur, sinon la pile se réduit au bouton seul et se centre quand il n'y a pas de bandeau.
+            .frame(maxWidth: .infinity, alignment: .trailing)
+            .padding(.horizontal, 16)
+            .padding(.bottom, 12)
         }
     }
 }

@@ -26,6 +26,8 @@ final class NoteEditorModel {
     @ObservationIgnored private var isPersisted: Bool
     @ObservationIgnored private var isDirty = false
     @ObservationIgnored private var isDeleted = false
+    /// Vrai dès que l'utilisateur a modifié la note pendant cette ouverture. Une note seulement lue ne reçoit pas de suggestion.
+    @ObservationIgnored private(set) var hasEdited = false
     /// La note telle que la base la gardait à l'ouverture ou au dernier enregistrement, pour repérer une modification venue d'ailleurs.
     @ObservationIgnored private var known: Note?
     @ObservationIgnored private var saveTask: Task<Void, Never>?
@@ -49,6 +51,7 @@ final class NoteEditorModel {
 
     func markDirty() {
         isDirty = true
+        hasEdited = true
         saveTask?.cancel()
         saveTask = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(500))
@@ -123,6 +126,12 @@ final class NoteEditorModel {
         if isPersisted, !isDeleted, note.isBlank {
             try? await notes.trash(id: note.id)
         }
+    }
+
+    /// La suggestion à proposer à la sortie, seulement si la note a été modifiée et existe toujours.
+    func suggestion(using service: SuggestionService) async -> Suggestion? {
+        guard hasEdited, isPersisted, !isDeleted, !note.isBlank else { return nil }
+        return await service.suggestion(forNote: note.id)
     }
 
     func delete() async {
