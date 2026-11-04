@@ -216,7 +216,10 @@ struct TaskExtractionSheet: View {
             Text("Le modèle d'Apple Intelligence se prépare encore. Réessaie dans quelques minutes.", bundle: .module)
         case .available, .deviceNotEligible:
             Text(
-                "Cet iPhone ne peut pas utiliser l'IA d'Apple. Tu peux transformer les cases à cocher d'une note en tâches depuis son menu.",
+                """
+                Cet iPhone ne peut pas utiliser l'IA d'Apple. Tu peux transformer les cases à cocher d'une note en \
+                tâches depuis son menu.
+                """,
                 bundle: .module
             )
         }

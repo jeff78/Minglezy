@@ -70,7 +70,10 @@ public struct PlusSubscriptionView: View {
                 }
             }
             Text(
-                "Tout le reste reste gratuit pour toujours, tes notes, tes tâches, la synchronisation iCloud et l'export. Si ton abonnement s'arrête, tu gardes tout ce que tu as créé.",
+                """
+                Tout le reste reste gratuit pour toujours, tes notes, tes tâches, la synchronisation iCloud et \
+                l'export. Si ton abonnement s'arrête, tu gardes tout ce que tu as créé.
+                """,
                 bundle: .module
             )
             .font(.footnote)
