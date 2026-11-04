@@ -56,10 +56,43 @@
             parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
+               BlueprintIdentifier = "MinglezySyncTests"
+               BuildableName = "MinglezySyncTests"
+               BlueprintName = "MinglezySyncTests"
+               ReferencedContainer = "container:Packages/MinglezyKit">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
                BlueprintIdentifier = "MinglezyEditorTests"
                BuildableName = "MinglezyEditorTests"
                BlueprintName = "MinglezyEditorTests"
                ReferencedContainer = "container:Packages/MinglezyKit">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "MinglezyAITests"
+               BuildableName = "MinglezyAITests"
+               BlueprintName = "MinglezyAITests"
+               ReferencedContainer = "container:Packages/MinglezyKit">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "6787C2A150BDBC4288F71628"
+               BuildableName = "MinglezyStoreTests.xctest"
+               BlueprintName = "MinglezyStoreTests"
+               ReferencedContainer = "container:Minglezy.xcodeproj">
             </BuildableReference>
          </TestableReference>
          <TestableReference
@@ -97,6 +130,11 @@
             ReferencedContainer = "container:Minglezy.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
+      <CommandLineArguments>
+      </CommandLineArguments>
+      <StoreKitConfigurationFileReference
+         identifier = "../../StoreKit/Minglezy.storekit">
+      </StoreKitConfigurationFileReference>
    </LaunchAction>
    <ProfileAction
       buildConfiguration = "Release"
