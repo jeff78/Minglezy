@@ -29,6 +29,7 @@ public final class BlockEditorEngine: NSObject {
     var imageProvider: (UUID) -> UIImage?
     var onChange: (() -> Void)?
     var onEmptyChange: ((Bool) -> Void)?
+    var onCaretOnOpenCheckboxChange: ((Bool) -> Void)?
     var onRequestImage: (() -> Void)?
 
     var isApplying = false
@@ -278,6 +279,7 @@ public final class BlockEditorEngine: NSObject {
         // Aucune notification n'est envoyée si la position ne change pas, donc on corrige ici.
         keepCaretAfterMarker()
         onEmptyChange?(textView.textStorage.length == 0)
+        reportCaretContext()
         onChange?()
     }
 

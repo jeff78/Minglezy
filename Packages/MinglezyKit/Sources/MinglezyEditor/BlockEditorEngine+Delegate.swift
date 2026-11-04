@@ -31,12 +31,14 @@ extension BlockEditorEngine: UITextViewDelegate {
             normalize(in: dirty)
         }
         onEmptyChange?(textView.textStorage.length == 0)
+        reportCaretContext()
         onChange?()
     }
 
     public func textViewDidChangeSelection(_ textView: UITextView) {
         guard !isApplying else { return }
         let selection = textView.selectedRange
+        reportCaretContext()
         defer { previousSelectionLocation = textView.selectedRange.location }
         guard selection.length == 0 else { return }
         keepCaretAfterMarker(movingBackward: previousSelectionLocation == selection.location + 1)

@@ -9,6 +9,8 @@ import UIKit
 public final class EditorController {
     /// Vrai tant que le texte est vide, pour afficher une invite.
     public private(set) var isEmpty = true
+    /// Vrai quand le curseur est dans une case à cocher non cochée qui contient du texte.
+    public private(set) var caretOnOpenCheckbox = false
     /// Appelé à chaque modification du contenu.
     @ObservationIgnored public var onChange: (() -> Void)?
     /// Appelé quand l'utilisateur appuie sur le bouton image du clavier.
@@ -20,6 +22,11 @@ public final class EditorController {
     /// Le contenu actuel, ou `nil` si l'éditeur n'est plus à l'écran.
     public func currentBlocks() -> [NoteBlock]? {
         engine?.currentBlocks()
+    }
+
+    /// Le texte de la case à cocher ouverte où se trouve le curseur.
+    public func openCheckboxTextAtCaret() -> String? {
+        engine?.openCheckboxTextAtCaret()
     }
 
     public func insertImage(id: UUID, image: UIImage) {
@@ -37,6 +44,9 @@ public final class EditorController {
             if self?.isEmpty != isEmpty { self?.isEmpty = isEmpty }
         }
         engine.onRequestImage = { [weak self] in self?.onRequestImage?() }
+        engine.onCaretOnOpenCheckboxChange = { [weak self] onCheckbox in
+            if self?.caretOnOpenCheckbox != onCheckbox { self?.caretOnOpenCheckbox = onCheckbox }
+        }
         isEmpty = engine.textView.textStorage.length == 0
     }
 }
