@@ -5,6 +5,26 @@ import MinglezySync
 import SwiftUI
 import UserNotifications
 
+/// Les arguments de lancement réservés aux tests (décision D41), lus seulement dans les versions de développement.
+///
+/// Dans l'app publiée, ils ne doivent rien pouvoir faire : `-fake-plus` ouvrirait Minglezy Plus sans abonnement,
+/// `-reset-data` effacerait toutes les notes et `-demo-data` mêlerait des données d'exemple à celles de l'utilisateur,
+/// qui partiraient vers son iCloud. Une app iPhone peut être lancée avec des arguments sur un Mac à puce Apple,
+/// donc il ne suffit pas qu'un utilisateur ne les connaisse pas : en Release, l'app ne lit jamais ses arguments.
+enum TestLaunch {
+    static let arguments: [String] = {
+        #if DEBUG
+            ProcessInfo.processInfo.arguments
+        #else
+            []
+        #endif
+    }()
+
+    static func contains(_ argument: String) -> Bool {
+        arguments.contains(argument)
+    }
+}
+
 /// Affiche aussi les rappels quand l'app est ouverte, sinon ils passeraient inaperçus.
 final class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
     func userNotificationCenter(
@@ -24,8 +44,8 @@ struct MinglezyApp: App {
 
     init() {
         UNUserNotificationCenter.current().delegate = notificationDelegate
-        // Les tests d'interface repartent d'une base vide, et ne touchent pas à iCloud.
-        let arguments = ProcessInfo.processInfo.arguments
+        // Les tests d'interface repartent d'une base vide, et ne touchent pas à iCloud. Jamais dans l'app publiée.
+        let arguments = TestLaunch.arguments
         let resetData = arguments.contains("-reset-data")
         services = Result {
             try AppServices.live(

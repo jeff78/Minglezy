@@ -9,10 +9,11 @@ public enum OnboardingState {
 
     /// Vrai au tout premier lancement. Les données déjà présentes (réinstallation, essais précédents)
     /// font passer l'accueil directement. Les tests d'interface (`-reset-data`) l'ignorent, sauf avec `-first-launch`.
+    /// `arguments` vient de l'app, qui ne transmet les arguments de test que dans les versions de développement.
     public static func shouldShow(
         services: AppServices,
         defaults: UserDefaults = .standard,
-        arguments: [String] = ProcessInfo.processInfo.arguments
+        arguments: [String] = []
     ) -> Bool {
         if arguments.contains("-first-launch") {
             defaults.set(false, forKey: key)

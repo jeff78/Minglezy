@@ -12,7 +12,7 @@ struct RootView: View {
     init(services: AppServices) {
         self.services = services
         // La bienvenue ne s'affiche qu'au tout premier lancement, sur une base vide.
-        _showsOnboarding = State(initialValue: OnboardingState.shouldShow(services: services))
+        _showsOnboarding = State(initialValue: OnboardingState.shouldShow(services: services, arguments: TestLaunch.arguments))
     }
 
     var body: some View {
@@ -29,7 +29,7 @@ struct RootView: View {
         }
         .task {
             // Données d'exemple pour les captures de la fiche App Store (`-demo-data`), jamais chez un utilisateur.
-            if ProcessInfo.processInfo.arguments.contains("-demo-data") {
+            if TestLaunch.contains("-demo-data") {
                 try? await DemoData.install(into: services)
             }
         }
