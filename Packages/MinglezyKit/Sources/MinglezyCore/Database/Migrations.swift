@@ -64,7 +64,87 @@ extension AppDatabase {
             try db.execute(sql: "UPDATE task SET priority = 0 WHERE priority = 2")
         }
 
+        // Recherche plein texte (jalon 4). `searchIndex` est l'index FTS5 des notes et des tâches vivantes,
+        // `searchEntry` fait le lien entre une ligne de l'index et son élément. Des déclencheurs tiennent
+        // l'index à jour, quelle que soit l'origine de l'écriture (écran, synchronisation, purge).
+        migrator.registerMigration("v3-recherche") { db in
+            try db.execute(
+                sql: """
+                    CREATE TABLE searchEntry (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        kind TEXT NOT NULL,
+                        itemId BLOB NOT NULL,
+                        UNIQUE (kind, itemId)
+                    );
+                    CREATE VIRTUAL TABLE searchIndex USING fts5(
+                        title, body,
+                        tokenize = 'unicode61 remove_diacritics 2',
+                        prefix = '2 3'
+                    );
+                    """
+            )
+            for source in SearchSource.all {
+                try db.execute(sql: source.triggersAndBackfill)
+            }
+        }
+
         return migrator
+    }
+}
+
+/// Ce qui alimente l'index de recherche : une table, sa colonne de titre, sa colonne de texte.
+private struct SearchSource {
+    let table: String
+    let kind: String
+    let title: String
+    let body: String
+
+    static let all = [
+        SearchSource(table: "note", kind: "note", title: "title", body: "plainText"),
+        SearchSource(table: "task", kind: "task", title: "title", body: "details"),
+    ]
+
+    /// Un élément n'est indexé que s'il est vivant et que son titre ou son texte n'est pas vide.
+    private func isIndexable(_ row: String) -> String {
+        "\(row).deletedAt IS NULL AND (\(row).\(title) != '' OR \(row).\(body) != '')"
+    }
+
+    /// Déclencheurs d'insertion, de modification et de suppression, puis reprise des éléments existants.
+    var triggersAndBackfill: String {
+        """
+        CREATE TRIGGER \(table)SearchInsert AFTER INSERT ON \(table)
+        WHEN \(isIndexable("new"))
+        BEGIN
+            INSERT OR IGNORE INTO searchEntry (kind, itemId) VALUES ('\(kind)', new.id);
+            INSERT INTO searchIndex (rowid, title, body)
+                SELECT id, new.\(title), new.\(body) FROM searchEntry WHERE kind = '\(kind)' AND itemId = new.id;
+        END;
+
+        CREATE TRIGGER \(table)SearchUpdate AFTER UPDATE OF \(title), \(body), deletedAt ON \(table)
+        BEGIN
+            DELETE FROM searchIndex
+                WHERE rowid IN (SELECT id FROM searchEntry WHERE kind = '\(kind)' AND itemId = old.id);
+            INSERT OR IGNORE INTO searchEntry (kind, itemId)
+                SELECT '\(kind)', new.id WHERE \(isIndexable("new"));
+            INSERT INTO searchIndex (rowid, title, body)
+                SELECT id, new.\(title), new.\(body) FROM searchEntry
+                WHERE kind = '\(kind)' AND itemId = new.id AND \(isIndexable("new"));
+        END;
+
+        CREATE TRIGGER \(table)SearchDelete AFTER DELETE ON \(table)
+        BEGIN
+            DELETE FROM searchIndex
+                WHERE rowid IN (SELECT id FROM searchEntry WHERE kind = '\(kind)' AND itemId = old.id);
+            DELETE FROM searchEntry WHERE kind = '\(kind)' AND itemId = old.id;
+        END;
+
+        INSERT OR IGNORE INTO searchEntry (kind, itemId)
+            SELECT '\(kind)', id FROM \(table) WHERE \(isIndexable(table));
+        INSERT INTO searchIndex (rowid, title, body)
+            SELECT e.id, t.\(title), t.\(body) FROM \(table) t
+            JOIN searchEntry e ON e.kind = '\(kind)' AND e.itemId = t.id
+            WHERE \(isIndexable("t"));
+        """
     }
 }
 

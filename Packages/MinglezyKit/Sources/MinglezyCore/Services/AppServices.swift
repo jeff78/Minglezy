@@ -9,6 +9,7 @@ public final class AppServices: Sendable {
     public let tasks: TaskRepository
     public let spaces: SpaceRepository
     public let trash: TrashRepository
+    public let search: SearchRepository
 
     public init(
         database: AppDatabase,
@@ -21,6 +22,7 @@ public final class AppServices: Sendable {
         self.notes = NoteRepository(database: database, attachments: attachments)
         self.tasks = TaskRepository(database: database, reminders: reminders)
         self.spaces = SpaceRepository(database: database)
+        self.search = SearchRepository(database: database)
         self.trash = TrashRepository(database: database, attachments: attachments, reminders: reminders)
     }
 

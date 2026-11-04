@@ -13,7 +13,7 @@ struct AppDatabaseTests {
     @Test("Les migrations créent toutes les tables")
     func migrationsCreateTables() throws {
         let database = try AppDatabase.inMemory()
-        for table in ["space", "note", "task", "attachment"] {
+        for table in ["space", "note", "task", "attachment", "searchIndex", "searchEntry"] {
             let exists = try database.reader.read { try $0.tableExists(table) }
             #expect(exists, "Table manquante \(table)")
         }
@@ -25,7 +25,7 @@ struct AppDatabaseTests {
         _ = try AppDatabase(queue)
         _ = try AppDatabase(queue)
         let applied = try queue.read { try AppDatabase.migrator.appliedMigrations($0) }
-        #expect(applied == ["v1-schema", "v2-priorite-aucune"])
+        #expect(applied == ["v1-schema", "v2-priorite-aucune", "v3-recherche"])
     }
 
     @Test("La migration des priorités garde basse et haute, et passe « normale » à « aucune »")
