@@ -1,0 +1,126 @@
+import Foundation
+import MinglezyCore
+
+/// Passage entre les modèles de l'app et les champs qui voyagent vers iCloud.
+///
+/// Un champ vide (`nil`) n'est pas écrit : son absence veut dire « rien ».
+/// Le texte brut d'une note et le nom du fichier d'une image se déduisent du reste, donc ne voyagent pas.
+enum SyncCodec {
+    // MARK: - Note
+
+    static func fields(of note: Note) -> SyncFields {
+        var fields = SyncFields()
+        fields["title"] = .text(note.title)
+        fields["blocks"] = .text(note.blocks)
+        fields["spaceId"] = note.spaceId.map(SyncValue.id)
+        fields["isFavorite"] = .flag(note.isFavorite)
+        addDates(&fields, created: note.createdAt, updated: note.updatedAt, deleted: note.deletedAt)
+        return fields
+    }
+
+    static func note(id: UUID, fields: SyncFields) -> Note {
+        var note = Note(id: id)
+        note.title = fields.text("title") ?? ""
+        note.blocks = fields.text("blocks") ?? "[]"
+        note.plainText = NoteContent.plainText(of: NoteContent.decode(note.blocks))
+        note.spaceId = fields.uuid("spaceId")
+        note.isFavorite = fields.flag("isFavorite") ?? false
+        readDates(fields, created: &note.createdAt, updated: &note.updatedAt, deleted: &note.deletedAt)
+        return note
+    }
+
+    // MARK: - Tâche
+
+    static func fields(of task: TaskItem) -> SyncFields {
+        var fields = SyncFields()
+        fields["title"] = .text(task.title)
+        fields["details"] = .text(task.details)
+        fields["dueAt"] = task.dueAt.map { .date($0) }
+        fields["reminderAt"] = task.reminderAt.map { .date($0) }
+        fields["priority"] = .integer(Int64(task.priority.rawValue))
+        fields["status"] = .text(task.status.rawValue)
+        fields["completedAt"] = task.completedAt.map { .date($0) }
+        fields["spaceId"] = task.spaceId.map(SyncValue.id)
+        fields["sourceNoteId"] = task.sourceNoteId.map(SyncValue.id)
+        fields["isFavorite"] = .flag(task.isFavorite)
+        addDates(&fields, created: task.createdAt, updated: task.updatedAt, deleted: task.deletedAt)
+        return fields
+    }
+
+    static func task(id: UUID, fields: SyncFields) -> TaskItem {
+        var task = TaskItem(id: id)
+        task.title = fields.text("title") ?? ""
+        task.details = fields.text("details") ?? ""
+        task.dueAt = fields.date("dueAt")
+        task.reminderAt = fields.date("reminderAt")
+        task.priority = fields.integer("priority").flatMap(TaskItem.Priority.init(rawValue:)) ?? .unset
+        task.status = fields.text("status").flatMap(TaskItem.Status.init(rawValue:)) ?? .todo
+        task.completedAt = fields.date("completedAt")
+        task.spaceId = fields.uuid("spaceId")
+        task.sourceNoteId = fields.uuid("sourceNoteId")
+        task.isFavorite = fields.flag("isFavorite") ?? false
+        readDates(fields, created: &task.createdAt, updated: &task.updatedAt, deleted: &task.deletedAt)
+        return task
+    }
+
+    // MARK: - Espace
+
+    static func fields(of space: Space) -> SyncFields {
+        var fields = SyncFields()
+        fields["kind"] = .text(space.kind.rawValue)
+        fields["name"] = .text(space.name)
+        fields["status"] = .text(space.status.rawValue)
+        fields["parentId"] = space.parentId.map(SyncValue.id)
+        fields["sortOrder"] = .real(space.sortOrder)
+        fields["color"] = space.color.map(SyncValue.text)
+        addDates(&fields, created: space.createdAt, updated: space.updatedAt, deleted: space.deletedAt)
+        return fields
+    }
+
+    static func space(id: UUID, fields: SyncFields) -> Space {
+        var space = Space(id: id, kind: .folder, name: "")
+        space.kind = fields.text("kind").flatMap(Space.Kind.init(rawValue:)) ?? .folder
+        space.name = fields.text("name") ?? ""
+        space.status = fields.text("status").flatMap(Space.Status.init(rawValue:)) ?? .active
+        space.parentId = fields.uuid("parentId")
+        space.sortOrder = fields.real("sortOrder") ?? 0
+        space.color = fields.text("color")
+        readDates(fields, created: &space.createdAt, updated: &space.updatedAt, deleted: &space.deletedAt)
+        return space
+    }
+
+    // MARK: - Pièce jointe
+
+    static func fields(of attachment: Attachment) -> SyncFields {
+        var fields = SyncFields()
+        fields["noteId"] = .id(attachment.noteId)
+        fields["mimeType"] = .text(attachment.mimeType)
+        fields["width"] = attachment.width.map { .integer(Int64($0)) }
+        fields["height"] = attachment.height.map { .integer(Int64($0)) }
+        addDates(&fields, created: attachment.createdAt, updated: attachment.updatedAt, deleted: attachment.deletedAt)
+        return fields
+    }
+
+    static func attachment(id: UUID, fields: SyncFields, fileName: String) -> Attachment {
+        var attachment = Attachment(id: id, noteId: fields.uuid("noteId") ?? id, localFileName: fileName, mimeType: "image/jpeg")
+        attachment.mimeType = fields.text("mimeType") ?? "image/jpeg"
+        attachment.width = fields.integer("width")
+        attachment.height = fields.integer("height")
+        readDates(fields, created: &attachment.createdAt, updated: &attachment.updatedAt, deleted: &attachment.deletedAt)
+        return attachment
+    }
+
+    // MARK: - Dates communes
+
+    private static func addDates(_ fields: inout SyncFields, created: Date, updated: Date, deleted: Date?) {
+        fields["createdAt"] = .date(created)
+        fields["updatedAt"] = .date(updated)
+        fields["deletedAt"] = deleted.map { .date($0) }
+    }
+
+    private static func readDates(_ fields: SyncFields, created: inout Date, updated: inout Date, deleted: inout Date?) {
+        if let value = fields.date("createdAt") { created = value }
+        if let value = fields.date("updatedAt") { updated = value }
+        deleted = fields.date("deletedAt")
+    }
+}

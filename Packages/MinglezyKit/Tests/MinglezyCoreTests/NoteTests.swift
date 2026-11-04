@@ -189,3 +189,136 @@ struct NoteRepositoryTests {
         return (width, height)
     }
 }
+
+@Suite("Enregistrement depuis l'éditeur")
+struct EditedNoteTests {
+    private func note(_ title: String, _ text: String) -> Note {
+        var note = Note(title: title)
+        note.setBlocks([NoteBlock(text: text)])
+        return note
+    }
+
+    @Test("Un enregistrement normal met la note à jour et renvoie la note de la base")
+    func normalSave() async throws {
+        let services = try AppServices.inMemory()
+        let original = note("Courses", "Pain")
+        try await services.notes.save(original)
+        let stored = try #require(try await services.notes.note(id: original.id))
+
+        var edited = stored
+        edited.setBlocks([NoteBlock(text: "Pain et lait")])
+        edited.updatedAt = .now
+        let saved = try await services.notes.saveEdited(edited, basedOn: stored)
+
+        #expect(saved.id == original.id)
+        #expect(saved.plainText == "Pain et lait")
+        #expect(try await services.notes.note(id: original.id)?.plainText == "Pain et lait")
+    }
+
+    @Test("Plusieurs enregistrements de suite ne créent jamais de copie")
+    func repeatedSavesNeverConflict() async throws {
+        let services = try AppServices.inMemory()
+        var current = note("Courses", "Pain")
+        try await services.notes.save(current)
+        current = try #require(try await services.notes.note(id: current.id))
+
+        for index in 1...25 {
+            let known = current
+            current.setBlocks([NoteBlock(text: "Pain \(index)")])
+            current.updatedAt = .now
+            current = try await services.notes.saveEdited(current, basedOn: known)
+        }
+        let count = try await services.database.reader.read { try Note.fetchCount($0) }
+        #expect(count == 1)
+    }
+
+    @Test("Une note modifiée ailleurs pendant l'édition n'est pas écrasée, la frappe part dans une copie")
+    func externalChangeKeepsBothVersions() async throws {
+        let services = try AppServices.inMemory()
+        let original = note("Courses", "Pain")
+        try await services.notes.save(original)
+        let opened = try #require(try await services.notes.note(id: original.id))
+
+        // La synchronisation écrit une version plus récente pendant que l'éditeur est ouvert.
+        var remote = opened
+        remote.setBlocks([NoteBlock(text: "Pain venu d'ailleurs")])
+        remote.updatedAt = opened.updatedAt.addingTimeInterval(60)
+        try await services.notes.save(remote)
+
+        var typed = opened
+        typed.setBlocks([NoteBlock(text: "Pain tapé ici")])
+        typed.updatedAt = .now
+        let saved = try await services.notes.saveEdited(typed, basedOn: opened)
+
+        #expect(saved.id != original.id)
+        #expect(saved.title == "Courses (copie en conflit)")
+        #expect(saved.plainText == "Pain tapé ici")
+        #expect(try await services.notes.note(id: original.id)?.plainText == "Pain venu d'ailleurs")
+    }
+
+    @Test("Un changement venu d'ailleurs qui ne touche pas au contenu n'est pas un conflit")
+    func externalFavoriteIsNotAConflict() async throws {
+        let services = try AppServices.inMemory()
+        let original = note("Courses", "Pain")
+        try await services.notes.save(original)
+        let opened = try #require(try await services.notes.note(id: original.id))
+
+        try await services.notes.setFavorite(true, id: original.id, now: opened.updatedAt.addingTimeInterval(60))
+
+        var typed = opened
+        typed.setBlocks([NoteBlock(text: "Pain et lait")])
+        let saved = try await services.notes.saveEdited(typed, basedOn: opened)
+
+        #expect(saved.id == original.id)
+        let count = try await services.database.reader.read { try Note.fetchCount($0) }
+        #expect(count == 1)
+    }
+
+    @Test("La copie en conflit duplique les images de la version de l'éditeur")
+    func conflictCopyOwnsItsImages() async throws {
+        let services = try AppServices.inMemory()
+        let original = note("Photo", "Légende")
+        try await services.notes.save(original)
+        let imageId = try #require(try await services.notes.addImage(sampleJPEGData(), noteId: original.id))
+        var opened = try #require(try await services.notes.note(id: original.id))
+        opened.setBlocks([NoteBlock(text: "Légende"), NoteBlock(kind: .image, attachmentId: imageId)])
+        opened.updatedAt = .now
+        try await services.notes.save(opened)
+        opened = try #require(try await services.notes.note(id: original.id))
+
+        var remote = opened
+        remote.setBlocks([NoteBlock(text: "Autre légende")])
+        remote.updatedAt = opened.updatedAt.addingTimeInterval(60)
+        try await services.notes.save(remote)
+
+        var typed = opened
+        typed.setBlocks(opened.blockList + [NoteBlock(text: "Suite")])
+        let saved = try await services.notes.saveEdited(typed, basedOn: opened)
+
+        let copiedImage = try #require(saved.blockList.first { $0.kind == .image }?.attachmentId)
+        #expect(copiedImage != imageId)
+        #expect(services.attachments.data(for: copiedImage) == services.attachments.data(for: imageId))
+    }
+}
+
+private func sampleJPEGData() -> Data {
+    let context = CGContext(
+        data: nil,
+        width: 8,
+        height: 8,
+        bitsPerComponent: 8,
+        bytesPerRow: 0,
+        space: CGColorSpaceCreateDeviceRGB(),
+        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+    )
+    context?.setFillColor(red: 0.2, green: 0.5, blue: 0.9, alpha: 1)
+    context?.fill(CGRect(x: 0, y: 0, width: 8, height: 8))
+    let output = NSMutableData()
+    if let image = context?.makeImage(),
+        let destination = CGImageDestinationCreateWithData(output, UTType.png.identifier as CFString, 1, nil)
+    {
+        CGImageDestinationAddImage(destination, image, nil)
+        CGImageDestinationFinalize(destination)
+    }
+    return output as Data
+}

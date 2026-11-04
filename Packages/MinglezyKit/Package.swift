@@ -23,7 +23,10 @@ let package = Package(
         ),
         .target(
             name: "MinglezySync",
-            dependencies: ["MinglezyCore"]
+            dependencies: [
+                "MinglezyCore",
+                .product(name: "GRDB", package: "GRDB.swift"),
+            ]
         ),
         .target(name: "MinglezyUI"),
         .target(
@@ -39,6 +42,14 @@ let package = Package(
         .testTarget(
             name: "MinglezyEditorTests",
             dependencies: ["MinglezyEditor", "MinglezyCore"]
+        ),
+        .testTarget(
+            name: "MinglezySyncTests",
+            dependencies: [
+                "MinglezySync",
+                "MinglezyCore",
+                .product(name: "GRDB", package: "GRDB.swift"),
+            ]
         ),
         .testTarget(
             name: "MinglezyCoreTests",

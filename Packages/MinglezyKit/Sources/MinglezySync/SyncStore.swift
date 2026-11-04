@@ -1,0 +1,334 @@
+import Foundation
+import GRDB
+import MinglezyCore
+
+/// Ce qui s'est passé en appliquant des changements venus d'iCloud.
+public struct ApplyReport: Sendable, Equatable {
+    /// Les éléments créés ou mis à jour ici.
+    public var saved: [RecordKey] = []
+    /// Les éléments supprimés ici.
+    public var deleted: [RecordKey] = []
+    /// Les copies de notes créées pour ne perdre aucune des deux versions.
+    public var conflictCopies: [UUID] = []
+
+    public init() {}
+}
+
+/// Le lien entre la base locale et le serveur, sans rien savoir de CloudKit.
+///
+/// Les écritures locales laissent une trace dans `syncPending` (déclencheurs SQL). Ce magasin dit quoi envoyer,
+/// retient ce que le serveur a accepté (la dernière version synchronisée, ancêtre commun des fusions)
+/// et applique les changements venus d'ailleurs en fusionnant avec les modifications locales non envoyées.
+public final class SyncStore: Sendable {
+    private let database: AppDatabase
+    private let attachments: AttachmentStore
+    private let reminders: any ReminderScheduling
+
+    public init(
+        database: AppDatabase,
+        attachments: AttachmentStore,
+        reminders: any ReminderScheduling = NoReminderScheduler()
+    ) {
+        self.database = database
+        self.attachments = attachments
+        self.reminders = reminders
+    }
+
+    // MARK: - Ce qui reste à envoyer
+
+    public func pendingChanges() async throws -> [PendingChange] {
+        try await database.reader.read { db in try Self.fetchPending(db) }
+    }
+
+    /// La file des changements à envoyer, remise à jour à chaque écriture locale.
+    public func observePendingChanges() -> AsyncValueObservation<[PendingChange]> {
+        ValueObservation
+            .tracking { db in try Self.fetchPending(db) }
+            .values(in: database.reader)
+    }
+
+    /// Les éléments à envoyer, tels qu'ils sont maintenant. Un élément disparu, ou une image dont le fichier
+    /// manque, n'est pas dans le résultat : il n'y a rien à envoyer.
+    public func outgoing(_ keys: [RecordKey]) async throws -> [RecordKey: SyncRecord] {
+        try await database.reader.read { db in
+            var result: [RecordKey: SyncRecord] = [:]
+            for key in keys {
+                guard let fields = try Self.loadFields(key, in: db) else { continue }
+                var assetURL: URL?
+                if key.kind == .attachment {
+                    let url = self.attachments.fileURL(for: key.id)
+                    guard FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) else { continue }
+                    assetURL = url
+                }
+                let systemFields = try Data.fetchOne(
+                    db,
+                    sql: "SELECT systemFields FROM syncRecord WHERE kind = ? AND recordId = ?",
+                    arguments: [key.kind.rawValue, key.id]
+                )
+                result[key] = SyncRecord(key: key, fields: fields, assetURL: assetURL, systemFields: systemFields)
+            }
+            return result
+        }
+    }
+
+    // MARK: - Accusés de réception
+
+    /// Le serveur a accepté ces versions. Elles deviennent la dernière version synchronisée.
+    /// Un élément modifié depuis l'envoi reste dans la file.
+    public func didSave(_ records: [SyncRecord]) async throws {
+        try await database.writer.write { db in
+            for record in records {
+                try Self.storeBase(of: record, in: db)
+                let local = try Self.loadFields(record.key, in: db)
+                if local == nil || local == record.fields {
+                    try Self.removePending(record.key, operation: .save, in: db)
+                }
+            }
+        }
+    }
+
+    /// Le serveur a supprimé ces éléments.
+    public func didDelete(_ keys: [RecordKey]) async throws {
+        try await database.writer.write { db in
+            for key in keys {
+                try Self.removeBase(key, in: db)
+                try Self.removePending(key, operation: .delete, in: db)
+            }
+        }
+    }
+
+    /// Le serveur a supprimé les éléments portant ces identifiants. CloudKit ne rappelle pas leur sorte,
+    /// on la retrouve dans la file des suppressions à envoyer.
+    public func didDelete(recordIds: Set<UUID>) async throws {
+        try await database.writer.write { db in
+            for id in recordIds {
+                try db.execute(sql: "DELETE FROM syncRecord WHERE recordId = ?", arguments: [id])
+                try db.execute(sql: "DELETE FROM syncPending WHERE recordId = ? AND operation = 'delete'", arguments: [id])
+            }
+        }
+    }
+
+    /// Le serveur n'a plus cet élément : on oublie ses métadonnées pour le renvoyer comme neuf.
+    public func forgetServerRecord(id: UUID) async throws {
+        try await database.writer.write { db in
+            try db.execute(sql: "DELETE FROM syncRecord WHERE recordId = ?", arguments: [id])
+        }
+    }
+
+    // MARK: - Ce qui vient d'iCloud
+
+    /// Applique des changements venus du serveur. Un élément modifié ici et pas encore envoyé est fusionné
+    /// champ par champ, et part à nouveau si le résultat diffère du serveur.
+    @discardableResult
+    public func apply(saves: [SyncRecord], deletions: [RecordKey] = []) async throws -> ApplyReport {
+        // Les fichiers d'abord : une pièce jointe sans fichier ne servirait à rien.
+        for record in saves where record.key.kind == .attachment {
+            if let url = record.assetURL, let data = try? Data(contentsOf: url) {
+                try attachments.write(data, id: record.key.id)
+            }
+        }
+
+        let (report, tasks) = try await database.writer.write { db in
+            var report = ApplyReport()
+            var tasks: [TaskItem] = []
+            for record in saves {
+                try self.applyOne(record, in: db, report: &report, tasks: &tasks)
+            }
+            for key in deletions {
+                try self.applyDeletion(key, in: db, report: &report, tasks: &tasks)
+            }
+            return (report, tasks)
+        }
+
+        for key in report.deleted where key.kind == .attachment {
+            attachments.remove(id: key.id)
+        }
+        for task in tasks {
+            await reminders.sync(task)
+        }
+        return report
+    }
+
+    private func applyOne(_ remote: SyncRecord, in db: Database, report: inout ApplyReport, tasks: inout [TaskItem]) throws {
+        let key = remote.key
+        let pending = try Self.pendingOperation(key, in: db)
+        // Supprimé ici pour de bon : la suppression part au serveur, on ne ressuscite rien.
+        if pending == .delete { return }
+
+        let local = try Self.loadFields(key, in: db)
+        var result = remote.fields
+        var needsUpload = false
+
+        if let local, pending == .save {
+            let base = try Self.loadBase(key, in: db)
+            let outcome = SyncMerge.merge(kind: key.kind, base: base, local: local, remote: remote.fields)
+            result = outcome.fields
+            needsUpload = result != remote.fields
+            if outcome.hasContentConflict {
+                let copy = try makeConflictCopy(ofNoteWith: local, in: db)
+                report.conflictCopies.append(copy)
+            }
+        }
+
+        if local != result {
+            try writeRow(key, fields: result, in: db)
+        }
+        try Self.storeBase(of: SyncRecord(key: key, fields: remote.fields, systemFields: remote.systemFields), in: db)
+        if !needsUpload {
+            try Self.removePending(key, operation: .save, in: db)
+        }
+        report.saved.append(key)
+        if key.kind == .task { tasks.append(SyncCodec.task(id: key.id, fields: result)) }
+    }
+
+    private func applyDeletion(_ key: RecordKey, in db: Database, report: inout ApplyReport, tasks: inout [TaskItem]) throws {
+        // Modifié ici depuis la dernière synchronisation : on le garde et il repart au serveur.
+        if try Self.pendingOperation(key, in: db) == .save {
+            try Self.removeBase(key, in: db)
+            return
+        }
+        try deleteRow(key, in: db)
+        try Self.removeBase(key, in: db)
+        // La suppression vient du serveur : inutile de la lui renvoyer.
+        try Self.removePending(key, operation: .delete, in: db)
+        report.deleted.append(key)
+        if key.kind == .task {
+            var gone = TaskItem(id: key.id)
+            gone.deletedAt = .now
+            tasks.append(gone)
+        }
+    }
+
+    /// Garde la version locale d'une note dont le contenu a changé des deux côtés, sous un nouvel identifiant.
+    private func makeConflictCopy(ofNoteWith fields: SyncFields, in db: Database) throws -> UUID {
+        let local = SyncCodec.note(id: UUID(), fields: fields)
+        return try NoteRepository.insertConflictCopy(of: local, attachments: attachments, in: db).id
+    }
+
+    // MARK: - Remises à zéro
+
+    /// Remet tous les éléments dans la file d'envoi, par exemple après un changement de compte iCloud.
+    public func markEverythingPending() async throws {
+        try await database.writer.write { db in
+            for table in ["note", "task", "space", "attachment"] {
+                try db.execute(
+                    sql: "INSERT OR REPLACE INTO syncPending (kind, recordId, operation) SELECT '\(table)', id, 'save' FROM \(table)"
+                )
+            }
+            // Ce que le serveur n'a plus ne se supprime pas.
+            try db.execute(sql: "DELETE FROM syncPending WHERE operation = 'delete'")
+        }
+    }
+
+    /// Oublie ce qu'on sait du serveur : dernières versions vues et métadonnées.
+    public func forgetServerState() async throws {
+        try await database.writer.write { db in
+            try db.execute(sql: "DELETE FROM syncRecord")
+        }
+    }
+
+    // MARK: - Réglages de la synchronisation
+
+    public func meta(_ key: String) async throws -> Data? {
+        try await database.reader.read { db in
+            try Data.fetchOne(db, sql: "SELECT value FROM syncMeta WHERE key = ?", arguments: [key])
+        }
+    }
+
+    public func setMeta(_ key: String, _ value: Data?) async throws {
+        try await database.writer.write { db in
+            if let value {
+                try db.execute(sql: "INSERT OR REPLACE INTO syncMeta (key, value) VALUES (?, ?)", arguments: [key, value])
+            } else {
+                try db.execute(sql: "DELETE FROM syncMeta WHERE key = ?", arguments: [key])
+            }
+        }
+    }
+}
+
+// MARK: - Accès à la base
+
+extension SyncStore {
+    private static func fetchPending(_ db: Database) throws -> [PendingChange] {
+        try Row.fetchAll(db, sql: "SELECT kind, recordId, operation FROM syncPending ORDER BY rowid").compactMap { row in
+            let kindName: String = row["kind"]
+            let operationName: String = row["operation"]
+            let id: UUID = row["recordId"]
+            guard let kind = SyncKind(rawValue: kindName), let operation = PendingChange.Operation(rawValue: operationName) else {
+                return nil
+            }
+            return PendingChange(key: RecordKey(kind, id), operation: operation)
+        }
+    }
+
+    private static func pendingOperation(_ key: RecordKey, in db: Database) throws -> PendingChange.Operation? {
+        let name = try String.fetchOne(
+            db,
+            sql: "SELECT operation FROM syncPending WHERE kind = ? AND recordId = ?",
+            arguments: [key.kind.rawValue, key.id]
+        )
+        return name.flatMap(PendingChange.Operation.init(rawValue:))
+    }
+
+    private static func removePending(_ key: RecordKey, operation: PendingChange.Operation, in db: Database) throws {
+        try db.execute(
+            sql: "DELETE FROM syncPending WHERE kind = ? AND recordId = ? AND operation = ?",
+            arguments: [key.kind.rawValue, key.id, operation.rawValue]
+        )
+    }
+
+    /// La dernière version synchronisée, sous forme compacte.
+    private static func loadBase(_ key: RecordKey, in db: Database) throws -> SyncFields? {
+        guard
+            let json = try String.fetchOne(
+                db,
+                sql: "SELECT base FROM syncRecord WHERE kind = ? AND recordId = ?",
+                arguments: [key.kind.rawValue, key.id]
+            )
+        else { return nil }
+        return try? JSONDecoder().decode(SyncFields.self, from: Data(json.utf8))
+    }
+
+    private static func storeBase(of record: SyncRecord, in db: Database) throws {
+        let json = try JSONEncoder().encode(record.fields.compact)
+        try db.execute(
+            sql: "INSERT OR REPLACE INTO syncRecord (kind, recordId, systemFields, base) VALUES (?, ?, ?, ?)",
+            arguments: [record.key.kind.rawValue, record.key.id, record.systemFields, String(decoding: json, as: UTF8.self)]
+        )
+    }
+
+    private static func removeBase(_ key: RecordKey, in db: Database) throws {
+        try db.execute(
+            sql: "DELETE FROM syncRecord WHERE kind = ? AND recordId = ?",
+            arguments: [key.kind.rawValue, key.id]
+        )
+    }
+
+    static func loadFields(_ key: RecordKey, in db: Database) throws -> SyncFields? {
+        switch key.kind {
+        case .note: try Note.fetchOne(db, key: key.id).map(SyncCodec.fields(of:))
+        case .task: try TaskItem.fetchOne(db, key: key.id).map(SyncCodec.fields(of:))
+        case .space: try Space.fetchOne(db, key: key.id).map(SyncCodec.fields(of:))
+        case .attachment: try Attachment.fetchOne(db, key: key.id).map(SyncCodec.fields(of:))
+        }
+    }
+
+    private func writeRow(_ key: RecordKey, fields: SyncFields, in db: Database) throws {
+        switch key.kind {
+        case .note: try SyncCodec.note(id: key.id, fields: fields).save(db)
+        case .task: try SyncCodec.task(id: key.id, fields: fields).save(db)
+        case .space: try SyncCodec.space(id: key.id, fields: fields).save(db)
+        case .attachment:
+            try SyncCodec.attachment(id: key.id, fields: fields, fileName: attachments.fileName(for: key.id)).save(db)
+        }
+    }
+
+    private func deleteRow(_ key: RecordKey, in db: Database) throws {
+        switch key.kind {
+        case .note: _ = try Note.deleteOne(db, key: key.id)
+        case .task: _ = try TaskItem.deleteOne(db, key: key.id)
+        case .space: _ = try Space.deleteOne(db, key: key.id)
+        case .attachment: _ = try Attachment.deleteOne(db, key: key.id)
+        }
+    }
+}

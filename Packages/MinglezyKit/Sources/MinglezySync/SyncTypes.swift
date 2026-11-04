@@ -1,0 +1,156 @@
+import CryptoKit
+import Foundation
+
+/// Les quatre sortes d'éléments qui voyagent vers iCloud.
+public enum SyncKind: String, Sendable, Codable, CaseIterable {
+    case note
+    case task
+    case space
+    case attachment
+
+    /// Le nom du type d'enregistrement CloudKit.
+    public var recordType: String {
+        switch self {
+        case .note: "Note"
+        case .task: "Task"
+        case .space: "Space"
+        case .attachment: "Attachment"
+        }
+    }
+
+    public init?(recordType: String) {
+        guard let kind = Self.allCases.first(where: { $0.recordType == recordType }) else { return nil }
+        self = kind
+    }
+
+    /// Les champs qui contiennent du texte de l'utilisateur. CloudKit les chiffre de bout en bout.
+    public var encryptedFields: Set<String> {
+        switch self {
+        case .note: ["title", "blocks"]
+        case .task: ["title", "details"]
+        case .space: ["name"]
+        case .attachment: []
+        }
+    }
+
+    /// Les champs qui forment le contenu d'une note. Modifiés des deux côtés, ils ne sont jamais fusionnés :
+    /// les deux versions sont gardées.
+    var contentFields: Set<String> {
+        self == .note ? ["title", "blocks"] : []
+    }
+}
+
+/// Identifie un élément synchronisé : sa sorte et son identifiant.
+public struct RecordKey: Hashable, Sendable, Codable {
+    public let kind: SyncKind
+    public let id: UUID
+
+    public init(_ kind: SyncKind, _ id: UUID) {
+        self.kind = kind
+        self.id = id
+    }
+}
+
+/// Une valeur de champ, indépendante de CloudKit et de la base. Les dates sont en millisecondes,
+/// comme dans la base (décision D8), pour que deux valeurs identiques soient toujours égales.
+public enum SyncValue: Sendable, Equatable, Hashable, Codable {
+    case text(String)
+    case integer(Int64)
+    case real(Double)
+    case date(milliseconds: Int64)
+    case flag(Bool)
+    case id(UUID)
+    /// Empreinte d'un long texte, utilisée seulement dans l'ancêtre commun gardé en base.
+    case digest(String)
+
+    public static func date(_ date: Date) -> SyncValue {
+        .date(milliseconds: Int64((date.timeIntervalSince1970 * 1000).rounded()))
+    }
+
+    /// Forme gardée comme ancêtre commun : un long texte est remplacé par son empreinte, car on a seulement
+    /// besoin de savoir s'il a changé, pas de le relire.
+    var compact: SyncValue {
+        guard case .text(let text) = self, text.utf8.count > 64 else { return self }
+        let hash = SHA256.hash(data: Data(text.utf8))
+        return .digest(hash.map { String(format: "%02x", $0) }.joined())
+    }
+
+    /// Un ordre stable pour départager deux valeurs, le même sur tous les appareils.
+    var sortKey: String {
+        switch self {
+        case .text(let value), .digest(let value): "t\(value)"
+        case .integer(let value): "i\(value)"
+        case .real(let value): "r\(value)"
+        case .date(let value): "d\(value)"
+        case .flag(let value): "f\(value ? 1 : 0)"
+        case .id(let value): "u\(value.uuidString)"
+        }
+    }
+}
+
+public typealias SyncFields = [String: SyncValue]
+
+extension Dictionary where Key == String, Value == SyncValue {
+    var compact: SyncFields { mapValues(\.compact) }
+
+    func text(_ key: String) -> String? {
+        if case .text(let value) = self[key] { value } else { nil }
+    }
+
+    func integer(_ key: String) -> Int? {
+        if case .integer(let value) = self[key] { Int(value) } else { nil }
+    }
+
+    func real(_ key: String) -> Double? {
+        if case .real(let value) = self[key] { value } else { nil }
+    }
+
+    func flag(_ key: String) -> Bool? {
+        if case .flag(let value) = self[key] { value } else { nil }
+    }
+
+    func uuid(_ key: String) -> UUID? {
+        if case .id(let value) = self[key] { value } else { nil }
+    }
+
+    func date(_ key: String) -> Date? {
+        if case .date(let milliseconds) = self[key] { Date(timeIntervalSince1970: Double(milliseconds) / 1000) } else { nil }
+    }
+
+    /// Le moment de la dernière modification, en millisecondes. Sert à départager les conflits.
+    var updatedAtMilliseconds: Int64 {
+        if case .date(let milliseconds) = self["updatedAt"] { milliseconds } else { 0 }
+    }
+}
+
+/// Un élément prêt à voyager : ses champs, son fichier éventuel (l'image d'une pièce jointe)
+/// et les métadonnées du serveur (opaques pour le reste de l'app).
+public struct SyncRecord: Sendable, Equatable {
+    public var key: RecordKey
+    public var fields: SyncFields
+    public var assetURL: URL?
+    public var systemFields: Data?
+
+    public init(key: RecordKey, fields: SyncFields, assetURL: URL? = nil, systemFields: Data? = nil) {
+        self.key = key
+        self.fields = fields
+        self.assetURL = assetURL
+        self.systemFields = systemFields
+    }
+}
+
+/// Un changement local qui attend d'être envoyé.
+public struct PendingChange: Sendable, Equatable, Hashable {
+    public enum Operation: String, Sendable {
+        case save
+        case delete
+    }
+
+    public let key: RecordKey
+    public let operation: Operation
+
+    public init(key: RecordKey, operation: Operation) {
+        self.key = key
+        self.operation = operation
+    }
+}

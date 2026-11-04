@@ -18,6 +18,65 @@ public final class NoteRepository: Sendable {
         }
     }
 
+    /// Enregistre la note depuis l'éditeur sans jamais écraser un contenu plus récent venu d'ailleurs.
+    ///
+    /// `known` est la note telle que l'éditeur la connaît : relue de la base à l'ouverture ou à son dernier
+    /// enregistrement. Si la base a changé depuis ET que le titre ou le texte n'est plus celui que l'éditeur
+    /// connaissait (par exemple après un échange avec iCloud), la version de l'éditeur est gardée dans une copie
+    /// « (copie en conflit) » et la note de la base n'est pas touchée. Un changement qui ne touche pas au
+    /// contenu, comme un favori, n'est pas un conflit. Renvoie la note enregistrée, telle que la base la garde,
+    /// c'est-à-dire la copie en cas de conflit.
+    public func saveEdited(_ note: Note, basedOn known: Note?) async throws -> Note {
+        try await database.writer.write { db in
+            if let known, let current = try Note.fetchOne(db, key: note.id),
+                Self.milliseconds(current.updatedAt) != Self.milliseconds(known.updatedAt),
+                current.title != known.title || current.blocks != known.blocks
+            {
+                let copy = try Self.insertConflictCopy(of: note, attachments: self.attachments, in: db)
+                return try Note.fetchOne(db, key: copy.id) ?? copy
+            }
+            try note.save(db)
+            // On renvoie la note telle que la base la garde : ses dates sont à la milliseconde (D8).
+            return try Note.fetchOne(db, key: note.id) ?? note
+        }
+    }
+
+    private static func milliseconds(_ date: Date) -> Int64 {
+        Int64((date.timeIntervalSince1970 * 1000).rounded())
+    }
+
+    /// Garde `note` sous un nouvel identifiant, avec « (copie en conflit) » après son titre.
+    /// Les images sont dupliquées pour que la copie vive sa propre vie (corbeille, purge, export).
+    public static func insertConflictCopy(of note: Note, attachments: AttachmentStore, in db: Database) throws -> Note {
+        var copy = note
+        copy.id = UUID()
+        copy.createdAt = .now
+        copy.updatedAt = .now
+        copy.deletedAt = nil
+        let title = note.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        copy.title = (title.isEmpty ? "Note" : title) + " (copie en conflit)"
+
+        var blocks = note.blockList
+        for index in blocks.indices {
+            guard blocks[index].kind == .image, let oldId = blocks[index].attachmentId else { continue }
+            let newId = UUID()
+            guard let data = attachments.data(for: oldId), (try? attachments.write(data, id: newId)) != nil else { continue }
+            let old = try Attachment.fetchOne(db, key: oldId)
+            try Attachment(
+                id: newId,
+                noteId: copy.id,
+                localFileName: attachments.fileName(for: newId),
+                mimeType: old?.mimeType ?? "image/jpeg",
+                width: old?.width,
+                height: old?.height
+            ).insert(db)
+            blocks[index].attachmentId = newId
+        }
+        copy.setBlocks(blocks)
+        try copy.insert(db)
+        return copy
+    }
+
     public func note(id: UUID) async throws -> Note? {
         try await database.reader.read { db in
             try Note.fetchOne(db, key: id)
