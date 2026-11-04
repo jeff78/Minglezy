@@ -108,6 +108,28 @@ final class PlusTests: XCTestCase {
         XCTAssertTrue(app.otherElements["plus.sheet"].waitForExistence(timeout: 8))
     }
 
+    func testPrivacyPolicyOpensInsideTheApp() {
+        let app = launch(["-fake-plus-off"])
+        app.buttons["home.settings"].tap()
+        XCTAssertTrue(app.buttons["settings.plus.discover"].waitForExistence(timeout: 5))
+        app.buttons["settings.plus.discover"].tap()
+        XCTAssertTrue(app.otherElements["plus.sheet"].waitForExistence(timeout: 8))
+
+        // Le lien de StoreKit, dans la langue du système, ouvre la politique de l'app et non une page web.
+        let link = app.buttons.matching(
+            NSPredicate(format: "label CONTAINS[c] 'confidentialité' OR label CONTAINS[c] 'privacy'")
+        ).firstMatch
+        XCTAssertTrue(link.waitForExistence(timeout: 15), "Le lien vers la politique de confidentialité est sur l'écran d'abonnement")
+        link.tap()
+        XCTAssertTrue(app.staticTexts["Dans iCloud"].waitForExistence(timeout: 8), "La politique s'affiche dans l'app")
+        shot("confidentialite", app)
+
+        // La flèche de retour du système ramène à l'écran d'abonnement. Les réglages, dessous, ont leur propre barre.
+        app.navigationBars["Confidentialité"].buttons.firstMatch.tap()
+        XCTAssertTrue(link.waitForExistence(timeout: 5), "On revient à l'écran d'abonnement")
+        XCTAssertFalse(app.staticTexts["Dans iCloud"].exists)
+    }
+
     func testSettingsShowsPlusIsActive() {
         let app = launch(["-fake-plus"])
         app.buttons["home.settings"].tap()

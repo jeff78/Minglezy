@@ -2,12 +2,10 @@ import MinglezyCore
 import StoreKit
 import SwiftUI
 
-/// Les adresses de la politique de confidentialité et des conditions d'utilisation, exigées sur l'écran d'abonnement
-/// (règle 3.1.2 de l'App Store). Les conditions sont le contrat de licence standard d'Apple, utilisable tel quel.
-/// La politique de confidentialité est une page à héberger (brouillon dans docs/PRIVACY.md) : l'adresse ci-dessous
-/// est à remplacer par la vraie avant la publication.
+/// Les conditions d'utilisation, exigées sur l'écran d'abonnement (règle 3.1.2 de l'App Store) : le contrat de licence
+/// standard d'Apple, utilisable tel quel. La politique de confidentialité, elle, s'affiche dans l'app (`PrivacyPolicyView`),
+/// pour ne dépendre d'aucun domaine qui ne serait pas à nous.
 public enum PlusLinks {
-    public static let privacyPolicy = link("https://minglezy.app/confidentialite")
     public static let termsOfService = link("https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")
 
     private static func link(_ address: String) -> URL {
@@ -40,7 +38,9 @@ public struct PlusSubscriptionView: View {
             .subscriptionStoreButtonLabel(.multiline)
             .storeButton(.visible, for: .restorePurchases)
             .subscriptionStorePolicyDestination(url: PlusLinks.termsOfService, for: .termsOfService)
-            .subscriptionStorePolicyDestination(url: PlusLinks.privacyPolicy, for: .privacyPolicy)
+            .subscriptionStorePolicyDestination(for: .privacyPolicy) {
+                PrivacyPolicyView()
+            }
             .onInAppPurchaseCompletion { _, result in
                 if case .success(.success) = result {
                     await onCompletion()

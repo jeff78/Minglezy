@@ -1,42 +1,36 @@
 # Politique de confidentialité de Minglezy
 
-> Brouillon à relire et à adapter avant publication, puis à héberger sur une page web dont l'adresse va dans App Store Connect et dans l'écran d'abonnement. Ce n'est pas un avis juridique.
+> Brouillon à relire et à adapter avant publication, puis à héberger sur une page web à toi, dont l'adresse va dans App Store Connect. L'app en affiche une copie depuis l'écran d'abonnement (`PrivacyPolicyView`, voir D54) : les deux textes doivent rester identiques. Ce n'est pas un avis juridique.
 
 *Dernière mise à jour : à compléter à la publication.*
 
-## En une phrase
+## En bref
 
 Minglezy ne collecte aucune donnée sur toi. Tes notes, tes tâches et tes images restent sur ton iPhone et, si tu le veux, dans ton propre espace iCloud.
 
-## Ce que Minglezy garde
+## Sur ton iPhone
 
-Minglezy enregistre sur ton iPhone les notes, tâches, dossiers, projets et images que tu crées. Ces données sont protégées par le chiffrement de l'iPhone.
+Minglezy enregistre sur ton iPhone les notes, les tâches, les dossiers, les projets et les images que tu crées. Elles sont protégées par le chiffrement de l'iPhone.
 
-## iCloud
+## Dans iCloud
 
-Si tu es connecté à iCloud, Minglezy envoie tes données dans ton espace iCloud privé pour les retrouver sur tes autres appareils. Le texte de tes notes, de tes tâches et les noms de tes dossiers sont chiffrés de bout en bout : seuls tes appareils peuvent les lire. Minglezy n'a pas de serveur et le développeur n'a aucun accès à ces données.
-
-Tu peux couper la synchronisation ou supprimer tes données iCloud à tout moment, dans Réglages. Tes notes restent alors sur chaque appareil.
+Si tu es connecté à iCloud, Minglezy envoie tes données dans ton espace iCloud privé pour que tu les retrouves sur tes autres appareils. Le texte de tes notes et de tes tâches et le nom de tes dossiers sont chiffrés de bout en bout, seuls tes appareils peuvent les lire. Minglezy n'a pas de serveur et n'a aucun accès à tes données. Tu peux couper la synchronisation ou supprimer tes données iCloud à tout moment dans les réglages de l'app. Tes notes restent alors sur chaque appareil.
 
 ## Ce que Minglezy ne fait pas
 
-- Pas de compte Minglezy.
-- Pas de publicité et pas de suivi.
-- Pas d'analytique et pas de statistiques d'usage.
-- Pas de partage de données avec des tiers.
+Minglezy ne te demande pas de créer un compte, n'affiche aucune publicité, ne te suit pas, ne mesure pas ton usage et ne partage aucune donnée.
 
-## Autorisations
+## Les autorisations
 
-- **Notifications** : demandées seulement quand tu ajoutes un premier rappel, pour te prévenir à l'heure choisie. Les rappels sont programmés sur ton iPhone.
-- **Appareil photo et photos** : utilisés seulement quand tu ajoutes une photo à une note. Les images restent dans l'app.
+Minglezy te demande d'autoriser les notifications seulement quand tu ajoutes ton premier rappel, et les rappels sont programmés sur ton iPhone. L'appareil photo et tes photos ne servent que quand tu ajoutes une image à une note.
 
-## Abonnement Minglezy Plus
+## Minglezy Plus
 
-L'achat se fait par l'App Store et Apple le gère. Minglezy reçoit seulement l'information que l'abonnement est actif, sans connaître ton identité ni ton moyen de paiement. Les fonctions d'intelligence artificielle de Minglezy Plus s'exécutent sur ton iPhone : le texte de tes notes ne quitte pas l'appareil pour elles.
+L'abonnement passe par l'App Store et c'est Apple qui le gère. Minglezy sait seulement que ton abonnement est actif, sans connaître ton identité ni ton moyen de paiement. L'intelligence artificielle de Minglezy Plus fonctionne sur ton iPhone, et le texte de tes notes ne le quitte pas.
 
 ## Tes droits
 
-Tes données t'appartiennent. Tu peux les exporter en Markdown et en CSV depuis Réglages, les modifier ou les supprimer à tout moment. Supprimer l'app efface les données de l'iPhone, et supprimer tes données iCloud les efface d'iCloud.
+Tes données t'appartiennent. Tu peux les exporter en Markdown et en CSV depuis les réglages, les modifier ou les supprimer quand tu veux. Supprimer l'app efface ses données de l'iPhone, et supprimer tes données iCloud les efface d'iCloud.
 
 ## Contact
 

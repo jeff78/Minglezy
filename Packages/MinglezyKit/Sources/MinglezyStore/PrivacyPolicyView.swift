@@ -1,0 +1,111 @@
+import SwiftUI
+
+/// La politique de confidentialité, affichée dans l'app depuis l'écran d'abonnement (règle 3.1.2 de l'App Store).
+///
+/// Elle vit dans l'app plutôt que sur une page web. L'adresse prévue au départ, `minglezy.app`, n'était enregistrée par
+/// personne : quiconque l'aurait achetée aurait décidé de ce que montre le lien de l'écran d'abonnement. Le texte reprend
+/// `docs/PRIVACY.md`, la version à héberger pour App Store Connect : les deux doivent rester identiques.
+///
+/// StoreKit la pousse dans la navigation de l'écran d'abonnement : la flèche de retour du système la referme.
+public struct PrivacyPolicyView: View {
+    public init() {}
+
+    public var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                section(Text("En bref", bundle: .module)) {
+                    Text(
+                        """
+                        Minglezy ne collecte aucune donnée sur toi. Tes notes, tes tâches et tes images restent sur ton \
+                        iPhone et, si tu le veux, dans ton propre espace iCloud.
+                        """,
+                        bundle: .module
+                    )
+                }
+                section(Text("Sur ton iPhone", bundle: .module)) {
+                    Text(
+                        """
+                        Minglezy enregistre sur ton iPhone les notes, les tâches, les dossiers, les projets et les images \
+                        que tu crées. Elles sont protégées par le chiffrement de l'iPhone.
+                        """,
+                        bundle: .module
+                    )
+                }
+                section(Text("Dans iCloud", bundle: .module)) {
+                    Text(
+                        """
+                        Si tu es connecté à iCloud, Minglezy envoie tes données dans ton espace iCloud privé pour que tu \
+                        les retrouves sur tes autres appareils. Le texte de tes notes et de tes tâches et le nom de tes \
+                        dossiers sont chiffrés de bout en bout, seuls tes appareils peuvent les lire. Minglezy n'a pas de \
+                        serveur et n'a aucun accès à tes données. Tu peux couper la synchronisation ou supprimer tes \
+                        données iCloud à tout moment dans les réglages de l'app. Tes notes restent alors sur chaque \
+                        appareil.
+                        """,
+                        bundle: .module
+                    )
+                }
+                section(Text("Ce que Minglezy ne fait pas", bundle: .module)) {
+                    Text(
+                        """
+                        Minglezy ne te demande pas de créer un compte, n'affiche aucune publicité, ne te suit pas, ne \
+                        mesure pas ton usage et ne partage aucune donnée.
+                        """,
+                        bundle: .module
+                    )
+                }
+                section(Text("Les autorisations", bundle: .module)) {
+                    Text(
+                        """
+                        Minglezy te demande d'autoriser les notifications seulement quand tu ajoutes ton premier rappel, \
+                        et les rappels sont programmés sur ton iPhone. L'appareil photo et tes photos ne servent que quand \
+                        tu ajoutes une image à une note.
+                        """,
+                        bundle: .module
+                    )
+                }
+                section(Text("Minglezy Plus", bundle: .module)) {
+                    Text(
+                        """
+                        L'abonnement passe par l'App Store et c'est Apple qui le gère. Minglezy sait seulement que ton \
+                        abonnement est actif, sans connaître ton identité ni ton moyen de paiement. L'intelligence \
+                        artificielle de Minglezy Plus fonctionne sur ton iPhone, et le texte de tes notes ne le quitte pas.
+                        """,
+                        bundle: .module
+                    )
+                }
+                section(Text("Tes droits", bundle: .module)) {
+                    Text(
+                        """
+                        Tes données t'appartiennent. Tu peux les exporter en Markdown et en CSV depuis les réglages, les \
+                        modifier ou les supprimer quand tu veux. Supprimer l'app efface ses données de l'iPhone, et \
+                        supprimer tes données iCloud les efface d'iCloud.
+                        """,
+                        bundle: .module
+                    )
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(20)
+        }
+        .navigationTitle(Text("Confidentialité", bundle: .module))
+        .navigationBarTitleDisplayMode(.inline)
+        .accessibilityIdentifier("privacy.policy")
+    }
+
+    private func section(_ title: Text, @ViewBuilder content: () -> Text) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            title
+                .font(.headline)
+                .accessibilityAddTraits(.isHeader)
+            content()
+                .font(.body)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+#Preview {
+    NavigationStack {
+        PrivacyPolicyView()
+    }
+}
