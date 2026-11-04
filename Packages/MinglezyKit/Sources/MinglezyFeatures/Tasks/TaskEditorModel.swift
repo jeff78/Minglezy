@@ -14,6 +14,9 @@ final class TaskEditorModel {
     var priority: TaskItem.Priority { didSet { if priority != oldValue { markDirty() } } }
     var dueDate: Date? { didSet { if dueDate != oldValue { markDirty() } } }
     var reminderDate: Date? { didSet { if reminderDate != oldValue { markDirty() } } }
+    var isFavorite: Bool { didSet { if isFavorite != oldValue { markDirty() } } }
+    /// L'espace où la tâche est rangée.
+    var spaceId: UUID? { didSet { if spaceId != oldValue { markDirty() } } }
     /// Vrai quand l'utilisateur veut un rappel mais que les notifications sont refusées.
     var showsPermissionAlert = false
 
@@ -37,6 +40,8 @@ final class TaskEditorModel {
         self.priority = task.priority
         self.dueDate = task.dueAt
         self.reminderDate = task.reminderAt
+        self.isFavorite = task.isFavorite
+        self.spaceId = task.spaceId
         self.sourceNoteId = task.sourceNoteId
     }
 
@@ -87,6 +92,8 @@ final class TaskEditorModel {
         task.priority = priority
         task.dueAt = dueDate
         task.reminderAt = reminderDate
+        task.isFavorite = isFavorite
+        task.spaceId = spaceId
         task.updatedAt = .now
         do {
             try await services.tasks.save(task)
@@ -94,6 +101,20 @@ final class TaskEditorModel {
         } catch {
             isDirty = true
         }
+    }
+
+    /// Transforme la tâche en projet qui la contient. Renvoie le projet, ou `nil` si la tâche n'est pas encore enregistrée.
+    func makeProject() async -> Space? {
+        saveTask?.cancel()
+        isDirty = true
+        await flush()
+        guard isPersisted, !isDeleted, !task.title.isEmpty else { return nil }
+        guard let project = try? await services.spaces.makeProject(fromTask: task.id) else { return nil }
+        // Le projet a déjà été écrit en base : on suit sans remettre l'écran en attente d'enregistrement.
+        task.spaceId = project.id
+        spaceId = project.id
+        isDirty = false
+        return project
     }
 
     /// À la sortie de l'écran : enregistre, et met à la corbeille une tâche restée sans titre.

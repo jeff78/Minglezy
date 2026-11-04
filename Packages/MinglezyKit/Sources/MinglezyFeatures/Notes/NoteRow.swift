@@ -8,9 +8,17 @@ struct NoteRow: View {
     var body: some View {
         let summary = NoteSummary(note: note)
         VStack(alignment: .leading, spacing: 4) {
-            Text(summary.title)
-                .font(.headline)
-                .lineLimit(1)
+            HStack(spacing: 6) {
+                Text(summary.title)
+                    .font(.headline)
+                    .lineLimit(1)
+                if note.isFavorite {
+                    Image(systemName: "star.fill")
+                        .font(.caption)
+                        .foregroundStyle(.yellow)
+                        .accessibilityLabel(Text("Favori", bundle: .module))
+                }
+            }
             if !summary.preview.isEmpty {
                 Text(summary.preview)
                     .font(.subheadline)

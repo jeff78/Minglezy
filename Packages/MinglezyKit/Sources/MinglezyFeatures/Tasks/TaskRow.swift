@@ -51,6 +51,11 @@ struct TaskRow: View {
                         }
                     }
                     Spacer(minLength: 0)
+                    if task.isFavorite {
+                        Image(systemName: "star.fill")
+                            .foregroundStyle(.yellow)
+                            .accessibilityLabel(Text("Favori", bundle: .module))
+                    }
                     if !isDone {
                         priorityBadge
                     }

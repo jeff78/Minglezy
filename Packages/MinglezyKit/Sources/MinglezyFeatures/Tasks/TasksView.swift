@@ -26,6 +26,7 @@ public struct TasksView: View {
     private let services: AppServices
     @State private var model = TaskListModel()
     @State private var editing: Editing?
+    @State private var moving: MoveTarget?
 
     /// La tâche ouverte dans la feuille, existante ou toute neuve.
     private struct Editing: Identifiable {
@@ -88,6 +89,7 @@ public struct TasksView: View {
         }
         .navigationTitle(Text("Tâches", bundle: .module))
         .task { await model.observe(services.tasks) }
+        .moveSheet($moving, services: services)
         .sheet(item: $editing) { target in
             TaskEditorScreen(task: target.task, services: services, isNew: target.isNew)
         }
@@ -99,27 +101,7 @@ public struct TasksView: View {
             onToggle: { toggle(task) },
             onOpen: { editing = Editing(task: task, isNew: false) }
         )
-        .swipeActions(edge: .trailing) {
-            Button(role: .destructive) {
-                Task { try? await services.tasks.trash(id: task.id) }
-            } label: {
-                Label {
-                    Text("Supprimer", bundle: .module)
-                } icon: {
-                    Image(systemName: "trash")
-                }
-            }
-            Button {
-                toggle(task)
-            } label: {
-                Label {
-                    task.status == .done ? Text("Rouvrir", bundle: .module) : Text("Terminer", bundle: .module)
-                } icon: {
-                    Image(systemName: task.status == .done ? "arrow.uturn.backward" : "checkmark")
-                }
-            }
-            .tint(.green)
-        }
+        .taskActions(task, services: services, moving: $moving)
     }
 
     @ViewBuilder

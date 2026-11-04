@@ -2,12 +2,40 @@ import MinglezyCore
 import Observation
 import SwiftUI
 
+/// Un favori de l'accueil : une note ou une tâche.
+enum FavoriteItem: Identifiable {
+    case note(Note)
+    case task(TaskItem)
+
+    var id: UUID {
+        switch self {
+        case .note(let note): note.id
+        case .task(let task): task.id
+        }
+    }
+
+    var updatedAt: Date {
+        switch self {
+        case .note(let note): note.updatedAt
+        case .task(let task): task.updatedAt
+        }
+    }
+}
+
 @MainActor
 @Observable
 final class HomeModel {
     private(set) var recents: [Note] = []
     private(set) var dueTasks: [TaskItem] = []
+    private(set) var favoriteNotes: [Note] = []
+    private(set) var favoriteTasks: [TaskItem] = []
     private(set) var hasLoaded = false
+
+    /// Les favoris, notes et tâches mêlées, du plus récemment modifié au plus ancien.
+    var favorites: [FavoriteItem] {
+        (favoriteNotes.map(FavoriteItem.note) + favoriteTasks.map(FavoriteItem.task))
+            .sorted { $0.updatedAt > $1.updatedAt }
+    }
 
     /// Suit la base : la liste se met à jour toute seule à chaque modification.
     func observe(_ repository: NoteRepository) async {
@@ -31,24 +59,46 @@ final class HomeModel {
             dueTasks = []
         }
     }
+
+    func observeFavoriteNotes(_ repository: NoteRepository) async {
+        do {
+            for try await notes in repository.observeFavorites() {
+                favoriteNotes = notes
+            }
+        } catch {
+            favoriteNotes = []
+        }
+    }
+
+    func observeFavoriteTasks(_ repository: TaskRepository) async {
+        do {
+            for try await tasks in repository.observeFavorites() {
+                favoriteTasks = tasks
+            }
+        } catch {
+            favoriteTasks = []
+        }
+    }
 }
 
-/// Accueil : tâches du jour et en retard, puis notes récentes (les favoris viendront avec le jalon 3).
+/// Accueil : tâches du jour et en retard, favoris, puis notes récentes.
 public struct HomeView: View {
     private let services: AppServices
     @State private var model = HomeModel()
     @State private var editingTask: TaskItem?
+    @State private var moving: MoveTarget?
 
     public init(services: AppServices) {
         self.services = services
     }
 
     public var body: some View {
+        let favorites = model.favorites
         Group {
             if !model.hasLoaded {
                 // Une vue vide n'exécuterait jamais le chargement ci-dessous : on garde toujours un contenu.
                 Color.clear
-            } else if model.recents.isEmpty && model.dueTasks.isEmpty {
+            } else if model.recents.isEmpty && model.dueTasks.isEmpty && favorites.isEmpty {
                 ContentUnavailableView {
                     Label {
                         Text("Tout commence ici", bundle: .module)
@@ -62,35 +112,26 @@ public struct HomeView: View {
                 List {
                     if !model.dueTasks.isEmpty {
                         Section {
-                            ForEach(model.dueTasks) { task in
-                                TaskRow(
-                                    task: task,
-                                    onToggle: { Task { try? await services.tasks.setDone(true, id: task.id) } },
-                                    onOpen: { editingTask = task }
-                                )
-                            }
+                            ForEach(model.dueTasks) { task in taskRow(task) }
                         } header: {
                             Text("Aujourd'hui", bundle: .module)
                         }
                     }
-                    if !model.recents.isEmpty {
+                    if !favorites.isEmpty {
                         Section {
-                            ForEach(model.recents) { note in
-                                NavigationLink(value: note) {
-                                    NoteRow(note: note)
-                                }
-                                .swipeActions(edge: .trailing) {
-                                    Button(role: .destructive) {
-                                        Task { try? await services.notes.trash(id: note.id) }
-                                    } label: {
-                                        Label {
-                                            Text("Supprimer", bundle: .module)
-                                        } icon: {
-                                            Image(systemName: "trash")
-                                        }
-                                    }
+                            ForEach(favorites) { favorite in
+                                switch favorite {
+                                case .note(let note): noteRow(note)
+                                case .task(let task): taskRow(task)
                                 }
                             }
+                        } header: {
+                            Text("Favoris", bundle: .module)
+                        }
+                    }
+                    if !model.recents.isEmpty {
+                        Section {
+                            ForEach(model.recents) { note in noteRow(note) }
                         } header: {
                             Text("Récentes", bundle: .module)
                         }
@@ -105,9 +146,28 @@ public struct HomeView: View {
         }
         .task { await model.observe(services.notes) }
         .task { await model.observeTasks(services.tasks) }
+        .task { await model.observeFavoriteNotes(services.notes) }
+        .task { await model.observeFavoriteTasks(services.tasks) }
+        .moveSheet($moving, services: services)
         .sheet(item: $editingTask) { task in
             TaskEditorScreen(task: task, services: services, isNew: false)
         }
+    }
+
+    private func noteRow(_ note: Note) -> some View {
+        NavigationLink(value: note) {
+            NoteRow(note: note)
+        }
+        .noteActions(note, services: services, moving: $moving)
+    }
+
+    private func taskRow(_ task: TaskItem) -> some View {
+        TaskRow(
+            task: task,
+            onToggle: { Task { try? await services.tasks.setDone(task.status == .todo, id: task.id) } },
+            onOpen: { editingTask = task }
+        )
+        .taskActions(task, services: services, moving: $moving)
     }
 }
 

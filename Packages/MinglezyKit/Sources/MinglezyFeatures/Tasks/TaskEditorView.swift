@@ -5,6 +5,9 @@ import SwiftUI
 public struct TaskEditorScreen: View {
     @State private var model: TaskEditorModel
     @FocusState private var titleFocused: Bool
+    @State private var showSpacePicker = false
+    @State private var space: Space?
+    @State private var conversions = 0
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
@@ -70,6 +73,37 @@ public struct TaskEditorScreen: View {
                     }
                 }
 
+                Section {
+                    Button {
+                        showSpacePicker = true
+                    } label: {
+                        HStack {
+                            Label {
+                                Text("Espace", bundle: .module)
+                            } icon: {
+                                Image(systemName: space?.symbolName ?? "tray")
+                            }
+                            Spacer()
+                            if let space {
+                                Text(space.name).foregroundStyle(.secondary)
+                            } else {
+                                Text("Sans espace", bundle: .module).foregroundStyle(.secondary)
+                            }
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .foregroundStyle(.primary)
+                    .accessibilityIdentifier("task.space")
+
+                    Toggle(isOn: $model.isFavorite) {
+                        Label {
+                            Text("Favori", bundle: .module)
+                        } icon: {
+                            Image(systemName: "star")
+                        }
+                    }
+                }
+
                 if let sourceNoteId = model.sourceNoteId {
                     Section {
                         NavigationLink {
@@ -85,6 +119,21 @@ public struct TaskEditorScreen: View {
                 }
 
                 if model.canDelete {
+                    Section {
+                        Button {
+                            Task {
+                                if await model.makeProject() != nil { conversions += 1 }
+                            }
+                        } label: {
+                            Label {
+                                Text("Transformer en projet", bundle: .module)
+                            } icon: {
+                                Image(systemName: "target")
+                            }
+                        }
+                        .accessibilityIdentifier("task.makeProject")
+                    }
+
                     Section {
                         Button(role: .destructive) {
                             Task {
@@ -128,6 +177,13 @@ public struct TaskEditorScreen: View {
                     bundle: .module
                 )
             }
+        }
+        .sensoryFeedback(.success, trigger: conversions)
+        .sheet(isPresented: $showSpacePicker) {
+            SpacePickerSheet(services: services, currentSpaceId: model.spaceId) { model.spaceId = $0 }
+        }
+        .task(id: model.spaceId) {
+            space = await services.liveSpace(id: model.spaceId)
         }
         .onAppear {
             if isNew { titleFocused = true }

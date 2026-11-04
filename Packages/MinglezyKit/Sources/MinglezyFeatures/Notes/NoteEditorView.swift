@@ -11,6 +11,9 @@ public struct NoteEditorView: View {
     @State private var showCamera = false
     @State private var photoItem: PhotosPickerItem?
     @State private var convertedTask: TaskItem?
+    @State private var showSpacePicker = false
+    @State private var space: Space?
+    @State private var conversions = 0
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
 
@@ -29,7 +32,7 @@ public struct NoteEditorView: View {
         autofocus: Bool = false,
         startWithPhoto: Bool = false
     ) {
-        _model = State(initialValue: NoteEditorModel(note: note, notes: services.notes, isNew: isNew))
+        _model = State(initialValue: NoteEditorModel(note: note, notes: services.notes, spaces: services.spaces, isNew: isNew))
         self.services = services
         self.autofocus = autofocus
         self.startWithPhoto = startWithPhoto
@@ -49,6 +52,8 @@ public struct NoteEditorView: View {
             .padding(.top, 12)
             .padding(.bottom, 4)
             .accessibilityIdentifier("note.title")
+
+            spaceButton
 
             ZStack(alignment: .topLeading) {
                 BlockEditor(blocks: model.blocks, controller: model.controller, autofocus: autofocus) { id in
@@ -70,6 +75,25 @@ public struct NoteEditorView: View {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     Button {
+                        model.setFavorite(!model.isFavorite)
+                    } label: {
+                        Label {
+                            model.isFavorite
+                                ? Text("Retirer des favoris", bundle: .module) : Text("Ajouter aux favoris", bundle: .module)
+                        } icon: {
+                            Image(systemName: model.isFavorite ? "star.slash" : "star")
+                        }
+                    }
+                    Button {
+                        showSpacePicker = true
+                    } label: {
+                        Label {
+                            Text("Ranger dans", bundle: .module)
+                        } icon: {
+                            Image(systemName: "folder")
+                        }
+                    }
+                    Button {
                         Task {
                             guard let snapshot = await model.persistedSnapshot() else { return }
                             convertedTask = TaskItem(convertingFrom: snapshot)
@@ -79,6 +103,28 @@ public struct NoteEditorView: View {
                             Text("Transformer en tâche", bundle: .module)
                         } icon: {
                             Image(systemName: "checklist")
+                        }
+                    }
+                    if model.controller.caretOnOpenCheckbox {
+                        Button {
+                            convertLine()
+                        } label: {
+                            Label {
+                                Text("Transformer la ligne en tâche", bundle: .module)
+                            } icon: {
+                                Image(systemName: "checkmark.circle.badge.plus")
+                            }
+                        }
+                    }
+                    Button {
+                        Task {
+                            if await model.makeProject() != nil { conversions += 1 }
+                        }
+                    } label: {
+                        Label {
+                            Text("Transformer en projet", bundle: .module)
+                        } icon: {
+                            Image(systemName: "target")
                         }
                     }
                     if CameraPicker.isAvailable {
@@ -109,6 +155,13 @@ public struct NoteEditorView: View {
                 }
                 .accessibilityLabel(Text("Plus d'actions", bundle: .module))
             }
+        }
+        .sensoryFeedback(.success, trigger: conversions)
+        .sheet(isPresented: $showSpacePicker) {
+            SpacePickerSheet(services: services, currentSpaceId: model.spaceId) { model.setSpace($0) }
+        }
+        .task(id: model.spaceId) {
+            space = await services.liveSpace(id: model.spaceId)
         }
         .photosPicker(isPresented: $showPhotoPicker, selection: $photoItem, matching: .images)
         .sheet(item: $convertedTask) { task in
@@ -141,6 +194,39 @@ public struct NoteEditorView: View {
             guard phase != .active else { return }
             model.captureContent()
             Task { await model.flush() }
+        }
+    }
+
+    /// Le bouton sous le titre : l'espace de la note, un toucher pour la ranger ailleurs.
+    private var spaceButton: some View {
+        Button {
+            showSpacePicker = true
+        } label: {
+            Label {
+                if let space {
+                    Text(space.name)
+                } else {
+                    Text("Sans espace", bundle: .module)
+                }
+            } icon: {
+                Image(systemName: space?.symbolName ?? "tray")
+            }
+        }
+        .buttonStyle(.bordered)
+        .buttonBorderShape(.capsule)
+        .controlSize(.small)
+        .padding(.horizontal, 16)
+        .padding(.bottom, 6)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityIdentifier("note.space")
+    }
+
+    /// Crée une tâche avec le texte de la case à cocher où se trouve le curseur.
+    private func convertLine() {
+        guard let text = model.controller.openCheckboxTextAtCaret() else { return }
+        Task {
+            guard let snapshot = await model.persistedSnapshot() else { return }
+            convertedTask = TaskItem(title: text, spaceId: snapshot.spaceId, sourceNoteId: snapshot.id)
         }
     }
 
