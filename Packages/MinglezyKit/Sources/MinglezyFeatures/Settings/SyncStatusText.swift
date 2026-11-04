@@ -27,6 +27,14 @@ struct SyncStatusText: View {
                 """,
                 bundle: .module
             )
+        case .itemTooLarge:
+            Text(
+                """
+                Une note ou une tâche est trop longue pour iCloud. Elle reste sur cet iPhone et partira dès que tu \
+                l'auras raccourcie.
+                """,
+                bundle: .module
+            )
         case .noAccount:
             Text(
                 """
@@ -65,7 +73,7 @@ struct SyncStatusText: View {
         case .upToDate: "checkmark.icloud"
         case .syncing: "arrow.triangle.2.circlepath.icloud"
         case .offline: "icloud.slash"
-        case .noAccount, .restricted, .failed, .quotaExceeded, .cloudDataDeleted: "exclamationmark.icloud"
+        case .noAccount, .restricted, .failed, .quotaExceeded, .cloudDataDeleted, .itemTooLarge: "exclamationmark.icloud"
         case .disabled, .unavailable: "icloud.slash"
         }
     }
@@ -74,7 +82,7 @@ struct SyncStatusText: View {
         switch status {
         case .upToDate: .green
         case .syncing: .accentColor
-        case .noAccount, .restricted, .failed, .quotaExceeded, .cloudDataDeleted: .orange
+        case .noAccount, .restricted, .failed, .quotaExceeded, .cloudDataDeleted, .itemTooLarge: .orange
         case .offline, .disabled, .unavailable: .secondary
         }
     }

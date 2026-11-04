@@ -37,6 +37,18 @@ enum CloudKitMapping {
     /// Le champ qui porte le fichier d'une pièce jointe.
     private static let assetField = "asset"
 
+    /// Le champ qui porte le contenu d'une note.
+    private static let blocksField = "blocks"
+    /// Le contenu d'une note quand il voyage compressé. Il est chiffré de bout en bout comme le texte,
+    /// ce qu'un `CKAsset` n'aurait pas été pour tous les comptes iCloud.
+    private static let packedBlocksField = "blocksPacked"
+    /// Au-delà de 200 Ko, le contenu d'une note voyage compressé. Un enregistrement CloudKit ne peut pas dépasser 1 Mo,
+    /// fichiers à part : sans cela, une longue note ne partirait jamais.
+    static let packingThreshold = 200_000
+    /// Au-delà, un enregistrement ne part pas. Il resterait trop peu de marge sous le 1 Mo de CloudKit pour le chiffrement
+    /// et les métadonnées : le serveur le refuserait, et il pourrait être renvoyé sans fin.
+    static let maximumPayload = 800_000
+
     // MARK: - Identifiants
 
     static func recordID(for key: RecordKey) -> CKRecord.ID {
@@ -82,13 +94,20 @@ enum CloudKitMapping {
         }
 
         let encrypted = sync.key.kind.encryptedFields
+        let packed = sync.key.kind == .note ? packedBlocks(of: sync.fields) : nil
         for (name, type) in schema[sync.key.kind] ?? [:] {
-            let value = sync.fields[name].flatMap { cloudValue($0, as: type) }
+            // Compressé, le contenu d'une note passe par son propre champ.
+            let value: (any CKRecordValueProtocol)? =
+                name == blocksField && packed != nil ? nil : sync.fields[name].flatMap { cloudValue($0, as: type) }
             if encrypted.contains(name) {
                 record.encryptedValues[name] = value
             } else {
                 record[name] = value
             }
+        }
+        if sync.key.kind == .note {
+            // Écrit à chaque envoi, même vide : une note raccourcie efface son ancienne version compressée.
+            record.encryptedValues[packedBlocksField] = packed
         }
         if let url = sync.assetURL {
             record[assetField] = CKAsset(fileURL: url)
@@ -122,6 +141,12 @@ enum CloudKitMapping {
                 fields[name] = value
             }
         }
+        let packedRaw: Any? = key.kind == .note ? record.encryptedValues[packedBlocksField] : nil
+        if let packed = packedRaw as? Data {
+            // Illisible, la note est ignorée plutôt que reçue vide : elle effacerait le texte gardé sur cet iPhone.
+            guard let text = unpackedBlocks(packed) else { return nil }
+            fields[blocksField] = .text(text)
+        }
         let asset = (record[assetField] as? CKAsset)?.fileURL
         return SyncRecord(key: key, fields: fields, assetURL: asset, systemFields: archiveSystemFields(of: record))
     }
@@ -142,6 +167,40 @@ enum CloudKitMapping {
         case .id:
             return (raw as? String).flatMap(UUID.init(uuidString:)).map(SyncValue.id)
         }
+    }
+
+    // MARK: - Longues notes
+
+    /// Le contenu d'une note compressé s'il dépasse `packingThreshold`, sinon `nil`.
+    static func packedBlocks(of fields: SyncFields) -> Data? {
+        guard let text = fields.text(blocksField), text.utf8.count > packingThreshold else { return nil }
+        return try? (Data(text.utf8) as NSData).compressed(using: .lzfse) as Data
+    }
+
+    static func unpackedBlocks(_ data: Data) -> String? {
+        guard let raw = try? (data as NSData).decompressed(using: .lzfse) as Data else { return nil }
+        return String(bytes: raw, encoding: .utf8)
+    }
+
+    /// La taille approximative de ce que l'enregistrement envoie, fichiers à part, contenu compressé s'il le faut.
+    static func estimatedPayload(of sync: SyncRecord) -> Int {
+        let packed = sync.key.kind == .note ? packedBlocks(of: sync.fields) : nil
+        return sync.fields.reduce(into: 0) { total, field in
+            if field.key == blocksField, let packed {
+                total += packed.count
+                return
+            }
+            switch field.value {
+            case .text(let text), .digest(let text): total += text.utf8.count
+            case .id: total += 36
+            case .integer, .real, .date, .flag: total += 8
+            }
+        }
+    }
+
+    /// Faux si l'élément ne tient pas dans un enregistrement CloudKit, même compressé.
+    static func fitsInOneRecord(_ sync: SyncRecord) -> Bool {
+        estimatedPayload(of: sync) <= maximumPayload
     }
 
     // MARK: - Erreurs

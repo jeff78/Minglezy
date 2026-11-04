@@ -69,13 +69,33 @@ extension CloudKitSyncService {
         }
         let outgoing = (try? await store.outgoing(keys)) ?? [:]
         var built: [CKRecord.ID: CKRecord] = [:]
-        for record in outgoing.values {
+        for record in outgoing.values where fits(record) {
             built[CloudKitMapping.recordID(for: record.key)] = CloudKitMapping.record(from: record)
         }
         let records = built
 
+        // Un élément mis de côté reste en attente dans le moteur, hors du lot : il partira quand il aura été raccourci.
+        let sendable = pending.filter { change in
+            guard case .saveRecord(let recordID) = change, let id = CloudKitMapping.id(of: recordID) else { return true }
+            return oversized[id] == nil
+        }
+        guard !sendable.isEmpty else { return nil }
         // Un envoi sans enregistrement (élément disparu) est abandonné par le moteur.
-        return await CKSyncEngine.RecordZoneChangeBatch(pendingChanges: Array(pending)) { records[$0] }
+        return await CKSyncEngine.RecordZoneChangeBatch(pendingChanges: Array(sendable)) { records[$0] }
+    }
+
+    /// Faux pour un élément trop gros pour CloudKit, même compressé : le serveur le refuserait, et il pourrait être
+    /// renvoyé sans fin. Il reste sur l'iPhone et les réglages le disent. Une version déjà mesurée ne l'est pas deux fois.
+    func fits(_ record: SyncRecord) -> Bool {
+        let version = record.fields.updatedAtMilliseconds
+        if oversized[record.key.id] == version { return false }
+        guard CloudKitMapping.fitsInOneRecord(record) else {
+            logger.error("Élément trop gros pour un enregistrement iCloud, gardé sur l'iPhone")
+            oversized[record.key.id] = version
+            return false
+        }
+        oversized[record.key.id] = nil
+        return true
     }
 
     // MARK: - Événements
@@ -240,6 +260,8 @@ extension CloudKitSyncService {
             broadcaster.send(problem)
         } else if !isOnline {
             broadcaster.send(.offline)
+        } else if !oversized.isEmpty {
+            broadcaster.send(.itemTooLarge)
         } else if syncEngine.state.pendingRecordZoneChanges.isEmpty, syncEngine.state.pendingDatabaseChanges.isEmpty {
             broadcaster.send(.upToDate(lastSync: .now))
         }

@@ -131,6 +131,64 @@ struct CloudKitMappingTests {
         #expect(record.recordID == server.recordID)
     }
 
+    @Test("Une très longue note voyage compressée, toujours chiffrée, et revient intacte")
+    func longNoteIsPacked() throws {
+        var note = Note(title: "Journal")
+        note.setBlocks((0..<6_000).map { NoteBlock(text: "Aujourd'hui j'ai relu le chapitre trois, ligne \($0)") })
+        let record = SyncRecord(key: RecordKey(.note, note.id), fields: SyncCodec.fields(of: note))
+        #expect(note.blocks.utf8.count > CloudKitMapping.packingThreshold)
+
+        let cloud = CloudKitMapping.record(from: record)
+        let packedRaw: Any? = cloud.encryptedValues["blocksPacked"]
+        let plainRaw: Any? = cloud.encryptedValues["blocks"]
+        let packed = try #require(packedRaw as? Data)
+        #expect(plainRaw == nil)
+        #expect(packed.count < note.blocks.utf8.count / 3)
+        #expect(CloudKitMapping.fitsInOneRecord(record))
+        #expect(try roundTrip(record).fields == record.fields)
+    }
+
+    @Test("Une note raccourcie efface sa version compressée sur le serveur")
+    func shortenedNoteClearsPackedContent() throws {
+        var note = Note(title: "Journal")
+        note.setBlocks((0..<6_000).map { NoteBlock(text: "Une longue ligne de journal, numéro \($0)") })
+        let long = SyncRecord(key: RecordKey(.note, note.id), fields: SyncCodec.fields(of: note))
+        let server = CloudKitMapping.record(from: long)
+
+        note.setBlocks([NoteBlock(text: "Plus court")])
+        let short = SyncRecord(
+            key: long.key,
+            fields: SyncCodec.fields(of: note),
+            systemFields: CloudKitMapping.archiveSystemFields(of: server)
+        )
+        let cloud = CloudKitMapping.record(from: short)
+        let packedRaw: Any? = cloud.encryptedValues["blocksPacked"]
+        #expect(packedRaw == nil)
+        // Sans cela, le serveur garderait l'ancienne version compressée, qui passerait avant le texte court.
+        #expect(cloud.changedKeys().contains("blocksPacked"))
+        #expect(try roundTrip(short).fields == short.fields)
+    }
+
+    @Test("Une note trop grosse même compressée ne tient pas dans un enregistrement, une tâche ordinaire si")
+    func oversizedNoteDoesNotFit() {
+        var note = Note(title: "Archive")
+        // Des identifiants aléatoires se compressent mal : plus de 4 Mo de contenu.
+        note.setBlocks((0..<80_000).map { _ in NoteBlock(text: UUID().uuidString) })
+        let record = SyncRecord(key: RecordKey(.note, note.id), fields: SyncCodec.fields(of: note))
+        #expect(!CloudKitMapping.fitsInOneRecord(record))
+
+        let task = TaskItem(title: "Appeler", details: "Le dentiste")
+        #expect(CloudKitMapping.fitsInOneRecord(SyncRecord(key: RecordKey(.task, task.id), fields: SyncCodec.fields(of: task))))
+    }
+
+    @Test("Un contenu compressé illisible fait ignorer la note plutôt que la recevoir vide")
+    func corruptPackedContentIsIgnored() {
+        let note = Note(title: "Journal")
+        let cloud = CloudKitMapping.record(from: SyncRecord(key: RecordKey(.note, note.id), fields: SyncCodec.fields(of: note)))
+        cloud.encryptedValues["blocksPacked"] = Data("pas compressé".utf8) as NSData
+        #expect(CloudKitMapping.syncRecord(from: cloud) == nil)
+    }
+
     @Test("Chaque erreur du serveur a une réponse")
     func classifiesOtherErrors() {
         func kind(_ code: CKError.Code) -> String {

@@ -36,6 +36,9 @@ public actor CloudKitSyncService: SyncControlling, CKSyncEngineDelegate {
     /// Vrai quand des changements reçus n'ont pas pu être appliqués : l'état du moteur n'est plus enregistré,
     /// pour que le prochain démarrage relise toute la zone au lieu de reprendre après eux.
     var discardsEngineState = false
+    /// Les éléments trop gros pour un enregistrement CloudKit, même compressés, gardés sur l'iPhone, avec la version
+    /// (`updatedAt` en millisecondes) jugée trop grosse. Une version modifiée est mesurée de nouveau.
+    var oversized: [UUID: Int64] = [:]
 
     public init(
         database: AppDatabase,
@@ -184,6 +187,7 @@ public actor CloudKitSyncService: SyncControlling, CKSyncEngineDelegate {
         pendingObservation?.cancel()
         pendingObservation = nil
         registered.removeAll()
+        oversized.removeAll()
         if let engine {
             await engine.cancelOperations()
         }
@@ -261,6 +265,9 @@ public actor CloudKitSyncService: SyncControlling, CKSyncEngineDelegate {
     func register(_ changes: [PendingChange]) {
         guard let engine else { return }
         let current = Set(changes)
+        // Un élément trop gros qui a été supprimé depuis n'a plus à être signalé.
+        let saves = Set(current.filter { $0.operation == .save }.map(\.key.id))
+        oversized = oversized.filter { saves.contains($0.key) }
         // Un élément qui a changé de nature (envoi puis suppression) ne doit plus être envoyé.
         let outdated = registered.subtracting(current)
         registered.formIntersection(current)

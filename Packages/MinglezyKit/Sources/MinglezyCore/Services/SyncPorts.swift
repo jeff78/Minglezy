@@ -18,6 +18,8 @@ public enum SyncStatus: Sendable, Equatable {
     case offline
     /// Le stockage iCloud est plein.
     case quotaExceeded
+    /// Une note ou une tâche dépasse la taille d'un enregistrement iCloud, même compressée : elle reste sur l'iPhone.
+    case itemTooLarge
     case syncing
     case upToDate(lastSync: Date?)
     case failed

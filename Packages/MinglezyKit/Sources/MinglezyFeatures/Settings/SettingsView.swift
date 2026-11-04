@@ -49,7 +49,7 @@ final class SyncSettingsModel {
     /// « Synchroniser maintenant » n'a de sens que si un échange est possible.
     var canSyncNow: Bool {
         switch status {
-        case .upToDate, .syncing, .offline, .failed, .quotaExceeded: true
+        case .upToDate, .syncing, .offline, .failed, .quotaExceeded, .itemTooLarge: true
         default: false
         }
     }
