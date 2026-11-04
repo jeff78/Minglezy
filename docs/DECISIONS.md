@@ -311,6 +311,27 @@ Règles découvertes pendant l'essai, toutes couvertes par des tests :
 - **Non vérifié, car cela demande iCloud et un compte développeur** : le comportement réel de `CKSyncEngine` (événements, nouvelles tentatives, notifications silencieuses), la création du schéma CloudKit et la zone, le chiffrement par `encryptedValues` côté serveur. Le code d'adaptation est écrit d'après les en-têtes du SDK mais n'a jamais parlé à iCloud.
 - **À faire par Jeff avant l'essai sur appareil** : choisir l'équipe de signature dans Xcode, créer le conteneur `iCloud.com.minglezy.app` (Signing & Capabilities, iCloud, CloudKit), essayer avec deux iPhone connectés au même compte, puis déployer le schéma de Development vers Production dans la console CloudKit avant la première version TestFlight.
 
+## Jalon 6 : premier lancement
+
+### D34. Bienvenue, modèle, première note
+
+- Au tout premier lancement, deux écrans : une **bienvenue** (une phrase et un bouton « Commencer »), puis le **choix d'un modèle** (Personnel, Études, Travail, Projets, Espace vide). L'espace vide est la façon d'ignorer le choix. Aucun compte, aucun formulaire, aucune permission.
+- Le choix mène **directement dans une note vide, clavier ouvert**. Le modèle a créé en arrière-plan quelques dossiers (deux ou trois, plus un projet pour « Projets ») et une **note d'exemple** « Bienvenue dans Minglezy » qui montre titres, puces et case à cocher. Elle est sans espace, donc visible dans les récentes.
+- La bienvenue ne revient jamais. Elle est sautée si l'iPhone a déjà des données (réinstallation avec iCloud, essais précédents). Si la synchronisation apporte des données après le premier lancement, la bienvenue a déjà été vue : elle reste un simple accueil, rien n'est écrasé.
+- Principe « aucun écran bloquant avant la première note » : la bienvenue demande un seul toucher, et le choix d'un modèle est ignorable. Le brief décrit bien ces deux écrans (section 6), le principe est donc lu comme « rien d'obligatoire à configurer ».
+- Les noms de dossiers des modèles sont des données de l'utilisateur, en français pour l'instant. Ils ne passent pas par le catalogue de chaînes.
+- Tests d'interface : `-reset-data` saute la bienvenue pour garder les parcours existants, `-first-launch` la montre.
+
+### D35. Suggestions locales
+
+- `SuggestionProvider` est un protocole (une note et son contexte donnent au plus une suggestion). `RuleBasedSuggestionProvider` l'implémente sans IA ni réseau. Une IA embarquée s'y branchera plus tard (D5).
+- Une seule suggestion à la fois, dans cet ordre : **date** dans le texte (tâche avec échéance), **cases à cocher** non cochées (une tâche par case), **mot du titre** qui correspond à un dossier ou un projet actif (sans accents, casse ni pluriel), **espace utilisé le plus récemment** dans les sept derniers jours.
+- La date est lue par `NSDataDetector`. Seules comptent les dates d'aujourd'hui ou à venir qui contiennent un chiffre (« 12 mars », « 2030-05-14 »). Les mots seuls, comme « mai », « dimanche » ou « demain », ne sont pas retenus : leur lecture dépend de la langue du système et n'a pas pu être vérifiée.
+- Une note déjà rangée ne reçoit pas de suggestion de rangement, et une note dont des tâches ont déjà été créées n'en reçoit plus de tâches.
+- **Quand** : à la sortie d'une note **modifiée** pendant l'ouverture. Une note seulement lue ne déclenche rien. La suggestion s'affiche dans un bandeau sous forme de capsule de verre juste au-dessus du bouton plus, avec un bouton d'action et une croix.
+- **Ignorer sans conséquence** : la croix, ou douze secondes sans réponse, ferment le bandeau. Une suggestion ignorée ne revient pas pour la même note et le même type (liste gardée sur l'appareil, 300 entrées au plus).
+- Accepter range la note, ou crée les tâches avec le lien vers la note d'origine et l'espace de la note. La note est conservée.
+
 ## Leçon d'interface à retenir
 
 - Une vue SwiftUI qui n'affiche rien n'exécute jamais son `.task`. Un écran qui attend son premier chargement avant d'afficher quoi que ce soit restait donc blanc pour toujours, on l'a vu sur l'onglet Tâches. Les écrans gardent toujours un contenu, même transparent, pendant le chargement.
