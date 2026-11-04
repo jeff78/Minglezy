@@ -12,6 +12,8 @@ extension CloudKitSyncService {
         guard syncEngine === engine else { return }
         switch event {
         case .stateUpdate(let update):
+            // Après des changements reçus mais non appliqués, l'état n'est plus gardé (voir `handleFetched`).
+            guard !discardsEngineState else { return }
             if let data = try? JSONEncoder().encode(update.stateSerialization) {
                 try? await store.setMeta(MetaKey.engineState, data)
             }
@@ -132,6 +134,11 @@ extension CloudKitSyncService {
             }
         } catch {
             logger.error("Changements iCloud non appliqués : \(error.localizedDescription, privacy: .public)")
+            // Le moteur les croit reçus et ne les redonnerait jamais : cet iPhone resterait en retard sans le savoir.
+            // On oublie où il en est, sans toucher aux versions connues : le prochain démarrage relit toute la zone,
+            // et ce qui est déjà là ne change pas.
+            discardsEngineState = true
+            try? await store.setMeta(MetaKey.engineState, nil)
         }
     }
 
@@ -160,6 +167,12 @@ extension CloudKitSyncService {
 
         for failure in sent.failedRecordSaves {
             await handleFailedSave(failure.record, error: failure.error)
+        }
+
+        // Un élément modifié pendant son envoi reste dans la file, mais le moteur l'a oublié avec l'envoi réussi.
+        // On le lui redonne tout de suite, sinon il attendrait la prochaine écriture ou le prochain lancement pour partir.
+        if let pending = try? await store.pendingChanges() {
+            register(pending)
         }
     }
 

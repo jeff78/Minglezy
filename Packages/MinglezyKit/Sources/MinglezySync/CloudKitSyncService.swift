@@ -33,6 +33,9 @@ public actor CloudKitSyncService: SyncControlling, CKSyncEngineDelegate {
     var registered: Set<PendingChange> = []
     /// Un problème en cours (stockage plein, réseau absent) à afficher à la place de « à jour ».
     var problem: SyncStatus?
+    /// Vrai quand des changements reçus n'ont pas pu être appliqués : l'état du moteur n'est plus enregistré,
+    /// pour que le prochain démarrage relise toute la zone au lieu de reprendre après eux.
+    var discardsEngineState = false
 
     public init(
         database: AppDatabase,
@@ -166,6 +169,8 @@ public actor CloudKitSyncService: SyncControlling, CKSyncEngineDelegate {
         configuration.automaticallySync = true
         let engine = CKSyncEngine(configuration)
         self.engine = engine
+        // Le nouveau moteur part de l'état qu'on vient de lire : le sien peut de nouveau être enregistré.
+        discardsEngineState = false
         problem = nil
         broadcaster.send(isOnline ? .syncing : .offline)
 
