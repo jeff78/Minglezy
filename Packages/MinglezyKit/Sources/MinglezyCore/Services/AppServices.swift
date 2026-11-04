@@ -13,17 +13,23 @@ public final class AppServices: Sendable {
     public let suggestions: SuggestionService
     public let export: ExportService
     public let sync: any SyncControlling
+    public let entitlements: any EntitlementProviding
+    public let taskExtractor: any TaskExtracting
 
     public init(
         database: AppDatabase,
         attachments: AttachmentStore,
         reminders: any ReminderScheduling = NoReminderScheduler(),
-        sync: any SyncControlling = NoSync()
+        sync: any SyncControlling = NoSync(),
+        entitlements: any EntitlementProviding = NoEntitlements(),
+        taskExtractor: any TaskExtracting = NoTaskExtractor()
     ) {
         self.database = database
         self.attachments = attachments
         self.reminders = reminders
         self.sync = sync
+        self.entitlements = entitlements
+        self.taskExtractor = taskExtractor
         let notes = NoteRepository(database: database, attachments: attachments)
         let tasks = TaskRepository(database: database, reminders: reminders)
         self.notes = notes
@@ -40,6 +46,8 @@ public final class AppServices: Sendable {
     /// `makeSync` fabrique la synchronisation à partir de la base, des images et des rappels.
     public static func live(
         resetData: Bool = false,
+        entitlements: any EntitlementProviding = NoEntitlements(),
+        taskExtractor: any TaskExtracting = NoTaskExtractor(),
         makeSync: (AppDatabase, AttachmentStore, any ReminderScheduling) -> any SyncControlling = { _, _, _ in NoSync() }
     ) throws -> AppServices {
         let fileManager = FileManager.default
@@ -63,21 +71,27 @@ public final class AppServices: Sendable {
             database: database,
             attachments: attachments,
             reminders: reminders,
-            sync: makeSync(database, attachments, reminders)
+            sync: makeSync(database, attachments, reminders),
+            entitlements: entitlements,
+            taskExtractor: taskExtractor
         )
     }
 
     /// Services jetables, en mémoire, pour les tests et les aperçus.
     public static func inMemory(
         reminders: any ReminderScheduling = NoReminderScheduler(),
-        sync: any SyncControlling = NoSync()
+        sync: any SyncControlling = NoSync(),
+        entitlements: any EntitlementProviding = NoEntitlements(),
+        taskExtractor: any TaskExtracting = NoTaskExtractor()
     ) throws -> AppServices {
         let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
         return AppServices(
             database: try AppDatabase.inMemory(),
             attachments: AttachmentStore(directory: directory),
             reminders: reminders,
-            sync: sync
+            sync: sync,
+            entitlements: entitlements,
+            taskExtractor: taskExtractor
         )
     }
 }
