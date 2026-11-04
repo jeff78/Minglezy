@@ -87,6 +87,7 @@ public struct HomeView: View {
     @State private var model = HomeModel()
     @State private var editingTask: TaskItem?
     @State private var moving: MoveTarget?
+    @State private var showsSettings = false
 
     public init(services: AppServices) {
         self.services = services
@@ -141,6 +142,23 @@ public struct HomeView: View {
             }
         }
         .navigationTitle(Text("Accueil", bundle: .module))
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    showsSettings = true
+                } label: {
+                    Label {
+                        Text("Réglages", bundle: .module)
+                    } icon: {
+                        Image(systemName: "gearshape")
+                    }
+                }
+                .accessibilityIdentifier("home.settings")
+            }
+        }
+        .sheet(isPresented: $showsSettings) {
+            SettingsView(services: services)
+        }
         .navigationDestination(for: Note.self) { note in
             NoteEditorView(note: note, services: services)
         }

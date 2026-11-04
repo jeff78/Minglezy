@@ -47,7 +47,7 @@ let package = Package(
         ),
         .target(
             name: "MinglezyFeatures",
-            dependencies: ["MinglezyCore", "MinglezyUI", "MinglezyEditor"],
+            dependencies: ["MinglezyCore", "MinglezyUI", "MinglezyEditor", "MinglezyStore"],
             resources: [.process("Resources")]
         ),
         .testTarget(

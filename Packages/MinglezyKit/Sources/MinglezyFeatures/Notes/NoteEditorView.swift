@@ -15,6 +15,9 @@ public struct NoteEditorView: View {
     @State private var showSpacePicker = false
     @State private var space: Space?
     @State private var conversions = 0
+    @State private var showsPaywall = false
+    @State private var extractionNote: Note?
+    @State private var showsScanner = false
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @Environment(SuggestionCenter.self) private var suggestionCenter: SuggestionCenter?
@@ -140,6 +143,28 @@ public struct NoteEditorView: View {
                             }
                         }
                     }
+                    // Fonctions Minglezy Plus : un toucher sans abonnement ouvre l'écran d'abonnement.
+                    Button {
+                        extractTasks()
+                    } label: {
+                        Label {
+                            Text("Extraire les tâches", bundle: .module)
+                        } icon: {
+                            Image(systemName: "wand.and.stars")
+                        }
+                    }
+                    .accessibilityIdentifier("note.menu.extract")
+                    if DocumentScanner.isAvailable {
+                        Button {
+                            scanDocument()
+                        } label: {
+                            Label {
+                                Text("Scanner un document", bundle: .module)
+                            } icon: {
+                                Image(systemName: "doc.viewfinder")
+                            }
+                        }
+                    }
                     Button(role: .destructive) {
                         Task {
                             await model.delete()
@@ -168,6 +193,19 @@ public struct NoteEditorView: View {
         .photosPicker(isPresented: $showPhotoPicker, selection: $photoItem, matching: .images)
         .sheet(item: $convertedTask) { task in
             TaskEditorScreen(task: task, services: services, isNew: true)
+        }
+        .plusPaywall(isPresented: $showsPaywall, services: services)
+        .sheet(item: $extractionNote) { note in
+            TaskExtractionSheet(note: note, services: services)
+        }
+        .fullScreenCover(isPresented: $showsScanner) {
+            DocumentScanner { pages in
+                showsScanner = false
+                Task { for page in pages { await insertPhoto(data: page) } }
+            } onCancel: {
+                showsScanner = false
+            }
+            .ignoresSafeArea()
         }
         .fullScreenCover(isPresented: $showCamera) {
             CameraPicker { data in
@@ -228,6 +266,29 @@ public struct NoteEditorView: View {
         .padding(.bottom, 6)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityIdentifier("note.space")
+    }
+
+    /// Repère les tâches de la note avec l'IA. Réservé à Minglezy Plus.
+    private func extractTasks() {
+        Task {
+            guard await services.entitlements.isPlusActive() else {
+                showsPaywall = true
+                return
+            }
+            guard let snapshot = await model.persistedSnapshot() else { return }
+            extractionNote = snapshot
+        }
+    }
+
+    /// Scanne un document et l'ajoute à la note. Réservé à Minglezy Plus.
+    private func scanDocument() {
+        Task {
+            guard await services.entitlements.isPlusActive() else {
+                showsPaywall = true
+                return
+            }
+            showsScanner = true
+        }
     }
 
     /// Crée une tâche avec le texte de la case à cocher où se trouve le curseur.
