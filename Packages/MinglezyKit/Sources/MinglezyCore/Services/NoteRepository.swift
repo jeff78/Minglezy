@@ -30,7 +30,7 @@ public final class NoteRepository: Sendable {
         try await database.writer.write { db in
             var note = note
             if let known, let current = try Note.fetchOne(db, key: note.id),
-                Self.milliseconds(current.updatedAt) != Self.milliseconds(known.updatedAt)
+                current.updatedAt.databaseMilliseconds != known.updatedAt.databaseMilliseconds
             {
                 if current.title != known.title || current.blocks != known.blocks {
                     let copy = try Self.insertConflictCopy(of: note, attachments: self.attachments, in: db)
@@ -44,10 +44,6 @@ public final class NoteRepository: Sendable {
             // On renvoie la note telle que la base la garde : ses dates sont à la milliseconde (D8).
             return try Note.fetchOne(db, key: note.id) ?? note
         }
-    }
-
-    private static func milliseconds(_ date: Date) -> Int64 {
-        Int64((date.timeIntervalSince1970 * 1000).rounded())
     }
 
     /// Garde `note` sous un nouvel identifiant, avec « (copie en conflit) » après son titre.

@@ -19,6 +19,53 @@ public final class TaskRepository: Sendable {
         await reminders.sync(task)
     }
 
+    /// Enregistre la tâche depuis son écran sans défaire ce qui a changé ailleurs pendant l'édition.
+    ///
+    /// `known` est la tâche telle que l'écran la connaît : relue de la base à l'ouverture ou à son dernier
+    /// enregistrement, `nil` pour une tâche neuve. Si la base a changé depuis, par exemple après un échange avec iCloud,
+    /// chaque champ que l'écran n'a pas modifié prend la valeur de la base : une tâche terminée sur un autre iPhone
+    /// le reste. Un champ modifié des deux côtés garde la valeur de l'écran, la plus récente. Comme pour une note,
+    /// la corbeille n'est pas reprise : une tâche qu'on est en train de modifier ici en ressort.
+    /// Renvoie la tâche telle que la base la garde.
+    public func saveEdited(_ task: TaskItem, basedOn known: TaskItem?) async throws -> TaskItem {
+        let saved = try await database.writer.write { db -> TaskItem in
+            var merged = task
+            if let known, let current = try TaskItem.fetchOne(db, key: task.id),
+                current.updatedAt.databaseMilliseconds != known.updatedAt.databaseMilliseconds
+            {
+                merged = Self.merge(task, known: known, current: current)
+            }
+            try merged.save(db)
+            return try TaskItem.fetchOne(db, key: merged.id) ?? merged
+        }
+        await reminders.sync(saved)
+        return saved
+    }
+
+    /// La version de l'écran, où chaque champ resté tel que l'écran le connaissait suit la base.
+    static func merge(_ edited: TaskItem, known: TaskItem, current: TaskItem) -> TaskItem {
+        var merged = edited
+        func follow<Value: Equatable>(_ field: WritableKeyPath<TaskItem, Value>) {
+            if edited[keyPath: field] == known[keyPath: field] {
+                merged[keyPath: field] = current[keyPath: field]
+            }
+        }
+        follow(\.title)
+        follow(\.details)
+        follow(\.dueAt)
+        follow(\.reminderAt)
+        follow(\.priority)
+        follow(\.spaceId)
+        follow(\.sourceNoteId)
+        follow(\.isFavorite)
+        // Le statut et la date de fin vont ensemble.
+        if edited.status == known.status {
+            merged.status = current.status
+            merged.completedAt = current.completedAt
+        }
+        return merged
+    }
+
     public func task(id: UUID) async throws -> TaskItem? {
         try await database.reader.read { db in
             try TaskItem.fetchOne(db, key: id)

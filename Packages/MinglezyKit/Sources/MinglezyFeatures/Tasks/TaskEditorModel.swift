@@ -23,15 +23,21 @@ final class TaskEditorModel {
     let sourceNoteId: UUID?
 
     @ObservationIgnored private var task: TaskItem
+    /// La tâche telle que la base la gardait à l'ouverture ou au dernier enregistrement, pour repérer une modification
+    /// venue d'ailleurs. `nil` pour une tâche neuve.
+    @ObservationIgnored private var known: TaskItem?
     @ObservationIgnored private var isPersisted: Bool
     @ObservationIgnored private var isDirty = false
     @ObservationIgnored private var isDeleted = false
+    /// Vrai pendant qu'on affiche ce qui a changé ailleurs : ce n'est pas une modification à enregistrer.
+    @ObservationIgnored private var isAdopting = false
     @ObservationIgnored private var saveTask: Task<Void, Never>?
     @ObservationIgnored private let saves = SaveQueue()
     @ObservationIgnored private let services: AppServices
 
     init(task: TaskItem, services: AppServices, isNew: Bool) {
         self.task = task
+        self.known = isNew ? nil : task
         self.services = services
         self.isPersisted = !isNew
         // Une tâche neuve déjà remplie, par exemple depuis une note, doit être enregistrée même si on n'y touche pas.
@@ -74,6 +80,7 @@ final class TaskEditorModel {
     }
 
     func markDirty() {
+        guard !isAdopting else { return }
         isDirty = true
         saveTask?.cancel()
         saveTask = Task { [weak self] in
@@ -101,12 +108,30 @@ final class TaskEditorModel {
         task.isFavorite = isFavorite
         task.spaceId = spaceId
         task.updatedAt = .now
+        let sent = task
         do {
-            try await services.tasks.save(task)
+            // Si la synchronisation a modifié la tâche pendant l'édition, ce que l'écran n'a pas touché n'est pas défait.
+            let saved = try await services.tasks.saveEdited(sent, basedOn: known)
+            known = saved
+            task = saved
             isPersisted = true
+            adopt(saved, sent: sent)
         } catch {
             isDirty = true
         }
+    }
+
+    /// Affiche ce qui a changé ailleurs pendant l'édition, sans toucher à ce que l'utilisateur a modifié pendant l'écriture.
+    private func adopt(_ saved: TaskItem, sent: TaskItem) {
+        isAdopting = true
+        defer { isAdopting = false }
+        if saved.title != sent.title, title.trimmingCharacters(in: .whitespacesAndNewlines) == sent.title { title = saved.title }
+        if saved.details != sent.details, details == sent.details { details = saved.details }
+        if saved.priority != sent.priority, priority == sent.priority { priority = saved.priority }
+        if saved.dueAt != sent.dueAt, dueDate == sent.dueAt { dueDate = saved.dueAt }
+        if saved.reminderAt != sent.reminderAt, reminderDate == sent.reminderAt { reminderDate = saved.reminderAt }
+        if saved.isFavorite != sent.isFavorite, isFavorite == sent.isFavorite { isFavorite = saved.isFavorite }
+        if saved.spaceId != sent.spaceId, spaceId == sent.spaceId { spaceId = saved.spaceId }
     }
 
     /// Transforme la tâche en projet qui la contient. Renvoie le projet, ou `nil` si la tâche n'est pas encore enregistrée.
