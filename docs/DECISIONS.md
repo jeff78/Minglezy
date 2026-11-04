@@ -382,6 +382,42 @@ Règles découvertes pendant l'essai, toutes couvertes par des tests :
 
 Jamais lus par un utilisateur : `-reset-data` (base vide, sans iCloud, sans bienvenue), `-first-launch` (montre la bienvenue), `-demo-data` (données d'exemple), `-fake-plus` et `-fake-plus-off` (Plus actif ou non, sans dépendre de l'état StoreKit du simulateur), `-fake-ai` et `-fake-ai-off` (IA aux réponses fixes, ou éteinte).
 
+## Jalon 8 : Minglezy Plus
+
+### D42. Où vit quoi
+
+- `MinglezyStore` (StoreKit 2, écran d'abonnement) et `MinglezyAI` (Foundation Models) sont deux modules distincts du package. `MinglezyCore` ne connaît ni l'un ni l'autre : il porte seulement les ports `EntitlementProviding` et `TaskExtracting`, avec leurs versions neutres (`NoEntitlements`, `NoTaskExtractor`) et celles des tests (`ManualEntitlements`, `CannedTaskExtractor`).
+- `EntitlementService` est la seule source de vérité sur Plus. Les écrans interrogent `services.entitlements`, jamais StoreKit. Seules les vues StoreKit (écran d'abonnement, gestion de l'abonnement) vivent dans `MinglezyStore`.
+
+### D43. Produits et prix
+
+- Groupe « Minglezy Plus », deux formules : `com.minglezy.plus.monthly` à 2,99 € par mois et `com.minglezy.plus.yearly` à 24,99 € par an avec **7 jours d'essai gratuit** (offre d'introduction). Ce sont les hypothèses du brief.
+- Le fichier `StoreKit/Minglezy.storekit` décrit ces produits pour le simulateur et les tests, sans compte sandbox. Il est branché sur le schéma (lancement et tests). Je l'ai écrit à la main d'après le format d'Xcode (version 3.0) : il se charge et sert bien les produits. Tu peux l'ouvrir et le modifier dans Xcode.
+- **À faire avant la publication** : créer ces deux abonnements dans App Store Connect avec ces identifiants, puis **remplacer `PlusProducts.groupID` par l'identifiant numérique réel du groupe** donné par App Store Connect. La valeur actuelle (`21482910`) est celle du fichier local et ne fonctionnera pas en production.
+
+### D44. Droits d'accès
+
+- L'accès est lu dans le **statut du groupe d'abonnement** : abonné ou en période de grâce de facturation donnent accès, expiré ou remboursé non. Sans réseau, on se rabat sur les transactions vérifiées gardées sur l'appareil. L'état est relu à chaque `Transaction.updates` (renouvellement, achat ailleurs, remboursement) et après un achat dans l'écran d'abonnement.
+- « Restaurer les achats » appelle `AppStore.sync()`. Il est dans les réglages et sur l'écran d'abonnement.
+- Sept tests (achat annuel et mensuel, expiration, remboursement, restauration, produits, prix, essai) tournent dans un **bundle de tests hébergé par l'app** : les tests de package sans application hôte ne reçoivent aucun produit de StoreKitTest. Chaque test vide ses transactions à la fin, sinon les tests d'interface verraient un vrai abonnement.
+- Particularités de l'environnement de test : l'expiration met parfois jusqu'à 15 secondes à se refléter, et `Product.price` ressort tronqué (2 au lieu de 2,99) en locale française, alors que `displayPrice` est juste. Les tests attendent l'état voulu et vérifient le prix affiché.
+
+### D45. Écran d'abonnement
+
+- Il n'apparaît que sur demande : un toucher sur une fonction Plus sans abonnement, ou « Découvrir Minglezy Plus » dans les réglages. Jamais avant la première note, jamais au lancement.
+- `SubscriptionStoreView` affiche les formules, le prix, la durée et l'essai gratuit venus de l'App Store, avec le bouton de restauration de StoreKit et les liens vers les conditions et la confidentialité, comme l'exige la règle 3.1.2.
+- Les conditions pointent vers **le contrat de licence standard d'Apple**, utilisable tel quel. La **politique de confidentialité** doit être hébergée (brouillon dans `docs/PRIVACY.md`) et `PlusLinks.privacyPolicy` est à mettre à jour avec l'adresse réelle.
+- L'IA n'est mise en avant que sur un iPhone compatible Apple Intelligence (D5). Le message « fin d'abonnement sans perte » figure sur l'écran et dans les réglages : on garde tout ce qu'on a créé, on peut le lire et l'exporter.
+
+### D46. Les deux premières fonctions Plus
+
+- **Extraire les tâches d'une note** (menu de la note) avec l'IA de l'iPhone (Foundation Models, aucune donnée ne quitte l'appareil). Le modèle répond par une structure guidée (`@Generable`) : titre court et date au format AAAA-MM-JJ, que le code relit et refuse si elle est impossible. L'utilisateur **coche ce qu'il garde** avant toute création, les tâches sont reliées à la note d'origine et rangées dans son espace, la note n'est pas modifiée.
+- Elle passe par un protocole `TaskExtracting` et non par `SuggestionProvider` : elle se déclenche à la demande et propose plusieurs tâches, alors que `SuggestionProvider` rend au plus une suggestion automatique. C'est une précision de D5.
+- **Mesuré avec le vrai modèle** (le simulateur utilise celui du Mac) : sur une note de test, il a trouvé « Envoyer le devis au client » et « Réserver la salle », mais **la première lecture a pris 28 secondes**. L'écran l'annonce (« Cela peut prendre une demi-minute la première fois ») et se ferme sans rien créer si on l'abandonne. Le modèle a attribué une tâche de Marie à l'auteur : c'est pour cela que tout se décoche.
+- Sans IA (iPhone non compatible, Apple Intelligence éteint, modèle en préparation), une explication précise remplace l'écran, et la fonction ne coûte rien.
+- **Scanner un document** (VisionKit) ajoute les pages à la note comme des images. D5 le place dans la première offre Plus, alors que le brief (section 5) le range en phase 2 : la décision validée prime. **Non vérifié** : le scanner n'existe pas sur le simulateur, la fonction y est masquée, le code n'a jamais tourné.
+- Plus ne réserve rien de ce qui existe déjà : notes, tâches, espaces, recherche, synchronisation iCloud, export, tâches récurrentes restent gratuits (D5).
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.
