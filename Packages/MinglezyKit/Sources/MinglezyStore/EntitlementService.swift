@@ -68,10 +68,12 @@ public final class EntitlementService: EntitlementProviding {
     }
 
     /// L'état du groupe d'abonnement, tel que le voit l'App Store : abonné ou en période de grâce de facturation
-    /// donnent accès, expiré ou remboursé non. Si l'état ne peut pas être lu, par exemple sans réseau,
-    /// on se rabat sur les transactions déjà vérifiées et gardées sur l'appareil.
+    /// donnent accès, expiré ou remboursé non. Si l'état ne peut pas être lu, par exemple sans réseau, ou si l'App Store
+    /// ne connaît pas ce groupe (identifiant pas encore remplacé par celui d'App Store Connect, décision D43), on se rabat
+    /// sur les transactions déjà vérifiées et gardées sur l'appareil. Sans ce repli, une liste vide refusait Plus
+    /// à un abonné qui a bien payé.
     private func hasActiveSubscription() async -> Bool {
-        if let statuses = try? await Product.SubscriptionInfo.status(for: PlusProducts.groupID) {
+        if let statuses = try? await Product.SubscriptionInfo.status(for: PlusProducts.groupID), !statuses.isEmpty {
             return statuses.contains { status in
                 guard case .verified(let transaction) = status.transaction, PlusProducts.all.contains(transaction.productID) else {
                     return false
