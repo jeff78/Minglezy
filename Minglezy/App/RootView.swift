@@ -28,6 +28,10 @@ struct RootView: View {
             _ = try? await services.trash.purgeExpired()
         }
         .task {
+            // Une archive d'export déjà partagée est une copie complète des notes : elle ne reste pas sur l'iPhone.
+            await services.export.removeLeftoverArchives()
+        }
+        .task {
             // Données d'exemple pour les captures de la fiche App Store (`-demo-data`), jamais chez un utilisateur.
             if TestLaunch.contains("-demo-data") {
                 try? await DemoData.install(into: services)

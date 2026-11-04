@@ -12,8 +12,13 @@ public struct ExportSummary: Sendable, Equatable {
 enum ExportPaths {
     private static let forbidden: Set<Character> = ["/", "\\", ":", "*", "?", "\"", "<", ">", "|"]
 
+    /// Un nom de fichier ne peut pas dépasser 255 octets sur macOS, Linux ou Windows. On en garde 200 au plus,
+    /// ce qui laisse la place à « 2 » et « .md ». Sans cette limite, 80 caractères en hindi, en emoji ou avec des
+    /// accents empilés donnent un nom que personne ne peut extraire de l'archive.
+    static let maximumBytes = 200
+
     /// Un nom utilisable sur tous les systèmes. Les caractères interdits deviennent « - », les points
-    /// en tête sont retirés (fichier caché) et le nom est coupé à 80 caractères.
+    /// en tête sont retirés (fichier caché) et le nom est coupé à 80 caractères et 200 octets.
     static func clean(_ raw: String, fallback: String) -> String {
         let normalized = raw.precomposedStringWithCanonicalMapping
         let replaced = String(
@@ -23,7 +28,10 @@ enum ExportPaths {
         )
         var name = replaced.trimmingCharacters(in: .whitespacesAndNewlines)
         while name.hasPrefix(".") { name.removeFirst() }
-        name = String(name.prefix(80)).trimmingCharacters(in: .whitespacesAndNewlines)
+        name = String(name.prefix(80))
+        // Coupé entre deux caractères, jamais au milieu d'un caractère.
+        while name.utf8.count > maximumBytes { name.removeLast() }
+        name = name.trimmingCharacters(in: .whitespacesAndNewlines)
         return name.isEmpty ? fallback : name
     }
 
@@ -53,10 +61,25 @@ enum ExportPaths {
 public final class ExportService: Sendable {
     private let database: AppDatabase
     private let attachments: AttachmentStore
+    /// Le dossier temporaire qui reçoit les archives, une par export.
+    private let archivesDirectory: URL
 
-    public init(database: AppDatabase, attachments: AttachmentStore) {
+    public init(
+        database: AppDatabase,
+        attachments: AttachmentStore,
+        archivesDirectory: URL = FileManager.default.temporaryDirectory.appending(path: "Exports", directoryHint: .isDirectory)
+    ) {
         self.database = database
         self.attachments = attachments
+        self.archivesDirectory = archivesDirectory
+    }
+
+    /// Efface les archives des exports précédents. La feuille de partage en garde une copie, mais l'original restait
+    /// dans le dossier temporaire : une copie complète des notes et des images à chaque export, y compris de ce qui a
+    /// été supprimé depuis. À appeler au lancement, quand aucun partage n'est en cours.
+    @concurrent
+    public func removeLeftoverArchives() async {
+        try? FileManager.default.removeItem(at: archivesDirectory)
     }
 
     /// Construit l'archive dans un dossier temporaire et renvoie son adresse. Les éléments à la corbeille n'y figurent pas.
@@ -70,7 +93,7 @@ public final class ExportService: Sendable {
             )
         }
 
-        let directory = FileManager.default.temporaryDirectory.appending(path: "export-\(UUID().uuidString)", directoryHint: .isDirectory)
+        let directory = archivesDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let url = directory.appending(path: "Minglezy-\(ExportDates.day(now)).zip")
         let zip = try ZipWriter(url: url, modified: now)

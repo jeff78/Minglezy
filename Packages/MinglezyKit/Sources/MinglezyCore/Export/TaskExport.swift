@@ -50,9 +50,18 @@ public enum TaskExport {
                 task.sourceNoteId.flatMap(noteTitle) ?? "",
                 task.isFavorite ? "oui" : "non",
             ]
-            rows.append(fields.map(quote).joined(separator: ","))
+            rows.append(fields.map { quote(neutralized($0)) }.joined(separator: ","))
         }
         return "\u{FEFF}" + rows.joined(separator: "\r\n") + "\r\n"
+    }
+
+    /// Un tableur lit comme une formule un champ qui commence par « = », « + », « - » ou « @ », et peut l'exécuter
+    /// à l'ouverture (injection de formule). C'est le cas d'un texte collé depuis ailleurs ou d'un titre proposé par l'IA,
+    /// mais aussi d'un simple « +33 6… » ou « - acheter du pain », qu'Excel transforme en erreur. Une apostrophe en tête
+    /// les garde en texte. Excel la masque, d'autres tableurs comme Numbers peuvent l'afficher.
+    static func neutralized(_ field: String) -> String {
+        guard let first = field.unicodeScalars.first, "=+-@\t\r".unicodeScalars.contains(first) else { return field }
+        return "'" + field
     }
 
     static func quote(_ field: String) -> String {
