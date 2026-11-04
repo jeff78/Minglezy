@@ -201,7 +201,7 @@ final class SpacesTests: XCTestCase {
         app.buttons["Nouvelle note"].tap()
         let body = app.textViews["note.body"]
         XCTAssertTrue(body.waitForExistence(timeout: 5))
-        body.typeText("Courses")
+        body.typeText("Courses\n")
         app.buttons["toolbar.checkbox"].tap()
         body.typeText("Acheter du pain")
 
