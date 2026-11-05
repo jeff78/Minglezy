@@ -510,6 +510,33 @@ Jamais lus par un utilisateur : `-reset-data` (base vide, sans iCloud, sans bien
 - **Données :** `TaskRepository.observeScheduled(from:to:)` donne les tâches ouvertes et terminées dont l'échéance tombe dans les jours affichés, jours voisins du mois compris. `TaskCalendar` (cœur) calcule la grille et groupe les tâches par jour. Aucun changement de base ni de synchronisation.
 - **Pas fait, à décider :** le bouton plus flottant crée toujours une tâche sans date, même dans le calendrier. Les tâches sans date n'y apparaissent pas. Le choix liste ou calendrier ne se mémorise pas d'un lancement à l'autre. Pas de glisser-déposer pour changer l'échéance d'une tâche, pas de vue semaine.
 
+### D58. Notes et tâches : un lien vivant, pas une fusion
+
+*Validée par Jeff le 5 novembre 2026, pour que Minglezy combine Apple Notes et un gestionnaire de tâches comme TickTick.*
+
+- **Choix :** les notes et les tâches restent deux types d'éléments, reliés plus solidement. Une case de note pourra pointer vers une vraie tâche (`taskId` facultatif dans le bloc). **Cocher la case termine la tâche, et terminer la tâche coche la case** (réponse de Jeff).
+- **Pourquoi pas des tâches enfermées dans la note :** le calendrier, les retards et les rappels interrogent `dueAt` en SQL, ce que le JSON d'une note ne permet pas. Une note modifiée sur deux appareils crée une copie en conflit (D30), alors qu'une tâche se fusionne champ par champ.
+- **Règle :** la tâche fait foi pour l'état fait ou à faire. La case de la note l'affiche. Le texte de la ligne reste indépendant de celui de la tâche au départ.
+- **Risque connu :** un iPhone sans la mise à jour efface `taskId` en réenregistrant la note. Les tâches gardent `sourceNoteId`, donc le lien reste retrouvable.
+- **Écartés :** les sous-tâches (une note dont les cases sont liées à des tâches joue ce rôle) et les tags (un seul espace par élément, D4).
+- **Plan :** jalon A, puces de filtre et calendrier terminé (D59). Jalon B, le lien vivant entre case et tâche. Jalon C, les tâches récurrentes, déjà promises gratuites (D5), avec un nouveau champ à ajouter au codec, à la correspondance CloudKit et au schéma comme `blocksPacked` (D52).
+
+### D59. Jalon A : puces de filtre, bouton plus dans le calendrier, affichage retenu
+
+*Demandé par Jeff le 5 novembre 2026.*
+
+- **Puces de filtre.** Au-dessus de la liste et du calendrier, une rangée : **Toutes**, une puce par dossier de premier niveau qui a des tâches ouvertes, puis **Sans espace** si des tâches ouvertes ne sont rangées nulle part. Le dossier choisi garde les tâches de ses sous-dossiers, qui n'ont pas de puce à part. Le vocabulaire « espace » reste celui de l'app tant que la question de D56 n'est pas tranchée.
+- **Elles se font discrètes.** La rangée n'apparaît que si au moins une tâche ouverte est rangée dans un espace. Le choix en cours reste proposé même si sa dernière tâche vient d'être terminée, pour pouvoir revenir à Toutes. Un espace mis à la corbeille ne cache plus rien (retour à Toutes).
+- **Le filtre ne se retient pas d'un lancement à l'autre.** Un filtre oublié cacherait des tâches sans que l'utilisateur sache pourquoi. Il s'applique à la liste, aux terminées (les 30 plus récentes, filtrées ensuite) et aux points du calendrier.
+- **Le bouton plus crée la tâche là où on regarde.** Dans le calendrier, la tâche reçoit l'échéance du jour touché. Avec un espace choisi dans les puces, elle y est rangée : sinon elle disparaîtrait de la liste dès sa création. Cela ne concerne ni la note ni la photo, ni les autres onglets. `TasksContext` porte ces deux valeurs, lues au moment de l'appui.
+- **Liste ou calendrier est retenu** (`UserDefaults`, clé `tasksShowsCalendar`, raison `CA92.1` déjà déclarée dans le manifeste de confidentialité). `-reset-data` repart de la liste.
+- **Cadre de la logique :** `TaskFolderFilter` et `TaskFolderChips` sont dans `MinglezyCore`, sans vue, et testés avec les cas d'orphelins (D7, D20).
+- **Tests :** 13 tests du cœur, sept parcours d'interface (filtre de la liste et du calendrier, tâche créée dans l'espace choisi, bouton plus au jour touché, retour à la liste, affichage retenu après relance, pas de puces sans tâche rangée) et un audit d'accessibilité de la rangée de puces. Cet audit ne regarde que la rangée : avec les données d'exemple, la liste est plus longue que l'écran et son bas passe sous le verre de la barre d'onglets, où le contraste est mesuré à travers le verre.
+- **Corrigé au passage :** la date d'échéance d'une ligne de tâche était en gris système (environ 3,3 pour 1). Elle prend `.readableSecondary`, comme le veut D37. L'audit n'avait jamais vu de tâche datée.
+- **Déjà cassé avant ce jalon, non corrigé :** `AccessibilityTests.testTaskCalendar` échoue sur le commit 154b3de (trois essais sur trois, mesuré dans une copie propre du dépôt). Le contraste de « Ajouter une tâche » et de la dernière ligne du jour est jugé insuffisant parce qu'elles sont collées à la barre d'onglets en verre. À traiter avec D57, par exemple en laissant plus de marge sous la liste du jour.
+- **Tests d'interface lents :** sur cette machine, un test d'interface prend de 15 à 70 secondes, le premier d'une série le plus. Une vérification qui n'attend pas (`exists`) peut échouer à froid. Les parcours des puces attendent les données d'exemple avant de naviguer.
+- **Pas fait :** puce par sous-dossier, plusieurs puces à la fois, nombre de tâches sur la puce. Les captures de `docs/appstore/screenshots` n'ont pas été refaites : avec les données d'exemple, l'onglet Tâches montre maintenant les puces.
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.
