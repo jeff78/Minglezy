@@ -612,6 +612,19 @@ Jamais lus par un utilisateur : `-reset-data` (base vide, sans iCloud, sans bien
 - **Export :** `Taches.md` écrit les éléments en cases imbriquées sous la tâche, `Taches.csv` ajoute une colonne `liste` (un élément par ligne, `[x]` ou `[ ]`).
 - **Pas fait :** la recherche ne regarde pas le texte des éléments, réordonner les éléments à la main, cocher un élément depuis la liste de tâches sans ouvrir la tâche, transformer un élément en vraie tâche, lier une note qui existe déjà.
 
+### D66. La saisie rapide du dossier aussi dans l'onglet Tâches
+
+*Demandé par Jeff le 5 novembre 2026 : ajouter une tâche dans Tâches comme on le fait dans un dossier (D63).*
+
+- **Même ligne, même geste.** La ligne « Ajouter une tâche » (`QuickAddTaskRow`) est dans l'onglet Tâches, en liste comme en calendrier. On écrit, on valide avec Retour, la tâche est créée et le clavier reste ouvert. Une ligne vide ferme le clavier.
+- **Dans la liste :** la ligne est dans sa propre section, juste après les groupes d'échéance et avant les terminées. Une tâche ajoutée n'a pas d'échéance : elle tombe dans « Sans date », juste au-dessus de la ligne, dans l'ordre de saisie.
+- **Dans le calendrier :** elle remplace le bouton « Ajouter une tâche », qui ouvrait l'éditeur complet. La tâche reçoit le jour touché.
+- **Elle va là où on regarde (D59).** Avec une puce de dossier choisie, la tâche est rangée dans ce dossier, sinon elle disparaîtrait de la liste filtrée. Avec Toutes ou Sans dossier, elle n'est rangée nulle part.
+- **L'écran vide change.** Il n'y a plus d'écran « Aucune tâche » avec un bouton : l'onglet montre toujours la liste et sa ligne d'ajout, avec l'explication en dessous tant qu'il n'y a rien. Un écran qui remplace la liste dès la première tâche fermerait le clavier au milieu d'une saisie.
+- **Le bouton plus ne change pas.** Il ouvre toujours l'éditeur complet (échéance, rappel, liste, note) pour une tâche qui demande des détails.
+- **Corrigé au passage :** `AccessibilityTests.testTaskCalendar` (cassé depuis D57, voir D59) passe de nouveau. Il ne portait plus sur le bouton qui touchait la barre d'onglets en verre. Je n'ai pas cherché à savoir si le contraste du bas de la liste du jour est devenu bon ou si l'audit ne le voit plus.
+- **Pas fait :** choisir l'échéance depuis la ligne d'ajout de la liste (« demain » dans le texte, par exemple), et la saisie rapide sur l'écran des tâches d'une note.
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.
