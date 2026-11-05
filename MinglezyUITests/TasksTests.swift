@@ -453,6 +453,10 @@ extension TasksTests {
     /// Ouvre la liste déroulante et choisit une ligne, par son texte (« Toutes », « Sans dossier » ou un dossier).
     private func chooseFilter(_ title: String, in app: XCUIApplication) {
         let menu = filterMenu(in: app)
+        // Le filtre est la première ligne de la liste (D72) : si la liste a défilé, on remonte pour le retrouver.
+        for _ in 1...4 where !menu.exists || !menu.isHittable {
+            app.swipeDown()
+        }
         XCTAssertTrue(menu.waitForExistence(timeout: 5), "La liste déroulante existe")
         menu.tap()
         let item = app.buttons[title]

@@ -42,6 +42,8 @@ struct TaskCalendarView: View {
     /// L'espace choisi dans les puces de l'onglet : les points et la liste du jour ne montrent que ses tâches.
     let filter: TaskFolderFilter
     let tree: SpaceTree
+    /// Le filtre par dossier, en haut de la liste, sous le titre. Il défile avec le calendrier (D72).
+    var filterRow = AnyView(EmptyView())
 
     @State private var model = TaskCalendarModel()
     @State private var origins = OriginTitleModel()
@@ -73,6 +75,7 @@ struct TaskCalendarView: View {
         let days = TaskCalendar.gridDays(containing: selectedDay, calendar: calendar)
         let tasks = model.tasksByDay[selectedDay] ?? []
         List {
+            filterRow
             Section {
                 VStack(spacing: 6) {
                     header

@@ -2,7 +2,8 @@ import MinglezyCore
 import MinglezyUI
 import SwiftUI
 
-/// Le filtre par dossier au-dessus des tâches : une liste déroulante qui montre le choix en cours (D70).
+/// Le filtre par dossier sous le titre des tâches : une liste déroulante qui montre le choix en cours (D70). C'est la
+/// première ligne de la liste, il défile avec elle (D72).
 ///
 /// Elle propose « Toutes », « Sans dossier » et chaque dossier qui a des tâches ouvertes, un sous-dossier se lisant
 /// « Dossier › Sous-dossier ». Avec beaucoup de dossiers, un premier choix, en haut pour rester à portée, ouvre la feuille de recherche (D67).
@@ -21,7 +22,7 @@ struct TaskFolderFilterBar: View {
             menu
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 16)
+        // Pas de marge sur les côtés : la liste qui le porte a déjà la sienne, et le bouton s'aligne sur ses cartes.
         // Sans `.contain`, l'identifiant du conteneur remplacerait celui du bouton.
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("tasks.filters")

@@ -66,12 +66,13 @@ public struct TasksView: View {
         let sections = TaskGrouping.sections(for: open)
         Group {
             if showsCalendar {
-                TaskCalendarView(services: services, filter: filter, tree: tree)
+                TaskCalendarView(services: services, filter: filter, tree: tree, filterRow: AnyView(filterRow(chips)))
             } else if !model.hasLoaded {
                 // Une vue vide n'exécuterait jamais le chargement ci-dessous : on garde toujours un contenu.
                 Color.clear
             } else {
                 List {
+                    filterRow(chips)
                     ForEach(sections) { section in
                         Section {
                             ForEach(section.tasks) { task in
@@ -102,11 +103,6 @@ public struct TasksView: View {
                 .contentMargins(.bottom, 80, for: .scrollContent)
             }
         }
-        .safeAreaInset(edge: .top, spacing: 0) {
-            if chips.isVisible {
-                TaskFolderFilterBar(chips: chips, selection: $folderFilter)
-            }
-        }
         // Le bouton plus range la tâche neuve dans l'espace choisi, sinon elle disparaîtrait de la liste filtrée.
         .onChange(of: filter, initial: true) { _, chosen in
             context?.folderId = chosen.spaceId
@@ -133,6 +129,20 @@ public struct TasksView: View {
         .moveSheet($moving, services: services)
         .sheet(item: $editing) { target in
             TaskEditorScreen(task: target.task, services: services, isNew: target.isNew)
+        }
+    }
+
+    /// Le filtre par dossier, première ligne de la liste, sous le titre. Il défile avec le reste : on ne le garde pas
+    /// épinglé, il disparaît quand on descend (D72). Sans dossier à choisir, il n'y a pas de ligne.
+    @ViewBuilder
+    private func filterRow(_ chips: TaskFolderChips) -> some View {
+        if chips.isVisible {
+            Section {
+                TaskFolderFilterBar(chips: chips, selection: $folderFilter)
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                    .listRowInsets(EdgeInsets())
+            }
         }
     }
 

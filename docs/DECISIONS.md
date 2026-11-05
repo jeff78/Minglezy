@@ -679,6 +679,16 @@ Jamais lus par un utilisateur : `-reset-data` (base vide, sans iCloud, sans bien
 - **Calendrier à la façon de TickTick.** Interprétation de Jeff « similaire à celui de TickTick », sans capture : la grille du mois prend toute la largeur, chaque case a un numéro de jour et le **titre des tâches du jour** sur de petites étiquettes (bleu à faire, rouge en retard, gris barré fait), trois lignes au plus, la dernière devenant « +n ». Aujourd'hui est un rond plein de la couleur d'accent, le jour choisi un rond clair avec une case légèrement teintée, des fines lignes séparent les semaines, les jours des mois voisins sont atténués. Le titre du mois, « Aujourd'hui », les flèches, le balayage, le choix du mois et la liste des tâches du jour sous la grille ne changent pas (D57, D69). **Pas fait :** vue semaine ou agenda, glisser une tâche d'un jour à l'autre, tâches sur plusieurs jours, couleurs par dossier.
 - **Les réglages restent en haut à droite.** L'icône est maintenant sur les quatre onglets (Dossiers, Notes, Tâches, Recherche), toujours déclarée en dernier dans la barre du haut : elle reste tout à droite, les autres boutons (corbeille, calendrier) passent à sa gauche. Un seul composant (`SettingsToolbarItem`), identifiant d'accessibilité `settings.open` (avant `notes.settings`).
 
+### D72. Le filtre par dossier défile avec la liste, sous le titre
+
+*Demandé par Jeff le 5 novembre 2026, après deux malentendus de ma part. Il voulait d'abord « fixe », puis a précisé : « il ne doit pas avoir une position fixe, s'il n'est plus visible lors du coulissement de l'app, il ne faut plus l'afficher ». Complète D70.*
+
+- **Le filtre est la première ligne de la liste,** sous le titre « Tâches », dans la vue liste comme dans le calendrier. Il défile avec le contenu et disparaît quand on descend : il n'est pas épinglé. Il revient en remontant.
+- **Essayé et défait :** une barre fixe (`safeAreaBar`) sous le titre. Elle réglait la superposition avec les tâches qui défilent, mais ce n'est pas ce que voulait Jeff.
+- **Fond transparent, sans séparateur ni marge de ligne,** pour que le bouton se pose directement sous le titre, comme avant.
+- **Pas de ligne du tout** quand il n'y a aucun dossier à choisir (D59).
+- **Pas fait :** le filtre sur l'onglet Notes.
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.
