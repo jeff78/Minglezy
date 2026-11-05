@@ -7,9 +7,6 @@
     "%lld" : {
 
     },
-    "%lld autres" : {
-
-    },
     "%lld sur %lld" : {
 
     },
@@ -202,7 +199,7 @@
     "Écris tout de suite, Minglezy t'aide à tout ranger sans complication." : {
 
     },
-    "Écris une tâche puis valide pour en ajouter d'autres, comme une liste de courses. Le bouton plus ajoute une note ou une photo." : {
+    "Écris une tâche puis valide pour en ajouter d'autres, comme une liste de courses. Le bouton plus ajoute une note." : {
 
     },
     "Elle est peut-être trop longue. Essaie sur un passage plus court, ou réessaie dans un instant." : {
@@ -395,9 +392,6 @@
 
     },
     "Personnel" : {
-
-    },
-    "Photo" : {
 
     },
     "Plus d'actions" : {
@@ -620,9 +614,6 @@
 
     },
     "Voir la tâche liée" : {
-
-    },
-    "Voir tous les dossiers, %lld de plus" : {
 
     }
   },

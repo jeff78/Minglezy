@@ -98,15 +98,15 @@ final class AccessibilityTests: XCTestCase {
         try audit("Tâches", in: app)
     }
 
-    func testTasksWithFolderChips() throws {
+    func testTasksWithFolderFilter() throws {
         let app = launch(["-reset-data", "-demo-data"])
         // Les données d'exemple s'installent après le lancement : toucher un onglet avant la fin se perd.
         XCTAssertTrue(app.staticTexts["Idées pour le week-end"].waitForExistence(timeout: 15))
         app.tabBars.buttons["Tâches"].tap()
-        XCTAssertTrue(app.buttons["tasks.filter.all"].waitForExistence(timeout: 10))
-        // L'audit ne regarde que la rangée de puces. Avec les données d'exemple, la liste est plus longue que l'écran
+        XCTAssertTrue(app.buttons["tasks.filter.menu"].waitForExistence(timeout: 10))
+        // L'audit ne regarde que la barre du filtre. Avec les données d'exemple, la liste est plus longue que l'écran
         // et son bas passe sous le verre de la barre d'onglets, ce que `testTasks` audite sur une liste courte.
-        try audit("Tâches avec puces", in: app, onlyInRowOf: app.buttons["tasks.filter.all"])
+        try audit("Tâches avec filtre", in: app, onlyInRowOf: app.buttons["tasks.filter.menu"])
     }
 
     func testTaskCalendar() throws {

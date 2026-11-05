@@ -660,6 +660,17 @@ Jamais lus par un utilisateur : `-reset-data` (base vide, sans iCloud, sans bien
 - **Les dates ont la même taille.** Dans le calendrier, le mois et le jour choisi (« jeudi 5 novembre », avant en petit titre de section) prennent la même police, `title3` en gras. Dans les listes de tâches, l'échéance sous le titre (« Aujourd'hui », « Demain ») passe de `caption` à la taille du titre. **Interprétation :** Jeff n'a pas dit quelles dates, j'ai pris les deux endroits où l'écart se voyait. À corriger si c'était l'un des deux seulement, ou le sélecteur de date de l'éditeur de tâche.
 - **Test d'accessibilité instable.** `AccessibilityTests.testTaskCalendar` (cassé depuis D57, passé de nouveau en D66) échoue environ une fois sur deux sur le contraste des lettres des jours (« J », « V ») et du titre du mois, **y compris sans aucun changement de cette décision** : mesuré en retirant temporairement mes changements du calendrier. Cause non trouvée : je n'ai pas pu regarder la capture de l'échec.
 
+### D70. Le filtre par dossier devient une liste déroulante, et « Photo » quitte le bouton plus
+
+*Demandé par Jeff le 5 novembre 2026 : préférer une liste déroulante pour choisir « Toutes » et les autres dossiers, et retirer « Photo » quand on appuie sur plus. Remplace la rangée de puces de D59, D67 et D68.*
+
+- **Une liste déroulante au lieu des puces.** Un bouton en haut de l'onglet Tâches (et du calendrier) montre le choix en cours, « Toutes » au départ, avec une petite flèche. Un appui ouvre la liste : Toutes, Sans dossier, puis chaque dossier qui a des tâches ouvertes, avec une coche sur le choix en cours. Un sous-dossier se lit « Dossier › Sous-dossier ». Le bouton prend la couleur d'accent quand un dossier est choisi, pour qu'un filtre actif se voie.
+- **Beaucoup de dossiers.** Au-delà de huit lignes, un premier choix « Chercher un dossier », en haut de la liste, ouvre la feuille de D67, avec sa recherche et les nombres de tâches. Les règles de D67 sur ce que la feuille liste et sur le choix d'un sous-dossier ne changent pas.
+- **Ce qui disparaît :** la rangée de puces, « Toutes » fixée à gauche, les bords estompés, le recentrage et la puce « n autres ». La limite de six dossiers visibles (`TaskFolderChips.maxVisible`) n'a plus d'effet à l'écran, le type du cœur reste tel quel.
+- **Le filtre ne s'affiche toujours que s'il y a quelque chose à choisir,** et il n'est toujours pas retenu d'un lancement à l'autre (D59).
+- **« Photo » retiré** du bouton plus des onglets Notes et Tâches (l'appui long ne propose plus que Note et Tâche) et du plus d'un dossier. On ajoute encore une photo depuis le menu d'une note (D18).
+- **Pas fait : les notes.** L'onglet Notes n'a pas de rangée de puces, donc rien n'y a été remplacé. Y ajouter le même filtre par dossier est une nouvelle fonction, à décider avec Jeff.
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.

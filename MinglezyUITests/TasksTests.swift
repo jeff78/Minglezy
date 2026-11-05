@@ -90,28 +90,13 @@ final class TasksTests: XCTestCase {
         app.buttons["Terminé"].tap()
     }
 
-    func testLongPressMenuOffersNoteTaskAndPhoto() {
+    func testLongPressMenuOffersNoteAndTaskButNoPhoto() {
         let app = launch()
         app.buttons["Nouvelle note"].press(forDuration: 1.0)
 
         XCTAssertTrue(app.buttons["Note"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["Tâche"].exists)
-        XCTAssertTrue(app.buttons["Photo"].exists)
-    }
-
-    func testPhotoEntryOpensTheCamera() {
-        let app = launch()
-        app.buttons["Nouvelle note"].press(forDuration: 1.0)
-        XCTAssertTrue(app.buttons["Photo"].waitForExistence(timeout: 5))
-        app.buttons["Photo"].tap()
-
-        // La prise de vue elle-même ne peut pas être testée : la caméra du simulateur ne produit pas de photo.
-        // Avec une caméra, l'appareil photo s'ouvre. Sans caméra, comme sur le simulateur d'Xcode 27, l'app se replie
-        // sur la photothèque (décision D18). Dans les deux cas, un sélecteur de photos s'ouvre tout seul.
-        let shutter = app.buttons["PhotoCapture"]
-        let library = app.buttons.matching(NSPredicate(format: "label IN {'Collections', 'Albums'}")).firstMatch
-        let opened = shutter.waitForExistence(timeout: 10) || library.waitForExistence(timeout: 5)
-        XCTAssertTrue(opened, "L'appareil photo, ou à défaut la photothèque, doit s'ouvrir tout seul")
+        XCTAssertFalse(app.buttons["Photo"].exists, "La photo ne se choisit plus depuis le bouton plus (D70)")
     }
 
     func testPlusButtonOnTasksTabCreatesATask() {
@@ -445,7 +430,7 @@ extension TasksTests {
 // MARK: - Puces de filtre, bouton plus et mémoire de l'affichage
 
 extension TasksTests {
-    /// Des espaces et des tâches rangées dedans, pour que les puces apparaissent.
+    /// Des espaces et des tâches rangées dedans, pour que le filtre apparaisse.
     private func launchWithDemoData() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-reset-data", "-demo-data"]
@@ -455,35 +440,24 @@ extension TasksTests {
         return app
     }
 
-    private func chip(_ name: String, in app: XCUIApplication) -> XCUIElement {
-        app.buttons["tasks.filter.\(name)"]
+    /// La liste déroulante du filtre par dossier (D70).
+    private func filterMenu(in app: XCUIApplication) -> XCUIElement {
+        app.buttons["tasks.filter.menu"]
     }
 
-    /// Touche une puce, en faisant défiler la rangée si elle est hors de l'écran.
-    private func tapChip(_ name: String, in app: XCUIApplication) {
-        let button = chip(name, in: app)
-        XCTAssertTrue(button.waitForExistence(timeout: 5), "La puce \(name) existe")
-        let screen = app.windows.firstMatch.frame
-        let origin = app.windows.firstMatch.coordinate(withNormalizedOffset: .zero)
-        // Un glissé à la main sur la rangée : le balayage sur l'élément ne la faisait pas défiler.
-        func drag(from start: CGFloat, to end: CGFloat) {
-            let rowY = button.frame.midY
-            origin.withOffset(CGVector(dx: start, dy: rowY)).press(
-                forDuration: 0.1,
-                thenDragTo: origin.withOffset(CGVector(dx: end, dy: rowY))
-            )
-        }
-        for _ in 1...4 {
-            let frame = button.frame
-            if frame.maxX > screen.maxX {
-                drag(from: screen.maxX - 40, to: 40)
-            } else if frame.minX < screen.minX {
-                drag(from: 40, to: screen.maxX - 40)
-            } else {
-                break
-            }
-        }
-        button.tap()
+    /// Ce que la liste déroulante montre : « Toutes », « Sans dossier » ou le nom du dossier.
+    private func currentFilter(in app: XCUIApplication) -> String {
+        (filterMenu(in: app).value as? String) ?? ""
+    }
+
+    /// Ouvre la liste déroulante et choisit une ligne, par son texte (« Toutes », « Sans dossier » ou un dossier).
+    private func chooseFilter(_ title: String, in app: XCUIApplication) {
+        let menu = filterMenu(in: app)
+        XCTAssertTrue(menu.waitForExistence(timeout: 5), "La liste déroulante existe")
+        menu.tap()
+        let item = app.buttons[title]
+        XCTAssertTrue(item.waitForExistence(timeout: 5), "Le choix \(title) existe")
+        item.tap()
     }
 
     private func waitUntilGone(_ element: XCUIElement, timeout: TimeInterval = 5) -> Bool {
@@ -491,18 +465,18 @@ extension TasksTests {
         return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
     }
 
-    func testFolderChipsFilterTheListAndTheNewTaskStaysInTheFolder() {
+    func testFolderFilterFiltersTheListAndTheNewTaskStaysInTheFolder() {
         let app = launchWithDemoData()
         app.tabBars.buttons["Tâches"].tap()
-        XCTAssertTrue(chip("all", in: app).waitForExistence(timeout: 10), "Des tâches rangées dans des dossiers donnent des puces")
-        XCTAssertTrue(chip("all", in: app).isSelected, "Toutes est choisie au départ")
+        XCTAssertTrue(filterMenu(in: app).waitForExistence(timeout: 10), "Des tâches rangées dans des dossiers donnent une liste de choix")
+        XCTAssertEqual(currentFilter(in: app), "Toutes", "Toutes est choisie au départ")
         XCTAssertTrue(taskRow("Appeler le dentiste", in: app).waitForExistence(timeout: 5))
-        shot("taches-puces")
+        shot("taches-filtre")
 
-        tapChip("Maison", in: app)
+        chooseFilter("Maison", in: app)
         XCTAssertTrue(taskRow("Renouveler l'assurance habitation", in: app).waitForExistence(timeout: 5))
         XCTAssertTrue(waitUntilGone(taskRow("Appeler le dentiste", in: app)), "Une tâche d'un autre dossier disparaît")
-        XCTAssertTrue(chip("Maison", in: app).isSelected)
+        XCTAssertEqual(currentFilter(in: app), "Maison")
         XCTAssertFalse(taskRow("Envoyer le planning mis à jour", in: app).exists)
 
         // Avec un espace choisi, la tâche créée y est rangée : sinon elle disparaîtrait de la liste.
@@ -512,22 +486,22 @@ extension TasksTests {
         app.buttons["Terminé"].tap()
         XCTAssertTrue(taskRow("Vider le garage", in: app).waitForExistence(timeout: 5), "La tâche neuve est dans le dossier choisi")
 
-        tapChip("unfiled", in: app)
+        chooseFilter("Sans dossier", in: app)
         XCTAssertTrue(taskRow("Appeler le dentiste", in: app).waitForExistence(timeout: 5))
         XCTAssertTrue(taskRow("Ranger le bureau", in: app).exists)
         XCTAssertTrue(waitUntilGone(taskRow("Vider le garage", in: app)))
 
-        tapChip("all", in: app)
+        chooseFilter("Toutes", in: app)
         XCTAssertTrue(taskRow("Vider le garage", in: app).waitForExistence(timeout: 5))
         XCTAssertTrue(taskRow("Envoyer le planning mis à jour", in: app).exists)
         XCTAssertTrue(taskRow("Appeler le dentiste", in: app).exists)
     }
 
-    func testQuickAddWithAFolderChipKeepsTheTaskInThatFolder() {
+    func testQuickAddWithAFolderFilterKeepsTheTaskInThatFolder() {
         let app = launchWithDemoData()
         app.tabBars.buttons["Tâches"].tap()
-        XCTAssertTrue(chip("all", in: app).waitForExistence(timeout: 10))
-        tapChip("Maison", in: app)
+        XCTAssertTrue(filterMenu(in: app).waitForExistence(timeout: 10))
+        chooseFilter("Maison", in: app)
         XCTAssertTrue(taskRow("Renouveler l'assurance habitation", in: app).waitForExistence(timeout: 5))
 
         // La tâche ajoutée à la volée reçoit le dossier choisi, sinon elle disparaîtrait de la liste filtrée.
@@ -537,9 +511,9 @@ extension TasksTests {
         quickAdd.typeText("Changer l'ampoule\n")
         XCTAssertTrue(taskRow("Changer l'ampoule", in: app).waitForExistence(timeout: 5), "La tâche reste dans le dossier choisi")
 
-        tapChip("unfiled", in: app)
+        chooseFilter("Sans dossier", in: app)
         XCTAssertTrue(waitUntilGone(taskRow("Changer l'ampoule", in: app)), "Elle n'est pas dans « Sans dossier »")
-        tapChip("Maison", in: app)
+        chooseFilter("Maison", in: app)
         XCTAssertTrue(taskRow("Changer l'ampoule", in: app).waitForExistence(timeout: 5))
     }
 
@@ -549,17 +523,19 @@ extension TasksTests {
         app.launch()
         app.tabBars.buttons["Tâches"].tap()
 
-        // La rangée garde quelques puces et propose le reste dans une feuille.
-        let more = chip("more", in: app)
-        XCTAssertTrue(more.waitForExistence(timeout: 15), "Beaucoup de dossiers : une puce ouvre la liste complète")
-        XCTAssertFalse(chip("Jardin", in: app).exists, "Un dossier peu utilisé n'est pas dans la rangée")
-        shot("puces-nombreuses")
-        more.tap()
+        // La liste déroulante propose tous les dossiers, plus une recherche quand ils sont nombreux.
+        let menu = filterMenu(in: app)
+        XCTAssertTrue(menu.waitForExistence(timeout: 15), "Beaucoup de dossiers : la liste déroulante est là")
+        shot("filtre-nombreux")
+        menu.tap()
+        let searchEntry = app.buttons["Chercher un dossier"]
+        XCTAssertTrue(searchEntry.waitForExistence(timeout: 5), "Avec beaucoup de dossiers, la recherche est proposée")
+        searchEntry.tap()
 
         let search = app.searchFields.firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: 5), "La feuille a une recherche")
         XCTAssertTrue(app.buttons["tasks.picker.Projet 02"].waitForExistence(timeout: 5), "Elle liste tous les dossiers")
-        shot("puces-liste")
+        shot("filtre-liste")
         search.tap()
         search.typeText("jardin")
         let garden = app.buttons["tasks.picker.Jardin"]
@@ -567,30 +543,30 @@ extension TasksTests {
         XCTAssertFalse(app.buttons["tasks.picker.Projet 02"].exists, "La recherche ne garde que les dossiers qui correspondent")
         garden.tap()
 
-        // Le choix ferme la feuille, le dossier devient une puce choisie et la liste ne garde que ses tâches.
-        XCTAssertTrue(chip("Jardin", in: app).waitForExistence(timeout: 5))
-        XCTAssertTrue(chip("Jardin", in: app).isSelected)
+        // Le choix ferme la feuille, le dossier s'affiche sur la liste déroulante et la liste ne garde que ses tâches.
+        XCTAssertTrue(menu.waitForExistence(timeout: 5))
+        XCTAssertEqual(currentFilter(in: app), "Jardin")
         XCTAssertTrue(taskRow("Jardin, tâche 1", in: app).waitForExistence(timeout: 5))
         XCTAssertTrue(waitUntilGone(taskRow("Projet 10, tâche 1", in: app)))
     }
 
-    func testNoChipsWhenNoTaskIsInAnySpace() {
+    func testNoFolderFilterWhenNoTaskIsInAnySpace() {
         let app = launch()
         createTask(titled: "Acheter du pain", in: app)
         app.tabBars.buttons["Tâches"].tap()
         XCTAssertTrue(taskRow("Acheter du pain", in: app).waitForExistence(timeout: 5))
-        XCTAssertFalse(chip("all", in: app).exists, "Rien à choisir, donc pas de rangée de puces")
+        XCTAssertFalse(filterMenu(in: app).exists, "Rien à choisir, donc pas de liste déroulante")
     }
 
-    func testFolderChipsAlsoFilterTheCalendar() {
+    func testFolderFilterAlsoFiltersTheCalendar() {
         let app = launchWithDemoData()
         openCalendar(in: app)
         let today = dayButton(.now, in: app)
         XCTAssertTrue(today.waitForExistence(timeout: 10))
         XCTAssertTrue(waitForLabel(of: today, toContain: "2 tâches", timeout: 10), "Deux tâches ouvertes aujourd'hui")
 
-        XCTAssertTrue(chip("Maison", in: app).waitForExistence(timeout: 5), "Les puces restent dans le calendrier")
-        tapChip("Maison", in: app)
+        XCTAssertTrue(filterMenu(in: app).waitForExistence(timeout: 5), "Le filtre reste dans le calendrier")
+        chooseFilter("Maison", in: app)
         let expectation = XCTNSPredicateExpectation(predicate: NSPredicate(format: "NOT (label CONTAINS 'tâche')"), object: today)
         XCTAssertTrue(
             XCTWaiter().wait(for: [expectation], timeout: 5) == .completed,
@@ -599,7 +575,7 @@ extension TasksTests {
         XCTAssertFalse(taskRow("Appeler le dentiste", in: app).exists)
         XCTAssertFalse(taskRow("Envoyer le planning mis à jour", in: app).exists)
 
-        tapChip("all", in: app)
+        chooseFilter("Toutes", in: app)
         XCTAssertTrue(waitForLabel(of: today, toContain: "2 tâches"), "Toutes ramène les deux tâches")
     }
 

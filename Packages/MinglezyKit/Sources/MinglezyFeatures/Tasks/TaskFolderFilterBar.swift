@@ -2,37 +2,27 @@ import MinglezyCore
 import MinglezyUI
 import SwiftUI
 
-/// La rangée de puces au-dessus des tâches : toutes, un dossier, ou celles qui ne sont rangées nulle part.
+/// Le filtre par dossier au-dessus des tâches : une liste déroulante qui montre le choix en cours (D70).
 ///
-/// « Toutes » reste fixée à gauche, séparée des dossiers qui défilent, et « n autres » fixée à droite : avec des dizaines
-/// de dossiers, ni l'une ni l'autre ne doit se perdre au bout de la rangée. Les bords de la zone qui défile sont estompés
-/// pour montrer qu'il y a une suite, et le choix en cours est recentré quand il change (D67, D68).
+/// Elle propose « Toutes », « Sans dossier » et chaque dossier qui a des tâches ouvertes, un sous-dossier se lisant
+/// « Dossier › Sous-dossier ». Avec beaucoup de dossiers, un premier choix, en haut pour rester à portée, ouvre la feuille de recherche (D67).
 struct TaskFolderFilterBar: View {
     let chips: TaskFolderChips
     @Binding var selection: TaskFolderFilter
     @State private var showsPicker = false
 
-    /// La hauteur visible d'une puce. La zone tactile fait quand même 44 points.
-    private static let chipHeight: CGFloat = 30
-    private static let fade: CGFloat = 14
+    /// La hauteur visible du bouton. La zone tactile fait quand même 44 points.
+    private static let buttonHeight: CGFloat = 30
+    /// Au-delà, la liste est longue : on propose aussi la recherche par nom.
+    private static let searchThreshold = 8
 
     var body: some View {
-        HStack(spacing: 0) {
-            chip(.all, identifier: "all") { Text("Toutes", bundle: .module) }
-                .padding(.leading, 16)
-            Rectangle()
-                .fill(Color.secondary.opacity(0.35))
-                .frame(width: 1, height: 18)
-                .padding(.horizontal, 6)
-                .accessibilityHidden(true)
-            scrollingChips
-                .padding(.trailing, chips.overflow > 0 ? 0 : 8)
-            if chips.overflow > 0 {
-                moreChip
-                    .padding(.trailing, 16)
-            }
+        HStack {
+            menu
+            Spacer(minLength: 0)
         }
-        // Sans `.contain`, l'identifiant du conteneur remplacerait celui de chaque puce.
+        .padding(.horizontal, 16)
+        // Sans `.contain`, l'identifiant du conteneur remplacerait celui du bouton.
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("tasks.filters")
         .sheet(isPresented: $showsPicker) {
@@ -40,84 +30,89 @@ struct TaskFolderFilterBar: View {
         }
     }
 
-    private var scrollingChips: some View {
-        ScrollViewReader { proxy in
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 6) {
-                    ForEach(chips.folders) { space in
-                        chip(.space(space.id), identifier: space.name) { Text(space.name) }
-                            .id(TaskFolderFilter.space(space.id))
-                    }
-                    if chips.hasUnfiled {
-                        chip(.unfiled, identifier: "unfiled") { Text("Sans dossier", bundle: .module) }
-                            .id(TaskFolderFilter.unfiled)
+    private var menu: some View {
+        Menu {
+            if chips.entries.count > Self.searchThreshold {
+                Button {
+                    showsPicker = true
+                } label: {
+                    Label {
+                        Text("Chercher un dossier", bundle: .module)
+                    } icon: {
+                        Image(systemName: "magnifyingglass")
                     }
                 }
-                // Au repos, les puces ne sont pas dans les bords estompés.
-                .padding(.horizontal, Self.fade)
+                .accessibilityIdentifier("tasks.filter.search")
+                Divider()
             }
-            .mask(edgeFade)
-            .onChange(of: selection) { _, chosen in
-                withAnimation { proxy.scrollTo(chosen, anchor: .center) }
+            Picker(selection: $selection) {
+                Text("Toutes", bundle: .module)
+                    .tag(TaskFolderFilter.all)
+                    .accessibilityIdentifier("tasks.filter.all")
+                if chips.hasUnfiled {
+                    Text("Sans dossier", bundle: .module)
+                        .tag(TaskFolderFilter.unfiled)
+                        .accessibilityIdentifier("tasks.filter.unfiled")
+                }
+                ForEach(items, id: \.space.id) { item in
+                    Text(item.title)
+                        .tag(TaskFolderFilter.space(item.space.id))
+                        .accessibilityIdentifier("tasks.filter.\(item.space.name)")
+                }
+            } label: {
+                Text("Filtrer par dossier", bundle: .module)
             }
-        }
-    }
-
-    private var edgeFade: some View {
-        HStack(spacing: 0) {
-            LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing)
-                .frame(width: Self.fade)
-            Rectangle()
-            LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing)
-                .frame(width: Self.fade)
-        }
-    }
-
-    /// Ouvre la liste de tous les dossiers. Contour seul : elle ne reste jamais « choisie ».
-    private var moreChip: some View {
-        Button {
-            showsPicker = true
+            .pickerStyle(.inline)
         } label: {
-            Label {
-                Text("\(chips.overflow) autres", bundle: .module)
-            } icon: {
-                Image(systemName: "magnifyingglass")
+            HStack(spacing: 6) {
+                currentTitle
+                    .lineLimit(1)
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.caption2.weight(.semibold))
+                    .accessibilityHidden(true)
             }
             .font(.footnote.weight(.medium))
-            .lineLimit(1)
-            .foregroundStyle(Color.accentColor)
+            .foregroundStyle(isFiltering ? Color.white : Color.primary)
             .padding(.horizontal, 12)
-            .frame(height: Self.chipHeight)
-            .overlay(Capsule().strokeBorder(Color.accentColor.opacity(0.6)))
+            .frame(height: Self.buttonHeight)
+            .background(isFiltering ? Color.accentColor : Color(.secondarySystemFill), in: Capsule())
+            // Le texte grandit avec les réglages de l'iPhone, mais pas au point de faire déborder la barre.
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            // Le bouton est plus bas que la zone tactile, qui reste d'au moins 44 points.
             .frame(minHeight: Metrics.minimumTapTarget)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text("Voir tous les dossiers, \(chips.overflow) de plus", bundle: .module))
-        .accessibilityIdentifier("tasks.filter.more")
+        .accessibilityLabel(Text("Filtrer par dossier", bundle: .module))
+        .accessibilityValue(currentTitle)
+        .accessibilityIdentifier("tasks.filter.menu")
     }
 
-    private func chip(_ filter: TaskFolderFilter, identifier: String, label: () -> Text) -> some View {
-        let isSelected = selection == filter
-        return Button {
-            selection = filter
-        } label: {
-            label()
-                .font(.footnote.weight(.medium))
-                .lineLimit(1)
-                .foregroundStyle(isSelected ? Color.white : Color.primary)
-                .padding(.horizontal, 12)
-                .frame(height: Self.chipHeight)
-                .background(isSelected ? Color.accentColor : Color(.secondarySystemFill), in: Capsule())
-                // Le texte grandit avec les réglages de l'iPhone, mais pas au point de faire déborder la rangée.
-                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                // La puce est plus basse que la zone tactile, qui reste d'au moins 44 points.
-                .frame(minHeight: Metrics.minimumTapTarget)
-                .contentShape(Rectangle())
+    private var isFiltering: Bool { selection != .all }
+
+    /// Le nom du choix en cours, tel qu'il s'affiche sur le bouton.
+    private var currentTitle: Text {
+        switch selection {
+        case .all: Text("Toutes", bundle: .module)
+        case .unfiled: Text("Sans dossier", bundle: .module)
+        case .space(let id):
+            Text(items.first { $0.space.id == id }?.title ?? "")
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .accessibilityIdentifier("tasks.filter.\(identifier)")
+    }
+
+    private struct Item {
+        let space: Space
+        let title: String
+    }
+
+    /// Les dossiers à choisir, dans l'ordre de l'arbre. Un sous-dossier porte le nom de son dossier.
+    private var items: [Item] {
+        var parentName = ""
+        return chips.entries.map { entry in
+            if entry.depth == 0 {
+                parentName = entry.space.name
+                return Item(space: entry.space, title: entry.space.name)
+            }
+            return Item(space: entry.space, title: "\(parentName) › \(entry.space.name)")
+        }
     }
 }

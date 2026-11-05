@@ -21,13 +21,12 @@ final class SpaceDetailModel {
 /// Ce qu'on peut créer dans un espace.
 private enum SpaceCreation: Identifiable {
     case note(Note)
-    case photo(Note)
     case task(TaskItem)
     case space(Space)
 
     var id: UUID {
         switch self {
-        case .note(let note), .photo(let note): note.id
+        case .note(let note): note.id
         case .task(let task): task.id
         case .space(let space): space.id
         }
@@ -81,7 +80,6 @@ struct SpaceDetailView: View {
         .fullScreenCover(item: $creation) { creation in
             switch creation {
             case .note(let note): NewNoteScreen(note: note, services: services)
-            case .photo(let note): NewNoteScreen(note: note, services: services, startWithPhoto: true)
             case .task(let task): TaskEditorScreen(task: task, services: services, isNew: true)
             case .space(let space): SpaceEditorScreen(space: space, services: services, isNew: true)
             }
@@ -98,7 +96,7 @@ struct SpaceDetailView: View {
                 Text("Tâches", bundle: .module)
             } footer: {
                 if contents.isEmpty {
-                    Text("Écris une tâche puis valide pour en ajouter d'autres, comme une liste de courses. Le bouton plus ajoute une note ou une photo.", bundle: .module)
+                    Text("Écris une tâche puis valide pour en ajouter d'autres, comme une liste de courses. Le bouton plus ajoute une note.", bundle: .module)
                 }
             }
             notesSection(of: contents)
@@ -177,15 +175,6 @@ struct SpaceDetailView: View {
                             Text("Tâche", bundle: .module)
                         } icon: {
                             Image(systemName: "checklist")
-                        }
-                    }
-                    Button {
-                        creation = .photo(Note(spaceId: spaceId))
-                    } label: {
-                        Label {
-                            Text("Photo", bundle: .module)
-                        } icon: {
-                            Image(systemName: "photo")
                         }
                     }
                     if space.parentId == nil {

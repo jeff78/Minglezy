@@ -79,8 +79,6 @@ struct RootView: View {
             switch creation {
             case .note(let note):
                 NewNoteScreen(note: note, services: services)
-            case .photo(let note):
-                NewNoteScreen(note: note, services: services, startWithPhoto: true)
             case .task(let task):
                 TaskEditorScreen(task: task, services: services, isNew: true)
             case .space(let space):
@@ -114,13 +112,12 @@ enum AppTab: Hashable {
 /// Ce que l'utilisateur veut créer avec le bouton plus.
 enum Creation: Identifiable {
     case note(Note)
-    case photo(Note)
     case task(TaskItem)
     case space(Space)
 
     var id: UUID {
         switch self {
-        case .note(let note), .photo(let note): note.id
+        case .note(let note): note.id
         case .task(let task): task.id
         case .space(let space): space.id
         }
@@ -129,9 +126,9 @@ enum Creation: Identifiable {
 
 /// Ce que le bouton plus propose, selon l'onglet où l'on se trouve.
 enum CreationTarget {
-    /// Un appui crée une note, un appui long propose aussi une tâche ou une photo.
+    /// Un appui crée une note, un appui long propose aussi une tâche.
     case note
-    /// Un appui crée une tâche, un appui long propose aussi une note ou une photo.
+    /// Un appui crée une tâche, un appui long propose aussi une note.
     case task
     /// Un appui crée un dossier.
     case space
@@ -194,11 +191,6 @@ private struct CreateButton: View {
                     onCreate(.task(newTask()))
                 } label: {
                     Label("Tâche", systemImage: "checklist")
-                }
-                Button {
-                    onCreate(.photo(Note()))
-                } label: {
-                    Label("Photo", systemImage: "photo")
                 }
             } label: {
                 plus
