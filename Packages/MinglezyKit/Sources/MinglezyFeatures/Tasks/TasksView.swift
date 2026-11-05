@@ -69,24 +69,6 @@ public struct TasksView: View {
             } else if !model.hasLoaded {
                 // Une vue vide n'exécuterait jamais le chargement ci-dessous : on garde toujours un contenu.
                 Color.clear
-            } else if sections.isEmpty && done.isEmpty {
-                ContentUnavailableView {
-                    Label {
-                        Text("Aucune tâche", bundle: .module)
-                    } icon: {
-                        Image(systemName: "checklist")
-                    }
-                } description: {
-                    emptyDescription(for: filter)
-                } actions: {
-                    Button {
-                        editing = Editing(task: TaskItem(spaceId: filter.spaceId), isNew: true)
-                    } label: {
-                        Text("Ajouter une tâche", bundle: .module)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .accessibilityIdentifier("tasks.add")
-                }
             } else {
                 List {
                     ForEach(sections) { section in
@@ -96,6 +78,14 @@ public struct TasksView: View {
                             }
                         } header: {
                             header(for: section.kind)
+                        }
+                    }
+                    // Toujours là, même sans tâche : le clavier reste ouvert d'une tâche ajoutée à la suivante.
+                    Section {
+                        QuickAddTaskRow(spaceId: filter.spaceId, identifier: "tasks.quickAdd", services: services)
+                    } footer: {
+                        if sections.isEmpty && done.isEmpty {
+                            emptyDescription(for: filter)
                         }
                     }
                     if !done.isEmpty {

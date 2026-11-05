@@ -2,9 +2,14 @@ import MinglezyCore
 import SwiftUI
 
 /// Une ligne en fin de liste pour ajouter des tâches à la suite, sans ouvrir l'éditeur : on écrit, on valide,
-/// la tâche est rangée dans le dossier et le clavier reste ouvert pour la suivante (une liste de courses, par exemple).
+/// la tâche est créée là où l'on regarde et le clavier reste ouvert pour la suivante (une liste de courses, par exemple).
+///
+/// Dans un dossier, elle y est rangée. Dans l'onglet Tâches, elle reçoit le dossier choisi par les puces, et dans
+/// le calendrier le jour touché : sinon elle disparaîtrait de ce qu'on regarde dès sa création (D59).
 struct QuickAddTaskRow: View {
-    let spaceId: UUID
+    var spaceId: UUID?
+    var dueAt: Date?
+    var identifier = "space.quickAdd"
     let services: AppServices
 
     @State private var title = ""
@@ -23,7 +28,7 @@ struct QuickAddTaskRow: View {
             .focused($isFocused)
             .submitLabel(.next)
             .onSubmit(add)
-            .accessibilityIdentifier("space.quickAdd")
+            .accessibilityIdentifier(identifier)
         }
     }
 
@@ -34,7 +39,7 @@ struct QuickAddTaskRow: View {
             title = ""
             return
         }
-        let task = TaskItem(title: trimmed, spaceId: spaceId)
+        let task = TaskItem(title: trimmed, dueAt: dueAt, spaceId: spaceId)
         title = ""
         isFocused = true
         Task { try? await services.tasks.save(task) }

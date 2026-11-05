@@ -85,16 +85,7 @@ struct TaskCalendarView: View {
                         .foregroundStyle(.readableSecondary)
                 }
                 ForEach(tasks) { task in row(for: task) }
-                Button {
-                    editing = Editing(task: TaskItem(dueAt: selectedDay, spaceId: filter.spaceId), isNew: true)
-                } label: {
-                    Label {
-                        Text("Ajouter une tâche", bundle: .module)
-                    } icon: {
-                        Image(systemName: "plus")
-                    }
-                }
-                .accessibilityIdentifier("calendar.add")
+                QuickAddTaskRow(spaceId: filter.spaceId, dueAt: selectedDay, identifier: "calendar.quickAdd", services: services)
             } header: {
                 Text(selectedDay.formatted(.dateTime.weekday(.wide).day().month(.wide)))
             }

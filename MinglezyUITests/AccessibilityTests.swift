@@ -114,12 +114,12 @@ final class AccessibilityTests: XCTestCase {
         app.tabBars.buttons["Tâches"].tap()
         XCTAssertTrue(app.buttons["tasks.viewMode"].waitForExistence(timeout: 5))
         app.buttons["tasks.viewMode"].tap()
-        XCTAssertTrue(app.buttons["calendar.add"].waitForExistence(timeout: 5))
-        app.buttons["calendar.add"].tap()
-        let title = app.descendants(matching: .any)["task.title"].firstMatch
-        XCTAssertTrue(title.waitForExistence(timeout: 5))
-        title.typeText("Payer la facture")
-        app.buttons["task.done"].tap()
+        let quickAdd = app.descendants(matching: .any)["calendar.quickAdd"].firstMatch
+        XCTAssertTrue(quickAdd.waitForExistence(timeout: 5))
+        quickAdd.tap()
+        quickAdd.typeText("Payer la facture\n")
+        // Une ligne vide ferme le clavier, qui cacherait le bas de l'écran à l'audit.
+        quickAdd.typeText("\n")
         XCTAssertTrue(
             app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Payer la facture'")).firstMatch.waitForExistence(
                 timeout: 5

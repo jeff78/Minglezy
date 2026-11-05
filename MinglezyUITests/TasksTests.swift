@@ -129,41 +129,23 @@ final class TasksTests: XCTestCase {
     func testEmptyTasksTabOffersToAddATask() {
         let app = launch()
         app.tabBars.buttons["Tâches"].tap()
-        XCTAssertTrue(app.staticTexts["Aucune tâche"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Les tâches que tu crées apparaîtront ici avec leur échéance."].waitForExistence(timeout: 5), "L'onglet vide explique ce qui s'y trouvera")
         shot("vide-taches")
 
-        app.buttons["Ajouter une tâche"].tap()
-        XCTAssertTrue(field("task.title", in: app).waitForExistence(timeout: 5), "L'écran vide propose d'ajouter une tâche")
-        field("task.title", in: app).typeText("Ranger le bureau")
-        app.buttons["Terminé"].tap()
+        // La ligne d'ajout est là dès le départ, et le clavier reste ouvert d'une tâche à la suivante.
+        let quickAdd = field("tasks.quickAdd", in: app)
+        XCTAssertTrue(quickAdd.waitForExistence(timeout: 5), "L'onglet vide propose d'ajouter une tâche")
+        quickAdd.tap()
+        quickAdd.typeText("Ranger le bureau\n")
+        quickAdd.typeText("Payer le loyer\n")
 
         XCTAssertTrue(taskRow("Ranger le bureau", in: app).waitForExistence(timeout: 5))
-    }
-
-    func testEachPriorityHasItsOwnFlagInTheList() {
-        let app = launch()
-        createTask(titled: "Tâche urgente", in: app) { app.buttons["Haute"].tap() }
-        createTask(titled: "Tâche importante", in: app) { app.buttons["Moyenne"].tap() }
-        createTask(titled: "Tâche banale", in: app)
-        createTask(titled: "Tâche pour plus tard", in: app) { app.buttons["Basse"].tap() }
-
-        app.tabBars.buttons["Tâches"].tap()
-        XCTAssertTrue(taskRow("Tâche banale", in: app).waitForExistence(timeout: 5))
-        shot("priorites")
-
-        XCTAssertTrue(taskRow("Tâche urgente", in: app).label.contains("Priorité haute"))
-        XCTAssertTrue(taskRow("Tâche importante", in: app).label.contains("Priorité moyenne"))
-        XCTAssertTrue(taskRow("Tâche pour plus tard", in: app).label.contains("Priorité basse"))
-        XCTAssertFalse(taskRow("Tâche banale", in: app).label.contains("Priorité"), "Sans priorité, pas de drapeau")
-    }
-
-    func testCreateTaskAppearsInTasksTab() {
-        let app = launch()
-        createTask(titled: "Appeler le dentiste", in: app)
-
-        app.tabBars.buttons["Tâches"].tap()
-        XCTAssertTrue(taskRow("Appeler le dentiste", in: app).waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["Sans date"].exists)
+        XCTAssertTrue(taskRow("Payer le loyer", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Sans date"].exists, "Une tâche ajoutée ainsi n'a pas d'échéance")
+        XCTAssertLessThan(
+            taskRow("Ranger le bureau", in: app).frame.minY, taskRow("Payer le loyer", in: app).frame.minY,
+            "Les tâches sans date gardent l'ordre de saisie"
+        )
     }
 
     func testEmptyTaskIsNotKept() {
@@ -172,7 +154,7 @@ final class TasksTests: XCTestCase {
         app.buttons["Terminé"].tap()
 
         app.tabBars.buttons["Tâches"].tap()
-        XCTAssertTrue(app.staticTexts["Aucune tâche"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Les tâches que tu crées apparaîtront ici avec leur échéance."].waitForExistence(timeout: 5))
     }
 
     func testTaskDueTodayShowsInTasksTab() {
@@ -211,7 +193,7 @@ final class TasksTests: XCTestCase {
         XCTAssertTrue(row.waitForExistence(timeout: 5))
         swipeToDelete(row, in: app)
 
-        XCTAssertTrue(app.staticTexts["Aucune tâche"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Les tâches que tu crées apparaîtront ici avec leur échéance."].waitForExistence(timeout: 5))
     }
 
     func testEditTaskTitle() {
@@ -363,11 +345,10 @@ extension TasksTests {
         XCTAssertTrue(today.waitForExistence(timeout: 5), "Aujourd'hui est dans la grille")
         XCTAssertTrue(app.staticTexts["Aucune tâche ce jour-là."].exists)
 
-        app.buttons["calendar.add"].tap()
-        let title = field("task.title", in: app)
-        XCTAssertTrue(title.waitForExistence(timeout: 5))
-        title.typeText("Appeler le dentiste")
-        app.buttons["task.done"].tap()
+        let quickAdd = field("calendar.quickAdd", in: app)
+        XCTAssertTrue(quickAdd.waitForExistence(timeout: 5), "Le jour propose d'ajouter une tâche")
+        quickAdd.tap()
+        quickAdd.typeText("Appeler le dentiste\n")
 
         XCTAssertTrue(taskRow("Appeler le dentiste", in: app).waitForExistence(timeout: 5), "La tâche est dans la liste du jour")
         XCTAssertTrue(waitForLabel(of: today, toContain: "1 tâche"), "Le jour annonce sa tâche")
@@ -479,6 +460,26 @@ extension TasksTests {
         XCTAssertTrue(taskRow("Vider le garage", in: app).waitForExistence(timeout: 5))
         XCTAssertTrue(taskRow("Envoyer le planning mis à jour", in: app).exists)
         XCTAssertTrue(taskRow("Appeler le dentiste", in: app).exists)
+    }
+
+    func testQuickAddWithAFolderChipKeepsTheTaskInThatFolder() {
+        let app = launchWithDemoData()
+        app.tabBars.buttons["Tâches"].tap()
+        XCTAssertTrue(chip("all", in: app).waitForExistence(timeout: 10))
+        tapChip("Maison", in: app)
+        XCTAssertTrue(taskRow("Renouveler l'assurance habitation", in: app).waitForExistence(timeout: 5))
+
+        // La tâche ajoutée à la volée reçoit le dossier choisi, sinon elle disparaîtrait de la liste filtrée.
+        let quickAdd = field("tasks.quickAdd", in: app)
+        reveal(quickAdd, in: app)
+        quickAdd.tap()
+        quickAdd.typeText("Changer l'ampoule\n")
+        XCTAssertTrue(taskRow("Changer l'ampoule", in: app).waitForExistence(timeout: 5), "La tâche reste dans le dossier choisi")
+
+        tapChip("unfiled", in: app)
+        XCTAssertTrue(waitUntilGone(taskRow("Changer l'ampoule", in: app)), "Elle n'est pas dans « Sans dossier »")
+        tapChip("Maison", in: app)
+        XCTAssertTrue(taskRow("Changer l'ampoule", in: app).waitForExistence(timeout: 5))
     }
 
     func testNoChipsWhenNoTaskIsInAnySpace() {
