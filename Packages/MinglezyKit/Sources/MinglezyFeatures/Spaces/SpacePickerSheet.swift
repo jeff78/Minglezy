@@ -17,7 +17,7 @@ struct SpacePickerSheet: View {
                 Button {
                     choose(nil)
                 } label: {
-                    row(icon: "tray", name: Text("Sans espace", bundle: .module), depth: 0, isSelected: currentSpaceId == nil)
+                    row(icon: "tray", name: Text("Sans dossier", bundle: .module), depth: 0, isSelected: currentSpaceId == nil)
                 }
                 .accessibilityIdentifier("space.choice.none")
 
@@ -35,7 +35,7 @@ struct SpacePickerSheet: View {
                 }
 
                 if model.hasLoaded, model.overview.tree.roots.isEmpty {
-                    Text("Crée un dossier dans l'onglet Espaces pour y ranger tes notes et tes tâches.", bundle: .module)
+                    Text("Crée un dossier dans l'onglet Dossiers pour y ranger tes notes et tes tâches.", bundle: .module)
                         .font(.footnote)
                         .foregroundStyle(.readableSecondary)
                 }

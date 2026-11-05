@@ -38,7 +38,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["En retard"].waitForExistence(timeout: 5))
         snapshot("2-taches", app)
 
-        app.tabBars.buttons["Espaces"].tap()
+        app.tabBars.buttons["Dossiers"].tap()
         XCTAssertTrue(app.staticTexts["Voyage à Lisbonne"].waitForExistence(timeout: 5))
         snapshot("3-espaces", app)
 

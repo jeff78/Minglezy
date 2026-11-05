@@ -15,7 +15,7 @@ struct TaskFolderFilterBar: View {
                     chip(.space(space.id), identifier: space.name) { Text(space.name) }
                 }
                 if chips.hasUnfiled {
-                    chip(.unfiled, identifier: "unfiled") { Text("Sans espace", bundle: .module) }
+                    chip(.unfiled, identifier: "unfiled") { Text("Sans dossier", bundle: .module) }
                 }
             }
             .padding(.horizontal, 16)

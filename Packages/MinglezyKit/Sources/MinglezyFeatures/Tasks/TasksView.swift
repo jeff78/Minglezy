@@ -158,8 +158,8 @@ public struct TasksView: View {
     private func emptyDescription(for filter: TaskFolderFilter) -> some View {
         switch filter {
         case .all: Text("Les tâches que tu crées apparaîtront ici avec leur échéance.", bundle: .module)
-        case .unfiled: Text("Les tâches sans espace apparaîtront ici.", bundle: .module)
-        case .space: Text("Les tâches rangées dans cet espace apparaîtront ici.", bundle: .module)
+        case .unfiled: Text("Les tâches sans dossier apparaîtront ici.", bundle: .module)
+        case .space: Text("Les tâches rangées dans ce dossier apparaîtront ici.", bundle: .module)
         }
     }
 

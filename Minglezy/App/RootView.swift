@@ -59,7 +59,7 @@ struct RootView: View {
                         }
                 }
             }
-            Tab("Espaces", systemImage: "folder") {
+            Tab("Dossiers", systemImage: "folder") {
                 NavigationStack {
                     SpacesView(services: services)
                         .createButton(for: .space, suggestions: suggestions, services: services) { creation = $0 }

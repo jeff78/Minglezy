@@ -93,7 +93,7 @@ public struct TaskEditorScreen: View {
                     } label: {
                         HStack {
                             Label {
-                                Text("Espace", bundle: .module)
+                                Text("Dossier", bundle: .module)
                             } icon: {
                                 Image(systemName: space == nil ? "tray" : "folder")
                             }
@@ -101,7 +101,7 @@ public struct TaskEditorScreen: View {
                             if let space {
                                 Text(space.name).foregroundStyle(.readableSecondary)
                             } else {
-                                Text("Sans espace", bundle: .module).foregroundStyle(.readableSecondary)
+                                Text("Sans dossier", bundle: .module).foregroundStyle(.readableSecondary)
                             }
                         }
                         .contentShape(Rectangle())

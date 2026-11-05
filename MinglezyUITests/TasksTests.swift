@@ -399,14 +399,14 @@ extension TasksTests {
     func testFolderChipsFilterTheListAndTheNewTaskStaysInTheFolder() {
         let app = launchWithDemoData()
         app.tabBars.buttons["Tâches"].tap()
-        XCTAssertTrue(chip("all", in: app).waitForExistence(timeout: 10), "Des tâches rangées dans des espaces donnent des puces")
+        XCTAssertTrue(chip("all", in: app).waitForExistence(timeout: 10), "Des tâches rangées dans des dossiers donnent des puces")
         XCTAssertTrue(chip("all", in: app).isSelected, "Toutes est choisie au départ")
         XCTAssertTrue(taskRow("Appeler le dentiste", in: app).waitForExistence(timeout: 5))
         shot("taches-puces")
 
         tapChip("Maison", in: app)
         XCTAssertTrue(taskRow("Renouveler l'assurance habitation", in: app).waitForExistence(timeout: 5))
-        XCTAssertTrue(waitUntilGone(taskRow("Appeler le dentiste", in: app)), "Une tâche d'un autre espace disparaît")
+        XCTAssertTrue(waitUntilGone(taskRow("Appeler le dentiste", in: app)), "Une tâche d'un autre dossier disparaît")
         XCTAssertTrue(chip("Maison", in: app).isSelected)
         XCTAssertFalse(taskRow("Envoyer le planning mis à jour", in: app).exists)
 
@@ -415,7 +415,7 @@ extension TasksTests {
         XCTAssertTrue(field("task.title", in: app).waitForExistence(timeout: 5))
         field("task.title", in: app).typeText("Vider le garage")
         app.buttons["Terminé"].tap()
-        XCTAssertTrue(taskRow("Vider le garage", in: app).waitForExistence(timeout: 5), "La tâche neuve est dans l'espace choisi")
+        XCTAssertTrue(taskRow("Vider le garage", in: app).waitForExistence(timeout: 5), "La tâche neuve est dans le dossier choisi")
 
         tapChip("unfiled", in: app)
         XCTAssertTrue(taskRow("Appeler le dentiste", in: app).waitForExistence(timeout: 5))
@@ -448,7 +448,7 @@ extension TasksTests {
         let expectation = XCTNSPredicateExpectation(predicate: NSPredicate(format: "NOT (label CONTAINS 'tâche')"), object: today)
         XCTAssertTrue(
             XCTWaiter().wait(for: [expectation], timeout: 5) == .completed,
-            "Aujourd'hui n'a aucune tâche dans l'espace choisi. Intitulé : \(today.label)"
+            "Aujourd'hui n'a aucune tâche dans le dossier choisi. Intitulé : \(today.label)"
         )
         XCTAssertFalse(taskRow("Appeler le dentiste", in: app).exists)
         XCTAssertFalse(taskRow("Envoyer le planning mis à jour", in: app).exists)

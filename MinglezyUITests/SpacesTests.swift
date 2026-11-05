@@ -39,9 +39,9 @@ final class SpacesTests: XCTestCase {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
     }
 
-    /// Crée un dossier depuis l'onglet Espaces, puis revient à la liste.
+    /// Crée un dossier depuis l'onglet Dossiers, puis revient à la liste.
     private func createSpace(named name: String, in app: XCUIApplication) {
-        app.tabBars.buttons["Espaces"].tap()
+        app.tabBars.buttons["Dossiers"].tap()
         let plus = app.buttons["Nouveau dossier"]
         XCTAssertTrue(plus.waitForExistence(timeout: 5))
         plus.tap()
@@ -74,8 +74,8 @@ final class SpacesTests: XCTestCase {
 
     func testEmptySpacesTabOffersToCreateAFolder() {
         let app = launch()
-        app.tabBars.buttons["Espaces"].tap()
-        XCTAssertTrue(app.staticTexts["Aucun espace"].waitForExistence(timeout: 5))
+        app.tabBars.buttons["Dossiers"].tap()
+        XCTAssertTrue(app.staticTexts["Aucun dossier"].waitForExistence(timeout: 5))
         shot("espaces-vide")
 
         app.buttons["Créer un dossier"].tap()
@@ -95,13 +95,13 @@ final class SpacesTests: XCTestCase {
         app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Une belle idée")).firstMatch.tap()
         let chip = app.buttons["note.space"]
         XCTAssertTrue(chip.waitForExistence(timeout: 5))
-        XCTAssertEqual(chip.label, "Sans espace")
+        XCTAssertEqual(chip.label, "Sans dossier")
         chip.tap()
         XCTAssertTrue(app.buttons["Idées"].waitForExistence(timeout: 5))
         app.buttons["Idées"].tap()
 
         XCTAssertTrue(app.buttons["note.space"].waitForExistence(timeout: 5))
-        XCTAssertEqual(app.buttons["note.space"].label, "Idées", "Le bouton sous le titre montre le nouvel espace")
+        XCTAssertEqual(app.buttons["note.space"].label, "Idées", "Le bouton sous le titre montre le nouveau dossier")
     }
 
     func testMoveNoteFromTheContextMenuThenFindItInTheFolder() {
@@ -118,7 +118,7 @@ final class SpacesTests: XCTestCase {
         XCTAssertTrue(app.buttons["Lectures"].waitForExistence(timeout: 5))
         app.buttons["Lectures"].tap()
 
-        app.tabBars.buttons["Espaces"].tap()
+        app.tabBars.buttons["Dossiers"].tap()
         XCTAssertTrue(row("Lectures", in: app).waitForExistence(timeout: 5))
         XCTAssertTrue(row("Lectures", in: app).label.contains("1 note"), "Le dossier compte sa note")
         row("Lectures", in: app).tap()
@@ -182,7 +182,7 @@ final class SpacesTests: XCTestCase {
         app.buttons["Supprimer la note"].tap()
         XCTAssertFalse(noteRow.waitForExistence(timeout: 2), "La note a disparu de l'accueil")
 
-        app.tabBars.buttons["Espaces"].tap()
+        app.tabBars.buttons["Dossiers"].tap()
         app.buttons["spaces.trash"].tap()
         let restore = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Restaurer")).firstMatch
         XCTAssertTrue(restore.waitForExistence(timeout: 5), "La note est dans la corbeille")

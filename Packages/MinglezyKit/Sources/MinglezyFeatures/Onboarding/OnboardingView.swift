@@ -116,7 +116,7 @@ public struct OnboardingView: View {
                 Text("Par où veux-tu commencer ?", bundle: .module)
                     .font(.largeTitle.bold())
                 Text(
-                    "Choisis un modèle pour avoir quelques dossiers prêts, ou pars d'un espace vide. Tu pourras tout changer ensuite.",
+                    "Choisis un modèle pour avoir quelques dossiers prêts, ou pars de zéro. Tu pourras tout changer ensuite.",
                     bundle: .module
                 )
                 .foregroundStyle(.readableSecondary)
@@ -189,7 +189,7 @@ private struct TemplateCard: View {
         case .studies: Text("Études", bundle: .module)
         case .work: Text("Travail", bundle: .module)
         case .projects: Text("Projets", bundle: .module)
-        case .empty: Text("Espace vide", bundle: .module)
+        case .empty: Text("Sans modèle", bundle: .module)
         }
     }
 

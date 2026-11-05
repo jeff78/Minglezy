@@ -27,7 +27,7 @@ public struct SpacesView: View {
             } else if tree.roots.isEmpty {
                 ContentUnavailableView {
                     Label {
-                        Text("Aucun espace", bundle: .module)
+                        Text("Aucun dossier", bundle: .module)
                     } icon: {
                         Image(systemName: "folder")
                     }
@@ -49,7 +49,7 @@ public struct SpacesView: View {
                 .contentMargins(.bottom, 80, for: .scrollContent)
             }
         }
-        .navigationTitle(Text("Espaces", bundle: .module))
+        .navigationTitle(Text("Dossiers", bundle: .module))
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 NavigationLink(value: TrashRoute()) {

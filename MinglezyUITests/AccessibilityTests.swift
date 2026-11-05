@@ -134,9 +134,9 @@ final class AccessibilityTests: XCTestCase {
         app.buttons["onboarding.template.work"].tap()
         XCTAssertTrue(app.textViews["note.body"].waitForExistence(timeout: 8))
         app.buttons["Terminé"].tap()
-        app.tabBars.buttons["Espaces"].tap()
+        app.tabBars.buttons["Dossiers"].tap()
         XCTAssertTrue(app.staticTexts["Réunions"].waitForExistence(timeout: 5))
-        try audit("Espaces", in: app)
+        try audit("Dossiers", in: app)
     }
 
     func testSearch() throws {

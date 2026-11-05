@@ -51,7 +51,7 @@ struct TrashView: View {
                                 }
                             }
                         } header: {
-                            Text("Espaces", bundle: .module)
+                            Text("Dossiers", bundle: .module)
                         }
                     }
                     if !model.contents.tasks.isEmpty {

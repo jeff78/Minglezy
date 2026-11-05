@@ -19,7 +19,7 @@ extension NoteEditorView {
                     if let space {
                         Text(space.name)
                     } else {
-                        Text("Sans espace", bundle: .module)
+                        Text("Sans dossier", bundle: .module)
                     }
                 } icon: {
                     Image(systemName: space == nil ? "tray" : "folder")

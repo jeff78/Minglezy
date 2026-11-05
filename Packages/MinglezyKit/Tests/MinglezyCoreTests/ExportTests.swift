@@ -241,7 +241,7 @@ struct TaskExportTests {
 
         let csv = TaskExport.csv([done, open], spaceName: { $0 == space.id ? space.name : nil }, noteTitle: { _ in nil })
         let lines = csv.components(separatedBy: "\r\n")
-        let header = "titre,details,echeance,rappel,priorite,statut,termine_le,espace,note_d_origine,favori,repetition"
+        let header = "titre,details,echeance,rappel,priorite,statut,termine_le,dossier,note_d_origine,favori,repetition"
         #expect(csv.hasPrefix("\u{FEFF}" + header + "\r\n"))
         #expect(lines[1].hasPrefix("\"Réserver, vite\",\"Train \"\"direct\"\"\",,,haute,terminee,"))
         #expect(lines[1].hasSuffix(",Voyage,,oui,"))

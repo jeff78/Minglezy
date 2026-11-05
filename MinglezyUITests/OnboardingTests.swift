@@ -47,7 +47,7 @@ final class OnboardingTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Ma première note"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Bienvenue dans Minglezy"].exists, "La note d'exemple du modèle est dans les récentes")
 
-        app.tabBars.buttons["Espaces"].tap()
+        app.tabBars.buttons["Dossiers"].tap()
         for name in ["Maison", "Santé", "Loisirs"] {
             XCTAssertTrue(app.staticTexts[name].waitForExistence(timeout: 5), "Dossier du modèle manquant \(name)")
         }
@@ -62,8 +62,8 @@ final class OnboardingTests: XCTestCase {
         app.buttons["Terminé"].tap()
 
         XCTAssertTrue(app.staticTexts["Tout commence ici"].waitForExistence(timeout: 5))
-        app.tabBars.buttons["Espaces"].tap()
-        XCTAssertTrue(app.staticTexts["Aucun espace"].waitForExistence(timeout: 5))
+        app.tabBars.buttons["Dossiers"].tap()
+        XCTAssertTrue(app.staticTexts["Aucun dossier"].waitForExistence(timeout: 5))
     }
 
     func testWelcomeIsShownOnlyOnce() {
@@ -136,7 +136,7 @@ final class OnboardingTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Ranger cette note dans « Maison » ?"].waitForExistence(timeout: 5))
         app.buttons["suggestion.accept"].tap()
 
-        app.tabBars.buttons["Espaces"].tap()
+        app.tabBars.buttons["Dossiers"].tap()
         XCTAssertTrue(app.staticTexts["1 note"].waitForExistence(timeout: 5), "La note est rangée dans le dossier Maison")
     }
 

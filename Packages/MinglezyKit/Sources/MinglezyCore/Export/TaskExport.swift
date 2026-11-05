@@ -18,7 +18,7 @@ public enum TaskExport {
                 if let due = task.dueAt { notes.append("échéance " + ExportDates.day(due)) }
                 if let recurrence = task.recurrence { notes.append("se répète " + recurrenceLabel(recurrence)) }
                 if let label = priorityLabel(task.priority) { notes.append("priorité " + label) }
-                if let spaceId = task.spaceId, let name = spaceName(spaceId) { notes.append("espace " + name) }
+                if let spaceId = task.spaceId, let name = spaceName(spaceId) { notes.append("dossier " + name) }
                 if task.isFavorite { notes.append("favori") }
                 if !notes.isEmpty { line += " (" + notes.joined(separator: ", ") + ")" }
                 lines.append(line)
@@ -38,7 +38,7 @@ public enum TaskExport {
     public static func csv(_ tasks: [TaskItem], spaceName: (UUID) -> String?, noteTitle: (UUID) -> String?) -> String {
         let header = [
             "titre", "details", "echeance", "rappel", "priorite", "statut", "termine_le",
-            "espace", "note_d_origine", "favori", "repetition",
+            "dossier", "note_d_origine", "favori", "repetition",
         ]
         var rows = [header.joined(separator: ",")]
         for task in tasks {

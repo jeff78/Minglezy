@@ -54,7 +54,7 @@ struct SpaceDetailView: View {
                 } else {
                     ContentUnavailableView {
                         Label {
-                            Text("Cet espace n'existe plus.", bundle: .module)
+                            Text("Ce dossier n'existe plus.", bundle: .module)
                         } icon: {
                             Image(systemName: "folder")
                         }

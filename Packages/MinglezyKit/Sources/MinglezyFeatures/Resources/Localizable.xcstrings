@@ -52,7 +52,7 @@
     "Aucun compte iCloud n'est connecté. Tes notes restent sur cet iPhone. Pour les retrouver ailleurs, connecte-toi à iCloud dans les réglages de l'iPhone." : {
 
     },
-    "Aucun espace" : {
+    "Aucun dossier" : {
 
     },
     "Aucune" : {
@@ -79,7 +79,7 @@
     "Ce que tu supprimes reste ici 30 jours, au cas où." : {
 
     },
-    "Cet espace n'existe plus." : {
+    "Ce dossier n'existe plus." : {
 
     },
     "Cet identifiant Apple n'a pas d'abonnement Minglezy Plus actif." : {
@@ -109,7 +109,7 @@
     "Cherche un mot dans tes notes et tes tâches, même sans connexion." : {
 
     },
-    "Choisis un modèle pour avoir quelques dossiers prêts, ou pars d'un espace vide. Tu pourras tout changer ensuite." : {
+    "Choisis un modèle pour avoir quelques dossiers prêts, ou pars de zéro. Tu pourras tout changer ensuite." : {
 
     },
     "Commence à écrire" : {
@@ -121,7 +121,7 @@
     "Corbeille" : {
 
     },
-    "Crée un dossier dans l'onglet Espaces pour y ranger tes notes et tes tâches." : {
+    "Crée un dossier dans l'onglet Dossiers pour y ranger tes notes et tes tâches." : {
 
     },
     "Créer" : {
@@ -193,13 +193,7 @@
     "En retard" : {
 
     },
-    "Espace" : {
-
-    },
-    "Espace vide" : {
-
-    },
-    "Espaces" : {
+    "Sans modèle" : {
 
     },
     "Études" : {
@@ -280,10 +274,10 @@
     "Les tâches que tu crées apparaîtront ici avec leur échéance." : {
 
     },
-    "Les tâches rangées dans cet espace apparaîtront ici." : {
+    "Les tâches rangées dans ce dossier apparaîtront ici." : {
 
     },
-    "Les tâches sans espace apparaîtront ici." : {
+    "Les tâches sans dossier apparaîtront ici." : {
 
     },
     "Mes données" : {
@@ -442,7 +436,7 @@
     "Sans date" : {
 
     },
-    "Sans espace" : {
+    "Sans dossier" : {
 
     },
     "Scanner un document" : {

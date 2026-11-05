@@ -13,7 +13,7 @@ final class LaunchTests: XCTestCase {
 
         let tabBar = app.tabBars.firstMatch
         XCTAssertTrue(tabBar.waitForExistence(timeout: 5))
-        for label in ["Accueil", "Tâches", "Espaces", "Recherche"] {
+        for label in ["Accueil", "Tâches", "Dossiers", "Recherche"] {
             XCTAssertTrue(tabBar.buttons[label].exists, "Onglet manquant \(label)")
         }
     }
@@ -24,8 +24,8 @@ final class LaunchTests: XCTestCase {
         app.launchArguments = ["-reset-data"]
         app.launch()
 
-        // Le bouton plus crée une note, sauf dans l'onglet Tâches (une tâche) et dans Espaces (un dossier).
-        for (label, button) in [("Accueil", "Nouvelle note"), ("Tâches", "Nouvelle tâche"), ("Espaces", "Nouveau dossier")] {
+        // Le bouton plus crée une note, sauf dans l'onglet Tâches (une tâche) et dans Dossiers (un dossier).
+        for (label, button) in [("Accueil", "Nouvelle note"), ("Tâches", "Nouvelle tâche"), ("Dossiers", "Nouveau dossier")] {
             app.tabBars.buttons[label].tap()
             XCTAssertTrue(app.buttons[button].waitForExistence(timeout: 3), "Bouton plus absent sur \(label)")
         }
@@ -37,7 +37,7 @@ final class LaunchTests: XCTestCase {
         app.launchArguments = ["-reset-data"]
         app.launch()
 
-        for label in ["Accueil", "Tâches", "Espaces"] {
+        for label in ["Accueil", "Tâches", "Dossiers"] {
             app.tabBars.buttons[label].tap()
             let button = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Nouvel' OR label BEGINSWITH 'Nouveau'")).firstMatch
             XCTAssertTrue(button.waitForExistence(timeout: 3))
