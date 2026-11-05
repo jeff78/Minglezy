@@ -41,6 +41,20 @@ public enum DemoData {
         for task in tasks(in: spaces, days: Days(now: now, calendar: calendar), now: now) { try await services.tasks.save(task) }
     }
 
+    /// Beaucoup de dossiers qui ont des tâches ouvertes, pour essayer les puces de filtre quand elles débordent (`-many-folders`).
+    /// Vingt-trois « Projet nn » (de une à cinq tâches chacun) et « Jardin », avec une seule tâche.
+    public static func installManyFolders(into services: AppServices, now: Date = .now) async throws {
+        let names = (1...23).map { "Projet " + ($0 < 10 ? "0" : "") + String($0) } + ["Jardin"]
+        for (index, name) in names.enumerated() {
+            let space = Space(name: name, sortOrder: Double(index), now: now)
+            try await services.spaces.save(space)
+            let count = name == "Jardin" ? 1 : index % 5 + 1
+            for number in 1...count {
+                try await services.tasks.save(TaskItem(title: "\(name), tâche \(number)", spaceId: space.id, now: now))
+            }
+        }
+    }
+
     private static func notes(in spaces: Spaces, now: Date) -> [Note] {
         weekendAndWorkNotes(in: spaces, now: now) + tripAndStudyNotes(in: spaces, now: now)
     }

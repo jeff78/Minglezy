@@ -39,6 +39,10 @@ struct RootView: View {
             if TestLaunch.contains("-demo-data") {
                 try? await DemoData.install(into: services)
             }
+            // Beaucoup de dossiers, pour essayer les puces de filtre qui débordent (D67), jamais chez un utilisateur.
+            if TestLaunch.contains("-many-folders") {
+                try? await DemoData.installManyFolders(into: services)
+            }
         }
         .task {
             // La synchronisation tourne en arrière-plan : l'app n'attend jamais iCloud pour s'afficher.

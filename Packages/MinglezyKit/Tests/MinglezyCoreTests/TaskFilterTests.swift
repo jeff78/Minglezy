@@ -153,3 +153,71 @@ struct TaskFolderChipsTests {
         #expect(chips.folders.map(\.name) == ["Devis"])
     }
 }
+
+@Suite("Puces de filtre avec beaucoup de dossiers")
+struct TaskFolderChipsOverflowTests {
+    /// Vingt-cinq dossiers de premier niveau, le dossier numéro `n` ayant `n` tâches ouvertes (de 1 à 25).
+    private struct Many {
+        let spaces: [Space]
+        let tree: SpaceTree
+        let tasks: [TaskItem]
+
+        init() {
+            let spaces = (1...25).map { Space(name: "Dossier \($0)", sortOrder: Double($0)) }
+            self.spaces = spaces
+            tree = SpaceTree(spaces: spaces)
+            tasks = spaces.enumerated().flatMap { index, space in
+                (0...index).map { _ in TaskItem(title: "Tâche", spaceId: space.id) }
+            }
+        }
+    }
+
+    @Test("Peu de dossiers : toutes les puces, rien dans la feuille de choix en plus")
+    func fewFoldersKeepEveryChip() {
+        let fixture = Fixture()
+        let tasks = [fixture.task(in: fixture.clients), fixture.task(in: fixture.personal)]
+        let chips = TaskFolderChips(openTasks: tasks, in: fixture.tree)
+        #expect(chips.folders.map(\.name) == ["Clients", "Perso"])
+        #expect(chips.overflow == 0)
+    }
+
+    @Test("Vingt-cinq dossiers : la rangée garde les six plus utilisés, dans l'ordre de l'arbre")
+    func rowKeepsTheMostUsed() {
+        let many = Many()
+        let chips = TaskFolderChips(openTasks: many.tasks, in: many.tree)
+        #expect(chips.folders.map(\.name) == (20...25).map { "Dossier \($0)" })
+        #expect(chips.overflow == 19)
+        #expect(chips.entries.count == 25)
+        #expect(chips.openCount == many.tasks.count)
+    }
+
+    @Test("Le dossier choisi reste dans la rangée, même s'il est peu utilisé")
+    func selectedFolderStaysInTheRow() {
+        let many = Many()
+        let small = many.spaces[0]
+        let chips = TaskFolderChips(openTasks: many.tasks, in: many.tree, keeping: .space(small.id))
+        #expect(chips.folders.count == TaskFolderChips.maxVisible)
+        #expect(chips.folders.contains(small))
+        #expect(!chips.folders.contains(many.spaces[19]), "Le moins utilisé de la rangée lui laisse sa place")
+        #expect(chips.overflow == 19)
+    }
+
+    @Test("Un sous-dossier choisi a sa puce après son dossier, et la feuille de choix liste les sous-dossiers")
+    func selectedSubfolder() {
+        let fixture = Fixture()
+        let tasks = [fixture.task(in: fixture.clients), fixture.task(in: fixture.quotes), fixture.task(in: fixture.personal)]
+        let chips = TaskFolderChips(openTasks: tasks, in: fixture.tree, keeping: .space(fixture.quotes.id))
+        #expect(chips.folders.map(\.name) == ["Clients", "Devis", "Perso"])
+        #expect(chips.entries.map(\.space.name) == ["Clients", "Devis", "Perso"])
+        #expect(chips.entries.map(\.depth) == [0, 1, 0])
+        #expect(chips.entries.map(\.openCount) == [2, 1, 1], "Le dossier compte ses sous-dossiers")
+    }
+
+    @Test("Les tâches sans dossier sont comptées à part")
+    func unfiledCount() {
+        let fixture = Fixture()
+        let chips = TaskFolderChips(openTasks: [fixture.task(in: nil), fixture.task(in: nil), fixture.task(in: fixture.personal)], in: fixture.tree)
+        #expect(chips.unfiledCount == 2)
+        #expect(chips.hasUnfiled)
+    }
+}

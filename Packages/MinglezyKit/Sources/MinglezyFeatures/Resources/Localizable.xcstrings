@@ -4,6 +4,15 @@
     "" : {
 
     },
+    "%lld" : {
+
+    },
+    "%lld autres" : {
+
+    },
+    "%lld sur %lld" : {
+
+    },
     "^[%lld note](inflect: true)" : {
 
     },
@@ -26,6 +35,12 @@
 
     },
     "Ajouter aux favoris" : {
+
+    },
+    "Ajouter un élément" : {
+
+    },
+    "Ajouter une note" : {
 
     },
     "Ajouter une tâche" : {
@@ -55,6 +70,9 @@
     "Aucune" : {
 
     },
+    "Aucune tâche" : {
+
+    },
     "Aucune tâche ce jour-là." : {
 
     },
@@ -70,10 +88,10 @@
     "Bienvenue sur Minglezy" : {
 
     },
-    "Ce que tu supprimes reste ici 30 jours, au cas où." : {
+    "Ce dossier n'existe plus." : {
 
     },
-    "Ce dossier n'existe plus." : {
+    "Ce que tu supprimes reste ici 30 jours, au cas où." : {
 
     },
     "Cet identifiant Apple n'a pas d'abonnement Minglezy Plus actif." : {
@@ -98,6 +116,9 @@
 
     },
     "Cherche un mot dans tes notes et tes tâches, même sans connexion." : {
+
+    },
+    "Chercher un dossier" : {
 
     },
     "Choisis un modèle pour avoir quelques dossiers prêts, ou pars de zéro. Tu pourras tout changer ensuite." : {
@@ -160,6 +181,9 @@
     "Des dossiers pour tes réunions, tes documents et ce que tu dois suivre." : {
 
     },
+    "Détacher la note" : {
+
+    },
     "Détails" : {
 
     },
@@ -178,43 +202,13 @@
     "Écris tout de suite, Minglezy t'aide à tout ranger sans complication." : {
 
     },
+    "Écris une tâche puis valide pour en ajouter d'autres, comme une liste de courses. Le bouton plus ajoute une note ou une photo." : {
+
+    },
     "Elle est peut-être trop longue. Essaie sur un passage plus court, ou réessaie dans un instant." : {
 
     },
     "En retard" : {
-
-    },
-    "Sans modèle" : {
-
-    },
-    "Écris une tâche puis valide pour en ajouter d'autres, comme une liste de courses. Le bouton plus ajoute une note ou une photo." : {
-
-    },
-    "%lld sur %lld" : {
-
-    },
-    "Liste, %lld sur %lld" : {
-
-    },
-    "Liste" : {
-
-    },
-    "Ajouter un élément" : {
-
-    },
-    "Rouvrir l'élément" : {
-
-    },
-    "Terminer l'élément" : {
-
-    },
-    "Retirer" : {
-
-    },
-    "Détacher la note" : {
-
-    },
-    "Ajouter une note" : {
 
     },
     "Études" : {
@@ -233,6 +227,9 @@
 
     },
     "Fermer" : {
+
+    },
+    "Filtrer par dossier" : {
 
     },
     "Gérer l'abonnement" : {
@@ -299,6 +296,12 @@
 
     },
     "Les tâches sans dossier apparaîtront ici." : {
+
+    },
+    "Liste" : {
+
+    },
+    "Liste, %lld sur %lld" : {
 
     },
     "Mes données" : {
@@ -436,6 +439,9 @@
     "Restaurer les achats" : {
 
     },
+    "Retirer" : {
+
+    },
     "Retirer des favoris" : {
 
     },
@@ -448,6 +454,9 @@
     "Rouvrir" : {
 
     },
+    "Rouvrir l'élément" : {
+
+    },
     "Rouvrir la tâche" : {
 
     },
@@ -455,6 +464,9 @@
 
     },
     "Sans dossier" : {
+
+    },
+    "Sans modèle" : {
 
     },
     "Scanner un document" : {
@@ -514,6 +526,9 @@
     "Terminer" : {
 
     },
+    "Terminer l'élément" : {
+
+    },
     "Terminer la tâche" : {
 
     },
@@ -541,13 +556,13 @@
     "Tout commence ici" : {
 
     },
-    "Toutes" : {
-
-    },
     "Tout est à jour." : {
 
     },
     "Tout est à jour. Dernière synchronisation %@." : {
+
+    },
+    "Toutes" : {
 
     },
     "Transformer" : {
@@ -578,6 +593,9 @@
 
     },
     "Voir la tâche liée" : {
+
+    },
+    "Voir tous les dossiers, %lld de plus" : {
 
     }
   },

@@ -482,6 +482,37 @@ extension TasksTests {
         XCTAssertTrue(taskRow("Changer l'ampoule", in: app).waitForExistence(timeout: 5))
     }
 
+    func testManyFoldersGoInAPickerWithSearch() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-reset-data", "-many-folders"]
+        app.launch()
+        app.tabBars.buttons["Tâches"].tap()
+
+        // La rangée garde quelques puces et propose le reste dans une feuille.
+        let more = chip("more", in: app)
+        XCTAssertTrue(more.waitForExistence(timeout: 15), "Beaucoup de dossiers : une puce ouvre la liste complète")
+        XCTAssertFalse(chip("Jardin", in: app).exists, "Un dossier peu utilisé n'est pas dans la rangée")
+        shot("puces-nombreuses")
+        more.tap()
+
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 5), "La feuille a une recherche")
+        XCTAssertTrue(app.buttons["tasks.picker.Projet 02"].waitForExistence(timeout: 5), "Elle liste tous les dossiers")
+        shot("puces-liste")
+        search.tap()
+        search.typeText("jardin")
+        let garden = app.buttons["tasks.picker.Jardin"]
+        XCTAssertTrue(garden.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["tasks.picker.Projet 02"].exists, "La recherche ne garde que les dossiers qui correspondent")
+        garden.tap()
+
+        // Le choix ferme la feuille, le dossier devient une puce choisie et la liste ne garde que ses tâches.
+        XCTAssertTrue(chip("Jardin", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(chip("Jardin", in: app).isSelected)
+        XCTAssertTrue(taskRow("Jardin, tâche 1", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(waitUntilGone(taskRow("Projet 10, tâche 1", in: app)))
+    }
+
     func testNoChipsWhenNoTaskIsInAnySpace() {
         let app = launch()
         createTask(titled: "Acheter du pain", in: app)
