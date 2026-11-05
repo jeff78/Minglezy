@@ -75,6 +75,14 @@ final class TasksTests: XCTestCase {
         XCTAssertTrue(field("task.title", in: app).waitForExistence(timeout: 5), "Le menu du bouton plus doit proposer une tâche")
     }
 
+    /// Fait défiler le formulaire jusqu'à ce que l'élément soit touchable : sous le clavier, il peut être hors de l'écran.
+    private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
+        XCTAssertTrue(element.waitForExistence(timeout: 5))
+        for _ in 1...5 where !element.isHittable {
+            app.swipeUp()
+        }
+    }
+
     private func createTask(titled title: String, in app: XCUIApplication, configure: () -> Void = {}) {
         openNewTask(in: app)
         field("task.title", in: app).typeText(title)
@@ -234,12 +242,56 @@ final class TasksTests: XCTestCase {
         let title = field("task.title", in: app)
         XCTAssertTrue(title.waitForExistence(timeout: 5))
         XCTAssertEqual(title.value as? String, "Acheter du pain", "Le titre de la tâche vient de la note")
-        XCTAssertTrue(app.buttons["Voir la note d'origine"].exists, "La tâche reste liée à sa note")
+        XCTAssertTrue(app.descendants(matching: .any)["task.note.open"].firstMatch.waitForExistence(timeout: 5), "La tâche reste liée à sa note")
         app.buttons["task.done"].tap()
         app.buttons["note.done"].tap()
 
         app.tabBars.buttons["Tâches"].tap()
         XCTAssertTrue(taskRow("Acheter du pain", in: app).waitForExistence(timeout: 5))
+    }
+
+    func testTaskChecklistKeepsItsItemsAndShowsProgress() {
+        let app = launch()
+        createTask(titled: "Courses", in: app) {
+            let add = field("task.checklist.add", in: app)
+            reveal(add, in: app)
+            add.tap()
+            add.typeText("Lait\n")
+            add.typeText("Pain\n")
+        }
+
+        app.tabBars.buttons["Tâches"].tap()
+        XCTAssertTrue(taskRow("Courses", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["0 sur 2"].waitForExistence(timeout: 5), "La ligne montre l'avancement de la liste")
+
+        // On rouvre la tâche, on coche le premier élément.
+        taskRow("Courses", in: app).tap()
+        XCTAssertTrue(app.textFields["Lait"].waitForExistence(timeout: 5), "Les éléments sont enregistrés")
+        XCTAssertTrue(app.textFields["Pain"].exists)
+        app.buttons["Terminer l'élément"].firstMatch.tap()
+        app.buttons["task.done"].tap()
+        XCTAssertTrue(app.staticTexts["1 sur 2"].waitForExistence(timeout: 5))
+        shot("tache-liste")
+    }
+
+    func testTaskCanGetANoteAndLoseIt() {
+        let app = launch()
+        createTask(titled: "Préparer le voyage", in: app) {
+            let add = field("task.note.add", in: app)
+            reveal(add, in: app)
+            add.tap()
+            let body = app.textViews["note.body"]
+            XCTAssertTrue(body.waitForExistence(timeout: 10))
+            body.tap()
+            body.typeText("Passeport et billets")
+            app.navigationBars.buttons.firstMatch.tap()
+            reveal(field("task.note.open", in: app), in: app)
+            shot("tache-note")
+            reveal(field("task.note.detach", in: app), in: app)
+            field("task.note.detach", in: app).tap()
+            reveal(field("task.note.add", in: app), in: app)
+            XCTAssertTrue(field("task.note.add", in: app).isHittable, "Détachée, on peut en ajouter une autre")
+        }
     }
 
     func testReminderAsksPermissionAndShowsDatePicker() {

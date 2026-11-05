@@ -25,6 +25,9 @@ public enum TaskExport {
                 for detail in task.details.split(separator: "\n", omittingEmptySubsequences: true) {
                     lines.append("  " + detail)
                 }
+                for item in task.checklist {
+                    lines.append("  - [" + (item.isDone ? "x" : " ") + "] " + item.title)
+                }
             }
             lines.append("")
         }
@@ -38,7 +41,7 @@ public enum TaskExport {
     public static func csv(_ tasks: [TaskItem], spaceName: (UUID) -> String?, noteTitle: (UUID) -> String?) -> String {
         let header = [
             "titre", "details", "echeance", "rappel", "priorite", "statut", "termine_le",
-            "dossier", "note_d_origine", "favori", "repetition",
+            "dossier", "note_d_origine", "favori", "repetition", "liste",
         ]
         var rows = [header.joined(separator: ",")]
         for task in tasks {
@@ -54,6 +57,7 @@ public enum TaskExport {
                 task.sourceNoteId.flatMap(noteTitle) ?? "",
                 task.isFavorite ? "oui" : "non",
                 task.recurrence.map(recurrenceName) ?? "",
+                task.checklist.map { ($0.isDone ? "[x] " : "[ ] ") + $0.title }.joined(separator: "\n"),
             ]
             rows.append(fields.map { quote(neutralized($0)) }.joined(separator: ","))
         }

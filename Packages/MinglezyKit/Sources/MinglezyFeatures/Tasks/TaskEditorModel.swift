@@ -23,12 +23,14 @@ final class TaskEditorModel {
     var recurrence: Recurrence? { didSet { if recurrence != oldValue { markDirty() } } }
     var reminderDate: Date? { didSet { if reminderDate != oldValue { markDirty() } } }
     var isFavorite: Bool { didSet { if isFavorite != oldValue { markDirty() } } }
+    /// Les éléments de la liste de la tâche (D65).
+    var checklist: [ChecklistItem] { didSet { if checklist != oldValue { markDirty() } } }
+    /// La note liée à la tâche : celle d'où elle vient, ou celle qu'on lui a ajoutée (D65).
+    var sourceNoteId: UUID? { didSet { if sourceNoteId != oldValue { markDirty() } } }
     /// L'espace où la tâche est rangée.
     var spaceId: UUID? { didSet { if spaceId != oldValue { markDirty() } } }
     /// Vrai quand l'utilisateur veut un rappel mais que les notifications sont refusées.
     var showsPermissionAlert = false
-
-    let sourceNoteId: UUID?
 
     @ObservationIgnored private var task: TaskItem
     /// La tâche telle que la base la gardait à l'ouverture ou au dernier enregistrement, pour repérer une modification
@@ -58,6 +60,7 @@ final class TaskEditorModel {
         self.reminderDate = task.reminderAt
         self.isFavorite = task.isFavorite
         self.spaceId = task.spaceId
+        self.checklist = task.checklist
         self.sourceNoteId = task.sourceNoteId
     }
 
@@ -66,6 +69,22 @@ final class TaskEditorModel {
     /// La tâche telle que la base la garde, `nil` tant qu'elle n'y est pas (titre vide) ou si elle a été supprimée.
     var savedTask: TaskItem? {
         isPersisted && !isDeleted && !task.title.isEmpty ? task : nil
+    }
+
+    /// Ajoute un élément à la fin de la liste. Un texte vide n'ajoute rien.
+    func addChecklistItem(_ title: String) {
+        let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        checklist.append(ChecklistItem(title: trimmed))
+    }
+
+    func setChecklistItem(_ id: UUID, done: Bool) {
+        guard let index = checklist.firstIndex(where: { $0.id == id }) else { return }
+        checklist[index].isDone = done
+    }
+
+    func removeChecklistItem(_ id: UUID) {
+        checklist.removeAll { $0.id == id }
     }
 
     func setDueEnabled(_ enabled: Bool) {
@@ -122,6 +141,8 @@ final class TaskEditorModel {
         task.reminderAt = reminderDate
         task.isFavorite = isFavorite
         task.spaceId = spaceId
+        task.checklist = checklist
+        task.sourceNoteId = sourceNoteId
         task.updatedAt = .now
         let sent = task
         do {
@@ -148,10 +169,14 @@ final class TaskEditorModel {
         if saved.reminderAt != sent.reminderAt, reminderDate == sent.reminderAt { reminderDate = saved.reminderAt }
         if saved.isFavorite != sent.isFavorite, isFavorite == sent.isFavorite { isFavorite = saved.isFavorite }
         if saved.spaceId != sent.spaceId, spaceId == sent.spaceId { spaceId = saved.spaceId }
+        if saved.checklist != sent.checklist, checklist == sent.checklist { checklist = saved.checklist }
+        if saved.sourceNoteId != sent.sourceNoteId, sourceNoteId == sent.sourceNoteId { sourceNoteId = saved.sourceNoteId }
     }
 
     /// À la sortie de l'écran : enregistre, et met à la corbeille une tâche restée sans titre.
     func finish() async {
+        // Un élément dont on a effacé le texte n'est pas gardé.
+        checklist.removeAll { $0.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
         saveTask?.cancel()
         await flush()
         if isPersisted, !isDeleted, task.title.isEmpty {

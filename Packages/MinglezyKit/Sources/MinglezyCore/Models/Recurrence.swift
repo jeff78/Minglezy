@@ -41,6 +41,8 @@ extension TaskItem {
         rolled.dueAt = next
         rolled.reminderAt = reminderAt.flatMap { calendar.date(byAdding: recurrence.component, value: steps, to: $0) }
         rolled.status = .todo
+        // Une nouvelle occurrence repart d'une liste à refaire.
+        for index in rolled.checklist.indices { rolled.checklist[index].isDone = false }
         rolled.completedAt = nil
         rolled.updatedAt = now
         return rolled

@@ -59,6 +59,7 @@ public final class TaskRepository: Sendable {
         follow(\.sourceNoteId)
         follow(\.isFavorite)
         follow(\.recurrence)
+        follow(\.checklist)
         // Le statut et la date de fin vont ensemble.
         if edited.status == known.status {
             merged.status = current.status

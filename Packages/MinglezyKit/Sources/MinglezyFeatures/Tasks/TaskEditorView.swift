@@ -8,6 +8,7 @@ public struct TaskEditorScreen: View {
     @FocusState private var titleFocused: Bool
     @State private var showSpacePicker = false
     @State private var space: Space?
+    @State private var newNote: Note?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
@@ -87,6 +88,10 @@ public struct TaskEditorScreen: View {
                     }
                 }
 
+                TaskChecklistSection(model: model)
+
+                TaskNoteSection(model: model, services: services, creating: $newNote)
+
                 Section {
                     Button {
                         showSpacePicker = true
@@ -118,20 +123,6 @@ public struct TaskEditorScreen: View {
                     }
                 }
 
-                if let sourceNoteId = model.sourceNoteId {
-                    Section {
-                        NavigationLink {
-                            OriginNoteView(noteId: sourceNoteId, services: services)
-                        } label: {
-                            Label {
-                                Text("Voir la note d'origine", bundle: .module)
-                            } icon: {
-                                Image(systemName: "note.text")
-                            }
-                        }
-                    }
-                }
-
                 if model.canDelete {
                     Section {
                         Button(role: .destructive) {
@@ -144,6 +135,9 @@ public struct TaskEditorScreen: View {
                         }
                     }
                 }
+            }
+            .navigationDestination(item: $newNote) { note in
+                NoteEditorView(note: note, services: services)
             }
             .navigationTitle(isNew ? Text("Nouvelle tâche", bundle: .module) : Text("Tâche", bundle: .module))
             .navigationBarTitleDisplayMode(.inline)
@@ -200,34 +194,5 @@ public struct TaskEditorScreen: View {
 
     private func setReminder(_ enabled: Bool) {
         Task { await model.setReminderEnabled(enabled) }
-    }
-}
-
-/// Charge la note d'origine d'une tâche et l'ouvre. Affiche un message si elle a été supprimée.
-struct OriginNoteView: View {
-    let noteId: UUID
-    let services: AppServices
-    @State private var note: Note?
-    @State private var hasLoaded = false
-
-    var body: some View {
-        Group {
-            if let note {
-                NoteEditorView(note: note, services: services)
-            } else if hasLoaded {
-                ContentUnavailableView {
-                    Label {
-                        Text("Cette note n'existe plus.", bundle: .module)
-                    } icon: {
-                        Image(systemName: "note.text")
-                    }
-                }
-            }
-        }
-        .task {
-            let loaded = try? await services.notes.note(id: noteId)
-            note = loaded.flatMap { $0.deletedAt == nil ? $0 : nil }
-            hasLoaded = true
-        }
     }
 }

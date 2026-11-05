@@ -137,6 +137,14 @@ extension AppDatabase {
             }
         }
 
+        // Liste d'éléments dans une tâche (D65) : un texte JSON, vide par défaut. Comme pour la récurrence, les
+        // déclencheurs de synchronisation couvrent la table entière.
+        migrator.registerMigration("v7-liste") { db in
+            try db.alter(table: "task") { table in
+                table.add(column: "checklist", .text).notNull().defaults(to: "[]")
+            }
+        }
+
         return migrator
     }
 }

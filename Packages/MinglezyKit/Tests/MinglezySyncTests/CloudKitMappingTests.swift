@@ -75,6 +75,18 @@ struct CloudKitMappingTests {
         #expect(SyncCodec.task(id: UUID(), fields: fields).recurrence == nil)
     }
 
+    @Test("La liste d'éléments d'une tâche fait l'aller-retour, et une liste vide n'est pas envoyée")
+    func checklistRoundTrip() throws {
+        let items = [ChecklistItem(title: "Lait"), ChecklistItem(title: "Pain", isDone: true)]
+        let task = TaskItem(title: "Courses", checklist: items)
+        let back = try roundTrip(SyncRecord(key: RecordKey(.task, task.id), fields: SyncCodec.fields(of: task)))
+        #expect(SyncCodec.task(id: task.id, fields: back.fields).checklist == items)
+
+        let empty = TaskItem(title: "Seule")
+        #expect(SyncCodec.fields(of: empty)["checklist"] == nil)
+        #expect(SyncCodec.task(id: empty.id, fields: SyncCodec.fields(of: empty)).checklist == [])
+    }
+
     @Test("Les champs absents restent absents")
     func missingFieldsStayMissing() throws {
         let task = TaskItem(title: "Seul")

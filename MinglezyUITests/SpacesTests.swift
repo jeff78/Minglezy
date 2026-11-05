@@ -238,7 +238,7 @@ final class SpacesTests: XCTestCase {
         let title = field("task.title", in: app)
         XCTAssertTrue(title.waitForExistence(timeout: 5))
         XCTAssertEqual(title.value as? String, "Acheter du pain", "La tâche reprend le texte de la ligne")
-        XCTAssertTrue(app.buttons["Voir la note d'origine"].exists, "La tâche reste liée à sa note")
+        XCTAssertTrue(app.descendants(matching: .any)["task.note.open"].firstMatch.waitForExistence(timeout: 5), "La tâche reste liée à sa note")
         app.buttons["task.done"].tap()
         app.buttons["note.done"].tap()
 

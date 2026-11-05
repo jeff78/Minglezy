@@ -48,6 +48,8 @@ public struct TaskItem: Codable, Sendable, Identifiable, Equatable, Hashable {
     public var isFavorite: Bool
     /// Le rythme d'une tâche qui revient. Terminer une tâche qui se répète la fait passer à sa prochaine échéance.
     public var recurrence: Recurrence?
+    /// La liste d'éléments de la tâche, vide la plupart du temps (D65).
+    public var checklist: [ChecklistItem]
 
     public init(
         id: UUID = UUID(),
@@ -61,6 +63,7 @@ public struct TaskItem: Codable, Sendable, Identifiable, Equatable, Hashable {
         sourceNoteId: UUID? = nil,
         isFavorite: Bool = false,
         recurrence: Recurrence? = nil,
+        checklist: [ChecklistItem] = [],
         now: Date = .now
     ) {
         self.id = id
@@ -78,6 +81,7 @@ public struct TaskItem: Codable, Sendable, Identifiable, Equatable, Hashable {
         self.sourceNoteId = sourceNoteId
         self.isFavorite = isFavorite
         self.recurrence = recurrence
+        self.checklist = checklist
     }
 }
 

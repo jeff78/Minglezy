@@ -85,9 +85,6 @@
     "Cet iPhone ne peut pas utiliser l'IA d'Apple. Tu peux transformer les cases à cocher d'une note en tâches depuis son menu." : {
 
     },
-    "Cette note n'existe plus." : {
-
-    },
     "Cette note ne contient pas d'action à faire. Tu peux toujours créer une tâche à la main." : {
 
     },
@@ -194,6 +191,33 @@
 
     },
     "Écris une tâche puis valide pour en ajouter d'autres, comme une liste de courses. Le bouton plus ajoute une note ou une photo." : {
+
+    },
+    "%lld sur %lld" : {
+
+    },
+    "Liste, %lld sur %lld" : {
+
+    },
+    "Liste" : {
+
+    },
+    "Ajouter un élément" : {
+
+    },
+    "Rouvrir l'élément" : {
+
+    },
+    "Terminer l'élément" : {
+
+    },
+    "Retirer" : {
+
+    },
+    "Détacher la note" : {
+
+    },
+    "Ajouter une note" : {
 
     },
     "Études" : {
@@ -554,9 +578,6 @@
 
     },
     "Vérifie ta connexion, puis réessaie." : {
-
-    },
-    "Voir la note d'origine" : {
 
     },
     "Voir la tâche liée" : {

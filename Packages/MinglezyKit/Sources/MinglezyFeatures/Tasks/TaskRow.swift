@@ -54,6 +54,16 @@ struct TaskRow: View {
                                 .font(.caption)
                                 .foregroundStyle(TaskDueText.isOverdue(task) ? Color.red : .readableSecondary)
                         }
+                        if !task.checklist.isEmpty {
+                            let progress = task.checklist.progress
+                            Label {
+                                Text("\(progress.done) sur \(progress.total)", bundle: .module)
+                            } icon: {
+                                Image(systemName: "checklist")
+                            }
+                            .font(.caption)
+                            .foregroundStyle(.readableSecondary)
+                        }
                         if let originTitle {
                             Label {
                                 Text(originTitle)
