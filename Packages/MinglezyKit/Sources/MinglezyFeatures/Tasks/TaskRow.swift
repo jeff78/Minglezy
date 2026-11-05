@@ -50,8 +50,8 @@ struct TaskRow: View {
                             .adaptiveLineLimit(2)
                             .multilineTextAlignment(.leading)
                         if showsDue, let due = task.dueAt {
+                            // La même taille que le titre : la date se lit aussi vite que la tâche.
                             Text(TaskDueText.text(for: due))
-                                .font(.caption)
                                 .foregroundStyle(TaskDueText.isOverdue(task) ? Color.red : .readableSecondary)
                         }
                         if !task.checklist.isEmpty {

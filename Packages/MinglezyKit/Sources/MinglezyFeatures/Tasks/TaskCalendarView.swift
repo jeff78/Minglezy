@@ -46,6 +46,7 @@ struct TaskCalendarView: View {
     @State private var model = TaskCalendarModel()
     @State private var origins = OriginTitleModel()
     @State private var selectedDay = Calendar.current.startOfDay(for: .now)
+    @State private var showsMonthPicker = false
     @State private var editing: Editing?
     @State private var moving: MoveTarget?
     @Environment(TasksContext.self) private var context: TasksContext?
@@ -64,6 +65,9 @@ struct TaskCalendarView: View {
     }
 
     private var calendar: Calendar { .current }
+
+    /// La police des dates du calendrier : le mois et le jour choisi.
+    private static let dateFont = Font.title3.weight(.semibold)
 
     var body: some View {
         let days = TaskCalendar.gridDays(containing: selectedDay, calendar: calendar)
@@ -87,7 +91,11 @@ struct TaskCalendarView: View {
                 ForEach(tasks) { task in row(for: task) }
                 QuickAddTaskRow(spaceId: filter.spaceId, dueAt: selectedDay, identifier: "calendar.quickAdd", services: services)
             } header: {
+                // La même taille que le mois au-dessus : c'est le même genre d'information.
                 Text(selectedDay.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+                    .font(Self.dateFont)
+                    .foregroundStyle(.primary)
+                    .textCase(nil)
             }
         }
         .contentMargins(.bottom, 80, for: .scrollContent)
@@ -99,6 +107,9 @@ struct TaskCalendarView: View {
             context?.calendarDay = day
         }
         .onDisappear { context?.calendarDay = nil }
+        .sheet(isPresented: $showsMonthPicker) {
+            CalendarMonthPickerSheet(current: selectedDay) { goTo(month: $0) }
+        }
         .task { await origins.observe(services.notes) }
         .task(id: days.first) {
             guard let first = days.first, let last = days.last,
@@ -116,12 +127,27 @@ struct TaskCalendarView: View {
 
     private var header: some View {
         HStack(spacing: 4) {
-            Text(selectedDay.formatted(.dateTime.month(.wide).year()))
-                .font(.title3.weight(.semibold))
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityIdentifier("calendar.month")
+            // Un appui sur le mois ouvre le choix du mois et de l'année : bien plus court que les flèches pour changer d'année.
+            Button {
+                showsMonthPicker = true
+            } label: {
+                HStack(spacing: 4) {
+                    Text(selectedDay.formatted(.dateTime.month(.wide).year()))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    Image(systemName: "chevron.down")
+                        .font(.footnote.weight(.semibold))
+                        .accessibilityHidden(true)
+                }
+                .font(Self.dateFont)
+                .foregroundStyle(.primary)
+                .frame(minHeight: Metrics.minimumTapTarget)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityHint(Text("Choisir un mois et une année", bundle: .module))
+            .accessibilityIdentifier("calendar.month")
             Spacer(minLength: 8)
             if !calendar.isDateInToday(selectedDay) {
                 Button {
@@ -164,6 +190,11 @@ struct TaskCalendarView: View {
     /// Passe au mois voisin et choisit le jour affiché : aujourd'hui s'il est dans ce mois, sinon le premier.
     private func shiftMonth(by delta: Int) {
         guard let target = calendar.date(byAdding: .month, value: delta, to: selectedDay) else { return }
+        goTo(month: target)
+    }
+
+    /// Affiche le mois de `target`, avec la même règle que les flèches pour le jour choisi.
+    private func goTo(month target: Date) {
         if calendar.isDate(target, equalTo: .now, toGranularity: .month) {
             selectedDay = calendar.startOfDay(for: .now)
         } else {
