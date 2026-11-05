@@ -598,6 +598,20 @@ Jamais lus par un utilisateur : `-reset-data` (base vide, sans iCloud, sans bien
 - **Code :** `HomeView` devient `NotesView` (dossier `NotesList`), `HomeModel` devient `NotesListModel`. Les tests et la fiche App Store parlent de Notes (`1-notes.png`). Les captures sont à refaire.
 - **Tests d'interface :** `testTaskDueTodayShowsOnHome` devient `testTaskDueTodayShowsInTasksTab` et regarde l'onglet Tâches.
 
+### D65. Dans une tâche : une liste d'éléments et une note
+
+*Demandé par Jeff le 5 novembre 2026, comme dans TickTick. Revient sur l'écart des sous-tâches de D58, pour la liste seulement.*
+
+- **Une liste d'éléments, pas des sous-tâches.** Un élément a un texte et une case (`ChecklistItem`), rien d'autre : ni échéance, ni rappel, ni priorité. Il n'apparaît pas dans l'onglet Tâches, le calendrier, ni les puces. Une vraie sous-tâche (une tâche avec un parent) aurait demandé de filtrer chaque liste, chaque compteur et chaque rappel, et de trier ce qui compte comme « terminé » : trop pour ce que « Courses » demande. Si un élément doit avoir une date, la tâche liée à une note de D58 reste la voie.
+- **Dans l'éditeur,** après l'échéance, la priorité et le rappel, une section **Liste** (plus haut, elle repoussait l'échéance sous le clavier, et l'échéance sert bien plus souvent) : on coche, on corrige le texte, on glisse vers la gauche pour retirer, et la ligne du bas ajoute l'élément suivant (Retour garde le clavier, une ligne vide le ferme). Un élément dont on efface le texte n'est pas gardé. L'en-tête dit « Liste, 2 sur 5 ».
+- **Dans les listes,** une ligne de tâche montre « 2 sur 5 » avec une icône.
+- **Terminer l'un ne termine pas l'autre.** Cocher tous les éléments ne termine pas la tâche, et terminer la tâche ne coche pas les éléments, comme dans TickTick. **Une tâche qui se répète (D61) repart avec tous ses éléments à refaire** : c'est ce qui fait de « Courses, chaque semaine » une liste réutilisable.
+- **Une note liée,** juste sous la liste : « Ajouter une note » crée une note vide et l'ouvre. Si on n'y écrit rien, elle n'existe pas (une note vide n'est jamais gardée) et la tâche ne pointe vers rien. Une note liée s'ouvre depuis la tâche et se détache sans être supprimée. **C'est le champ `sourceNoteId` de D58 qui sert de lien** : une tâche née d'une note et une tâche à laquelle on a ajouté une note sont donc la même chose, ce qui garde la pastille de la note (« n tâches ouvertes ») juste dans les deux cas. Une tâche n'a qu'une note liée. Ajouter une note sur une tâche déjà liée à une autre demande de détacher la première.
+- **Données :** migration `v7-liste`, colonne `checklist` (texte JSON, vide par défaut). Synchronisation : champ `checklist` dans `SyncCodec` et `CloudKitMapping`, non envoyé quand la liste est vide. **La liste est un seul champ :** si deux appareils la modifient hors ligne, la dernière écriture l'emporte pour toute la liste, éléments compris (même règle que `blocksPacked`, D52). Un texte illisible, venu d'une version plus récente, est lu comme une liste vide.
+- **À faire avant TestFlight, comme pour `recurrence` (D61) :** le champ `checklist` (texte) doit exister sur le type `Task` du schéma CloudKit en Development, puis être déployé en Production. Sans cela, l'envoi d'une tâche qui a une liste échouerait en Production.
+- **Export :** `Taches.md` écrit les éléments en cases imbriquées sous la tâche, `Taches.csv` ajoute une colonne `liste` (un élément par ligne, `[x]` ou `[ ]`).
+- **Pas fait :** la recherche ne regarde pas le texte des éléments, réordonner les éléments à la main, cocher un élément depuis la liste de tâches sans ouvrir la tâche, transformer un élément en vraie tâche, lier une note qui existe déjà.
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.
