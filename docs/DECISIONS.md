@@ -625,6 +625,30 @@ Jamais lus par un utilisateur : `-reset-data` (base vide, sans iCloud, sans bien
 - **Corrigé au passage :** `AccessibilityTests.testTaskCalendar` (cassé depuis D57, voir D59) passe de nouveau. Il ne portait plus sur le bouton qui touchait la barre d'onglets en verre. Je n'ai pas cherché à savoir si le contraste du bas de la liste du jour est devenu bon ou si l'audit ne le voit plus.
 - **Pas fait :** choisir l'échéance depuis la ligne d'ajout de la liste (« demain » dans le texte, par exemple), et la saisie rapide sur l'écran des tâches d'une note.
 
+### D67. Les puces de filtre quand il y a beaucoup de dossiers
+
+*Demandé par Jeff le 5 novembre 2026 : gérer plus de 20 « tags » différents dans l'onglet Tâches. Jeff parle des puces de filtre par dossier (D59), qu'il appelle tags, et je les ai lues ainsi.*
+
+- **La rangée se limite à six dossiers** (`TaskFolderChips.maxVisible`) dès que plus de six ont des tâches ouvertes : ceux qui en ont le plus (à égalité, l'ordre de l'arbre), affichés dans l'ordre de l'arbre. Le dossier choisi y reste toujours, même peu utilisé : il prend la place du moins utilisé. Avec six dossiers ou moins, rien ne change.
+- **Une puce « n autres »** est épinglée à droite de la rangée, hors de la zone qui défile (au bout, elle serait introuvable avec vingt dossiers). Elle ouvre une feuille « Filtrer par dossier ».
+- **La feuille** liste Toutes, Sans dossier, puis tous les dossiers qui ont des tâches ouvertes, avec leur nombre de tâches ouvertes et une coche sur le choix en cours. Un dossier compte ses sous-dossiers. Elle a une **recherche** par nom (sans tenir compte des accents ni des majuscules), qui liste alors à plat. Un appui choisit et ferme.
+- **On peut y choisir un sous-dossier,** ce que les puces ne permettaient pas (D59). Il prend alors une puce choisie juste après son dossier, et le filtre ne garde que ses tâches.
+- **Pas retenu d'un lancement à l'autre,** comme avant (D59).
+- **« n autres »** compte les dossiers qui ont des tâches ouvertes mais pas de puce, jamais les dossiers vides.
+- **Tests :** cinq tests du cœur (limite, choix conservé, sous-dossier, comptes) et un parcours d'interface avec 24 dossiers (argument de lancement `-many-folders`, comme `-demo-data`, réservé aux versions de développement) qui cherche « jardin » et le choisit.
+- **Pas fait :** un tri autre que « les plus utilisés » (récents, alphabétique), épingler des dossiers favoris dans la rangée, choisir plusieurs dossiers à la fois, afficher le dossier sur la ligne de chaque tâche.
+
+### D68. Des puces de filtre plus compactes et plus lisibles
+
+*Demandé par Jeff le 5 novembre 2026, à partir d'une capture de l'onglet Tâches sur son iPhone : des puces grosses, une rangée coupée à droite sans indice qu'elle défile, et rien qui sépare « Toutes » des dossiers. Complète D67, pour pouvoir gérer « des dizaines » de dossiers proprement.*
+
+- **Puces plus compactes :** 30 points de haut (la zone tactile reste de 44), texte en `footnote`. Le texte suit toujours la taille choisie dans les réglages de l'iPhone, plafonnée à `xxxLarge` pour que la rangée ne déborde pas. Choisie : fond de la couleur d'accent, texte blanc. Non choisie : fond gris léger.
+- **« Toutes » fixée à gauche,** séparée des dossiers par un fin trait vertical. Les dossiers défilent à côté, et la puce « n autres » (D67) est fixée à droite : aucune des deux ne peut sortir de l'écran.
+- **Bords estompés** de la zone qui défile, pour montrer qu'il y a une suite. Au repos, les puces ne sont pas dans les bords estompés.
+- **Le choix en cours est recentré** quand il change, par exemple depuis la feuille de choix : un dossier choisi loin dans la rangée ne reste pas hors de l'écran.
+- **Pas retenu, volontairement :** un nombre de tâches sur chaque puce. « Espace 2 » suivi de « 2 » se lirait « Espace 2 2 », et avec des dizaines de dossiers le compte encombre. Les nombres sont dans la feuille de choix. Pas de couleur par dossier non plus : `Space.color` existe mais rien dans l'app ne permet encore de la choisir.
+- **Piège de mise en œuvre :** un `Color.clear` dans une rangée à hauteur libre s'étire et envoie la rangée au milieu de l'écran, et un `accessibilityIdentifier` posé sur le conteneur remplace celui des puces sans `accessibilityElement(children: .contain)`. Les deux ont été attrapés par les tests d'interface.
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.
