@@ -50,7 +50,7 @@ struct TaskRow: View {
                         if showsDue, let due = task.dueAt {
                             Text(TaskDueText.text(for: due))
                                 .font(.caption)
-                                .foregroundStyle(TaskDueText.isOverdue(task) ? Color.red : Color.secondary)
+                                .foregroundStyle(TaskDueText.isOverdue(task) ? Color.red : .readableSecondary)
                         }
                     }
                     Spacer(minLength: 0)
