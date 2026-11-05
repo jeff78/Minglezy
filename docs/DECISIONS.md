@@ -537,6 +537,35 @@ Jamais lus par un utilisateur : `-reset-data` (base vide, sans iCloud, sans bien
 - **Tests d'interface lents :** sur cette machine, un test d'interface prend de 15 à 70 secondes, le premier d'une série le plus. Une vérification qui n'attend pas (`exists`) peut échouer à froid. Les parcours des puces attendent les données d'exemple avant de naviguer.
 - **Pas fait :** puce par sous-dossier, plusieurs puces à la fois, nombre de tâches sur la puce. Les captures de `docs/appstore/screenshots` n'ont pas été refaites : avec les données d'exemple, l'onglet Tâches montre maintenant les puces.
 
+### D60. Jalon B : une case de note liée à sa tâche
+
+*Mise en œuvre de D58, sur la réponse de Jeff : cocher la case termine la tâche, et inversement.*
+
+- **Le lien.** Une case porte un `taskId` facultatif (`NoteBlock`, écrit dans le JSON de la note). Il vit dans la **pièce jointe de la case** et non dans les attributs du texte : une nouvelle ligne créée avec Entrée reçoit une pièce jointe neuve et ne copie jamais le lien. Une ligne liée copiée et collée n'en garde qu'un exemplaire, le premier. Passer la ligne en puce, en intertitre ou en texte coupe le lien.
+- **Où il naît.** « Transformer la ligne en tâche » lie la ligne **une fois la tâche enregistrée** (`TaskEditorScreen.onSaved`). Si l'utilisateur vide le titre et ferme, la tâche n'existe pas et rien n'est lié.
+- **La tâche fait foi.** À l'ouverture de la note puis en continu, les cases liées prennent l'état de leur tâche (`NoteEditorModel.observeTasks`). Cela ne compte pas comme une modification de la note : rien n'est enregistré, `updatedAt` ne bouge pas, donc pas de conflit ni d'écho vers iCloud. Cocher ou décocher une case liée appelle `setDone` sur la tâche. Dans l'export Markdown, la case prend aussi l'état de la tâche.
+- **Une tâche absente.** Si la tâche est à la corbeille ou pas encore arrivée (D7), la case devient ordinaire et garde son dernier état. Le lien reste dans la note : la tâche restaurée ou arrivée plus tard le retrouve.
+- **Ce qu'on voit.** Une case liée à une tâche vivante garde la couleur d'accent, cochée ou non. Sur une telle ligne, le menu propose « Voir la tâche liée » à la place de « Transformer la ligne en tâche ». Sous le titre, une pastille donne le nombre de tâches ouvertes qui viennent de la note (toutes celles qui ont `sourceNoteId`, pas seulement les cases), « Tâches faites » quand il n'en reste aucune, et ouvre une feuille pour les cocher ou les ouvrir.
+- **Dans les listes de tâches,** une ligne montre le titre de sa note d'origine (Tâches, calendrier, accueil). Une requête unique lit titre et début du texte (200 caractères) des notes concernées, sans relire les longues notes entières.
+- **Le texte reste indépendant.** Le titre de la tâche et le texte de la ligne ne se suivent pas après la création.
+- **Pas fait :** une pastille de date au bout de la ligne dans la note (le texte d'une ligne est enregistré tel quel, un ajout non modifiable risquait d'y entrer ou de gêner Entrée et retour arrière ; la date se voit dans la feuille des tâches et sur la tâche), détacher une tâche sans la supprimer, le titre d'origine dans le contenu d'un dossier.
+- **Limite connue (D58) :** un iPhone sans la mise à jour efface `taskId` en réenregistrant la note. Les tâches gardent `sourceNoteId`.
+
+### D61. Jalon C : tâches récurrentes
+
+*Déjà promises gratuites en D5.*
+
+- **Rythmes :** chaque jour, semaine, mois ou année. Pas d'intervalle personnalisé ni de jours choisis. Le choix « Répéter » apparaît sous l'échéance, et retirer l'échéance retire le rythme.
+- **Terminer une tâche qui se répète ne la termine pas :** elle reste à faire et passe à sa prochaine échéance. Aucune ligne n'est ajoutée et il n'y a pas d'historique des occurrences. C'est ce qui garde le calendrier, la case liée (elle se coche puis se réarme) et la synchronisation simples, avec un seul enregistrement par tâche. Contrepartie : on ne peut pas annuler une occurrence faite, sauf en rechangeant la date à la main.
+- **La règle** (`TaskItem.rolledForward`) : la prochaine échéance est la première de la série **après aujourd'hui**. Une tâche quotidienne en retard de trois jours, terminée aujourd'hui, revient demain. Terminée en avance, elle saute l'échéance prévue. Les échéances se calculent depuis l'échéance d'origine, donc un 31 du mois ne glisse pas pendant un calcul. **Limite :** l'échéance enregistrée devient le 28 février, puis le 28 mars : le 31 se perd d'une occurrence à l'autre.
+- **Le rappel** avance du même nombre de périodes, à la même heure, et la notification est reprogrammée.
+- **Sans échéance,** une tâche qui garde un rythme (par exemple reçue d'iCloud) se termine comme une tâche ordinaire.
+- **Données :** migration `v6-recurrence`, colonne `recurrence` facultative. Synchronisation : champ `recurrence` dans `SyncCodec` et `CloudKitMapping`, fusion champ par champ comme les autres. Un rythme inconnu, venu d'une version plus récente, est lu comme « ne se répète pas ». Les tests qui écrivaient une tâche avec le modèle dans un ancien schéma passent maintenant par du SQL, car la colonne n'y existe pas encore.
+- **À faire avant TestFlight, comme pour `blocksPacked` (D52) :** le champ `recurrence` (texte) doit exister sur le type `Task` du schéma CloudKit en Development, puis être déployé en Production. Synchronise une fois une tâche récurrente, ou ajoute-le à la main dans la console. Sans cela, l'envoi d'une tâche récurrente échouerait en Production.
+- **Export :** « se répète chaque semaine » dans `Taches.md`, colonne `repetition` dans `Taches.csv` (quotidienne, hebdomadaire, mensuelle, annuelle).
+- **Conflit :** une même occurrence terminée sur deux appareils hors ligne donne deux avances. La dernière écriture l'emporte champ par champ, la tâche peut donc sauter ou garder une occurrence.
+- **Pas fait :** intervalle personnalisé, jours de la semaine, fin de série, répéter depuis la date de fin, historique des occurrences.
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.
