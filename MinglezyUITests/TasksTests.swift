@@ -510,4 +510,26 @@ extension TasksTests {
         again.buttons["tasks.viewMode"].tap()
         XCTAssertTrue(again.buttons["Afficher le calendrier"].waitForExistence(timeout: 5))
     }
+
+    func testCompletingARecurringTaskMovesItToTomorrow() {
+        let app = launch()
+        createTask(titled: "Arroser les plantes", in: app) {
+            flip("Échéance", in: app)
+            XCTAssertTrue(app.buttons["task.repeat"].waitForExistence(timeout: 10), "Le choix du rythme apparaît avec l'échéance")
+            app.buttons["task.repeat"].tap()
+            XCTAssertTrue(app.buttons["Chaque jour"].waitForExistence(timeout: 5))
+            app.buttons["Chaque jour"].tap()
+        }
+
+        app.tabBars.buttons["Tâches"].tap()
+        let row = taskRow("Arroser les plantes", in: app)
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        XCTAssertTrue(waitForLabel(of: row, toContain: "Aujourd'hui"), "Elle est prévue aujourd'hui")
+        XCTAssertTrue(app.images["Se répète"].exists || row.label.contains("Se répète"), "La ligne montre qu'elle se répète")
+
+        app.buttons["Terminer la tâche"].firstMatch.tap()
+        XCTAssertTrue(waitForLabel(of: taskRow("Arroser les plantes", in: app), toContain: "Demain"), "Elle revient demain")
+        XCTAssertFalse(app.staticTexts["Terminées"].exists, "Elle n'est pas rangée dans les terminées")
+        shot("tache-recurrente")
+    }
 }

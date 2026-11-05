@@ -21,7 +21,7 @@ enum CloudKitMapping {
         ],
         .task: [
             "title": .text, "details": .text, "dueAt": .date, "reminderAt": .date, "priority": .integer,
-            "status": .text, "completedAt": .date, "spaceId": .id, "sourceNoteId": .id, "isFavorite": .flag,
+            "status": .text, "completedAt": .date, "spaceId": .id, "sourceNoteId": .id, "isFavorite": .flag, "recurrence": .text,
             "createdAt": .date, "updatedAt": .date, "deletedAt": .date,
         ],
         .space: [

@@ -208,7 +208,14 @@ struct SearchRepositoryTests {
         let trashed = deleted
         try await queue.write { db in
             try item.insert(db)
-            try task.insert(db)
+            // La table n'a pas encore la colonne du rythme : on écrit comme l'ancienne version, pas avec le modèle actuel.
+            try db.execute(
+                sql: """
+                    INSERT INTO task (id, createdAt, updatedAt, title, details, priority, status, isFavorite)
+                    VALUES (?, '2026-01-01 00:00:00.000', '2026-01-01 00:00:00.000', ?, '', 0, 'todo', 0)
+                    """,
+                arguments: [task.id, task.title]
+            )
             try trashed.insert(db)
         }
 

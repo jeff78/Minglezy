@@ -12,7 +12,15 @@ final class TaskEditorModel {
     var title: String { didSet { if title != oldValue { markDirty() } } }
     var details: String { didSet { if details != oldValue { markDirty() } } }
     var priority: TaskItem.Priority { didSet { if priority != oldValue { markDirty() } } }
-    var dueDate: Date? { didSet { if dueDate != oldValue { markDirty() } } }
+    var dueDate: Date? {
+        didSet {
+            guard dueDate != oldValue else { return }
+            // Une tâche qui revient a toujours une échéance : sans elle, il n'y a rien à faire avancer.
+            if dueDate == nil { recurrence = nil }
+            markDirty()
+        }
+    }
+    var recurrence: Recurrence? { didSet { if recurrence != oldValue { markDirty() } } }
     var reminderDate: Date? { didSet { if reminderDate != oldValue { markDirty() } } }
     var isFavorite: Bool { didSet { if isFavorite != oldValue { markDirty() } } }
     /// L'espace où la tâche est rangée.
@@ -46,6 +54,7 @@ final class TaskEditorModel {
         self.details = task.details
         self.priority = task.priority
         self.dueDate = task.dueAt
+        self.recurrence = task.recurrence
         self.reminderDate = task.reminderAt
         self.isFavorite = task.isFavorite
         self.spaceId = task.spaceId
@@ -109,6 +118,7 @@ final class TaskEditorModel {
         task.details = details
         task.priority = priority
         task.dueAt = dueDate
+        task.recurrence = recurrence
         task.reminderAt = reminderDate
         task.isFavorite = isFavorite
         task.spaceId = spaceId
@@ -134,6 +144,7 @@ final class TaskEditorModel {
         if saved.details != sent.details, details == sent.details { details = saved.details }
         if saved.priority != sent.priority, priority == sent.priority { priority = saved.priority }
         if saved.dueAt != sent.dueAt, dueDate == sent.dueAt { dueDate = saved.dueAt }
+        if saved.recurrence != sent.recurrence, recurrence == sent.recurrence { recurrence = saved.recurrence }
         if saved.reminderAt != sent.reminderAt, reminderDate == sent.reminderAt { reminderDate = saved.reminderAt }
         if saved.isFavorite != sent.isFavorite, isFavorite == sent.isFavorite { isFavorite = saved.isFavorite }
         if saved.spaceId != sent.spaceId, spaceId == sent.spaceId { spaceId = saved.spaceId }

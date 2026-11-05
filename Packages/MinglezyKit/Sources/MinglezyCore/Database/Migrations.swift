@@ -129,6 +129,14 @@ extension AppDatabase {
             }
         }
 
+        // Tâches récurrentes (D61) : le rythme est facultatif, une tâche existante ne se répète pas. Les déclencheurs de
+        // synchronisation sont sur la table entière, donc la nouvelle colonne part avec le reste.
+        migrator.registerMigration("v6-recurrence") { db in
+            try db.alter(table: "task") { table in
+                table.add(column: "recurrence", .text)
+            }
+        }
+
         return migrator
     }
 }

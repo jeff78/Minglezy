@@ -16,6 +16,7 @@ public enum TaskExport {
                 var line = (task.status == .done ? "- [x] " : "- [ ] ") + task.title
                 var notes: [String] = []
                 if let due = task.dueAt { notes.append("échéance " + ExportDates.day(due)) }
+                if let recurrence = task.recurrence { notes.append("se répète " + recurrenceLabel(recurrence)) }
                 if let label = priorityLabel(task.priority) { notes.append("priorité " + label) }
                 if let spaceId = task.spaceId, let name = spaceName(spaceId) { notes.append("espace " + name) }
                 if task.isFavorite { notes.append("favori") }
@@ -35,7 +36,10 @@ public enum TaskExport {
 
     /// CSV selon la RFC 4180, en UTF-8 avec marque d'ordre des octets pour que les tableurs lisent bien les accents.
     public static func csv(_ tasks: [TaskItem], spaceName: (UUID) -> String?, noteTitle: (UUID) -> String?) -> String {
-        let header = ["titre", "details", "echeance", "rappel", "priorite", "statut", "termine_le", "espace", "note_d_origine", "favori"]
+        let header = [
+            "titre", "details", "echeance", "rappel", "priorite", "statut", "termine_le",
+            "espace", "note_d_origine", "favori", "repetition",
+        ]
         var rows = [header.joined(separator: ",")]
         for task in tasks {
             let fields: [String] = [
@@ -49,10 +53,29 @@ public enum TaskExport {
                 task.spaceId.flatMap(spaceName) ?? "",
                 task.sourceNoteId.flatMap(noteTitle) ?? "",
                 task.isFavorite ? "oui" : "non",
+                task.recurrence.map(recurrenceName) ?? "",
             ]
             rows.append(fields.map { quote(neutralized($0)) }.joined(separator: ","))
         }
         return "\u{FEFF}" + rows.joined(separator: "\r\n") + "\r\n"
+    }
+
+    private static func recurrenceLabel(_ recurrence: Recurrence) -> String {
+        switch recurrence {
+        case .daily: "chaque jour"
+        case .weekly: "chaque semaine"
+        case .monthly: "chaque mois"
+        case .yearly: "chaque année"
+        }
+    }
+
+    private static func recurrenceName(_ recurrence: Recurrence) -> String {
+        switch recurrence {
+        case .daily: "quotidienne"
+        case .weekly: "hebdomadaire"
+        case .monthly: "mensuelle"
+        case .yearly: "annuelle"
+        }
     }
 
     /// Un tableur lit comme une formule un champ qui commence par « = », « + », « - » ou « @ », et peut l'exécuter

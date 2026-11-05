@@ -58,6 +58,7 @@ public final class TaskRepository: Sendable {
         follow(\.spaceId)
         follow(\.sourceNoteId)
         follow(\.isFavorite)
+        follow(\.recurrence)
         // Le statut et la date de fin vont ensemble.
         if edited.status == known.status {
             merged.status = current.status
@@ -72,13 +73,18 @@ public final class TaskRepository: Sendable {
         }
     }
 
-    /// Termine la tâche, ou la rouvre. Une tâche terminée ne sonne plus.
-    public func setDone(_ done: Bool, id: UUID, now: Date = .now) async throws {
+    /// Termine la tâche, ou la rouvre. Une tâche terminée ne sonne plus. Une tâche qui se répète n'est pas terminée :
+    /// elle passe à sa prochaine échéance et son rappel avec elle (voir `TaskItem.rolledForward`).
+    public func setDone(_ done: Bool, id: UUID, now: Date = .now, calendar: Calendar = .current) async throws {
         let updated = try await database.writer.write { db -> TaskItem? in
             guard var task = try TaskItem.fetchOne(db, key: id) else { return nil }
-            task.status = done ? .done : .todo
-            task.completedAt = done ? now : nil
-            task.updatedAt = now
+            if done, let rolled = task.rolledForward(now: now, calendar: calendar) {
+                task = rolled
+            } else {
+                task.status = done ? .done : .todo
+                task.completedAt = done ? now : nil
+                task.updatedAt = now
+            }
             try task.update(db)
             return task
         }

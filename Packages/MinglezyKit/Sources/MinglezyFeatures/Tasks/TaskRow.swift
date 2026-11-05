@@ -74,6 +74,11 @@ struct TaskRow: View {
                     if !isDone {
                         priorityBadge
                     }
+                    if task.recurrence != nil, !isDone {
+                        Image(systemName: "repeat")
+                            .foregroundStyle(.readableSecondary)
+                            .accessibilityLabel(Text("Se répète", bundle: .module))
+                    }
                     if task.reminderAt != nil, !isDone {
                         Image(systemName: "bell")
                             .foregroundStyle(.readableSecondary)

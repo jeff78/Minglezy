@@ -46,6 +46,8 @@ public struct TaskItem: Codable, Sendable, Identifiable, Equatable, Hashable {
     /// Note d'origine quand la tâche vient d'une conversion.
     public var sourceNoteId: UUID?
     public var isFavorite: Bool
+    /// Le rythme d'une tâche qui revient. Terminer une tâche qui se répète la fait passer à sa prochaine échéance.
+    public var recurrence: Recurrence?
 
     public init(
         id: UUID = UUID(),
@@ -58,6 +60,7 @@ public struct TaskItem: Codable, Sendable, Identifiable, Equatable, Hashable {
         spaceId: UUID? = nil,
         sourceNoteId: UUID? = nil,
         isFavorite: Bool = false,
+        recurrence: Recurrence? = nil,
         now: Date = .now
     ) {
         self.id = id
@@ -74,6 +77,7 @@ public struct TaskItem: Codable, Sendable, Identifiable, Equatable, Hashable {
         self.spaceId = spaceId
         self.sourceNoteId = sourceNoteId
         self.isFavorite = isFavorite
+        self.recurrence = recurrence
     }
 }
 

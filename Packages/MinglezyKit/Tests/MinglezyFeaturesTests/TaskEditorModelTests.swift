@@ -68,4 +68,32 @@ struct TaskEditorModelTests {
 
         #expect(try await services.tasks.task(id: known.id)?.title == "Courses du samedi")
     }
+
+    @Test("Un rythme choisi est enregistré")
+    func chosenRecurrenceIsSaved() async throws {
+        let services = try AppServices.inMemory()
+        let due = Calendar.current.startOfDay(for: .now)
+        let (model, known) = try await open(TaskItem(title: "Arroser", dueAt: due), in: services)
+
+        model.recurrence = .weekly
+        await model.flush()
+
+        let stored = try #require(try await services.tasks.task(id: known.id))
+        #expect(stored.recurrence == .weekly)
+        #expect(stored.dueAt == due)
+    }
+
+    @Test("Retirer l'échéance retire le rythme, car une tâche qui revient a toujours une échéance")
+    func removingTheDueDateClearsTheRecurrence() async throws {
+        let services = try AppServices.inMemory()
+        let due = Calendar.current.startOfDay(for: .now)
+        let (model, known) = try await open(TaskItem(title: "Arroser", dueAt: due, recurrence: .daily), in: services)
+
+        model.dueDate = nil
+        await model.flush()
+
+        let stored = try #require(try await services.tasks.task(id: known.id))
+        #expect(stored.dueAt == nil)
+        #expect(stored.recurrence == nil)
+    }
 }

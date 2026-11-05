@@ -25,7 +25,7 @@ struct AppDatabaseTests {
         _ = try AppDatabase(queue)
         _ = try AppDatabase(queue)
         let applied = try queue.read { try AppDatabase.migrator.appliedMigrations($0) }
-        #expect(applied == ["v1-schema", "v2-priorite-aucune", "v3-recherche", "v4-synchronisation", "v5-sans-projets"])
+        #expect(applied == ["v1-schema", "v2-priorite-aucune", "v3-recherche", "v4-synchronisation", "v5-sans-projets", "v6-recurrence"])
     }
 
     @Test("La migration des priorités garde basse et haute, et passe « normale » à « aucune »")
@@ -50,6 +50,30 @@ struct AppDatabaseTests {
         #expect(byTitle == ["basse": .low, "normale": .unset, "haute": .high])
     }
 
+    @Test("La migration des tâches récurrentes garde les tâches existantes, qui ne se répètent pas")
+    func recurrenceMigrationKeepsExistingTasks() throws {
+        let queue = try DatabaseQueue()
+        try AppDatabase.migrator.migrate(queue, upTo: "v5-sans-projets")
+        try queue.write { db in
+            try db.execute(
+                sql: """
+                    INSERT INTO task (id, createdAt, updatedAt, title, details, priority, status, isFavorite)
+                    VALUES (?, '2026-01-01 00:00:00.000', '2026-01-01 00:00:00.000', 'Appeler', '', 1, 'todo', 0)
+                    """,
+                arguments: [UUID()]
+            )
+        }
+        _ = try AppDatabase(queue)
+
+        let tasks = try queue.read { try TaskItem.fetchAll($0) }
+        #expect(tasks.map(\.title) == ["Appeler"])
+        #expect(tasks.first?.recurrence == nil)
+        try queue.write { db in
+            try db.execute(sql: "UPDATE task SET recurrence = 'weekly'")
+        }
+        #expect(try queue.read { try TaskItem.fetchAll($0) }.first?.recurrence == .weekly)
+    }
+
     @Test("La migration de synchronisation met en file les données déjà présentes")
     func syncMigrationQueuesExistingData() throws {
         let queue = try DatabaseQueue()
@@ -58,7 +82,14 @@ struct AppDatabaseTests {
         let task = TaskItem(title: "Ancienne tâche", now: now)
         try queue.write { db in
             try note.insert(db)
-            try task.insert(db)
+            // La table n'a pas encore la colonne du rythme : on écrit comme l'ancienne version, pas avec le modèle actuel.
+            try db.execute(
+                sql: """
+                    INSERT INTO task (id, createdAt, updatedAt, title, details, priority, status, isFavorite)
+                    VALUES (?, '2026-01-01 00:00:00.000', '2026-01-01 00:00:00.000', ?, '', 0, 'todo', 0)
+                    """,
+                arguments: [task.id, task.title]
+            )
         }
 
         _ = try AppDatabase(queue)

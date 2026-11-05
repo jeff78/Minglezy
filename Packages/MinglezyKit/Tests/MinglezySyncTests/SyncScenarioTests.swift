@@ -25,7 +25,8 @@ struct SyncScenarioTests {
             priority: .high,
             spaceId: space.id,
             sourceNoteId: note.id,
-            isFavorite: true
+            isFavorite: true,
+            recurrence: .monthly
         )
         try await phone.services.tasks.save(task)
         let imageId = try #require(try await phone.services.notes.addImage(sampleJPEG(), noteId: note.id))

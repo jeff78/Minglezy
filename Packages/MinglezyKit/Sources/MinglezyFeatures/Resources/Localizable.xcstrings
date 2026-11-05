@@ -94,6 +94,18 @@
     "Cette note ne contient pas d'action à faire. Tu peux toujours créer une tâche à la main." : {
 
     },
+    "Chaque année" : {
+
+    },
+    "Chaque jour" : {
+
+    },
+    "Chaque mois" : {
+
+    },
+    "Chaque semaine" : {
+
+    },
     "Cherche un mot dans tes notes et tes tâches, même sans connexion." : {
 
     },
@@ -224,6 +236,9 @@
 
     },
     "Ignorer" : {
+
+    },
+    "Jamais" : {
 
     },
     "Je lis ta note sur ton iPhone. Cela peut prendre une demi-minute la première fois." : {
@@ -394,6 +409,9 @@
     "Réglages" : {
 
     },
+    "Répéter" : {
+
+    },
     "Restaurer" : {
 
     },
@@ -428,6 +446,9 @@
 
     },
     "Scanner un document" : {
+
+    },
+    "Se répète" : {
 
     },
     "Supprimer" : {

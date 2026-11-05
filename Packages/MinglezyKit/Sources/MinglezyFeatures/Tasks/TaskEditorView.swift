@@ -51,6 +51,16 @@ public struct TaskEditorScreen: View {
                         ) {
                             Text("Date", bundle: .module)
                         }
+                        Picker(selection: $model.recurrence) {
+                            Text("Jamais", bundle: .module).tag(Recurrence?.none)
+                            Text("Chaque jour", bundle: .module).tag(Recurrence?.some(.daily))
+                            Text("Chaque semaine", bundle: .module).tag(Recurrence?.some(.weekly))
+                            Text("Chaque mois", bundle: .module).tag(Recurrence?.some(.monthly))
+                            Text("Chaque année", bundle: .module).tag(Recurrence?.some(.yearly))
+                        } label: {
+                            Text("Répéter", bundle: .module)
+                        }
+                        .accessibilityIdentifier("task.repeat")
                     }
                     Picker(selection: $model.priority) {
                         Text("Aucune", bundle: .module).tag(TaskItem.Priority.unset)

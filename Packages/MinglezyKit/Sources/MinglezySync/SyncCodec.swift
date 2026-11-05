@@ -43,6 +43,7 @@ enum SyncCodec {
         fields["spaceId"] = task.spaceId.map(SyncValue.id)
         fields["sourceNoteId"] = task.sourceNoteId.map(SyncValue.id)
         fields["isFavorite"] = .flag(task.isFavorite)
+        fields["recurrence"] = task.recurrence.map { .text($0.rawValue) }
         addDates(&fields, created: task.createdAt, updated: task.updatedAt, deleted: task.deletedAt)
         return fields
     }
@@ -59,6 +60,8 @@ enum SyncCodec {
         task.spaceId = fields.uuid("spaceId")
         task.sourceNoteId = fields.uuid("sourceNoteId")
         task.isFavorite = fields.flag("isFavorite") ?? false
+        // Un rythme inconnu, venu d'une version plus récente de l'app, est lu comme « ne se répète pas ».
+        task.recurrence = fields.text("recurrence").flatMap(Recurrence.init(rawValue:))
         readDates(fields, created: &task.createdAt, updated: &task.updatedAt, deleted: &task.deletedAt)
         return task
     }

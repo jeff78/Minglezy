@@ -32,7 +32,8 @@ struct CloudKitMappingTests {
             priority: .high,
             spaceId: UUID(),
             sourceNoteId: UUID(),
-            isFavorite: true
+            isFavorite: true,
+            recurrence: .weekly
         )
         task.status = .done
         task.completedAt = moment(10)
@@ -66,11 +67,20 @@ struct CloudKitMappingTests {
         #expect(SyncCodec.space(id: space.id, fields: back.fields).name == "Voyage")
     }
 
+    @Test("Un rythme inconnu, venu d'une version plus récente, est lu comme une tâche qui ne se répète pas")
+    func unknownRecurrenceIsIgnored() {
+        var fields = SyncCodec.fields(of: TaskItem(title: "Appeler", dueAt: moment(86_400), recurrence: .daily))
+        #expect(SyncCodec.task(id: UUID(), fields: fields).recurrence == .daily)
+        fields["recurrence"] = .text("tous-les-deux-jours")
+        #expect(SyncCodec.task(id: UUID(), fields: fields).recurrence == nil)
+    }
+
     @Test("Les champs absents restent absents")
     func missingFieldsStayMissing() throws {
         let task = TaskItem(title: "Seul")
         let record = SyncRecord(key: RecordKey(.task, task.id), fields: SyncCodec.fields(of: task))
         let back = try roundTrip(record)
+        #expect(back.fields["recurrence"] == nil)
         #expect(back.fields["dueAt"] == nil)
         #expect(back.fields["spaceId"] == nil)
     }
