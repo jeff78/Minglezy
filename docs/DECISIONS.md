@@ -575,6 +575,17 @@ Jamais lus par un utilisateur : `-reset-data` (base vide, sans iCloud, sans bien
 - **Exports :** `Taches.md` écrit « dossier Nom » et la colonne de `Taches.csv` s'appelle `dossier` au lieu de `espace`.
 - **Ce qui ne change pas :** « espace iCloud » (le stockage d'Apple, un autre sens du mot), le code (`Space`, `spaceId`, `SpaceRepository`, colonnes de la base et champs CloudKit, pour ne pas toucher aux données ni à la synchronisation), les commentaires et les décisions plus anciennes, qui gardent le mot de leur époque. Les captures de `docs/appstore` montrent encore l'ancien nom d'onglet et sont à refaire.
 
+### D63. Une liste de tâches, c'est un dossier avec saisie rapide
+
+*Demandé par Jeff le 5 novembre 2026 : pouvoir créer une liste comme « Courses » avec les choses à acheter.*
+
+- **Pas de nouveau type d'élément.** Une liste est un dossier (D56) qui contient des tâches. Cela évite un quatrième concept à expliquer, et les articles restent de vraies tâches : ils se cochent, se datent, ont un rappel, apparaissent dans l'onglet Tâches et se synchronisent comme les autres. C'est aussi pourquoi les sous-tâches restent écartées (D58).
+- **Ce qui manquait :** ajouter dix articles obligeait à ouvrir dix fois l'éditeur complet. Le dossier a maintenant une ligne « Ajouter une tâche » à la fin de sa section Tâches (`QuickAddTaskRow`). On écrit, on valide avec Retour, la tâche est créée dans le dossier et le clavier reste ouvert pour la suivante. Valider une ligne vide ferme le clavier.
+- **Ordre :** les tâches sans échéance et sans priorité restent dans l'ordre de saisie (les plus anciennes d'abord, règle de `TaskGrouping`), donc la liste se lit comme on l'a écrite.
+- **Dossier vide :** il montre directement la ligne d'ajout, avec une courte explication en dessous, au lieu de l'ancien écran « Rien ici pour l'instant ».
+- **Créer la liste :** onglet Dossiers, bouton plus, nom « Courses ». Aucun bouton « Nouvelle liste » à part pour l'instant.
+- **Pas fait :** réordonner les articles à la main, « vider les articles cochés » en un geste, saisie rapide depuis l'onglet Tâches quand une puce de dossier est choisie, icône ou affichage propre aux listes dans l'onglet Dossiers.
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.
