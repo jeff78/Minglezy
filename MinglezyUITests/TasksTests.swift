@@ -1,5 +1,8 @@
 import XCTest
 
+// Les parcours de l'onglet Tâches partagent leurs aides privées, donc ils restent dans un seul fichier.
+// swiftlint:disable file_length
+
 @MainActor
 final class TasksTests: XCTestCase {
     override func setUp() async throws {
@@ -319,7 +322,7 @@ extension TasksTests {
 
         app.buttons["tasks.viewMode"].tap()
         XCTAssertTrue(taskRow("Appeler le dentiste", in: app).waitForExistence(timeout: 5), "La tâche est aussi dans la liste")
-        XCTAssertTrue(app.staticTexts["Aujourd'hui"].exists, "Elle garde l'échéance du jour touché")
+        XCTAssertTrue(app.staticTexts["Aujourd'hui"].waitForExistence(timeout: 5), "Elle garde l'échéance du jour touché")
     }
 
     func testCalendarChangesMonthAndComesBackToToday() {
@@ -341,5 +344,170 @@ extension TasksTests {
         app.buttons["calendar.today"].tap()
         XCTAssertTrue(waitForLabel(of: month, toContain: current))
         XCTAssertTrue(dayButton(.now, in: app).exists)
+    }
+}
+
+// MARK: - Puces de filtre, bouton plus et mémoire de l'affichage
+
+extension TasksTests {
+    /// Des espaces et des tâches rangées dedans, pour que les puces apparaissent.
+    private func launchWithDemoData() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-reset-data", "-demo-data"]
+        app.launch()
+        // Les données s'installent après le lancement : toucher un onglet avant la fin se perd.
+        XCTAssertTrue(app.staticTexts["Idées pour le week-end"].waitForExistence(timeout: 15), "Les données d'exemple sont installées")
+        return app
+    }
+
+    private func chip(_ name: String, in app: XCUIApplication) -> XCUIElement {
+        app.buttons["tasks.filter.\(name)"]
+    }
+
+    /// Touche une puce, en faisant défiler la rangée si elle est hors de l'écran.
+    private func tapChip(_ name: String, in app: XCUIApplication) {
+        let button = chip(name, in: app)
+        XCTAssertTrue(button.waitForExistence(timeout: 5), "La puce \(name) existe")
+        let screen = app.windows.firstMatch.frame
+        let origin = app.windows.firstMatch.coordinate(withNormalizedOffset: .zero)
+        // Un glissé à la main sur la rangée : le balayage sur l'élément ne la faisait pas défiler.
+        func drag(from start: CGFloat, to end: CGFloat) {
+            let rowY = button.frame.midY
+            origin.withOffset(CGVector(dx: start, dy: rowY)).press(
+                forDuration: 0.1,
+                thenDragTo: origin.withOffset(CGVector(dx: end, dy: rowY))
+            )
+        }
+        for _ in 1...4 {
+            let frame = button.frame
+            if frame.maxX > screen.maxX {
+                drag(from: screen.maxX - 40, to: 40)
+            } else if frame.minX < screen.minX {
+                drag(from: 40, to: screen.maxX - 40)
+            } else {
+                break
+            }
+        }
+        button.tap()
+    }
+
+    private func waitUntilGone(_ element: XCUIElement, timeout: TimeInterval = 5) -> Bool {
+        let expectation = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: element)
+        return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
+    }
+
+    func testFolderChipsFilterTheListAndTheNewTaskStaysInTheFolder() {
+        let app = launchWithDemoData()
+        app.tabBars.buttons["Tâches"].tap()
+        XCTAssertTrue(chip("all", in: app).waitForExistence(timeout: 10), "Des tâches rangées dans des espaces donnent des puces")
+        XCTAssertTrue(chip("all", in: app).isSelected, "Toutes est choisie au départ")
+        XCTAssertTrue(taskRow("Appeler le dentiste", in: app).waitForExistence(timeout: 5))
+        shot("taches-puces")
+
+        tapChip("Maison", in: app)
+        XCTAssertTrue(taskRow("Renouveler l'assurance habitation", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(waitUntilGone(taskRow("Appeler le dentiste", in: app)), "Une tâche d'un autre espace disparaît")
+        XCTAssertTrue(chip("Maison", in: app).isSelected)
+        XCTAssertFalse(taskRow("Envoyer le planning mis à jour", in: app).exists)
+
+        // Avec un espace choisi, la tâche créée y est rangée : sinon elle disparaîtrait de la liste.
+        app.buttons["Nouvelle tâche"].tap()
+        XCTAssertTrue(field("task.title", in: app).waitForExistence(timeout: 5))
+        field("task.title", in: app).typeText("Vider le garage")
+        app.buttons["Terminé"].tap()
+        XCTAssertTrue(taskRow("Vider le garage", in: app).waitForExistence(timeout: 5), "La tâche neuve est dans l'espace choisi")
+
+        tapChip("unfiled", in: app)
+        XCTAssertTrue(taskRow("Appeler le dentiste", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(taskRow("Ranger le bureau", in: app).exists)
+        XCTAssertTrue(waitUntilGone(taskRow("Vider le garage", in: app)))
+
+        tapChip("all", in: app)
+        XCTAssertTrue(taskRow("Vider le garage", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(taskRow("Envoyer le planning mis à jour", in: app).exists)
+        XCTAssertTrue(taskRow("Appeler le dentiste", in: app).exists)
+    }
+
+    func testNoChipsWhenNoTaskIsInAnySpace() {
+        let app = launch()
+        createTask(titled: "Acheter du pain", in: app)
+        app.tabBars.buttons["Tâches"].tap()
+        XCTAssertTrue(taskRow("Acheter du pain", in: app).waitForExistence(timeout: 5))
+        XCTAssertFalse(chip("all", in: app).exists, "Rien à choisir, donc pas de rangée de puces")
+    }
+
+    func testFolderChipsAlsoFilterTheCalendar() {
+        let app = launchWithDemoData()
+        openCalendar(in: app)
+        let today = dayButton(.now, in: app)
+        XCTAssertTrue(today.waitForExistence(timeout: 10))
+        XCTAssertTrue(waitForLabel(of: today, toContain: "2 tâches", timeout: 10), "Deux tâches ouvertes aujourd'hui")
+
+        XCTAssertTrue(chip("Maison", in: app).waitForExistence(timeout: 5), "Les puces restent dans le calendrier")
+        tapChip("Maison", in: app)
+        let expectation = XCTNSPredicateExpectation(predicate: NSPredicate(format: "NOT (label CONTAINS 'tâche')"), object: today)
+        XCTAssertTrue(
+            XCTWaiter().wait(for: [expectation], timeout: 5) == .completed,
+            "Aujourd'hui n'a aucune tâche dans l'espace choisi. Intitulé : \(today.label)"
+        )
+        XCTAssertFalse(taskRow("Appeler le dentiste", in: app).exists)
+        XCTAssertFalse(taskRow("Envoyer le planning mis à jour", in: app).exists)
+
+        tapChip("all", in: app)
+        XCTAssertTrue(waitForLabel(of: today, toContain: "2 tâches"), "Toutes ramène les deux tâches")
+    }
+
+    func testPlusButtonInTheCalendarCreatesATaskOnTheSelectedDay() {
+        let app = launch()
+        openCalendar(in: app)
+        let calendar = Calendar.current
+        let offset = calendar.component(.day, from: .now) <= 20 ? 3 : -3
+        guard let other = calendar.date(byAdding: .day, value: offset, to: .now) else {
+            return XCTFail("Un jour du même mois")
+        }
+        let button = dayButton(other, in: app)
+        XCTAssertTrue(button.waitForExistence(timeout: 5))
+        button.tap()
+
+        app.buttons["Nouvelle tâche"].tap()
+        XCTAssertTrue(field("task.title", in: app).waitForExistence(timeout: 5))
+        field("task.title", in: app).typeText("Rendre les clés")
+        app.buttons["task.done"].tap()
+
+        XCTAssertTrue(taskRow("Rendre les clés", in: app).waitForExistence(timeout: 5), "La tâche est dans la liste du jour touché")
+        XCTAssertTrue(waitForLabel(of: button, toContain: "1 tâche"), "Le jour touché annonce sa tâche, pas aujourd'hui")
+        XCTAssertFalse(dayButton(.now, in: app).label.contains("tâche"), "Aujourd'hui n'a pas reçu la tâche")
+    }
+
+    func testPlusButtonOnTheListStillCreatesATaskWithoutDate() {
+        let app = launch()
+        openCalendar(in: app)
+        app.buttons["tasks.viewMode"].tap()
+        XCTAssertTrue(app.buttons["Afficher le calendrier"].waitForExistence(timeout: 5))
+
+        app.buttons["Nouvelle tâche"].tap()
+        XCTAssertTrue(field("task.title", in: app).waitForExistence(timeout: 5))
+        field("task.title", in: app).typeText("Ranger les papiers")
+        app.buttons["task.done"].tap()
+
+        XCTAssertTrue(taskRow("Ranger les papiers", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Sans date"].exists, "Revenu à la liste, le bouton plus ne donne plus de jour")
+    }
+
+    func testListOrCalendarChoiceIsRememberedAcrossLaunches() {
+        let app = launch()
+        openCalendar(in: app)
+        app.terminate()
+
+        // Relance sans effacer les données : l'affichage choisi est retrouvé.
+        let again = XCUIApplication()
+        again.launchArguments = []
+        again.launch()
+        again.tabBars.buttons["Tâches"].tap()
+        XCTAssertTrue(again.buttons["Afficher la liste"].waitForExistence(timeout: 10), "Le calendrier est retrouvé")
+
+        // On remet la liste pour ne rien laisser derrière soi.
+        again.buttons["tasks.viewMode"].tap()
+        XCTAssertTrue(again.buttons["Afficher le calendrier"].waitForExistence(timeout: 5))
     }
 }

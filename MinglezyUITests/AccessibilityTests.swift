@@ -27,6 +27,7 @@ final class AccessibilityTests: XCTestCase {
         _ screen: String,
         in app: XCUIApplication,
         types: XCUIAccessibilityAuditType = AccessibilityTests.reliable,
+        onlyInRowOf row: XCUIElement? = nil,
         file: StaticString = #filePath,
         line: UInt = #line
     ) throws {
@@ -35,6 +36,10 @@ final class AccessibilityTests: XCTestCase {
         attachment.lifetime = .keepAlways
         add(attachment)
         try app.performAccessibilityAudit(for: types) { issue in
+            // Pour un écran dont seule une rangée est à auditer : le reste est écarté, un autre test l'audite.
+            if let row, let frame = issue.element?.frame, frame.minY > row.frame.maxY || frame.maxY < row.frame.minY {
+                return true
+            }
             // Le bouton « Terminé » de la barre est dessiné par le système sur du verre, hors de notre contrôle.
             // « Presque réussi » est un avertissement, et les titres de section sont aussi du système.
             if issue.auditType == .contrast {
@@ -91,6 +96,17 @@ final class AccessibilityTests: XCTestCase {
             )
         )
         try audit("Tâches", in: app)
+    }
+
+    func testTasksWithFolderChips() throws {
+        let app = launch(["-reset-data", "-demo-data"])
+        // Les données d'exemple s'installent après le lancement : toucher un onglet avant la fin se perd.
+        XCTAssertTrue(app.staticTexts["Idées pour le week-end"].waitForExistence(timeout: 15))
+        app.tabBars.buttons["Tâches"].tap()
+        XCTAssertTrue(app.buttons["tasks.filter.all"].waitForExistence(timeout: 10))
+        // L'audit ne regarde que la rangée de puces. Avec les données d'exemple, la liste est plus longue que l'écran
+        // et son bas passe sous le verre de la barre d'onglets, ce que `testTasks` audite sur une liste courte.
+        try audit("Tâches avec puces", in: app, onlyInRowOf: app.buttons["tasks.filter.all"])
     }
 
     func testTaskCalendar() throws {
