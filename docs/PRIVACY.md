@@ -10,7 +10,7 @@ Minglezy ne collecte aucune donnée sur toi. Tes notes, tes tâches et tes image
 
 ## Sur ton iPhone
 
-Minglezy enregistre sur ton iPhone les notes, les tâches, les dossiers, les projets et les images que tu crées. Elles sont protégées par le chiffrement de l'iPhone.
+Minglezy enregistre sur ton iPhone les notes, les tâches, les dossiers et les images que tu crées. Elles sont protégées par le chiffrement de l'iPhone.
 
 ## Dans iCloud
 

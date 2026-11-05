@@ -7,8 +7,8 @@ Textes à copier dans App Store Connect, écrits au tutoiement comme l'app (déc
 | Champ | Texte | Limite |
 |---|---|---|
 | Nom | Minglezy | 30 |
-| Sous-titre | Notes, tâches et projets | 30 (24 utilisés) |
-| Texte promotionnel | Écris tout de suite. Minglezy range avec toi tes notes, tes tâches et tes projets, retrouve tout en un instant et marche sans connexion. | 170 (136 utilisés) |
+| Sous-titre | Notes, tâches et dossiers | 30 (25 utilisés) |
+| Texte promotionnel | Écris tout de suite. Minglezy range avec toi tes notes, tes tâches et tes dossiers, retrouve tout en un instant et marche sans connexion. | 170 (137 utilisés) |
 | Mots-clés | `notes,tâches,projets,organiser,rappels,dossiers,markdown,hors ligne,icloud,idées,étudiant,todo,photo` | 100 (100 utilisés) |
 | Catégorie principale | Productivité | |
 | Catégorie secondaire | Professionnel | |
@@ -22,7 +22,7 @@ Textes à copier dans App Store Connect, écrits au tutoiement comme l'app (déc
 >
 > **Écris tout de suite.** Tu ouvres l'app, tu tapes. Pas de compte, pas de réglage, pas de modèle à choisir. Ta note s'enregistre toute seule.
 >
-> **Range sans te prendre la tête.** Mets tes notes et tes tâches dans des dossiers, ou regroupe-les dans un projet avec ses tâches en haut et ses notes dessous. Minglezy te propose parfois un rangement, et tu peux toujours l'ignorer.
+> **Range sans te prendre la tête.** Mets tes notes et tes tâches dans des dossiers, avec les tâches ouvertes en haut et les notes dessous. Minglezy te propose parfois un rangement, et tu peux toujours l'ignorer.
 >
 > **Passe à l'action.** Transforme une note, ou juste une case à cocher, en tâche d'un geste. Une tâche a une échéance, une priorité et un rappel qui sonne même sans connexion.
 >
@@ -35,7 +35,7 @@ Textes à copier dans App Store Connect, écrits au tutoiement comme l'app (déc
 > Au programme
 > • Notes avec titres, listes, cases à cocher, photos et liens
 > • Tâches avec échéance, priorité et rappel
-> • Dossiers et projets, favoris, corbeille de trente jours
+> • Dossiers, favoris, corbeille de trente jours
 > • Recherche plein texte instantanée
 > • Synchronisation iCloud, sans compte Minglezy
 > • Export complet en Markdown et en CSV
@@ -73,8 +73,8 @@ TEST_RUNNER_SHOTS_DIR=docs/appstore/screenshots xcodebuild test -project Minglez
 |---|---|
 | 1-accueil.png | Tout ce qui compte, dès l'ouverture |
 | 2-taches.png | Tes tâches, de la plus urgente à la plus tranquille |
-| 3-espaces.png | Des dossiers et des projets, sans complication |
-| 4-projet.png | Les tâches en haut, les notes dessous |
+| 3-espaces.png | Des dossiers, sans complication |
+| 4-dossier.png | Les tâches en haut, les notes dessous |
 | 5-note.png | Écris, coche, ajoute une photo |
 | 6-recherche.png | Retrouve tout en quelques lettres |
 

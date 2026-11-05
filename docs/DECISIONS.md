@@ -33,7 +33,7 @@ Chaque décision indique sa date, ce qui a été choisi et pourquoi. Les décisi
 
 ## D4. Une seule notion de conteneur : l'espace, de deux types
 
-*Validée le 3 novembre 2026. Remplace le modèle de la section 8 du brief.*
+*Validée le 3 novembre 2026. Remplace le modèle de la section 8 du brief. Les projets sont retirés par D56 : il ne reste que des dossiers.*
 
 - **Choix :** une table `space` avec `kind` (`folder` ou `project`), `status` (pour les projets), `parentId` (un niveau d'imbrication maximum), `sortOrder`, `color`. Les notes et les tâches ont **un seul** `spaceId`. Les tables `folder` et `project` du brief disparaissent.
 - **Pourquoi :** un élément ne peut plus être à la fois dans un dossier et dans un projet, ce qui évite la question « où est ma note ? ». Suggestions, déplacement, synchronisation et export (arborescence du `.zip`) deviennent plus simples.
@@ -190,6 +190,8 @@ Règles découvertes pendant l'essai, toutes couvertes par des tests :
 
 ### D19. Dossiers et projets
 
+*Les projets sont retirés par D56. Le reste vaut pour les dossiers.*
+
 - Deux niveaux au plus (D4) : à la racine, des dossiers et des projets. Dans un **dossier racine**, d'autres dossiers et des projets. Un projet ne contient pas d'espaces.
 - Un dossier qui contient déjà des espaces ne peut ni devenir un projet ni descendre dans un autre dossier. Le dépôt refuse ces rangements (`SpaceError`), et l'éditeur ne les propose pas.
 - Les espaces sont classés par nom. Le champ `sortOrder` est réservé pour un classement à la main, qui n'est pas dans le MVP.
@@ -218,12 +220,16 @@ Règles découvertes pendant l'essai, toutes couvertes par des tests :
 
 ### D23. Conversions
 
+*« Transformer en projet » est retiré par D56. La ligne cochable vers tâche reste.*
+
 - **Ligne cochable vers tâche.** Le menu « … » de la note propose « Transformer la ligne en tâche » quand le curseur est dans une case non cochée qui contient du texte. La tâche reprend ce texte, l'espace de la note, et le lien vers la note d'origine.
 - La ligne reste dans la note. Cocher la ligne ne termine pas la tâche, et inversement : il n'y a pas de synchronisation entre les deux.
 - **Note ou tâche vers projet.** « Transformer en projet » crée un projet du même nom et y range l'élément, qui est conservé. Le projet est créé dans le dossier de l'élément si celui-ci était dans un dossier racine, sinon à la racine.
 - Un dossier peut devenir un projet, et inversement, depuis l'éditeur d'espace tant qu'il ne contient pas d'espaces (D4).
 
 ### D24. Bouton plus et création dans un espace
+
+*Le menu « Dossier ou Projet » est remplacé par D56 : un appui crée un dossier.*
 
 - Sur l'onglet Espaces, le bouton plus ouvre un menu **Dossier ou Projet** d'un simple appui, puis un petit formulaire pour le nom.
 - Dans un espace, le bouton « + » de la barre du haut propose Note, Tâche et Photo, rangées dans cet espace. Dans un dossier racine, il propose aussi Dossier et Projet.
@@ -481,6 +487,17 @@ Jamais lus par un utilisateur : `-reset-data` (base vide, sans iCloud, sans bien
 - `TaskRepository.saveEdited` fait pour une tâche ce que D30 fait pour une note. Si la base a changé pendant l'édition, chaque champ que l'écran n'a pas modifié prend la valeur de la base, et un champ modifié des deux côtés garde la valeur de l'écran. Une tâche terminée sur un autre iPhone ne repasse plus « à faire » quand on change son titre ici, et ce qui a changé ailleurs s'affiche dans l'écran sans relancer d'enregistrement.
 - Comme pour une note, la corbeille n'est pas reprise : une tâche qu'on est en train de modifier en ressort.
 - La limite écrite dans D30 (« les tâches n'ont pas cette protection ») est levée.
+
+### D56. Plus de projets : un seul type d'espace, le dossier
+
+*Validée le 5 novembre 2026, sur retour de Jeff : il ne voit pas l'intérêt de créer des projets.*
+
+- **Constat :** un projet ne se distinguait d'un dossier que par un statut actif ou terminé, une icône et l'interdiction de contenir des espaces. L'ordre « tâches ouvertes puis notes » valait déjà pour tous les espaces. Le choix Dossier ou Projet ajoutait une décision à chaque création pour presque rien.
+- **Choix :** un espace est toujours un dossier. `Space.Kind` et `Space.Status` disparaissent, avec les sections « Projets » et « Projets terminés », « Terminer le projet » et « Transformer en projet » (D23). Le bouton plus de l'onglet Espaces crée directement un dossier (D24). Dans un dossier racine, le plus propose Note, Tâche, Photo et Dossier. Le modèle « Projets » du premier lancement crée les dossiers Clients, Idées et Projets.
+- **Migration `v5-sans-projets` :** elle supprime les colonnes `kind` et `status` de la table `space`. Les anciens projets deviennent des dossiers, avec leur place et leur contenu. Un projet terminé redevient un dossier ordinaire.
+- **Synchronisation :** `kind` et `status` ne sont plus lus ni écrits. Le serveur garde les anciennes valeurs sur les enregistrements existants, sans effet. Un appareil qui n'a pas encore la mise à jour lit un espace sans type comme un dossier. Les deux champs restent dans le schéma CloudKit, qui ne permet pas d'en retirer.
+- **Ce qui est perdu :** marquer un ensemble comme terminé. Si le besoin revient, ce sera un « Archiver » sur les dossiers.
+- **À décider :** l'onglet s'appelle toujours « Espaces » alors qu'il ne contient plus que des dossiers. Le renommer « Dossiers » touche au brief, aux textes et aux tests d'interface.
 
 ## Leçons d'interface à retenir
 
