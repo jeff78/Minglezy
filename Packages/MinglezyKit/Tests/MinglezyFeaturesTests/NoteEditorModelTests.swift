@@ -10,7 +10,7 @@ import Testing
 @Suite("Enregistrement automatique de l'éditeur de notes")
 struct NoteEditorModelTests {
     private func makeModel(_ services: AppServices) -> NoteEditorModel {
-        NoteEditorModel(note: Note(), notes: services.notes, spaces: services.spaces, isNew: true)
+        NoteEditorModel(note: Note(), notes: services.notes, isNew: true)
     }
 
     /// Ce que fait l'écran à chaque frappe : le titre change, puis le contenu est relu avant d'être enregistré.

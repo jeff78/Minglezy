@@ -24,8 +24,8 @@ final class LaunchTests: XCTestCase {
         app.launchArguments = ["-reset-data"]
         app.launch()
 
-        // Le bouton plus crée une note, sauf dans l'onglet Tâches (une tâche) et dans Espaces (un dossier ou un projet).
-        for (label, button) in [("Accueil", "Nouvelle note"), ("Tâches", "Nouvelle tâche"), ("Espaces", "Nouvel espace")] {
+        // Le bouton plus crée une note, sauf dans l'onglet Tâches (une tâche) et dans Espaces (un dossier).
+        for (label, button) in [("Accueil", "Nouvelle note"), ("Tâches", "Nouvelle tâche"), ("Espaces", "Nouveau dossier")] {
             app.tabBars.buttons[label].tap()
             XCTAssertTrue(app.buttons[button].waitForExistence(timeout: 3), "Bouton plus absent sur \(label)")
         }
@@ -39,7 +39,7 @@ final class LaunchTests: XCTestCase {
 
         for label in ["Accueil", "Tâches", "Espaces"] {
             app.tabBars.buttons[label].tap()
-            let button = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Nouvel'")).firstMatch
+            let button = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Nouvel' OR label BEGINSWITH 'Nouveau'")).firstMatch
             XCTAssertTrue(button.waitForExistence(timeout: 3))
             let screen = app.windows.firstMatch.frame
             XCTAssertGreaterThan(button.frame.midX, screen.width * 0.75, "Le bouton plus est à droite, à portée du pouce (\(label))")

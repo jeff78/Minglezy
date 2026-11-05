@@ -44,7 +44,7 @@ final class ScreenshotTests: XCTestCase {
 
         app.staticTexts["Voyage à Lisbonne"].tap()
         XCTAssertTrue(app.staticTexts["Itinéraire Lisbonne"].firstMatch.waitForExistence(timeout: 5))
-        snapshot("4-projet", app)
+        snapshot("4-dossier", app)
 
         app.tabBars.buttons["Accueil"].tap()
         app.staticTexts["Idées pour le week-end"].firstMatch.tap()

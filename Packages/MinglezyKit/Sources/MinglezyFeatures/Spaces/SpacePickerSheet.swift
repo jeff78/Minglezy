@@ -26,7 +26,7 @@ struct SpacePickerSheet: View {
                         choose(entry.space.id)
                     } label: {
                         row(
-                            icon: entry.space.symbolName,
+                            icon: "folder",
                             name: Text(entry.space.name),
                             depth: entry.depth,
                             isSelected: currentSpaceId == entry.space.id
@@ -35,7 +35,7 @@ struct SpacePickerSheet: View {
                 }
 
                 if model.hasLoaded, model.overview.tree.roots.isEmpty {
-                    Text("Crée un dossier ou un projet dans l'onglet Espaces pour y ranger tes notes et tes tâches.", bundle: .module)
+                    Text("Crée un dossier dans l'onglet Espaces pour y ranger tes notes et tes tâches.", bundle: .module)
                         .font(.footnote)
                         .foregroundStyle(.readableSecondary)
                 }

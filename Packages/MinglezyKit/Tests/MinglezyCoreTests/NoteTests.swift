@@ -280,8 +280,8 @@ struct EditedNoteTests {
     @Test("Un rangement fait ailleurs pendant l'édition est gardé, sauf si l'éditeur a rangé la note lui aussi")
     func externalMoveIsKept() async throws {
         let services = try AppServices.inMemory()
-        let home = Space(kind: .folder, name: "Maison")
-        let work = Space(kind: .folder, name: "Travail")
+        let home = Space(name: "Maison")
+        let work = Space(name: "Travail")
         try await services.spaces.save(home)
         try await services.spaces.save(work)
         let original = note("Courses", "Pain")

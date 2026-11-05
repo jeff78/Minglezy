@@ -119,6 +119,16 @@ extension AppDatabase {
             }
         }
 
+        // Les projets disparaissent (D56) : un espace est toujours un dossier, donc `kind` et `status` ne servent plus.
+        // Les anciens projets deviennent des dossiers, avec leur contenu. Les envois en attente et les versions
+        // gardées pour la fusion ne sont pas touchés : un champ que plus personne ne lit est simplement ignoré.
+        migrator.registerMigration("v5-sans-projets") { db in
+            try db.alter(table: Space.databaseTableName) { table in
+                table.drop(column: "kind")
+                table.drop(column: "status")
+            }
+        }
+
         return migrator
     }
 }

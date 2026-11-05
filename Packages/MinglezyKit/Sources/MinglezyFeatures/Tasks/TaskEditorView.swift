@@ -8,7 +8,6 @@ public struct TaskEditorScreen: View {
     @FocusState private var titleFocused: Bool
     @State private var showSpacePicker = false
     @State private var space: Space?
-    @State private var conversions = 0
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
@@ -82,7 +81,7 @@ public struct TaskEditorScreen: View {
                             Label {
                                 Text("Espace", bundle: .module)
                             } icon: {
-                                Image(systemName: space?.symbolName ?? "tray")
+                                Image(systemName: space == nil ? "tray" : "folder")
                             }
                             Spacer()
                             if let space {
@@ -120,21 +119,6 @@ public struct TaskEditorScreen: View {
                 }
 
                 if model.canDelete {
-                    Section {
-                        Button {
-                            Task {
-                                if await model.makeProject() != nil { conversions += 1 }
-                            }
-                        } label: {
-                            Label {
-                                Text("Transformer en projet", bundle: .module)
-                            } icon: {
-                                Image(systemName: "target")
-                            }
-                        }
-                        .accessibilityIdentifier("task.makeProject")
-                    }
-
                     Section {
                         Button(role: .destructive) {
                             Task {
@@ -179,7 +163,6 @@ public struct TaskEditorScreen: View {
                 )
             }
         }
-        .sensoryFeedback(.success, trigger: conversions)
         .sheet(isPresented: $showSpacePicker) {
             SpacePickerSheet(services: services, currentSpaceId: model.spaceId) { model.spaceId = $0 }
         }

@@ -14,7 +14,7 @@ struct SyncScenarioTests {
     func newDeviceGetsEverything() async throws {
         let cloud = FakeCloud()
         let phone = try FakeDevice("iPhone")
-        let space = Space(kind: .project, name: "Voyage")
+        let space = Space(name: "Voyage")
         try await phone.services.spaces.save(space)
         let note = makeNote("Itinéraire", "Départ à Lisbonne", spaceId: space.id)
         try await phone.services.notes.save(note)

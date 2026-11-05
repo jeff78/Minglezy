@@ -16,7 +16,7 @@
     "Accueil" : {
 
     },
-    "Actif" : {
+    "Achats restaurés" : {
 
     },
     "Ajouter" : {
@@ -31,10 +31,19 @@
     "Annuler" : {
 
     },
+    "Apple Intelligence est éteint. Active-le dans les réglages de l'iPhone, puis réessaie." : {
+
+    },
     "Appuie sur le bouton plus pour écrire ta première note." : {
 
     },
     "Aucun" : {
+
+    },
+    "Aucun abonnement trouvé" : {
+
+    },
+    "Aucun compte iCloud n'est connecté. Tes notes restent sur cet iPhone. Pour les retrouver ailleurs, connecte-toi à iCloud dans les réglages de l'iPhone." : {
 
     },
     "Aucun espace" : {
@@ -46,10 +55,16 @@
     "Aucune tâche" : {
 
     },
+    "Aucune tâche trouvée" : {
+
+    },
     "Aujourd'hui" : {
 
     },
     "Basse" : {
+
+    },
+    "Bienvenue sur Minglezy" : {
 
     },
     "Ce que tu supprimes reste ici 30 jours, au cas où." : {
@@ -58,25 +73,52 @@
     "Cet espace n'existe plus." : {
 
     },
+    "Cet identifiant Apple n'a pas d'abonnement Minglezy Plus actif." : {
+
+    },
+    "Cet iPhone ne peut pas utiliser l'IA d'Apple. Tu peux transformer les cases à cocher d'une note en tâches depuis son menu." : {
+
+    },
     "Cette note n'existe plus." : {
+
+    },
+    "Cette note ne contient pas d'action à faire. Tu peux toujours créer une tâche à la main." : {
 
     },
     "Cherche un mot dans tes notes et tes tâches, même sans connexion." : {
 
     },
+    "Choisis un modèle pour avoir quelques dossiers prêts, ou pars d'un espace vide. Tu pourras tout changer ensuite." : {
+
+    },
     "Commence à écrire" : {
+
+    },
+    "Commencer" : {
 
     },
     "Corbeille" : {
 
     },
-    "Crée un dossier ou un projet dans l'onglet Espaces pour y ranger tes notes et tes tâches." : {
+    "Crée un dossier dans l'onglet Espaces pour y ranger tes notes et tes tâches." : {
+
+    },
+    "Créer" : {
+
+    },
+    "Créer %lld tâches" : {
+
+    },
+    "Créer 1 tâche" : {
+
+    },
+    "Créer les tâches" : {
 
     },
     "Créer un dossier" : {
 
     },
-    "Créer un projet" : {
+    "Créer une tâche pour le %@ ?" : {
 
     },
     "Dans le dossier" : {
@@ -85,7 +127,25 @@
     "Date" : {
 
     },
+    "Décoche ce que tu ne veux pas garder. Ta note reste telle quelle." : {
+
+    },
+    "Découvrir Minglezy Plus" : {
+
+    },
     "Demain" : {
+
+    },
+    "Des dossiers pour la maison, la santé et les loisirs." : {
+
+    },
+    "Des dossiers pour tes clients, tes idées et tes projets." : {
+
+    },
+    "Des dossiers pour tes cours, tes révisions et tes examens." : {
+
+    },
+    "Des dossiers pour tes réunions, tes documents et ce que tu dois suivre." : {
 
     },
     "Détails" : {
@@ -100,10 +160,13 @@
     "Dossiers" : {
 
     },
-    "Dossiers et projets" : {
+    "Échéance" : {
 
     },
-    "Échéance" : {
+    "Écris tout de suite, Minglezy t'aide à tout ranger sans complication." : {
+
+    },
+    "Elle est peut-être trop longue. Essaie sur un passage plus court, ou réessaie dans un instant." : {
 
     },
     "En retard" : {
@@ -112,7 +175,19 @@
     "Espace" : {
 
     },
+    "Espace vide" : {
+
+    },
     "Espaces" : {
+
+    },
+    "Études" : {
+
+    },
+    "Exporter mes notes et mes tâches" : {
+
+    },
+    "Extraire les tâches" : {
 
     },
     "Favori" : {
@@ -121,13 +196,55 @@
     "Favoris" : {
 
     },
+    "Fermer" : {
+
+    },
+    "Gérer l'abonnement" : {
+
+    },
     "Haute" : {
 
     },
     "Hier" : {
 
     },
+    "iCloud" : {
+
+    },
+    "iCloud est limité sur cet iPhone. Tes notes restent sur cet iPhone." : {
+
+    },
+    "Ignorer" : {
+
+    },
+    "Je lis ta note sur ton iPhone. Cela peut prendre une demi-minute la première fois." : {
+
+    },
+    "Je n'ai pas réussi à lire cette note" : {
+
+    },
+    "L'IA n'est pas disponible" : {
+
+    },
     "La corbeille est vide" : {
+
+    },
+    "La suppression n'a pas pu avoir lieu" : {
+
+    },
+    "La synchronisation a rencontré un problème. Elle réessaiera toute seule." : {
+
+    },
+    "La synchronisation est coupée. Tes notes restent sur cet iPhone." : {
+
+    },
+    "La synchronisation n'est pas disponible dans cette version." : {
+
+    },
+    "Le modèle d'Apple Intelligence se prépare encore. Réessaie dans quelques minutes." : {
+
+    },
+    "Les achats n'ont pas pu être restaurés" : {
 
     },
     "Les notes et les tâches qu'il contient ne sont pas supprimées." : {
@@ -137,6 +254,24 @@
 
     },
     "Les tâches que tu crées apparaîtront ici avec leur échéance." : {
+
+    },
+    "Mes données" : {
+
+    },
+    "Mes données Minglezy" : {
+
+    },
+    "Minglezy Plus" : {
+
+    },
+    "Minglezy Plus est actif." : {
+
+    },
+    "Minglezy Plus est de nouveau actif sur cet iPhone." : {
+
+    },
+    "Minglezy reste gratuit. Plus ajoute des fonctions en plus, sans rien retirer. Si ton abonnement s'arrête, tu gardes tout ce que tu as créé et tu peux toujours le lire et l'exporter." : {
 
     },
     "Modifier" : {
@@ -163,13 +298,22 @@
     "Nouveau dossier" : {
 
     },
-    "Nouveau projet" : {
-
-    },
     "Nouvelle tâche" : {
 
     },
+    "OK" : {
+
+    },
     "Ouvrir les réglages" : {
+
+    },
+    "Par où veux-tu commencer ?" : {
+
+    },
+    "Pas de réseau pour le moment. Tes modifications partiront dès que la connexion reviendra." : {
+
+    },
+    "Personnel" : {
 
     },
     "Photo" : {
@@ -196,22 +340,19 @@
     "Priorité moyenne" : {
 
     },
-    "Projet" : {
-
-    },
-    "Projet terminé" : {
-
-    },
     "Projets" : {
-
-    },
-    "Projets terminés" : {
 
     },
     "Quand" : {
 
     },
-    "Range tes notes dans des dossiers et suis tes projets ici." : {
+    "Range tes notes et tes tâches dans des dossiers." : {
+
+    },
+    "Ranger" : {
+
+    },
+    "Ranger cette note dans « %@ » ?" : {
 
     },
     "Ranger dans" : {
@@ -229,16 +370,25 @@
     "Recherche" : {
 
     },
+    "Réglages" : {
+
+    },
     "Restaurer" : {
 
     },
     "Restaurer %@" : {
 
     },
+    "Restaurer les achats" : {
+
+    },
     "Retirer des favoris" : {
 
     },
     "Retrouve tout" : {
+
+    },
+    "Rien de prêt, tu commences avec une page blanche." : {
 
     },
     "Rien ici pour l'instant" : {
@@ -250,19 +400,19 @@
     "Rouvrir la tâche" : {
 
     },
-    "Rouvrir le projet" : {
-
-    },
     "Sans date" : {
 
     },
     "Sans espace" : {
 
     },
-    "Statut" : {
+    "Scanner un document" : {
 
     },
     "Supprimer" : {
+
+    },
+    "Supprimer de iCloud" : {
 
     },
     "Supprimer la note" : {
@@ -271,10 +421,28 @@
     "Supprimer la tâche" : {
 
     },
+    "Supprimer mes données iCloud" : {
+
+    },
+    "Supprimer tes données iCloud ?" : {
+
+    },
+    "Synchronisation en cours." : {
+
+    },
+    "Synchroniser avec iCloud" : {
+
+    },
+    "Synchroniser maintenant" : {
+
+    },
     "Tâche" : {
 
     },
     "Tâches" : {
+
+    },
+    "Tâches repérées" : {
 
     },
     "Terminé" : {
@@ -289,10 +457,25 @@
     "Terminer la tâche" : {
 
     },
-    "Terminer le projet" : {
+    "Tes données iCloud ont été supprimées depuis les réglages d'iCloud. La synchronisation s'est arrêtée et tes notes restent sur cet iPhone." : {
+
+    },
+    "Tes données iCloud ont été supprimées depuis un autre appareil. La synchronisation s'est arrêtée et tes notes restent sur cet iPhone." : {
+
+    },
+    "Tes notes restent sur cet iPhone. Elles ne sont plus envoyées ni retrouvées sur tes autres appareils." : {
+
+    },
+    "Tes notes, tes tâches et tes images sont effacées d'iCloud. Chaque appareil garde sa copie, mais la synchronisation s'arrête." : {
+
+    },
+    "Tes notes, tes tâches et tes images sont envoyées dans ton espace iCloud privé. Personne d'autre que toi ne peut les lire, pas même Minglezy." : {
 
     },
     "Titre" : {
+
+    },
+    "Ton stockage iCloud est plein. Libère de la place dans les réglages iCloud pour reprendre la synchronisation. Tes notes restent sur cet iPhone." : {
 
     },
     "Touche le bouton plus pour ajouter une note ou une tâche." : {
@@ -301,7 +484,19 @@
     "Tout commence ici" : {
 
     },
-    "Transformer en projet" : {
+    "Tout est à jour." : {
+
+    },
+    "Tout est à jour. Dernière synchronisation %@." : {
+
+    },
+    "Transformer" : {
+
+    },
+    "Transformer ces %lld cases à cocher en tâches ?" : {
+
+    },
+    "Transformer cette case à cocher en tâche ?" : {
 
     },
     "Transformer en tâche" : {
@@ -310,10 +505,16 @@
     "Transformer la ligne en tâche" : {
 
     },
-    "Type" : {
+    "Travail" : {
 
     },
-    "Un dossier sert à ranger. Un projet a un objectif, ses tâches ouvertes en haut et un statut." : {
+    "Un fichier ZIP avec tes notes en Markdown, tes images et tes tâches en Markdown et en CSV. Tu peux le garder ou l'ouvrir dans une autre app, tes données t'appartiennent." : {
+
+    },
+    "Une note ou une tâche est trop longue pour iCloud. Elle reste sur cet iPhone et partira dès que tu l'auras raccourcie." : {
+
+    },
+    "Vérifie ta connexion, puis réessaie." : {
 
     },
     "Voir la note d'origine" : {

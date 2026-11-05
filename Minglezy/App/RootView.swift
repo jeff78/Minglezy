@@ -115,7 +115,7 @@ enum CreationTarget {
     case note
     /// Un appui crée une tâche, un appui long propose aussi une note ou une photo.
     case task
-    /// Un appui ouvre le choix entre un dossier et un projet.
+    /// Un appui crée un dossier.
     case space
 }
 
@@ -151,17 +151,8 @@ private struct CreateButton: View {
     var body: some View {
         switch target {
         case .space:
-            Menu {
-                Button {
-                    onCreate(.space(Space(kind: .folder, name: "")))
-                } label: {
-                    Label("Dossier", systemImage: "folder")
-                }
-                Button {
-                    onCreate(.space(Space(kind: .project, name: "")))
-                } label: {
-                    Label("Projet", systemImage: "target")
-                }
+            Button {
+                onCreate(.space(Space(name: "")))
             } label: {
                 plus
             }
@@ -195,7 +186,7 @@ private struct CreateButton: View {
             switch target {
             case .note: Text("Nouvelle note")
             case .task: Text("Nouvelle tâche")
-            case .space: Text("Nouvel espace")
+            case .space: Text("Nouveau dossier")
             }
         } icon: {
             Image(systemName: "plus")

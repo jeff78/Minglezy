@@ -3,7 +3,7 @@ import Foundation
 /// Une proposition d'organisation pour une note, affichée discrètement et toujours ignorable.
 public struct Suggestion: Sendable, Equatable, Identifiable {
     public enum Kind: Sendable, Equatable {
-        /// Ranger la note dans un dossier ou un projet existant.
+        /// Ranger la note dans un dossier existant.
         case moveToSpace(id: UUID, name: String)
         /// Créer une tâche par ligne à cocher, ou par action repérée dans la note.
         case createTasks(titles: [String])
@@ -33,9 +33,9 @@ public struct Suggestion: Sendable, Equatable, Identifiable {
 
 /// Ce que le fournisseur de suggestions sait de la situation.
 public struct SuggestionContext: Sendable {
-    /// Les dossiers et projets vivants.
+    /// Les dossiers vivants.
     public var spaces: SpaceTree
-    /// Le dossier ou projet utilisé le plus récemment, s'il l'a été cette semaine.
+    /// Le dossier utilisé le plus récemment, s'il l'a été cette semaine.
     public var recentSpaceId: UUID?
     /// Vrai si des tâches ont déjà été créées à partir de cette note.
     public var hasTasksFromNote: Bool

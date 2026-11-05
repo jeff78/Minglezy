@@ -25,7 +25,7 @@ public struct PrivacyPolicyView: View {
                 section(Text("Sur ton iPhone", bundle: .module)) {
                     Text(
                         """
-                        Minglezy enregistre sur ton iPhone les notes, les tâches, les dossiers, les projets et les images \
+                        Minglezy enregistre sur ton iPhone les notes, les tâches, les dossiers et les images \
                         que tu crées. Elles sont protégées par le chiffrement de l'iPhone.
                         """,
                         bundle: .module

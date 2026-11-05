@@ -178,7 +178,7 @@ private struct TemplateCard: View {
         case .personal: "house"
         case .studies: "graduationcap"
         case .work: "briefcase"
-        case .projects: "target"
+        case .projects: "lightbulb"
         case .empty: "doc"
         }
     }
@@ -198,7 +198,7 @@ private struct TemplateCard: View {
         case .personal: Text("Des dossiers pour la maison, la santé et les loisirs.", bundle: .module)
         case .studies: Text("Des dossiers pour tes cours, tes révisions et tes examens.", bundle: .module)
         case .work: Text("Des dossiers pour tes réunions, tes documents et ce que tu dois suivre.", bundle: .module)
-        case .projects: Text("Des dossiers pour tes clients et tes idées, et un premier projet.", bundle: .module)
+        case .projects: Text("Des dossiers pour tes clients, tes idées et tes projets.", bundle: .module)
         case .empty: Text("Rien de prêt, tu commences avec une page blanche.", bundle: .module)
         }
     }

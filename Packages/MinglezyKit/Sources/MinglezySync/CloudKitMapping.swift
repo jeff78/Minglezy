@@ -25,7 +25,7 @@ enum CloudKitMapping {
             "createdAt": .date, "updatedAt": .date, "deletedAt": .date,
         ],
         .space: [
-            "kind": .text, "name": .text, "status": .text, "parentId": .id, "sortOrder": .real, "color": .text,
+            "name": .text, "parentId": .id, "sortOrder": .real, "color": .text,
             "createdAt": .date, "updatedAt": .date, "deletedAt": .date,
         ],
         .attachment: [

@@ -177,7 +177,7 @@ struct SearchRepositoryTests {
     @Test("Déplacer ou mettre en favori ne change pas les résultats")
     func unrelatedUpdatesKeepTheIndex() async throws {
         let services = try AppServices.inMemory()
-        let space = Space(kind: .folder, name: "Dossier", now: now)
+        let space = Space(name: "Dossier", now: now)
         let item = note("Voyage", "Billets de train")
         try await services.spaces.save(space)
         try await services.notes.save(item)

@@ -2,9 +2,8 @@ import Foundation
 
 /// Les espaces vivants rangés sur deux niveaux au plus (décision D4).
 ///
-/// À la racine, des dossiers et des projets. Dans un dossier racine, d'autres dossiers
-/// et des projets. Un espace dont le parent est à la corbeille remonte à la racine
-/// tant que ce parent n'est pas restauré.
+/// À la racine, des dossiers. Dans un dossier racine, d'autres dossiers. Un espace dont le parent
+/// est à la corbeille remonte à la racine tant que ce parent n'est pas restauré.
 public struct SpaceTree: Sendable, Equatable {
     public let roots: [Space]
     private let childrenByParent: [UUID: [Space]]
@@ -48,15 +47,14 @@ public struct SpaceTree: Sendable, Equatable {
     /// Seul un dossier racine reçoit des espaces, et un espace qui en contient déjà ne peut pas descendre d'un niveau.
     public func canMove(_ space: Space, into parent: Space?) -> Bool {
         guard let parent else { return true }
-        return parent.kind == .folder
-            && parent.id != space.id
+        return parent.id != space.id
             && parent.parentId == nil
             && children(of: space.id).isEmpty
     }
 
     /// Les dossiers où cet espace peut être rangé.
     public func parentChoices(for space: Space) -> [Space] {
-        roots.filter { $0.kind == .folder && canMove(space, into: $0) }
+        roots.filter { canMove(space, into: $0) }
     }
 
     private static func isOrderedBefore(_ lhs: Space, _ rhs: Space) -> Bool {

@@ -12,7 +12,7 @@ struct SyncStoreTests {
         let device = try FakeDevice()
         let note = Note(title: "Idée", blocks: #"[{"kind":"paragraph","text":"x"}]"#, plainText: "x")
         let task = TaskItem(title: "Appeler")
-        let space = Space(kind: .folder, name: "Maison")
+        let space = Space(name: "Maison")
         try await device.services.notes.save(note)
         try await device.services.tasks.save(task)
         try await device.services.spaces.save(space)

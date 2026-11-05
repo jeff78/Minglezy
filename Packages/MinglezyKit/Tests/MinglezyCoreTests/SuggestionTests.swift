@@ -79,42 +79,36 @@ struct RuleBasedSuggestionTests {
 
     @Test("Un mot du titre qui correspond à un dossier propose de ranger la note dedans")
     func titleKeyword() async {
-        let home = Space(kind: .folder, name: "Maison", now: now)
-        let work = Space(kind: .folder, name: "Travail", now: now)
+        let home = Space(name: "Maison", now: now)
+        let work = Space(name: "Travail", now: now)
         let suggestion = await provider.suggestion(for: note("Peinture de la maison"), context: context(spaces: [home, work]))
         #expect(suggestion?.kind == .moveToSpace(id: home.id, name: "Maison"))
     }
 
     @Test("La correspondance ignore accents, casse et pluriel")
     func keywordIsForgiving() async {
-        let space = Space(kind: .project, name: "Réunions", now: now)
+        let space = Space(name: "Réunions", now: now)
         let suggestion = await provider.suggestion(for: note("compte rendu REUNION du lundi"), context: context(spaces: [space]))
         #expect(suggestion?.kind == .moveToSpace(id: space.id, name: "Réunions"))
     }
 
     @Test("Le dossier utilisé le plus récemment est proposé à défaut de mot correspondant")
     func recentSpace() async {
-        let space = Space(kind: .folder, name: "Idées", now: now)
+        let space = Space(name: "Idées", now: now)
         let suggestion = await provider.suggestion(for: note("Quelque chose"), context: context(spaces: [space], recent: space.id))
         #expect(suggestion?.kind == .moveToSpace(id: space.id, name: "Idées"))
     }
 
     @Test("Une note déjà rangée n'est pas proposée au rangement")
     func alreadyFiled() async {
-        let space = Space(kind: .folder, name: "Maison", now: now)
+        let space = Space(name: "Maison", now: now)
         let note = note("Maison", spaceId: space.id)
         #expect(await provider.suggestion(for: note, context: context(spaces: [space], recent: space.id)) == nil)
     }
 
-    @Test("Un projet terminé n'est jamais proposé")
-    func doneProject() async {
-        let done = Space(kind: .project, name: "Maison", status: .done, now: now)
-        #expect(await provider.suggestion(for: note("Maison"), context: context(spaces: [done], recent: done.id)) == nil)
-    }
-
     @Test("Une seule suggestion à la fois, la date passe avant les cases et le rangement")
     func oneAtATimeInOrder() async throws {
-        let space = Space(kind: .folder, name: "Maison", now: now)
+        let space = Space(name: "Maison", now: now)
         let note = note(
             "Maison",
             blocks: [NoteBlock(text: "Plombier le 2030-01-20"), NoteBlock(kind: .checkbox, text: "Appeler")]
@@ -146,7 +140,7 @@ struct SuggestionServiceTests {
     @Test("Le dossier d'une autre note modifiée cette semaine est proposé")
     func recentSpaceFromData() async throws {
         let (services, service) = try makeServices()
-        let space = Space(kind: .folder, name: "Perso", now: .now)
+        let space = Space(name: "Perso", now: .now)
         try await services.spaces.save(space)
         var filed = note("Déjà rangée", spaceId: space.id)
         filed.updatedAt = .now
@@ -161,7 +155,7 @@ struct SuggestionServiceTests {
     @Test("Un dossier utilisé il y a plus d'une semaine n'est pas proposé")
     func oldSpaceIsNotRecent() async throws {
         let (services, service) = try makeServices()
-        let space = Space(kind: .folder, name: "Perso", now: .now)
+        let space = Space(name: "Perso", now: .now)
         try await services.spaces.save(space)
         var filed = note("Déjà rangée", spaceId: space.id)
         filed.updatedAt = .now.addingTimeInterval(-10 * 86_400)
@@ -199,7 +193,7 @@ struct SuggestionServiceTests {
     @Test("Accepter des cases à cocher crée une tâche par case, reliée à la note et rangée avec elle")
     func acceptTasks() async throws {
         let (services, service) = try makeServices()
-        let space = Space(kind: .folder, name: "Maison", now: .now)
+        let space = Space(name: "Maison", now: .now)
         try await services.spaces.save(space)
         let todo = note(
             "Courses",
@@ -237,7 +231,7 @@ struct SuggestionServiceTests {
     @Test("Accepter un rangement déplace la note")
     func acceptMove() async throws {
         let (services, service) = try makeServices()
-        let home = Space(kind: .folder, name: "Maison", now: .now)
+        let home = Space(name: "Maison", now: .now)
         try await services.spaces.save(home)
         let peinture = note("Peinture de la maison")
         try await services.notes.save(peinture)
@@ -254,7 +248,7 @@ struct StarterTemplateTests {
     func plans() {
         for template in StarterTemplate.allCases where template != .empty {
             let plan = template.plan
-            #expect(plan.folders.count + plan.projects.count >= 2 && plan.folders.count + plan.projects.count <= 4)
+            #expect(plan.folders.count >= 2 && plan.folders.count <= 4)
             #expect(plan.exampleNote != nil)
         }
         #expect(StarterTemplate.empty.plan.folders.isEmpty)
@@ -266,8 +260,7 @@ struct StarterTemplateTests {
         let services = try AppServices.inMemory()
         let result = try await services.spaces.install(.projects)
 
-        #expect(result.spaces.map(\.name).sorted() == ["Clients", "Idées", "Mon premier projet"])
-        #expect(result.spaces.filter { $0.kind == .project }.count == 1)
+        #expect(result.spaces.map(\.name).sorted() == ["Clients", "Idées", "Projets"])
         let note = try #require(result.note)
         #expect(!note.isBlank)
         #expect(note.blockList.contains { $0.kind == .checkbox })

@@ -10,10 +10,10 @@ public enum DemoData {
         let thesis: Space
 
         init(now: Date) {
-            home = Space(kind: .folder, name: "Maison", now: now)
-            work = Space(kind: .folder, name: "Travail", now: now)
-            trip = Space(kind: .project, name: "Voyage à Lisbonne", now: now)
-            thesis = Space(kind: .project, name: "Mémoire de master", now: now)
+            home = Space(name: "Maison", now: now)
+            work = Space(name: "Travail", now: now)
+            trip = Space(name: "Voyage à Lisbonne", now: now)
+            thesis = Space(name: "Mémoire de master", now: now)
         }
 
         var all: [Space] { [home, work, trip, thesis] }

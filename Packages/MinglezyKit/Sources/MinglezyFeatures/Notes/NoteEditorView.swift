@@ -14,7 +14,6 @@ public struct NoteEditorView: View {
     @State var convertedTask: TaskItem?
     @State private var showSpacePicker = false
     @State private var space: Space?
-    @State private var conversions = 0
     @State var showsPaywall = false
     @State var extractionNote: Note?
     @State var showsScanner = false
@@ -37,7 +36,7 @@ public struct NoteEditorView: View {
         autofocus: Bool = false,
         startWithPhoto: Bool = false
     ) {
-        _model = State(initialValue: NoteEditorModel(note: note, notes: services.notes, spaces: services.spaces, isNew: isNew))
+        _model = State(initialValue: NoteEditorModel(note: note, notes: services.notes, isNew: isNew))
         self.services = services
         self.autofocus = autofocus
         self.startWithPhoto = startWithPhoto
@@ -121,17 +120,6 @@ public struct NoteEditorView: View {
                             }
                         }
                     }
-                    Button {
-                        Task {
-                            if await model.makeProject() != nil { conversions += 1 }
-                        }
-                    } label: {
-                        Label {
-                            Text("Transformer en projet", bundle: .module)
-                        } icon: {
-                            Image(systemName: "target")
-                        }
-                    }
                     if CameraPicker.isAvailable {
                         Button {
                             showCamera = true
@@ -183,7 +171,6 @@ public struct NoteEditorView: View {
                 .accessibilityLabel(Text("Plus d'actions", bundle: .module))
             }
         }
-        .sensoryFeedback(.success, trigger: conversions)
         .sheet(isPresented: $showSpacePicker) {
             SpacePickerSheet(services: services, currentSpaceId: model.spaceId) { model.setSpace($0) }
         }
@@ -256,7 +243,7 @@ public struct NoteEditorView: View {
                     Text("Sans espace", bundle: .module)
                 }
             } icon: {
-                Image(systemName: space?.symbolName ?? "tray")
+                Image(systemName: space == nil ? "tray" : "folder")
             }
         }
         .buttonStyle(.bordered)

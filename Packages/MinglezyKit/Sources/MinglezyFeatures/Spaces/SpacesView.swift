@@ -1,7 +1,7 @@
 import MinglezyCore
 import SwiftUI
 
-/// Dossiers et projets, avec l'accès à la corbeille.
+/// Les dossiers, avec l'accès à la corbeille.
 public struct SpacesView: View {
     private let services: AppServices
     @State private var model = SpaceOverviewModel()
@@ -32,32 +32,19 @@ public struct SpacesView: View {
                         Image(systemName: "folder")
                     }
                 } description: {
-                    Text("Range tes notes dans des dossiers et suis tes projets ici.", bundle: .module)
+                    Text("Range tes notes et tes tâches dans des dossiers.", bundle: .module)
                 } actions: {
                     Button {
-                        editing = SpaceEditing(space: Space(kind: .folder, name: ""), isNew: true)
+                        editing = SpaceEditing(space: Space(name: ""), isNew: true)
                     } label: {
                         Text("Créer un dossier", bundle: .module)
                     }
                     .buttonStyle(.borderedProminent)
                     .accessibilityIdentifier("spaces.add")
-                    Button {
-                        editing = SpaceEditing(space: Space(kind: .project, name: ""), isNew: true)
-                    } label: {
-                        Text("Créer un projet", bundle: .module)
-                    }
                 }
             } else {
                 List {
-                    section(Text("Dossiers", bundle: .module), spaces: tree.roots.filter { $0.kind == .folder })
-                    section(
-                        Text("Projets", bundle: .module),
-                        spaces: tree.roots.filter { $0.kind == .project && $0.status == .active }
-                    )
-                    section(
-                        Text("Projets terminés", bundle: .module),
-                        spaces: tree.roots.filter { $0.kind == .project && $0.status == .done }
-                    )
+                    ForEach(tree.roots) { space in row(for: space) }
                 }
                 .contentMargins(.bottom, 80, for: .scrollContent)
             }
@@ -84,52 +71,43 @@ public struct SpacesView: View {
         }
     }
 
-    @ViewBuilder
-    private func section(_ title: Text, spaces: [Space]) -> some View {
-        if !spaces.isEmpty {
-            Section {
-                ForEach(spaces) { space in
-                    NavigationLink(value: SpaceRoute(id: space.id)) {
-                        SpaceRow(
-                            space: space,
-                            noteCount: model.overview.noteCounts[space.id] ?? 0,
-                            taskCount: model.overview.taskCounts[space.id] ?? 0
-                        )
-                    }
-                    .swipeActions(edge: .trailing) {
-                        Button(role: .destructive) {
-                            Task { try? await services.spaces.trash(id: space.id) }
-                        } label: {
-                            Label {
-                                Text("Supprimer", bundle: .module)
-                            } icon: {
-                                Image(systemName: "trash")
-                            }
-                        }
-                    }
-                    .contextMenu {
-                        Button {
-                            editing = SpaceEditing(space: space, isNew: false)
-                        } label: {
-                            Label {
-                                Text("Modifier", bundle: .module)
-                            } icon: {
-                                Image(systemName: "pencil")
-                            }
-                        }
-                        Button(role: .destructive) {
-                            Task { try? await services.spaces.trash(id: space.id) }
-                        } label: {
-                            Label {
-                                Text("Supprimer", bundle: .module)
-                            } icon: {
-                                Image(systemName: "trash")
-                            }
-                        }
-                    }
+    private func row(for space: Space) -> some View {
+        NavigationLink(value: SpaceRoute(id: space.id)) {
+            SpaceRow(
+                space: space,
+                noteCount: model.overview.noteCounts[space.id] ?? 0,
+                taskCount: model.overview.taskCounts[space.id] ?? 0
+            )
+        }
+        .swipeActions(edge: .trailing) {
+            Button(role: .destructive) {
+                Task { try? await services.spaces.trash(id: space.id) }
+            } label: {
+                Label {
+                    Text("Supprimer", bundle: .module)
+                } icon: {
+                    Image(systemName: "trash")
                 }
-            } header: {
-                title
+            }
+        }
+        .contextMenu {
+            Button {
+                editing = SpaceEditing(space: space, isNew: false)
+            } label: {
+                Label {
+                    Text("Modifier", bundle: .module)
+                } icon: {
+                    Image(systemName: "pencil")
+                }
+            }
+            Button(role: .destructive) {
+                Task { try? await services.spaces.trash(id: space.id) }
+            } label: {
+                Label {
+                    Text("Supprimer", bundle: .module)
+                } icon: {
+                    Image(systemName: "trash")
+                }
             }
         }
     }

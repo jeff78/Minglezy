@@ -3,7 +3,7 @@ import Foundation
 /// Suggestions locales fondées sur des règles simples, sans IA ni réseau (brief, section 4).
 ///
 /// Une seule suggestion à la fois, dans cet ordre : une date dans le texte, des cases à cocher,
-/// un mot du titre qui correspond à un dossier ou un projet, le dossier utilisé le plus récemment.
+/// un mot du titre qui correspond à un dossier, le dossier utilisé le plus récemment.
 public struct RuleBasedSuggestionProvider: SuggestionProvider {
     public init() {}
 
@@ -58,7 +58,7 @@ public struct RuleBasedSuggestionProvider: SuggestionProvider {
         return nil
     }
 
-    // MARK: - Dossiers et projets
+    // MARK: - Dossiers
 
     /// L'espace dont un mot du nom se retrouve dans le titre de la note.
     static func spaceMatchingTitle(of note: Note, in context: SuggestionContext) -> Space? {
@@ -67,7 +67,7 @@ public struct RuleBasedSuggestionProvider: SuggestionProvider {
         guard !titleWords.isEmpty else { return nil }
 
         var best: (space: Space, score: Int)?
-        for (space, _) in context.spaces.flattened where space.status == .active && space.id != note.spaceId {
+        for (space, _) in context.spaces.flattened where space.id != note.spaceId {
             let score = words(in: space.name).intersection(titleWords).count
             guard score > 0 else { continue }
             if best == nil || score > best?.score ?? 0 { best = (space, score) }
@@ -76,8 +76,8 @@ public struct RuleBasedSuggestionProvider: SuggestionProvider {
     }
 
     static func recentSpace(in context: SuggestionContext) -> Space? {
-        guard let id = context.recentSpaceId, let space = context.spaces.space(id: id), space.status == .active else { return nil }
-        return space
+        guard let id = context.recentSpaceId else { return nil }
+        return context.spaces.space(id: id)
     }
 
     /// Les mots d'au moins trois lettres, sans accents ni casse, et sans « s » final : « courses » et « course » se rejoignent.

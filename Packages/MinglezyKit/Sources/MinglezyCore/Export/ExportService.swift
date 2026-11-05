@@ -53,7 +53,7 @@ enum ExportPaths {
 /// images, tâches en Markdown et en CSV. Rien n'est envoyé nulle part, tout est construit sur l'appareil.
 ///
 /// ```
-/// Notes/            une sous-arborescence par dossier ou projet, un fichier .md par note
+/// Notes/            une sous-arborescence par dossier, un fichier .md par note
 /// Images/           les images des notes
 /// Taches.md
 /// Taches.csv

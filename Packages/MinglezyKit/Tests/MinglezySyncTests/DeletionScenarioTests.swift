@@ -171,7 +171,7 @@ struct DeletionScenarioTests {
         let cloud = FakeCloud()
         let deviceA = try FakeDevice("A")
         let deviceB = try FakeDevice("B")
-        let space = Space(kind: .folder, name: "Maison")
+        let space = Space(name: "Maison")
         try await deviceA.services.spaces.save(space)
         let note = makeNote("Idée", "Texte")
         try await deviceA.services.notes.save(note)

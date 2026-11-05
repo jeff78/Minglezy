@@ -19,9 +19,9 @@ private func note(_ title: String, spaceId: UUID? = nil) -> Note {
 struct SpaceTreeTests {
     @Test("Les espaces sont classés par nom, les enfants sous leur dossier")
     func ordering() {
-        let travel = Space(kind: .folder, name: "Voyages", now: now)
-        let home = Space(kind: .project, name: "Maison", now: now)
-        let rome = Space(kind: .project, name: "Rome", parentId: travel.id, now: now)
+        let travel = Space(name: "Voyages", now: now)
+        let home = Space(name: "Maison", now: now)
+        let rome = Space(name: "Rome", parentId: travel.id, now: now)
         let tree = SpaceTree(spaces: [travel, rome, home])
 
         #expect(tree.roots.map(\.name) == ["Maison", "Voyages"])
@@ -31,8 +31,8 @@ struct SpaceTreeTests {
 
     @Test("Un espace dont le dossier est à la corbeille remonte à la racine")
     func orphanGoesToRoot() {
-        var folder = Space(kind: .folder, name: "Ancien", now: now)
-        let child = Space(kind: .project, name: "Resté", parentId: folder.id, now: now)
+        var folder = Space(name: "Ancien", now: now)
+        let child = Space(name: "Resté", parentId: folder.id, now: now)
         folder.deletedAt = now
         let tree = SpaceTree(spaces: [folder, child])
 
@@ -42,20 +42,19 @@ struct SpaceTreeTests {
 
     @Test("On ne range que dans un dossier racine, sur deux niveaux au plus")
     func depthRules() {
-        let root = Space(kind: .folder, name: "Racine", now: now)
-        let inner = Space(kind: .folder, name: "Interne", parentId: root.id, now: now)
-        let project = Space(kind: .project, name: "Projet", now: now)
-        let parentFolder = Space(kind: .folder, name: "Avec enfant", now: now)
-        let child = Space(kind: .project, name: "Enfant", parentId: parentFolder.id, now: now)
-        let tree = SpaceTree(spaces: [root, inner, project, parentFolder, child])
+        let root = Space(name: "Racine", now: now)
+        let inner = Space(name: "Interne", parentId: root.id, now: now)
+        let alone = Space(name: "Seul", now: now)
+        let parentFolder = Space(name: "Avec enfant", now: now)
+        let child = Space(name: "Enfant", parentId: parentFolder.id, now: now)
+        let tree = SpaceTree(spaces: [root, inner, alone, parentFolder, child])
 
-        #expect(tree.canMove(project, into: root))
-        #expect(tree.canMove(project, into: nil))
-        #expect(!tree.canMove(project, into: inner), "Un dossier déjà rangé ne reçoit rien")
-        #expect(!tree.canMove(project, into: project), "Un projet ne contient pas d'espaces")
+        #expect(tree.canMove(alone, into: root))
+        #expect(tree.canMove(alone, into: nil))
+        #expect(!tree.canMove(alone, into: inner), "Un dossier déjà rangé ne reçoit rien")
         #expect(!tree.canMove(root, into: root), "Pas dans soi-même")
         #expect(!tree.canMove(parentFolder, into: root), "Un dossier qui contient déjà des espaces ne descend pas")
-        #expect(tree.parentChoices(for: project).map(\.name).sorted() == ["Avec enfant", "Racine"])
+        #expect(tree.parentChoices(for: alone).map(\.name).sorted() == ["Avec enfant", "Racine"])
     }
 }
 
@@ -64,51 +63,47 @@ struct SpaceRepositoryTests {
     @Test("Un espace enregistré est relu à l'identique")
     func saveAndFetch() async throws {
         let services = try AppServices.inMemory()
-        let space = Space(kind: .project, name: "Déménagement", status: .done, now: now)
+        let space = Space(name: "Déménagement", now: now)
         try await services.spaces.save(space)
 
         #expect(try await services.spaces.space(id: space.id) == space)
     }
 
-    @Test("Un projet ne peut pas contenir d'espaces, et un dossier ne se range pas deux fois")
+    @Test("Un dossier ne se range pas à un troisième niveau")
     func saveRefusesInvalidNesting() async throws {
         let services = try AppServices.inMemory()
-        let folder = Space(kind: .folder, name: "Dossier", now: now)
-        let child = Space(kind: .project, name: "Enfant", parentId: folder.id, now: now)
+        let folder = Space(name: "Dossier", now: now)
+        let child = Space(name: "Enfant", parentId: folder.id, now: now)
         try await services.spaces.save(folder)
         try await services.spaces.save(child)
 
-        var asProject = folder
-        asProject.kind = .project
-        await #expect(throws: SpaceError.projectHasChildren) { try await services.spaces.save(asProject) }
-
-        let deep = Space(kind: .folder, name: "Dans un projet", parentId: child.id, now: now)
+        let deep = Space(name: "Trop profond", parentId: child.id, now: now)
         await #expect(throws: SpaceError.invalidParent) { try await services.spaces.save(deep) }
     }
 
     @Test("Déplacer un espace dans un dossier, puis le remonter à la racine")
     func moveSpace() async throws {
         let services = try AppServices.inMemory()
-        let folder = Space(kind: .folder, name: "Dossier", now: now)
-        let project = Space(kind: .project, name: "Projet", now: now)
+        let folder = Space(name: "Dossier", now: now)
+        let other = Space(name: "Autre", now: now)
         try await services.spaces.save(folder)
-        try await services.spaces.save(project)
+        try await services.spaces.save(other)
 
-        try await services.spaces.move(id: project.id, toParent: folder.id, now: now)
-        #expect(try await services.spaces.space(id: project.id)?.parentId == folder.id)
+        try await services.spaces.move(id: other.id, toParent: folder.id, now: now)
+        #expect(try await services.spaces.space(id: other.id)?.parentId == folder.id)
 
         await #expect(throws: SpaceError.invalidParent) {
-            try await services.spaces.move(id: folder.id, toParent: project.id, now: now)
+            try await services.spaces.move(id: folder.id, toParent: other.id, now: now)
         }
 
-        try await services.spaces.move(id: project.id, toParent: nil, now: now)
-        #expect(try await services.spaces.space(id: project.id)?.parentId == nil)
+        try await services.spaces.move(id: other.id, toParent: nil, now: now)
+        #expect(try await services.spaces.space(id: other.id)?.parentId == nil)
     }
 
     @Test("Déplacer une note et une tâche dans un espace, et les en sortir")
     func moveItems() async throws {
         let services = try AppServices.inMemory()
-        let space = Space(kind: .folder, name: "Dossier", now: now)
+        let space = Space(name: "Dossier", now: now)
         let item = note("Idée")
         let task = TaskItem(title: "Appeler", now: now)
         try await services.spaces.save(space)
@@ -124,33 +119,33 @@ struct SpaceRepositoryTests {
         #expect(try await services.notes.note(id: item.id)?.spaceId == nil)
     }
 
-    @Test("Le contenu d'un projet donne les tâches ouvertes, les terminées et les notes")
+    @Test("Le contenu d'un dossier donne les tâches ouvertes, les terminées et les notes")
     func contents() async throws {
         let services = try AppServices.inMemory()
-        let project = Space(kind: .project, name: "Projet", now: now)
-        try await services.spaces.save(project)
-        try await services.notes.save(note("Une note", spaceId: project.id))
+        let folder = Space(name: "Dossier", now: now)
+        try await services.spaces.save(folder)
+        try await services.notes.save(note("Une note", spaceId: folder.id))
         try await services.notes.save(note("Ailleurs"))
-        try await services.tasks.save(TaskItem(title: "Ouverte", spaceId: project.id, now: now))
-        let done = TaskItem(title: "Finie", spaceId: project.id, now: now)
+        try await services.tasks.save(TaskItem(title: "Ouverte", spaceId: folder.id, now: now))
+        let done = TaskItem(title: "Finie", spaceId: folder.id, now: now)
         try await services.tasks.save(done)
         try await services.tasks.setDone(true, id: done.id, now: now)
 
-        var iterator = services.spaces.observeContents(of: project.id).makeAsyncIterator()
+        var iterator = services.spaces.observeContents(of: folder.id).makeAsyncIterator()
         let contents = try #require(try await iterator.next())
 
-        #expect(contents.space == project)
+        #expect(contents.space == folder)
         #expect(contents.notes.map(\.title) == ["Une note"])
         #expect(contents.tasks.map(\.title) == ["Ouverte"])
         #expect(contents.doneTasks.map(\.title) == ["Finie"])
-        #expect(contents.noteCounts[project.id] == 1)
-        #expect(contents.taskCounts[project.id] == 1, "Seules les tâches ouvertes sont comptées")
+        #expect(contents.noteCounts[folder.id] == 1)
+        #expect(contents.taskCounts[folder.id] == 1, "Seules les tâches ouvertes sont comptées")
     }
 
     @Test("Supprimer un espace ne touche pas à son contenu, qui revient avec lui")
     func trashKeepsContents() async throws {
         let services = try AppServices.inMemory()
-        let folder = Space(kind: .folder, name: "Dossier", now: now)
+        let folder = Space(name: "Dossier", now: now)
         let item = note("Reste là", spaceId: folder.id)
         try await services.spaces.save(folder)
         try await services.notes.save(item)
@@ -167,62 +162,6 @@ struct SpaceRepositoryTests {
         let restored = try #require(try await again.next())
         #expect(restored.tree.roots.map(\.id) == [folder.id])
         #expect(restored.noteCounts[folder.id] == 1)
-    }
-}
-
-@Suite("Conversion en projet")
-struct ProjectConversionTests {
-    @Test("Une note devient un projet qui la contient")
-    func noteToProject() async throws {
-        let services = try AppServices.inMemory()
-        let item = note("Voyage à Rome")
-        try await services.notes.save(item)
-
-        let project = try #require(try await services.spaces.makeProject(fromNote: item.id, now: now))
-
-        #expect(project.kind == .project)
-        #expect(project.name == "Voyage à Rome")
-        #expect(project.parentId == nil)
-        #expect(try await services.notes.note(id: item.id)?.spaceId == project.id, "La note est conservée dans le projet")
-    }
-
-    @Test("Le projet prend la place de l'élément : dans le même dossier")
-    func projectStaysInFolder() async throws {
-        let services = try AppServices.inMemory()
-        let folder = Space(kind: .folder, name: "Voyages", now: now)
-        let task = TaskItem(title: "Préparer l'été", spaceId: folder.id, now: now)
-        try await services.spaces.save(folder)
-        try await services.tasks.save(task)
-
-        let project = try #require(try await services.spaces.makeProject(fromTask: task.id, now: now))
-
-        #expect(project.parentId == folder.id)
-        #expect(project.name == "Préparer l'été")
-        #expect(try await services.tasks.task(id: task.id)?.spaceId == project.id)
-    }
-
-    @Test("Un élément dans un projet donne un projet à la racine")
-    func projectFromItemInProject() async throws {
-        let services = try AppServices.inMemory()
-        let outer = Space(kind: .project, name: "Grand projet", now: now)
-        let item = note("Sous-idée", spaceId: outer.id)
-        try await services.spaces.save(outer)
-        try await services.notes.save(item)
-
-        let project = try #require(try await services.spaces.makeProject(fromNote: item.id, now: now))
-        #expect(project.parentId == nil)
-    }
-
-    @Test("Une note sans titre prend sa première ligne, une note vide ne donne rien")
-    func titleFallback() async throws {
-        let services = try AppServices.inMemory()
-        let untitled = Note(blocks: "[]", plainText: "Première ligne\nSuite", now: now)
-        let blank = Note(now: now)
-        try await services.notes.save(untitled)
-        try await services.notes.save(blank)
-
-        #expect(try await services.spaces.makeProject(fromNote: untitled.id, now: now)?.name == "Première ligne")
-        #expect(try await services.spaces.makeProject(fromNote: blank.id, now: now) == nil)
     }
 }
 
@@ -263,7 +202,7 @@ struct TrashTests {
         let recent = note("Récente")
         let old = note("Ancienne")
         let task = TaskItem(title: "Tâche", now: now)
-        let space = Space(kind: .folder, name: "Dossier", now: now)
+        let space = Space(name: "Dossier", now: now)
         try await services.notes.save(recent)
         try await services.notes.save(old)
         try await services.tasks.save(task)
@@ -319,7 +258,7 @@ struct TrashTests {
         let old = note("Périmée")
         let recent = note("Récente")
         let oldTask = TaskItem(title: "Vieille tâche", now: now)
-        let space = Space(kind: .folder, name: "Vieux dossier", now: now)
+        let space = Space(name: "Vieux dossier", now: now)
         let inside = note("Dans le vieux dossier", spaceId: space.id)
         try await services.notes.save(old)
         try await services.notes.save(recent)

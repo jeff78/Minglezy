@@ -46,7 +46,7 @@ struct TrashView: View {
                     if !model.contents.spaces.isEmpty {
                         Section {
                             ForEach(model.contents.spaces) { space in
-                                row(icon: space.symbolName, title: space.name, deletedAt: space.deletedAt) {
+                                row(icon: "folder", title: space.name, deletedAt: space.deletedAt) {
                                     try? await services.trash.restoreSpace(id: space.id)
                                 }
                             }

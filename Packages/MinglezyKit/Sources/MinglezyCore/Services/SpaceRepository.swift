@@ -2,10 +2,8 @@ import Foundation
 import GRDB
 
 public enum SpaceError: Error, Equatable {
-    /// Le rangement dépasserait les deux niveaux, ou viserait un projet.
+    /// Le rangement dépasserait les deux niveaux.
     case invalidParent
-    /// Un projet ne peut pas contenir d'autres espaces.
-    case projectHasChildren
 }
 
 /// Tous les espaces vivants, avec le nombre de notes et de tâches ouvertes de chacun.
@@ -55,7 +53,7 @@ public struct SpaceContents: Sendable, Equatable {
     }
 }
 
-/// Lecture et écriture des dossiers et des projets.
+/// Lecture et écriture des dossiers.
 public final class SpaceRepository: Sendable {
     private let database: AppDatabase
 
@@ -68,9 +66,6 @@ public final class SpaceRepository: Sendable {
     public func save(_ space: Space) async throws {
         try await database.writer.write { db in
             let tree = SpaceTree(spaces: try Space.fetchAll(db))
-            if space.kind == .project, !tree.children(of: space.id).isEmpty {
-                throw SpaceError.projectHasChildren
-            }
             if let parentId = space.parentId, let parent = tree.space(id: parentId), !tree.canMove(space, into: parent) {
                 throw SpaceError.invalidParent
             }
@@ -78,21 +73,16 @@ public final class SpaceRepository: Sendable {
         }
     }
 
-    /// Crée les dossiers, les projets et la note d'exemple d'un modèle de départ. Renvoie ce qui a été créé.
+    /// Crée les dossiers et la note d'exemple d'un modèle de départ. Renvoie ce qui a été créé.
     @discardableResult
     public func install(_ template: StarterTemplate, now: Date = .now) async throws -> (spaces: [Space], note: Note?) {
         let plan = template.plan
         return try await database.writer.write { db in
             var spaces: [Space] = []
             for name in plan.folders {
-                let folder = Space(kind: .folder, name: name, now: now)
+                let folder = Space(name: name, now: now)
                 try folder.insert(db)
                 spaces.append(folder)
-            }
-            for name in plan.projects {
-                let project = Space(kind: .project, name: name, now: now)
-                try project.insert(db)
-                spaces.append(project)
             }
             var note: Note?
             if let example = plan.exampleNote {
@@ -135,41 +125,6 @@ public final class SpaceRepository: Sendable {
                 .filter(key: id)
                 .updateAll(db, Column("deletedAt").set(to: now), Column("updatedAt").set(to: now))
         }
-    }
-
-    /// Transforme une note en projet. Le projet prend le titre de la note et la contient,
-    /// dans le même dossier si elle était rangée dans un dossier. Renvoie `nil` si la note n'a pas de titre exploitable.
-    public func makeProject(fromNote id: UUID, now: Date = .now) async throws -> Space? {
-        try await database.writer.write { db in
-            guard var note = try Note.fetchOne(db, key: id), let name = note.suggestedTitle else { return nil }
-            let project = try Self.insertProject(named: name, around: note.spaceId, in: db, now: now)
-            note.spaceId = project.id
-            note.updatedAt = now
-            try note.update(db)
-            return project
-        }
-    }
-
-    /// Transforme une tâche en projet, de la même façon qu'une note.
-    public func makeProject(fromTask id: UUID, now: Date = .now) async throws -> Space? {
-        try await database.writer.write { db in
-            guard var task = try TaskItem.fetchOne(db, key: id) else { return nil }
-            let name = task.title.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !name.isEmpty else { return nil }
-            let project = try Self.insertProject(named: name, around: task.spaceId, in: db, now: now)
-            task.spaceId = project.id
-            task.updatedAt = now
-            try task.update(db)
-            return project
-        }
-    }
-
-    private static func insertProject(named name: String, around spaceId: UUID?, in db: Database, now: Date) throws -> Space {
-        let tree = SpaceTree(spaces: try Space.fetchAll(db))
-        let folder = spaceId.flatMap { tree.space(id: $0) }.flatMap { $0.kind == .folder && $0.parentId == nil ? $0 : nil }
-        let project = Space(kind: .project, name: name, parentId: folder?.id, now: now)
-        try project.insert(db)
-        return project
     }
 
     // MARK: - Observation

@@ -43,13 +43,27 @@ struct CloudKitMappingTests {
 
     @Test("Un espace et une pièce jointe font l'aller-retour sans perte")
     func spaceAndAttachmentRoundTrip() throws {
-        let space = Space(kind: .project, name: "Voyage", status: .done, parentId: UUID(), sortOrder: 2.5, color: "bleu")
+        let space = Space(name: "Voyage", parentId: UUID(), sortOrder: 2.5, color: "bleu")
         let spaceRecord = SyncRecord(key: RecordKey(.space, space.id), fields: SyncCodec.fields(of: space))
         #expect(try roundTrip(spaceRecord).fields == spaceRecord.fields)
 
         let attachment = Attachment(noteId: UUID(), localFileName: "x.jpg", mimeType: "image/jpeg", width: 800, height: 600)
         let attachmentRecord = SyncRecord(key: RecordKey(.attachment, attachment.id), fields: SyncCodec.fields(of: attachment))
         #expect(try roundTrip(attachmentRecord).fields == attachmentRecord.fields)
+    }
+
+    @Test("Un espace venu d'une ancienne version, avec un type et un statut, se lit comme un simple dossier")
+    func legacySpace() throws {
+        let space = Space(name: "Voyage")
+        var fields = SyncCodec.fields(of: space)
+        fields["kind"] = .text("project")
+        fields["status"] = .text("done")
+        let record = SyncRecord(key: RecordKey(.space, space.id), fields: fields)
+
+        let back = try roundTrip(record)
+        #expect(back.fields["kind"] == nil)
+        #expect(back.fields["status"] == nil)
+        #expect(SyncCodec.space(id: space.id, fields: back.fields).name == "Voyage")
     }
 
     @Test("Les champs absents restent absents")
@@ -78,7 +92,7 @@ struct CloudKitMappingTests {
     func recordIdentity() {
         let id = UUID()
         let cloud = CloudKitMapping.record(
-            from: SyncRecord(key: RecordKey(.space, id), fields: SyncCodec.fields(of: Space(id: id, kind: .folder, name: "A")))
+            from: SyncRecord(key: RecordKey(.space, id), fields: SyncCodec.fields(of: Space(id: id, name: "A")))
         )
         #expect(cloud.recordType == "Space")
         #expect(cloud.recordID.recordName == id.uuidString)

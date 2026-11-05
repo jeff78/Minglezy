@@ -226,7 +226,7 @@ struct TaskExportTests {
 
     @Test("Le CSV a un en-tête, la marque UTF-8 et une ligne par tâche")
     func csv() {
-        let space = Space(kind: .project, name: "Voyage", now: fixed)
+        let space = Space(name: "Voyage", now: fixed)
         var done = TaskItem(
             title: "Réserver, vite",
             details: "Train \"direct\"",
@@ -321,19 +321,19 @@ struct ExportServiceTests {
     @Test("L'archive reprend l'arborescence des espaces, les images et les tâches")
     func fullExport() async throws {
         let services = try AppServices.inMemory()
-        let folder = Space(kind: .folder, name: "Maison", now: fixed)
-        let project = Space(kind: .project, name: "Cuisine", parentId: folder.id, now: fixed)
+        let folder = Space(name: "Maison", now: fixed)
+        let subfolder = Space(name: "Cuisine", parentId: folder.id, now: fixed)
         try await services.spaces.save(folder)
-        try await services.spaces.save(project)
+        try await services.spaces.save(subfolder)
 
         try await services.notes.save(note("Courses", "Pain et lait"))
         try await services.notes.save(note("Devis", "Trois offres", in: folder))
-        var photoNote = note("Plan", "Voir la photo", in: project)
+        var photoNote = note("Plan", "Voir la photo", in: subfolder)
         try await services.notes.save(photoNote)
         let imageId = try #require(try await services.notes.addImage(sampleJPEG(), noteId: photoNote.id))
         photoNote.setBlocks([NoteBlock(text: "Voir la photo"), NoteBlock(kind: .image, attachmentId: imageId)])
         try await services.notes.save(photoNote)
-        try await services.tasks.save(TaskItem(title: "Appeler l'artisan", spaceId: project.id, now: fixed))
+        try await services.tasks.save(TaskItem(title: "Appeler l'artisan", spaceId: subfolder.id, now: fixed))
 
         let trashed = note("Supprimée", "Ne doit pas sortir")
         try await services.notes.save(trashed)
@@ -354,7 +354,7 @@ struct ExportServiceTests {
         )
         #expect(zip.items.allSatisfy { $0.crcMatches })
         #expect(zip.text("Notes/Courses.md")?.contains("Pain et lait") == true)
-        // Le projet est dans le dossier Maison : l'image est deux niveaux plus haut que « Notes/Maison/Cuisine ».
+        // Le dossier Cuisine est dans le dossier Maison : l'image est deux niveaux plus haut que « Notes/Maison/Cuisine ».
         #expect(zip.text("Notes/Maison/Cuisine/Plan.md")?.contains("![](../../../Images/\(imageId.uuidString).jpg)") == true)
         #expect(zip.items.first { $0.name == imageName }?.data == services.attachments.data(for: imageId))
         #expect(zip.text("Taches.csv")?.contains("Appeler l'artisan") == true)
@@ -375,7 +375,7 @@ struct ExportServiceTests {
     @Test("Une note dans un espace disparu va à la racine des notes")
     func orphanSpace() async throws {
         let services = try AppServices.inMemory()
-        let gone = Space(kind: .folder, name: "Disparu", now: fixed)
+        let gone = Space(name: "Disparu", now: fixed)
         try await services.notes.save(note("Orpheline", "Texte", in: gone))
         let (url, _) = try await services.export.makeArchive(now: fixed)
         #expect(try ZipReader(url: url).names.contains("Notes/Orpheline.md"))

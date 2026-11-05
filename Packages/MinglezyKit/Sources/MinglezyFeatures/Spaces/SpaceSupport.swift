@@ -30,16 +30,6 @@ extension AppServices {
     }
 }
 
-extension Space {
-    /// L'icône d'un dossier, d'un projet en cours ou d'un projet terminé.
-    var symbolName: String {
-        switch kind {
-        case .folder: "folder"
-        case .project: status == .done ? "checkmark.circle" : "target"
-        }
-    }
-}
-
 /// « 2 notes, 3 tâches » : seuls les effectifs non nuls sont écrits, avec le bon accord.
 enum SpaceCountText {
     static func summary(notes: Int, tasks: Int) -> String? {
@@ -55,7 +45,7 @@ enum SpaceCountText {
     }
 }
 
-/// Une ligne de la liste des espaces : icône, nom et contenu.
+/// Une ligne de la liste des dossiers : icône, nom et contenu.
 struct SpaceRow: View {
     let space: Space
     let noteCount: Int
@@ -63,13 +53,12 @@ struct SpaceRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: space.symbolName)
+            Image(systemName: "folder")
                 .font(.title3)
-                .foregroundStyle(space.status == .done ? Color.secondary : Color.accentColor)
+                .foregroundStyle(Color.accentColor)
                 .frame(width: 28)
             VStack(alignment: .leading, spacing: 2) {
                 Text(space.name)
-                    .foregroundStyle(space.status == .done ? .secondary : .primary)
                 if let summary = SpaceCountText.summary(notes: noteCount, tasks: taskCount) {
                     Text(summary)
                         .font(.caption)

@@ -34,7 +34,7 @@ private enum SpaceCreation: Identifiable {
     }
 }
 
-/// Le contenu d'un dossier ou d'un projet : les espaces qu'il contient, les tâches ouvertes en haut, puis les notes.
+/// Le contenu d'un dossier : les dossiers qu'il contient, les tâches ouvertes en haut, puis les notes.
 struct SpaceDetailView: View {
     let spaceId: UUID
     let services: AppServices
@@ -66,7 +66,6 @@ struct SpaceDetailView: View {
             }
         }
         .navigationTitle(model.contents?.space?.name ?? "")
-        .navigationSubtitle(subtitle)
         .toolbar { toolbar }
         .navigationDestination(for: Note.self) { note in
             NoteEditorView(note: note, services: services)
@@ -89,11 +88,6 @@ struct SpaceDetailView: View {
         }
     }
 
-    private var subtitle: Text {
-        guard let space = model.contents?.space, space.kind == .project, space.status == .done else { return Text("") }
-        return Text("Projet terminé", bundle: .module)
-    }
-
     @ViewBuilder
     private func content(of contents: SpaceContents, space: Space) -> some View {
         if contents.isEmpty {
@@ -101,7 +95,7 @@ struct SpaceDetailView: View {
                 Label {
                     Text("Rien ici pour l'instant", bundle: .module)
                 } icon: {
-                    Image(systemName: space.symbolName)
+                    Image(systemName: "folder")
                 }
             } description: {
                 Text("Touche le bouton plus pour ajouter une note ou une tâche.", bundle: .module)
@@ -142,7 +136,7 @@ struct SpaceDetailView: View {
                     }
                 }
             } header: {
-                Text("Dossiers et projets", bundle: .module)
+                Text("Dossiers", bundle: .module)
             }
         }
     }
@@ -204,24 +198,15 @@ struct SpaceDetailView: View {
                             Image(systemName: "photo")
                         }
                     }
-                    if space.kind == .folder, space.parentId == nil {
+                    if space.parentId == nil {
                         Divider()
                         Button {
-                            creation = .space(Space(kind: .folder, name: "", parentId: spaceId))
+                            creation = .space(Space(name: "", parentId: spaceId))
                         } label: {
                             Label {
                                 Text("Dossier", bundle: .module)
                             } icon: {
                                 Image(systemName: "folder")
-                            }
-                        }
-                        Button {
-                            creation = .space(Space(kind: .project, name: "", parentId: spaceId))
-                        } label: {
-                            Label {
-                                Text("Projet", bundle: .module)
-                            } icon: {
-                                Image(systemName: "target")
                             }
                         }
                     }
@@ -242,22 +227,6 @@ struct SpaceDetailView: View {
                             Text("Modifier", bundle: .module)
                         } icon: {
                             Image(systemName: "pencil")
-                        }
-                    }
-                    if space.kind == .project {
-                        Button {
-                            var updated = space
-                            updated.status = space.status == .done ? .active : .done
-                            updated.updatedAt = .now
-                            Task { try? await services.spaces.save(updated) }
-                        } label: {
-                            Label {
-                                space.status == .done
-                                    ? Text("Rouvrir le projet", bundle: .module)
-                                    : Text("Terminer le projet", bundle: .module)
-                            } icon: {
-                                Image(systemName: space.status == .done ? "arrow.uturn.backward" : "checkmark.circle")
-                            }
                         }
                     }
                     Button(role: .destructive) {

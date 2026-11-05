@@ -67,9 +67,7 @@ enum SyncCodec {
 
     static func fields(of space: Space) -> SyncFields {
         var fields = SyncFields()
-        fields["kind"] = .text(space.kind.rawValue)
         fields["name"] = .text(space.name)
-        fields["status"] = .text(space.status.rawValue)
         fields["parentId"] = space.parentId.map(SyncValue.id)
         fields["sortOrder"] = .real(space.sortOrder)
         fields["color"] = space.color.map(SyncValue.text)
@@ -78,10 +76,8 @@ enum SyncCodec {
     }
 
     static func space(id: UUID, fields: SyncFields) -> Space {
-        var space = Space(id: id, kind: .folder, name: "")
-        space.kind = fields.text("kind").flatMap(Space.Kind.init(rawValue:)) ?? .folder
+        var space = Space(id: id, name: "")
         space.name = fields.text("name") ?? ""
-        space.status = fields.text("status").flatMap(Space.Status.init(rawValue:)) ?? .active
         space.parentId = fields.uuid("parentId")
         space.sortOrder = fields.real("sortOrder") ?? 0
         space.color = fields.text("color")

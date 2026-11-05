@@ -34,7 +34,7 @@ struct TaskEditingTests {
     @Test("Les champs changés ailleurs et laissés tels quels ici sont gardés")
     func untouchedFieldsFollowTheBase() async throws {
         let services = try AppServices.inMemory()
-        let space = Space(kind: .folder, name: "Maison")
+        let space = Space(name: "Maison")
         try await services.spaces.save(space)
         let known = try await opened(TaskItem(title: "Peindre"), in: services)
 

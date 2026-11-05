@@ -33,12 +33,10 @@ final class NoteEditorModel {
     @ObservationIgnored private var saveTask: Task<Void, Never>?
     @ObservationIgnored private let saves = SaveQueue()
     @ObservationIgnored private let notes: NoteRepository
-    @ObservationIgnored private let spaces: SpaceRepository
 
-    init(note: Note, notes: NoteRepository, spaces: SpaceRepository, isNew: Bool) {
+    init(note: Note, notes: NoteRepository, isNew: Bool) {
         self.note = note
         self.notes = notes
-        self.spaces = spaces
         self.isFavorite = note.isFavorite
         self.spaceId = note.spaceId
         self.isPersisted = !isNew
@@ -82,17 +80,6 @@ final class NoteEditorModel {
         spaceId = id
         note.spaceId = id
         markDirty()
-    }
-
-    /// Transforme la note en projet qui la contient. Renvoie le projet, ou `nil` si la note est vide.
-    func makeProject() async -> Space? {
-        guard await persistedSnapshot() != nil,
-            let project = try? await spaces.makeProject(fromNote: note.id)
-        else { return nil }
-        // Le projet est déjà écrit en base : on suit sans remettre la note en attente d'enregistrement.
-        note.spaceId = project.id
-        spaceId = project.id
-        return project
     }
 
     /// La note telle qu'elle est maintenant, enregistrée en base. `nil` si rien n'est écrit.

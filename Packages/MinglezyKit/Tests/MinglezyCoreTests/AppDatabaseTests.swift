@@ -25,7 +25,7 @@ struct AppDatabaseTests {
         _ = try AppDatabase(queue)
         _ = try AppDatabase(queue)
         let applied = try queue.read { try AppDatabase.migrator.appliedMigrations($0) }
-        #expect(applied == ["v1-schema", "v2-priorite-aucune", "v3-recherche", "v4-synchronisation"])
+        #expect(applied == ["v1-schema", "v2-priorite-aucune", "v3-recherche", "v4-synchronisation", "v5-sans-projets"])
     }
 
     @Test("La migration des priorités garde basse et haute, et passe « normale » à « aucune »")
@@ -72,6 +72,38 @@ struct AppDatabaseTests {
         #expect(Set(pending) == ["note \(note.id) save", "task \(task.id) save"])
     }
 
+    @Test("La migration sans projets garde tous les espaces, leur place et leur contenu")
+    func projectsBecomeFolders() throws {
+        let queue = try DatabaseQueue()
+        try AppDatabase.migrator.migrate(queue, upTo: "v4-synchronisation")
+        let folderId = UUID()
+        let projectId = UUID()
+        let note = Note(title: "Billets", plainText: "texte", spaceId: projectId, now: now)
+        try queue.write { db in
+            func insertSpace(_ id: UUID, kind: String, name: String, status: String, parentId: UUID?) throws {
+                try db.execute(
+                    sql: """
+                        INSERT INTO space (id, createdAt, updatedAt, kind, name, status, parentId, sortOrder)
+                        VALUES (?, '2026-01-01 00:00:00.000', '2026-01-01 00:00:00.000', ?, ?, ?, ?, 0)
+                        """,
+                    arguments: [id, kind, name, status, parentId]
+                )
+            }
+            try insertSpace(folderId, kind: "folder", name: "Voyages", status: "active", parentId: nil)
+            try insertSpace(projectId, kind: "project", name: "Rome", status: "done", parentId: folderId)
+            try note.insert(db)
+        }
+
+        _ = try AppDatabase(queue)
+
+        let spaces = try queue.read { try Space.fetchAll($0) }
+        #expect(Set(spaces.map(\.name)) == ["Voyages", "Rome"])
+        #expect(spaces.first { $0.id == projectId }?.parentId == folderId)
+        let columns = try queue.read { try $0.columns(in: "space").map(\.name) }
+        #expect(!columns.contains("kind") && !columns.contains("status"))
+        #expect(try queue.read { try Note.fetchOne($0, key: note.id) }?.spaceId == projectId)
+    }
+
     @Test("Chaque écriture, modification ou suppression laisse une trace pour la synchronisation")
     func triggersTrackEveryWrite() throws {
         let database = try AppDatabase.inMemory()
@@ -98,7 +130,7 @@ struct AppDatabaseTests {
     @Test("Une note est relue à l'identique")
     func noteRoundTrip() throws {
         let database = try AppDatabase.inMemory()
-        let space = Space(kind: .project, name: "Mémoire de fin d'études", now: now)
+        let space = Space(name: "Mémoire de fin d'études", now: now)
         let note = Note(title: "Plan", plainText: "Introduction", spaceId: space.id, isFavorite: true, now: now)
 
         try database.writer.write { db in

@@ -134,20 +134,6 @@ final class TaskEditorModel {
         if saved.spaceId != sent.spaceId, spaceId == sent.spaceId { spaceId = saved.spaceId }
     }
 
-    /// Transforme la tâche en projet qui la contient. Renvoie le projet, ou `nil` si la tâche n'est pas encore enregistrée.
-    func makeProject() async -> Space? {
-        saveTask?.cancel()
-        isDirty = true
-        await flush()
-        guard isPersisted, !isDeleted, !task.title.isEmpty else { return nil }
-        guard let project = try? await services.spaces.makeProject(fromTask: task.id) else { return nil }
-        // Le projet a déjà été écrit en base : on suit sans remettre l'écran en attente d'enregistrement.
-        task.spaceId = project.id
-        spaceId = project.id
-        isDirty = false
-        return project
-    }
-
     /// À la sortie de l'écran : enregistre, et met à la corbeille une tâche restée sans titre.
     func finish() async {
         saveTask?.cancel()

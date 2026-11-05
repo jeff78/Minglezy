@@ -39,14 +39,12 @@ final class SpacesTests: XCTestCase {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
     }
 
-    /// Crée un dossier ou un projet depuis l'onglet Espaces, puis revient à la liste.
-    private func createSpace(_ kind: String, named name: String, in app: XCUIApplication) {
+    /// Crée un dossier depuis l'onglet Espaces, puis revient à la liste.
+    private func createSpace(named name: String, in app: XCUIApplication) {
         app.tabBars.buttons["Espaces"].tap()
-        let plus = app.buttons["Nouvel espace"]
+        let plus = app.buttons["Nouveau dossier"]
         XCTAssertTrue(plus.waitForExistence(timeout: 5))
         plus.tap()
-        XCTAssertTrue(app.buttons[kind].waitForExistence(timeout: 5))
-        app.buttons[kind].tap()
         let nameField = field("space.name", in: app)
         XCTAssertTrue(nameField.waitForExistence(timeout: 5))
         nameField.typeText(name)
@@ -64,13 +62,13 @@ final class SpacesTests: XCTestCase {
         app.buttons["note.done"].tap()
     }
 
-    func testCreateFolderAndProjectFromThePlusButton() {
+    func testCreateFoldersFromThePlusButton() {
         let app = launch()
-        createSpace("Dossier", named: "Voyages", in: app)
-        createSpace("Projet", named: "Déménagement", in: app)
+        createSpace(named: "Voyages", in: app)
+        createSpace(named: "Déménagement", in: app)
 
-        XCTAssertTrue(app.staticTexts["Dossiers"].exists)
-        XCTAssertTrue(app.staticTexts["Projets"].exists)
+        XCTAssertTrue(row("Voyages", in: app).exists)
+        XCTAssertTrue(row("Déménagement", in: app).exists)
         shot("espaces-liste")
     }
 
@@ -91,7 +89,7 @@ final class SpacesTests: XCTestCase {
 
     func testMoveNoteFromTheEditorInTwoTaps() {
         let app = launch()
-        createSpace("Dossier", named: "Idées", in: app)
+        createSpace(named: "Idées", in: app)
         createNote("Une belle idée", in: app)
 
         app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Une belle idée")).firstMatch.tap()
@@ -108,7 +106,7 @@ final class SpacesTests: XCTestCase {
 
     func testMoveNoteFromTheContextMenuThenFindItInTheFolder() {
         let app = launch()
-        createSpace("Dossier", named: "Lectures", in: app)
+        createSpace(named: "Lectures", in: app)
         createNote("Résumé du livre", in: app)
 
         app.tabBars.buttons["Accueil"].tap()
@@ -130,9 +128,9 @@ final class SpacesTests: XCTestCase {
         shot("dossier-avec-note")
     }
 
-    func testProjectShowsOpenTasksAboveNotes() {
+    func testFolderShowsOpenTasksAboveNotes() {
         let app = launch()
-        createSpace("Projet", named: "Mariage", in: app)
+        createSpace(named: "Mariage", in: app)
         row("Mariage", in: app).tap()
 
         // Une note, puis une tâche : la vue doit quand même mettre la tâche en premier.
@@ -157,7 +155,7 @@ final class SpacesTests: XCTestCase {
         XCTAssertTrue(task.waitForExistence(timeout: 5))
         XCTAssertTrue(note.waitForExistence(timeout: 5))
         XCTAssertLessThan(task.frame.minY, note.frame.minY, "Les tâches ouvertes passent avant les notes")
-        shot("projet")
+        shot("dossier-taches")
     }
 
     func testFavoriteNoteAppearsOnHome() {
@@ -218,26 +216,5 @@ final class SpacesTests: XCTestCase {
 
         app.tabBars.buttons["Tâches"].tap()
         XCTAssertTrue(row("Acheter du pain", in: app).waitForExistence(timeout: 5))
-    }
-
-    func testNoteBecomesAProject() {
-        let app = launch()
-        app.buttons["Nouvelle note"].tap()
-        let body = app.textViews["note.body"]
-        XCTAssertTrue(body.waitForExistence(timeout: 5))
-        body.typeText("Voyage à Rome")
-
-        app.buttons["Plus d'actions"].tap()
-        app.buttons["Transformer en projet"].tap()
-
-        let chip = app.buttons["note.space"]
-        XCTAssertTrue(chip.waitForExistence(timeout: 5))
-        let expectation = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", "Voyage à Rome"), object: chip)
-        XCTAssertEqual(XCTWaiter().wait(for: [expectation], timeout: 5), .completed, "La note est rangée dans son nouveau projet")
-        app.buttons["note.done"].tap()
-
-        app.tabBars.buttons["Espaces"].tap()
-        XCTAssertTrue(row("Voyage à Rome", in: app).waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["Projets"].exists)
     }
 }
