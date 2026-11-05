@@ -9,6 +9,8 @@ struct RootView: View {
     @State private var suggestions = SuggestionCenter()
     @State private var tasksContext = TasksContext()
     @State private var showsOnboarding: Bool
+    /// L'app s'ouvre sur les notes, même si les dossiers sont le premier onglet : écrire doit rester immédiat.
+    @State private var selectedTab = AppTab.notes
 
     init(services: AppServices) {
         self.services = services
@@ -45,13 +47,19 @@ struct RootView: View {
     }
 
     private var tabs: some View {
-        TabView {
-            Tab("Accueil", systemImage: "house") {
+        TabView(selection: $selectedTab) {
+            Tab("Dossiers", systemImage: "folder", value: AppTab.spaces) {
                 NavigationStack {
-                    HomeView(services: services).createButton(suggestions: suggestions, services: services) { creation = $0 }
+                    SpacesView(services: services)
+                        .createButton(for: .space, suggestions: suggestions, services: services) { creation = $0 }
                 }
             }
-            Tab("Tâches", systemImage: "checklist") {
+            Tab("Notes", systemImage: "note.text", value: AppTab.notes) {
+                NavigationStack {
+                    NotesView(services: services).createButton(suggestions: suggestions, services: services) { creation = $0 }
+                }
+            }
+            Tab("Tâches", systemImage: "checklist", value: AppTab.tasks) {
                 NavigationStack {
                     TasksView(services: services)
                         .createButton(for: .task, suggestions: suggestions, services: services, tasksContext: tasksContext) {
@@ -59,13 +67,7 @@ struct RootView: View {
                         }
                 }
             }
-            Tab("Dossiers", systemImage: "folder") {
-                NavigationStack {
-                    SpacesView(services: services)
-                        .createButton(for: .space, suggestions: suggestions, services: services) { creation = $0 }
-                }
-            }
-            Tab("Recherche", systemImage: "magnifyingglass", role: .search) {
+            Tab("Recherche", systemImage: "magnifyingglass", value: AppTab.search, role: .search) {
                 NavigationStack { SearchView(services: services) }
             }
         }
@@ -95,6 +97,14 @@ struct RootView: View {
             creation = .note(Note())
         }
     }
+}
+
+/// Les onglets, du premier au dernier.
+enum AppTab: Hashable {
+    case spaces
+    case notes
+    case tasks
+    case search
 }
 
 /// Ce que l'utilisateur veut créer avec le bouton plus.
@@ -127,7 +137,7 @@ extension View {
     /// Bouton rond flottant dans le coin bas droit, à portée du pouce.
     /// Le bandeau de suggestion se pose juste au-dessus du bouton plus, à portée du pouce.
     /// Avec `tasksContext`, la tâche créée est posée là où l'utilisateur regarde : au jour touché du calendrier,
-    /// dans l'espace choisi par les puces.
+    /// dans le dossier choisi par les puces.
     fileprivate func createButton(
         for target: CreationTarget = .note,
         suggestions: SuggestionCenter,

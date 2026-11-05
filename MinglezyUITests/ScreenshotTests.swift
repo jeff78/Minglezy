@@ -30,9 +30,9 @@ final class ScreenshotTests: XCTestCase {
         app.launchArguments = ["-reset-data", "-demo-data"]
         app.launch()
 
-        // Accueil : tâches du jour, favoris, notes récentes.
+        // Notes : favorites et récentes.
         XCTAssertTrue(app.staticTexts["Idées pour le week-end"].waitForExistence(timeout: 10))
-        snapshot("1-accueil", app)
+        snapshot("1-notes", app)
 
         app.tabBars.buttons["Tâches"].tap()
         XCTAssertTrue(app.staticTexts["En retard"].waitForExistence(timeout: 5))
@@ -46,7 +46,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Itinéraire Lisbonne"].firstMatch.waitForExistence(timeout: 5))
         snapshot("4-dossier", app)
 
-        app.tabBars.buttons["Accueil"].tap()
+        app.tabBars.buttons["Notes"].tap()
         app.staticTexts["Idées pour le week-end"].firstMatch.tap()
         XCTAssertTrue(app.textViews["note.body"].waitForExistence(timeout: 5))
         snapshot("5-note", app)

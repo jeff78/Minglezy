@@ -32,7 +32,7 @@ final class SearchTests: XCTestCase {
     }
 
     private func createNote(_ text: String, in app: XCUIApplication) {
-        app.tabBars.buttons["Accueil"].tap()
+        app.tabBars.buttons["Notes"].tap()
         app.buttons["Nouvelle note"].tap()
         let body = app.textViews["note.body"]
         XCTAssertTrue(body.waitForExistence(timeout: 5))

@@ -17,7 +17,7 @@ final class AccessibilityTests: XCTestCase {
 
     /// Les contrôles fiables. « Texte coupé » et « Dynamic Type » se déclenchent à tort sur les composants système
     /// (légendes de réglages, états vides) dont le texte passe pourtant sur plusieurs lignes en entier, vérifié
-    /// sur capture : ils ne sont activés que sur l'accueil, où ils ont trouvé un vrai titre coupé.
+    /// sur capture : ils ne sont activés que dans l'onglet Notes, où ils ont trouvé un vrai titre coupé.
     private static let reliable: XCUIAccessibilityAuditType = [
         .contrast, .elementDetection, .hitRegion, .sufficientElementDescription, .trait,
     ]
@@ -69,17 +69,17 @@ final class AccessibilityTests: XCTestCase {
         app.buttons["Terminé"].tap()
     }
 
-    func testHomeWithContent() throws {
+    func testNotesWithContent() throws {
         let app = launch()
         createNote("Réunion de lundi", in: app)
         XCTAssertTrue(app.staticTexts["Réunion de lundi"].waitForExistence(timeout: 5))
-        try audit("Accueil", in: app, types: Self.reliable.union(.textClipped))
+        try audit("Notes", in: app, types: Self.reliable.union(.textClipped))
     }
 
-    func testEmptyHome() throws {
+    func testEmptyNotes() throws {
         let app = launch()
         XCTAssertTrue(app.staticTexts["Tout commence ici"].waitForExistence(timeout: 5))
-        try audit("Accueil vide", in: app)
+        try audit("Notes vide", in: app)
     }
 
     func testTasks() throws {
@@ -148,7 +148,7 @@ final class AccessibilityTests: XCTestCase {
 
     func testSettings() throws {
         let app = launch()
-        app.buttons["home.settings"].tap()
+        app.buttons["notes.settings"].tap()
         XCTAssertTrue(app.navigationBars["Réglages"].waitForExistence(timeout: 5))
         try audit("Réglages", in: app)
     }
@@ -169,12 +169,12 @@ final class AccessibilityTests: XCTestCase {
         try audit("Choix du modèle", in: app)
     }
 
-    func testHomeAtLargestTextSize() throws {
+    func testNotesAtLargestTextSize() throws {
         let app = XCUIApplication()
         app.launchArguments = ["-reset-data", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
         app.launch()
         createNote("Réunion de lundi", in: app)
         XCTAssertTrue(app.staticTexts["Réunion de lundi"].waitForExistence(timeout: 5))
-        try audit("Accueil en très grand texte", in: app, types: Self.reliable.union(.textClipped))
+        try audit("Notes en très grand texte", in: app, types: Self.reliable.union(.textClipped))
     }
 }

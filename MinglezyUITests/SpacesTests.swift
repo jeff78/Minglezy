@@ -52,9 +52,9 @@ final class SpacesTests: XCTestCase {
         XCTAssertTrue(row(name, in: app).waitForExistence(timeout: 5), "\(name) doit apparaître dans la liste")
     }
 
-    /// Écrit une note sur l'accueil et la ferme.
+    /// Écrit une note dans l'onglet Notes et la ferme.
     private func createNote(_ text: String, in app: XCUIApplication) {
-        app.tabBars.buttons["Accueil"].tap()
+        app.tabBars.buttons["Notes"].tap()
         app.buttons["Nouvelle note"].tap()
         let body = app.textViews["note.body"]
         XCTAssertTrue(body.waitForExistence(timeout: 5))
@@ -109,7 +109,7 @@ final class SpacesTests: XCTestCase {
         createSpace(named: "Lectures", in: app)
         createNote("Résumé du livre", in: app)
 
-        app.tabBars.buttons["Accueil"].tap()
+        app.tabBars.buttons["Notes"].tap()
         let noteRow = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Résumé du livre")).firstMatch
         XCTAssertTrue(noteRow.waitForExistence(timeout: 5))
         noteRow.press(forDuration: 1.0)
@@ -186,7 +186,7 @@ final class SpacesTests: XCTestCase {
         shot("dossier-taches")
     }
 
-    func testFavoriteNoteAppearsOnHome() {
+    func testFavoriteNoteAppearsInNotes() {
         let app = launch()
         createNote("Ma note préférée", in: app)
 
@@ -196,7 +196,7 @@ final class SpacesTests: XCTestCase {
         app.navigationBars.buttons.firstMatch.tap()
 
         XCTAssertTrue(app.staticTexts["Favoris"].waitForExistence(timeout: 5))
-        shot("accueil-favoris")
+        shot("notes-favoris")
     }
 
     func testDeleteThenRestoreFromTheTrash() {
@@ -208,7 +208,7 @@ final class SpacesTests: XCTestCase {
         noteRow.tap()
         app.buttons["Plus d'actions"].tap()
         app.buttons["Supprimer la note"].tap()
-        XCTAssertFalse(noteRow.waitForExistence(timeout: 2), "La note a disparu de l'accueil")
+        XCTAssertFalse(noteRow.waitForExistence(timeout: 2), "La note a disparu de la liste des notes")
 
         app.tabBars.buttons["Dossiers"].tap()
         app.buttons["spaces.trash"].tap()
@@ -218,7 +218,7 @@ final class SpacesTests: XCTestCase {
         restore.tap()
         XCTAssertTrue(app.staticTexts["La corbeille est vide"].waitForExistence(timeout: 5))
 
-        app.tabBars.buttons["Accueil"].tap()
+        app.tabBars.buttons["Notes"].tap()
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "À récupérer")).firstMatch.waitForExistence(timeout: 5))
     }
 

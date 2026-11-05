@@ -158,7 +158,7 @@ final class NotesTests: XCTestCase {
         snapshot("3-clavier-ferme", app: app)
         app.buttons["Terminé"].tap()
         XCTAssertTrue(app.staticTexts["Courses"].waitForExistence(timeout: 5))
-        snapshot("4-accueil", app: app)
+        snapshot("4-notes", app: app)
     }
 
     // MARK: - Case liée à une tâche (décision D58)
@@ -234,7 +234,7 @@ final class NotesTests: XCTestCase {
         app.buttons["Rouvrir la tâche"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Sans date"].waitForExistence(timeout: 10), "La tâche est rouverte")
 
-        app.tabBars.buttons["Accueil"].tap()
+        app.tabBars.buttons["Notes"].tap()
         app.staticTexts["Courses"].firstMatch.tap()
         let reopened = app.buttons["note.tasks"]
         XCTAssertTrue(reopened.waitForExistence(timeout: 10))

@@ -167,14 +167,15 @@ final class TasksTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Aucune tâche"].waitForExistence(timeout: 5))
     }
 
-    func testTaskDueTodayShowsOnHome() {
+    func testTaskDueTodayShowsInTasksTab() {
         let app = launch()
         createTask(titled: "Payer le loyer", in: app) {
             flip("Échéance", in: app)
             shot("due-1-formulaire")
         }
-        shot("due-2-accueil")
 
+        app.tabBars.buttons["Tâches"].tap()
+        shot("due-2-taches")
         XCTAssertTrue(taskRow("Payer le loyer", in: app).waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Aujourd'hui"].firstMatch.exists)
     }

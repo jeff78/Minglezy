@@ -57,7 +57,7 @@ Textes à copier dans App Store Connect, écrits au tutoiement comme l'app (déc
 ## Notes pour l'équipe de relecture
 
 > Minglezy fonctionne sans compte et sans réseau, il n'y a rien à saisir pour le tester. Ouvre l'app, appuie sur le bouton plus et écris.
-> La synchronisation utilise le compte iCloud de l'appareil. Sans compte iCloud, l'app fonctionne en local et l'explique dans Réglages (l'engrenage de l'accueil).
+> La synchronisation utilise le compte iCloud de l'appareil. Sans compte iCloud, l'app fonctionne en local et l'explique dans Réglages (l'engrenage de l'onglet Notes).
 > Les notifications ne sont demandées que lorsqu'on ajoute un rappel à une tâche. L'appareil photo n'est demandé que pour ajouter une photo à une note.
 
 ## Captures d'écran
@@ -71,7 +71,7 @@ TEST_RUNNER_SHOTS_DIR=docs/appstore/screenshots xcodebuild test -project Minglez
 
 | Fichier | Légende proposée |
 |---|---|
-| 1-accueil.png | Tout ce qui compte, dès l'ouverture |
+| 1-notes.png | Tes notes, dès l'ouverture |
 | 2-taches.png | Tes tâches, de la plus urgente à la plus tranquille |
 | 3-espaces.png | Des dossiers, sans complication |
 | 4-dossier.png | Les tâches en haut, les notes dessous |

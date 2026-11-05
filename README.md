@@ -88,7 +88,7 @@ La fiche App Store, la liste de ce qui demande un compte Apple Developer et le p
 | `Packages/MinglezyKit/Sources/MinglezyCore` | Modèles, base GRDB, migrations, requêtes, recherche FTS5, suggestions, export |
 | `Packages/MinglezyKit/Sources/MinglezySync` | Synchronisation iCloud : fusion, file d'envoi, moteur `CKSyncEngine` |
 | `Packages/MinglezyKit/Sources/MinglezyEditor` | Éditeur de notes TextKit 2 (jalon 1) |
-| `Packages/MinglezyKit/Sources/MinglezyFeatures` | Écrans par domaine : Home, Notes, Tasks, Spaces, Search, Settings, Onboarding, Plus |
+| `Packages/MinglezyKit/Sources/MinglezyFeatures` | Écrans par domaine : NotesList, Notes, Tasks, Spaces, Search, Settings, Onboarding, Plus |
 | `Packages/MinglezyKit/Sources/MinglezyUI` | Composants et constantes partagés |
 | `Packages/MinglezyKit/Sources/MinglezyStore` | Abonnement Minglezy Plus : StoreKit 2, écran d'abonnement |
 | `Packages/MinglezyKit/Sources/MinglezyAI` | IA de l'iPhone (Foundation Models) pour extraire les tâches d'une note |
