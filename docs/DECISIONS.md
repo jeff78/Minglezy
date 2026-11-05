@@ -499,6 +499,17 @@ Jamais lus par un utilisateur : `-reset-data` (base vide, sans iCloud, sans bien
 - **Ce qui est perdu :** marquer un ensemble comme terminé. Si le besoin revient, ce sera un « Archiver » sur les dossiers.
 - **À décider :** l'onglet s'appelle toujours « Espaces » alors qu'il ne contient plus que des dossiers. Le renommer « Dossiers » touche au brief, aux textes et aux tests d'interface.
 
+## Après les jalons : demandes de Jeff
+
+### D57. Un calendrier dans l'onglet Tâches
+
+*Demandé par Jeff le 5 novembre 2026, sur le modèle de TickTick.*
+
+- **Choix :** un bouton de la barre de l'onglet Tâches passe de la liste au calendrier, et inversement. Le calendrier est un mois en grille, en semaines entières (le premier jour de la semaine suit la région de l'iPhone). Chaque jour montre jusqu'à trois points : bleu pour une tâche à faire, rouge si son jour est passé, gris si elle est faite. Toucher un jour affiche ses tâches sous la grille, les ouvertes avant les terminées. « Ajouter une tâche » sous la grille prend ce jour comme échéance. Les flèches ou un balayage horizontal changent de mois, et « Aujourd'hui » ramène au jour courant quand on s'en est éloigné.
+- **Un mois et pas de vue par heures :** une échéance se règle au jour près, sans heure. Une vue semaine ou jour n'aurait rien à placer sur ses lignes horaires, la liste du jour sous la grille en tient lieu.
+- **Données :** `TaskRepository.observeScheduled(from:to:)` donne les tâches ouvertes et terminées dont l'échéance tombe dans les jours affichés, jours voisins du mois compris. `TaskCalendar` (cœur) calcule la grille et groupe les tâches par jour. Aucun changement de base ni de synchronisation.
+- **Pas fait, à décider :** le bouton plus flottant crée toujours une tâche sans date, même dans le calendrier. Les tâches sans date n'y apparaissent pas. Le choix liste ou calendrier ne se mémorise pas d'un lancement à l'autre. Pas de glisser-déposer pour changer l'échéance d'une tâche, pas de vue semaine.
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.
