@@ -586,6 +586,18 @@ Jamais lus par un utilisateur : `-reset-data` (base vide, sans iCloud, sans bien
 - **Créer la liste :** onglet Dossiers, bouton plus, nom « Courses ». Aucun bouton « Nouvelle liste » à part pour l'instant.
 - **Pas fait :** réordonner les articles à la main, « vider les articles cochés » en un geste, saisie rapide depuis l'onglet Tâches quand une puce de dossier est choisie, icône ou affichage propre aux listes dans l'onglet Dossiers.
 
+### D64. L'accueil devient l'onglet Notes, et les dossiers passent en premier
+
+*Demandé par Jeff le 5 novembre 2026. Remplace l'écran d'accueil du jalon 1 et l'ordre des onglets de la section 10 du brief.*
+
+- **Ordre des onglets :** Dossiers, Notes, Tâches, Recherche.
+- **L'app s'ouvre quand même sur Notes.** Le premier onglet n'est pas celui du lancement : écrire une note doit rester immédiat (principe du brief, section 3) et le bouton plus de cet onglet crée une note. Pour ouvrir sur Dossiers, il suffit de changer la valeur de départ de `selectedTab` dans `RootView`.
+- **Notes ne montre que des notes :** les favorites, puis les récentes. Les tâches du jour et en retard n'y sont plus, elles restent en tête de l'onglet Tâches.
+- **Favoris :** une tâche mise en favori n'a plus d'endroit où apparaître à part. L'étoile reste visible sur sa ligne. À reprendre si Jeff veut une vue des tâches favorites.
+- **Réglages :** l'engrenage reste en haut à droite, maintenant dans l'onglet Notes (identifiant `notes.settings`).
+- **Code :** `HomeView` devient `NotesView` (dossier `NotesList`), `HomeModel` devient `NotesListModel`. Les tests et la fiche App Store parlent de Notes (`1-notes.png`). Les captures sont à refaire.
+- **Tests d'interface :** `testTaskDueTodayShowsOnHome` devient `testTaskDueTodayShowsInTasksTab` et regarde l'onglet Tâches.
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.
