@@ -9,6 +9,7 @@ public struct TaskEditorScreen: View {
     @State private var showSpacePicker = false
     @State private var space: Space?
     @State private var newNote: Note?
+    @State private var showsNotePicker = false
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
@@ -90,7 +91,7 @@ public struct TaskEditorScreen: View {
 
                 TaskChecklistSection(model: model)
 
-                TaskNoteSection(model: model, services: services, creating: $newNote)
+                TaskNoteSection(model: model, services: services, creating: $newNote, showsPicker: $showsNotePicker)
 
                 Section {
                     Button {
@@ -170,6 +171,9 @@ public struct TaskEditorScreen: View {
                     bundle: .module
                 )
             }
+        }
+        .sheet(isPresented: $showsNotePicker) {
+            TaskNotePickerSheet(services: services) { model.sourceNoteId = $0.id }
         }
         .sheet(isPresented: $showSpacePicker) {
             SpacePickerSheet(services: services, currentSpaceId: model.spaceId) { model.spaceId = $0 }

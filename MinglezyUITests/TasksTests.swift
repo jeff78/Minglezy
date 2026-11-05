@@ -262,6 +262,13 @@ final class TasksTests: XCTestCase {
             let add = field("task.note.add", in: app)
             reveal(add, in: app)
             add.tap()
+            // Les choix d'une feuille n'ont pas d'identifiant : on les touche par leur intitulé.
+            // Le bouton plus de l'onglet, resté dessous, porte le même intitulé : seul celui de la feuille est touchable.
+            let choices = app.buttons.matching(NSPredicate(format: "label == %@", "Nouvelle note"))
+            XCTAssertTrue(choices.firstMatch.waitForExistence(timeout: 5))
+            let choice = choices.allElementsBoundByIndex.first { $0.isHittable }
+            XCTAssertNotNil(choice, "Le choix « Nouvelle note » est touchable")
+            choice?.tap()
             let body = app.textViews["note.body"]
             XCTAssertTrue(body.waitForExistence(timeout: 10))
             body.tap()
@@ -274,6 +281,36 @@ final class TasksTests: XCTestCase {
             reveal(field("task.note.add", in: app), in: app)
             XCTAssertTrue(field("task.note.add", in: app).isHittable, "Détachée, on peut en ajouter une autre")
         }
+    }
+
+    func testTaskCanLinkAnExistingNote() {
+        let app = launch()
+        // Une note qui existe déjà.
+        app.buttons["Nouvelle note"].tap()
+        let body = app.textViews["note.body"]
+        XCTAssertTrue(body.waitForExistence(timeout: 5))
+        body.typeText("Liste du voyage")
+        app.buttons["note.done"].tap()
+
+        createTask(titled: "Faire les valises", in: app) {
+            let add = field("task.note.add", in: app)
+            reveal(add, in: app)
+            add.tap()
+            XCTAssertTrue(app.buttons["Choisir une note existante"].waitForExistence(timeout: 5))
+            app.buttons["Choisir une note existante"].tap()
+            let row = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Liste du voyage")).firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: 8), "La feuille propose les notes qui existent")
+            shot("tache-lier-note")
+            row.tap()
+
+            reveal(field("task.note.open", in: app), in: app)
+            XCTAssertTrue(field("task.note.detach", in: app).exists, "La note choisie est liée, et peut être détachée")
+        }
+
+        // Le lien est enregistré : la ligne de la tâche montre sa note.
+        app.tabBars.buttons["Tâches"].tap()
+        XCTAssertTrue(taskRow("Faire les valises", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Liste du voyage"].waitForExistence(timeout: 5), "La ligne montre la note liée")
     }
 
     func testReminderAsksPermissionAndShowsDatePicker() {
@@ -359,10 +396,34 @@ extension TasksTests {
         XCTAssertTrue(app.staticTexts["Aujourd'hui"].waitForExistence(timeout: 5), "Elle garde l'échéance du jour touché")
     }
 
+    func testCalendarJumpsToAnotherYearAndMonth() {
+        let app = launch()
+        openCalendar(in: app)
+        let month = app.buttons["calendar.month"]
+        XCTAssertTrue(month.waitForExistence(timeout: 5))
+        let year = Calendar.current.component(.year, from: .now)
+        XCTAssertTrue(waitForLabel(of: month, toContain: String(year)))
+
+        // Un appui sur le mois ouvre le choix du mois et de l'année.
+        month.tap()
+        XCTAssertTrue(app.buttons["calendar.picker.year.next"].waitForExistence(timeout: 5))
+        app.buttons["calendar.picker.year.next"].tap()
+        app.buttons["calendar.picker.year.next"].tap()
+        app.buttons["calendar.picker.month.3"].tap()
+
+        XCTAssertTrue(waitForLabel(of: month, toContain: String(year + 2)), "Deux ans plus tard, d'un seul geste")
+        XCTAssertTrue(app.buttons["calendar.today"].waitForExistence(timeout: 5), "On peut revenir à aujourd'hui")
+        let first = Calendar.current.date(from: DateComponents(year: year + 2, month: 3, day: 1)) ?? .now
+        XCTAssertTrue(dayButton(first, in: app).waitForExistence(timeout: 5), "La grille montre mars")
+
+        app.buttons["calendar.today"].tap()
+        XCTAssertTrue(waitForLabel(of: month, toContain: String(year)))
+    }
+
     func testCalendarChangesMonthAndComesBackToToday() {
         let app = launch()
         openCalendar(in: app)
-        let month = app.staticTexts["calendar.month"]
+        let month = app.buttons["calendar.month"]
         XCTAssertTrue(month.waitForExistence(timeout: 5))
         let current = month.label
         XCTAssertFalse(app.buttons["calendar.today"].exists, "Déjà sur aujourd'hui")

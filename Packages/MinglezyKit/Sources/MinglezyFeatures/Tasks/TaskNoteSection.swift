@@ -9,9 +9,12 @@ struct TaskNoteSection: View {
 
     @State private var linked: Note?
     @State private var hasLoaded = false
+    @State private var showsAddChoice = false
     /// La note qu'on vient d'ajouter et qui est ouverte. L'écran de la tâche la présente : une destination de navigation
     /// déclarée dans une ligne de formulaire n'est pas toujours vue par la pile.
     @Binding var creating: Note?
+    /// Vrai quand la feuille « Lier une note » est ouverte. L'écran de la tâche la présente, comme la note en création.
+    @Binding var showsPicker: Bool
 
     var body: some View {
         Section {
@@ -39,14 +42,30 @@ struct TaskNoteSection: View {
                 .accessibilityIdentifier("task.note.detach")
             } else if hasLoaded {
                 Button {
-                    let note = Note(spaceId: model.spaceId)
-                    model.sourceNoteId = note.id
-                    creating = note
+                    showsAddChoice = true
                 } label: {
                     Label {
                         Text("Ajouter une note", bundle: .module)
                     } icon: {
                         Image(systemName: "note.text.badge.plus")
+                    }
+                }
+                .confirmationDialog(Text("Ajouter une note", bundle: .module), isPresented: $showsAddChoice, titleVisibility: .visible) {
+                    Button {
+                        let note = Note(spaceId: model.spaceId)
+                        model.sourceNoteId = note.id
+                        creating = note
+                    } label: {
+                        Text("Nouvelle note", bundle: .module)
+                    }
+                    Button {
+                        showsPicker = true
+                    } label: {
+                        Text("Choisir une note existante", bundle: .module)
+                    }
+                    Button(role: .cancel) {
+                    } label: {
+                        Text("Annuler", bundle: .module)
                     }
                 }
                 .accessibilityIdentifier("task.note.add")
