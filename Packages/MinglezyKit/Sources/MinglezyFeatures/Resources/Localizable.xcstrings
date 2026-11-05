@@ -265,6 +265,12 @@
     "Les tâches que tu crées apparaîtront ici avec leur échéance." : {
 
     },
+    "Les tâches rangées dans cet espace apparaîtront ici." : {
+
+    },
+    "Les tâches sans espace apparaîtront ici." : {
+
+    },
     "Mes données" : {
 
     },
@@ -497,6 +503,9 @@
 
     },
     "Tout commence ici" : {
+
+    },
+    "Toutes" : {
 
     },
     "Tout est à jour." : {

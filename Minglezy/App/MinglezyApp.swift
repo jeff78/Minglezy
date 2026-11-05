@@ -1,5 +1,6 @@
 import MinglezyAI
 import MinglezyCore
+import MinglezyFeatures
 import MinglezyStore
 import MinglezySync
 import SwiftUI
@@ -47,6 +48,8 @@ struct MinglezyApp: App {
         // Les tests d'interface repartent d'une base vide, et ne touchent pas à iCloud. Jamais dans l'app publiée.
         let arguments = TestLaunch.arguments
         let resetData = arguments.contains("-reset-data")
+        // L'affichage liste ou calendrier est retenu d'un lancement à l'autre : les tests repartent de la liste.
+        if resetData { TasksViewMode.reset() }
         services = Result {
             try AppServices.live(
                 resetData: resetData,

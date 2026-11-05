@@ -7,6 +7,7 @@ struct RootView: View {
     let services: AppServices
     @State private var creation: Creation?
     @State private var suggestions = SuggestionCenter()
+    @State private var tasksContext = TasksContext()
     @State private var showsOnboarding: Bool
 
     init(services: AppServices) {
@@ -53,7 +54,9 @@ struct RootView: View {
             Tab("Tâches", systemImage: "checklist") {
                 NavigationStack {
                     TasksView(services: services)
-                        .createButton(for: .task, suggestions: suggestions, services: services) { creation = $0 }
+                        .createButton(for: .task, suggestions: suggestions, services: services, tasksContext: tasksContext) {
+                            creation = $0
+                        }
                 }
             }
             Tab("Espaces", systemImage: "folder") {
@@ -79,6 +82,7 @@ struct RootView: View {
             }
         }
         .environment(suggestions)
+        .environment(tasksContext)
     }
 
     /// Après la bienvenue, l'utilisateur arrive directement dans une note vide, clavier ouvert.
@@ -122,16 +126,19 @@ enum CreationTarget {
 extension View {
     /// Bouton rond flottant dans le coin bas droit, à portée du pouce.
     /// Le bandeau de suggestion se pose juste au-dessus du bouton plus, à portée du pouce.
+    /// Avec `tasksContext`, la tâche créée est posée là où l'utilisateur regarde : au jour touché du calendrier,
+    /// dans l'espace choisi par les puces.
     fileprivate func createButton(
         for target: CreationTarget = .note,
         suggestions: SuggestionCenter,
         services: AppServices,
+        tasksContext: TasksContext? = nil,
         _ onCreate: @escaping (Creation) -> Void
     ) -> some View {
         overlay(alignment: .bottom) {
             VStack(alignment: .trailing, spacing: 12) {
                 SuggestionBanner(center: suggestions, services: services)
-                CreateButton(target: target, onCreate: onCreate)
+                CreateButton(target: target, tasksContext: tasksContext, onCreate: onCreate)
                     .buttonStyle(.glassProminent)
                     .buttonBorderShape(.circle)
                     .controlSize(.large)
@@ -146,7 +153,13 @@ extension View {
 
 private struct CreateButton: View {
     let target: CreationTarget
+    let tasksContext: TasksContext?
     let onCreate: (Creation) -> Void
+
+    /// Lue à l'appui, au moment où le jour et l'espace affichés comptent.
+    private func newTask() -> TaskItem {
+        tasksContext?.newTask() ?? TaskItem()
+    }
 
     var body: some View {
         switch target {
@@ -164,7 +177,7 @@ private struct CreateButton: View {
                     Label("Note", systemImage: "note.text")
                 }
                 Button {
-                    onCreate(.task(TaskItem()))
+                    onCreate(.task(newTask()))
                 } label: {
                     Label("Tâche", systemImage: "checklist")
                 }
@@ -176,7 +189,7 @@ private struct CreateButton: View {
             } label: {
                 plus
             } primaryAction: {
-                onCreate(target == .task ? .task(TaskItem()) : .note(Note()))
+                onCreate(target == .task ? .task(newTask()) : .note(Note()))
             }
         }
     }

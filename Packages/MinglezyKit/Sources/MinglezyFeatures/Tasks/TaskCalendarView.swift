@@ -3,18 +3,35 @@ import MinglezyUI
 import Observation
 import SwiftUI
 
-/// Suit les tâches des jours affichés par le calendrier, terminées comprises.
+/// Suit les tâches des jours affichés par le calendrier, terminées comprises, limitées à l'espace choisi.
 @MainActor
 @Observable
 final class TaskCalendarModel {
     private(set) var tasksByDay: [Date: [TaskItem]] = [:]
+    private var scheduled: [TaskItem] = []
+    private var filter: TaskFolderFilter = .all
+    private var tree = SpaceTree()
+    private var calendar = Calendar.current
 
     func observe(_ repository: TaskRepository, from start: Date, to end: Date, calendar: Calendar) async {
+        self.calendar = calendar
         do {
             for try await tasks in repository.observeScheduled(from: start, to: end) {
-                tasksByDay = TaskCalendar.tasksByDay(tasks, calendar: calendar)
+                scheduled = tasks
+                rebuild()
             }
         } catch {}
+    }
+
+    /// Change l'espace choisi sans relire la base : les tâches du mois sont déjà là.
+    func apply(filter: TaskFolderFilter, tree: SpaceTree) {
+        self.filter = filter
+        self.tree = tree
+        rebuild()
+    }
+
+    private func rebuild() {
+        tasksByDay = TaskCalendar.tasksByDay(scheduled.filter { filter.includes($0, in: tree) }, calendar: calendar)
     }
 }
 
@@ -22,11 +39,21 @@ final class TaskCalendarModel {
 /// et sous la grille les tâches du jour touché.
 struct TaskCalendarView: View {
     let services: AppServices
+    /// L'espace choisi dans les puces de l'onglet : les points et la liste du jour ne montrent que ses tâches.
+    let filter: TaskFolderFilter
+    let tree: SpaceTree
 
     @State private var model = TaskCalendarModel()
     @State private var selectedDay = Calendar.current.startOfDay(for: .now)
     @State private var editing: Editing?
     @State private var moving: MoveTarget?
+    @Environment(TasksContext.self) private var context: TasksContext?
+
+    /// Le filtre et les espaces vont ensemble : l'un ou l'autre qui change refait les jours.
+    private struct Scope: Equatable {
+        let filter: TaskFolderFilter
+        let tree: SpaceTree
+    }
 
     /// La tâche ouverte dans la feuille, existante ou toute neuve.
     private struct Editing: Identifiable {
@@ -58,7 +85,7 @@ struct TaskCalendarView: View {
                 }
                 ForEach(tasks) { task in row(for: task) }
                 Button {
-                    editing = Editing(task: TaskItem(dueAt: selectedDay), isNew: true)
+                    editing = Editing(task: TaskItem(dueAt: selectedDay, spaceId: filter.spaceId), isNew: true)
                 } label: {
                     Label {
                         Text("Ajouter une tâche", bundle: .module)
@@ -72,6 +99,14 @@ struct TaskCalendarView: View {
             }
         }
         .contentMargins(.bottom, 80, for: .scrollContent)
+        .onChange(of: Scope(filter: filter, tree: tree), initial: true) { _, scope in
+            model.apply(filter: scope.filter, tree: scope.tree)
+        }
+        // Le bouton plus de l'onglet crée la tâche au jour touché. La liste, elle, ne donne pas de jour.
+        .onChange(of: selectedDay, initial: true) { _, day in
+            context?.calendarDay = day
+        }
+        .onDisappear { context?.calendarDay = nil }
         .task(id: days.first) {
             guard let first = days.first, let last = days.last,
                 let end = calendar.date(byAdding: .day, value: 1, to: last)
