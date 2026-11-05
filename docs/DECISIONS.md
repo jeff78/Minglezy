@@ -649,6 +649,17 @@ Jamais lus par un utilisateur : `-reset-data` (base vide, sans iCloud, sans bien
 - **Pas retenu, volontairement :** un nombre de tâches sur chaque puce. « Espace 2 » suivi de « 2 » se lirait « Espace 2 2 », et avec des dizaines de dossiers le compte encombre. Les nombres sont dans la feuille de choix. Pas de couleur par dossier non plus : `Space.color` existe mais rien dans l'app ne permet encore de la choisir.
 - **Piège de mise en œuvre :** un `Color.clear` dans une rangée à hauteur libre s'étire et envoie la rangée au milieu de l'écran, et un `accessibilityIdentifier` posé sur le conteneur remplace celui des puces sans `accessibilityElement(children: .contain)`. Les deux ont été attrapés par les tests d'interface.
 
+### D69. Lier une note existante à une tâche, mois et année du calendrier, dates à la taille du titre
+
+*Demandé par Jeff le 5 novembre 2026. Complète D65 (note liée) et D57 (calendrier).*
+
+- **Attacher une note qui existe déjà.** Sur une tâche sans note, « Ajouter une note » ouvre une feuille de choix : « Nouvelle note » (comme avant) ou « Choisir une note existante ». Ce second choix ouvre une liste des cent notes récentes, avec une recherche qui cherche dans toutes les notes (`SearchRepository`, mêmes règles que l'onglet Recherche). Un appui sur une note la lie à la tâche et ferme la feuille.
+- **Détacher** existait déjà (D65) : « Détacher la note » retire le lien sans supprimer la note. On peut donc changer de note en détachant puis en rattachant. Le lien est toujours `sourceNoteId`, une tâche n'a qu'une note.
+- **Une feuille de choix et non un menu.** Un `Menu` dans une ligne de formulaire ne s'ouvrait pas de façon fiable, une `confirmationDialog` si.
+- **Calendrier : mois et année d'un geste.** Un appui sur le titre du mois (avec une petite flèche) ouvre une feuille : l'année avec ses deux flèches, puis les douze mois. Un appui sur un mois y va, en suivant la règle des flèches pour le jour choisi (aujourd'hui si c'est le mois courant, sinon le premier). Les flèches et le balayage restent pour passer au mois voisin.
+- **Les dates ont la même taille.** Dans le calendrier, le mois et le jour choisi (« jeudi 5 novembre », avant en petit titre de section) prennent la même police, `title3` en gras. Dans les listes de tâches, l'échéance sous le titre (« Aujourd'hui », « Demain ») passe de `caption` à la taille du titre. **Interprétation :** Jeff n'a pas dit quelles dates, j'ai pris les deux endroits où l'écart se voyait. À corriger si c'était l'un des deux seulement, ou le sélecteur de date de l'éditeur de tâche.
+- **Test d'accessibilité instable.** `AccessibilityTests.testTaskCalendar` (cassé depuis D57, passé de nouveau en D66) échoue environ une fois sur deux sur le contraste des lettres des jours (« J », « V ») et du titre du mois, **y compris sans aucun changement de cette décision** : mesuré en retirant temporairement mes changements du calendrier. Cause non trouvée : je n'ai pas pu regarder la capture de l'échec.
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.
