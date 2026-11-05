@@ -128,6 +128,18 @@ public final class TaskRepository: Sendable {
             .values(in: database.reader)
     }
 
+    /// Les tâches, ouvertes ou terminées, dont l'échéance tombe dans `[start, end[`. Sert au calendrier, qui montre
+    /// aussi ce qui est fait. La liste se met à jour à chaque changement de la base.
+    public func observeScheduled(from start: Date, to end: Date) -> AsyncValueObservation<[TaskItem]> {
+        ValueObservation
+            .tracking { db in
+                try TaskItem
+                    .filter(Column("deletedAt") == nil && Column("dueAt") >= start && Column("dueAt") < end)
+                    .fetchAll(db)
+            }
+            .values(in: database.reader)
+    }
+
     /// Les tâches ouvertes et les plus récemment terminées. La liste se met à jour
     /// à chaque changement de la base.
     public func observeLists(doneLimit: Int = 30) -> AsyncValueObservation<TaskLists> {

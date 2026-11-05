@@ -21,12 +21,13 @@ final class TaskListModel {
     }
 }
 
-/// Liste des tâches, regroupées par échéance.
+/// Les tâches, en liste regroupée par échéance ou en calendrier.
 public struct TasksView: View {
     private let services: AppServices
     @State private var model = TaskListModel()
     @State private var editing: Editing?
     @State private var moving: MoveTarget?
+    @State private var showsCalendar = false
 
     /// La tâche ouverte dans la feuille, existante ou toute neuve.
     private struct Editing: Identifiable {
@@ -42,7 +43,9 @@ public struct TasksView: View {
     public var body: some View {
         let sections = TaskGrouping.sections(for: model.lists.open)
         Group {
-            if !model.hasLoaded {
+            if showsCalendar {
+                TaskCalendarView(services: services)
+            } else if !model.hasLoaded {
                 // Une vue vide n'exécuterait jamais le chargement ci-dessous : on garde toujours un contenu.
                 Color.clear
             } else if sections.isEmpty && model.lists.done.isEmpty {
@@ -88,6 +91,19 @@ public struct TasksView: View {
             }
         }
         .navigationTitle(Text("Tâches", bundle: .module))
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    showsCalendar.toggle()
+                } label: {
+                    Image(systemName: showsCalendar ? "list.bullet" : "calendar")
+                }
+                .accessibilityLabel(
+                    showsCalendar ? Text("Afficher la liste", bundle: .module) : Text("Afficher le calendrier", bundle: .module)
+                )
+                .accessibilityIdentifier("tasks.viewMode")
+            }
+        }
         .task { await model.observe(services.tasks) }
         .moveSheet($moving, services: services)
         .sheet(item: $editing) { target in

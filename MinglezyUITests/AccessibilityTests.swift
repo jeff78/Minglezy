@@ -93,6 +93,25 @@ final class AccessibilityTests: XCTestCase {
         try audit("Tâches", in: app)
     }
 
+    func testTaskCalendar() throws {
+        let app = launch()
+        app.tabBars.buttons["Tâches"].tap()
+        XCTAssertTrue(app.buttons["tasks.viewMode"].waitForExistence(timeout: 5))
+        app.buttons["tasks.viewMode"].tap()
+        XCTAssertTrue(app.buttons["calendar.add"].waitForExistence(timeout: 5))
+        app.buttons["calendar.add"].tap()
+        let title = app.descendants(matching: .any)["task.title"].firstMatch
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        title.typeText("Payer la facture")
+        app.buttons["task.done"].tap()
+        XCTAssertTrue(
+            app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Payer la facture'")).firstMatch.waitForExistence(
+                timeout: 5
+            )
+        )
+        try audit("Calendrier des tâches", in: app)
+    }
+
     func testSpaces() throws {
         let app = launch(["-reset-data", "-first-launch"])
         app.buttons["onboarding.start"].tap()

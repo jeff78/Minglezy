@@ -239,3 +239,99 @@ struct TaskRepositoryTests {
         #expect(lists.done.map(\.title) == ["Tâche 4", "Tâche 3", "Tâche 2"])
     }
 }
+
+@Suite("Calendrier des tâches")
+struct TaskCalendarTests {
+    private func calendar(firstWeekday: Int) -> Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Paris") ?? .current
+        calendar.firstWeekday = firstWeekday
+        return calendar
+    }
+
+    private func date(_ year: Int, _ month: Int, _ day: Int, hour: Int = 0, calendar: Calendar) -> Date {
+        calendar.date(from: DateComponents(year: year, month: month, day: day, hour: hour)) ?? .now
+    }
+
+    @Test("Novembre 2026, semaine du lundi : six semaines entières, du 26 octobre au 6 décembre")
+    func mondayGrid() {
+        let calendar = calendar(firstWeekday: 2)
+        let days = TaskCalendar.gridDays(containing: date(2026, 11, 14, hour: 17, calendar: calendar), calendar: calendar)
+
+        #expect(days.count == 42)
+        #expect(days.first == date(2026, 10, 26, calendar: calendar))
+        #expect(days.last == date(2026, 12, 6, calendar: calendar))
+        #expect(days.allSatisfy { $0 == calendar.startOfDay(for: $0) })
+    }
+
+    @Test("Semaine du dimanche : novembre 2026 tient en cinq semaines")
+    func sundayGrid() {
+        let calendar = calendar(firstWeekday: 1)
+        let days = TaskCalendar.gridDays(containing: date(2026, 11, 3, calendar: calendar), calendar: calendar)
+
+        #expect(days.count == 35)
+        #expect(days.first == date(2026, 11, 1, calendar: calendar))
+        #expect(days.last == date(2026, 12, 5, calendar: calendar))
+    }
+
+    @Test("Février 2027 commence un lundi et finit un dimanche : quatre semaines, rien d'autre")
+    func fourWeeks() {
+        let calendar = calendar(firstWeekday: 2)
+        let days = TaskCalendar.gridDays(containing: date(2027, 2, 10, calendar: calendar), calendar: calendar)
+
+        #expect(days.count == 28)
+        #expect(days.first == date(2027, 2, 1, calendar: calendar))
+        #expect(days.last == date(2027, 2, 28, calendar: calendar))
+    }
+
+    @Test("Le passage à l'heure d'hiver ne décale aucun jour")
+    func daylightSavingChange() {
+        let calendar = calendar(firstWeekday: 2)
+        let days = TaskCalendar.gridDays(containing: date(2026, 10, 15, calendar: calendar), calendar: calendar)
+
+        #expect(days.count == 35)
+        #expect(days.allSatisfy { $0 == calendar.startOfDay(for: $0) })
+        #expect(Set(days).count == days.count)
+    }
+
+    @Test("Les tâches se rangent par jour d'échéance, les ouvertes avant les terminées, les sans date à part")
+    func groupsByDay() {
+        let calendar = calendar(firstWeekday: 2)
+        let morning = date(2026, 11, 5, hour: 8, calendar: calendar)
+        let evening = date(2026, 11, 5, hour: 21, calendar: calendar)
+        var done = TaskItem(title: "Faite", dueAt: morning, priority: .high)
+        done.status = .done
+        let open = TaskItem(title: "À faire", dueAt: evening)
+        let later = TaskItem(title: "Plus tard", dueAt: date(2026, 11, 9, calendar: calendar))
+        let undated = TaskItem(title: "Sans date")
+
+        let grouped = TaskCalendar.tasksByDay([done, later, undated, open], calendar: calendar)
+
+        #expect(grouped.count == 2)
+        #expect(grouped[date(2026, 11, 5, calendar: calendar)]?.map(\.title) == ["À faire", "Faite"])
+        #expect(grouped[date(2026, 11, 9, calendar: calendar)]?.map(\.title) == ["Plus tard"])
+    }
+
+    @Test("La base donne les tâches de la plage, terminées comprises, sans la corbeille ni les autres jours")
+    func observesScheduledRange() async throws {
+        let calendar = calendar(firstWeekday: 2)
+        let services = try AppServices.inMemory()
+        let start = date(2026, 11, 1, calendar: calendar)
+        let end = date(2026, 12, 1, calendar: calendar)
+        let inside = TaskItem(title: "Dedans", dueAt: date(2026, 11, 12, calendar: calendar))
+        let first = TaskItem(title: "Premier jour", dueAt: start)
+        let finished = TaskItem(title: "Finie", dueAt: date(2026, 11, 20, calendar: calendar))
+        let atEnd = TaskItem(title: "Au bord", dueAt: end)
+        let before = TaskItem(title: "Avant", dueAt: date(2026, 10, 31, hour: 23, calendar: calendar))
+        let trashed = TaskItem(title: "Supprimée", dueAt: date(2026, 11, 13, calendar: calendar))
+        let undated = TaskItem(title: "Sans date")
+        for task in [inside, first, finished, atEnd, before, trashed, undated] { try await services.tasks.save(task) }
+        try await services.tasks.setDone(true, id: finished.id)
+        try await services.tasks.trash(id: trashed.id)
+
+        var iterator = services.tasks.observeScheduled(from: start, to: end).makeAsyncIterator()
+        let tasks = try #require(try await iterator.next())
+
+        #expect(Set(tasks.map(\.title)) == ["Dedans", "Premier jour", "Finie"])
+    }
+}

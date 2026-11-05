@@ -20,6 +20,8 @@ enum TaskDueText {
 /// Une ligne de tâche : case à cocher, titre, échéance et indicateurs.
 struct TaskRow: View {
     let task: TaskItem
+    /// Faux dans le calendrier, où le jour est déjà indiqué par la section.
+    var showsDue = true
     let onToggle: () -> Void
     let onOpen: () -> Void
 
@@ -45,7 +47,7 @@ struct TaskRow: View {
                             .foregroundStyle(isDone ? .secondary : .primary)
                             .adaptiveLineLimit(2)
                             .multilineTextAlignment(.leading)
-                        if let due = task.dueAt {
+                        if showsDue, let due = task.dueAt {
                             Text(TaskDueText.text(for: due))
                                 .font(.caption)
                                 .foregroundStyle(TaskDueText.isOverdue(task) ? Color.red : Color.secondary)

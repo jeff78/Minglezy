@@ -276,3 +276,70 @@ final class TasksTests: XCTestCase {
         shot("tour-taches")
     }
 }
+
+// MARK: - Calendrier
+
+extension TasksTests {
+    /// Le bouton d'un jour du calendrier, repéré comme dans `TaskCalendarView.identifier(of:calendar:)`.
+    private func dayButton(_ date: Date, in app: XCUIApplication) -> XCUIElement {
+        let parts = Calendar.current.dateComponents([.year, .month, .day], from: date)
+        let identifier = String(format: "calendar.day.%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+        return app.buttons[identifier]
+    }
+
+    private func openCalendar(in app: XCUIApplication) {
+        app.tabBars.buttons["Tâches"].tap()
+        XCTAssertTrue(app.buttons["tasks.viewMode"].waitForExistence(timeout: 5), "Le bouton du calendrier est dans la barre")
+        app.buttons["tasks.viewMode"].tap()
+        XCTAssertTrue(app.buttons["Afficher la liste"].waitForExistence(timeout: 5), "Le bouton propose de revenir à la liste")
+    }
+
+    /// Attend qu'un élément ait un intitulé qui contient (ou non) un texte.
+    private func waitForLabel(of element: XCUIElement, toContain text: String, timeout: TimeInterval = 5) -> Bool {
+        let expectation = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", text), object: element)
+        return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
+    }
+
+    func testCalendarAddsATaskOnTheSelectedDay() {
+        let app = launch()
+        openCalendar(in: app)
+        let today = dayButton(.now, in: app)
+        XCTAssertTrue(today.waitForExistence(timeout: 5), "Aujourd'hui est dans la grille")
+        XCTAssertTrue(app.staticTexts["Aucune tâche ce jour-là."].exists)
+
+        app.buttons["calendar.add"].tap()
+        let title = field("task.title", in: app)
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        title.typeText("Appeler le dentiste")
+        app.buttons["task.done"].tap()
+
+        XCTAssertTrue(taskRow("Appeler le dentiste", in: app).waitForExistence(timeout: 5), "La tâche est dans la liste du jour")
+        XCTAssertTrue(waitForLabel(of: today, toContain: "1 tâche"), "Le jour annonce sa tâche")
+        shot("calendrier")
+
+        app.buttons["tasks.viewMode"].tap()
+        XCTAssertTrue(taskRow("Appeler le dentiste", in: app).waitForExistence(timeout: 5), "La tâche est aussi dans la liste")
+        XCTAssertTrue(app.staticTexts["Aujourd'hui"].exists, "Elle garde l'échéance du jour touché")
+    }
+
+    func testCalendarChangesMonthAndComesBackToToday() {
+        let app = launch()
+        openCalendar(in: app)
+        let month = app.staticTexts["calendar.month"]
+        XCTAssertTrue(month.waitForExistence(timeout: 5))
+        let current = month.label
+        XCTAssertFalse(app.buttons["calendar.today"].exists, "Déjà sur aujourd'hui")
+
+        app.buttons["Mois suivant"].tap()
+        XCTAssertTrue(app.buttons["calendar.today"].waitForExistence(timeout: 5))
+        XCTAssertNotEqual(month.label, current)
+
+        app.buttons["Mois précédent"].tap()
+        app.buttons["Mois précédent"].tap()
+        XCTAssertNotEqual(month.label, current)
+
+        app.buttons["calendar.today"].tap()
+        XCTAssertTrue(waitForLabel(of: month, toContain: current))
+        XCTAssertTrue(dayButton(.now, in: app).exists)
+    }
+}

@@ -55,6 +55,12 @@ public enum TaskGrouping {
             .flatMap(\.tasks)
     }
 
+    /// Dans une journée du calendrier : les tâches ouvertes d'abord, puis les terminées, chacune dans l'ordre habituel.
+    static func isOrderedWithinDay(_ lhs: TaskItem, _ rhs: TaskItem) -> Bool {
+        if (lhs.status == .done) != (rhs.status == .done) { return lhs.status != .done }
+        return isOrderedBefore(lhs, rhs)
+    }
+
     private static func isOrderedBefore(_ lhs: TaskItem, _ rhs: TaskItem) -> Bool {
         if lhs.priority != rhs.priority { return lhs.priority > rhs.priority }
         switch (lhs.dueAt, rhs.dueAt) {
