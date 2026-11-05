@@ -101,7 +101,7 @@ final class PlusTests: XCTestCase {
 
     func testSettingsOffersPlusAndRestore() {
         let app = launch(["-fake-plus-off"])
-        app.buttons["notes.settings"].tap()
+        app.buttons["settings.open"].tap()
         XCTAssertTrue(app.buttons["settings.plus.discover"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["settings.plus.restore"].exists, "Exigence de l'App Store : restaurer les achats")
         app.buttons["settings.plus.discover"].tap()
@@ -110,7 +110,7 @@ final class PlusTests: XCTestCase {
 
     func testPrivacyPolicyOpensInsideTheApp() {
         let app = launch(["-fake-plus-off"])
-        app.buttons["notes.settings"].tap()
+        app.buttons["settings.open"].tap()
         XCTAssertTrue(app.buttons["settings.plus.discover"].waitForExistence(timeout: 5))
         app.buttons["settings.plus.discover"].tap()
         XCTAssertTrue(app.otherElements["plus.sheet"].waitForExistence(timeout: 8))
@@ -132,7 +132,7 @@ final class PlusTests: XCTestCase {
 
     func testSettingsShowsPlusIsActive() {
         let app = launch(["-fake-plus"])
-        app.buttons["notes.settings"].tap()
+        app.buttons["settings.open"].tap()
         XCTAssertTrue(app.descendants(matching: .any)["settings.plus.active"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["settings.plus.discover"].exists)
     }

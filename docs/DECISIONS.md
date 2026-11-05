@@ -671,6 +671,14 @@ Jamais lus par un utilisateur : `-reset-data` (base vide, sans iCloud, sans bien
 - **« Photo » retiré** du bouton plus des onglets Notes et Tâches (l'appui long ne propose plus que Note et Tâche) et du plus d'un dossier. On ajoute encore une photo depuis le menu d'une note (D18).
 - **Pas fait : les notes.** L'onglet Notes n'a pas de rangée de puces, donc rien n'y a été remplacé. Y ajouter le même filtre par dossier est une nouvelle fonction, à décider avec Jeff.
 
+### D71. Dossier neuf sans section « Tâches », calendrier en agenda, réglages toujours en haut à droite
+
+*Demandé par Jeff le 5 novembre 2026.*
+
+- **Pas de section « Tâches » dans un dossier sans tâche.** Un dossier tout neuf, ou sans aucune tâche (ouverte ou terminée), n'affiche plus l'en-tête « Tâches » ni sa ligne d'ajout rapide. Un dossier entièrement vide montre un écran « Ce dossier est vide » qui renvoie au bouton plus. La section, avec sa ligne d'ajout rapide, apparaît à la première tâche créée avec le bouton plus. **Conséquence :** la première tâche d'un dossier passe par le bouton plus, plus par la ligne d'ajout.
+- **Calendrier à la façon de TickTick.** Interprétation de Jeff « similaire à celui de TickTick », sans capture : la grille du mois prend toute la largeur, chaque case a un numéro de jour et le **titre des tâches du jour** sur de petites étiquettes (bleu à faire, rouge en retard, gris barré fait), trois lignes au plus, la dernière devenant « +n ». Aujourd'hui est un rond plein de la couleur d'accent, le jour choisi un rond clair avec une case légèrement teintée, des fines lignes séparent les semaines, les jours des mois voisins sont atténués. Le titre du mois, « Aujourd'hui », les flèches, le balayage, le choix du mois et la liste des tâches du jour sous la grille ne changent pas (D57, D69). **Pas fait :** vue semaine ou agenda, glisser une tâche d'un jour à l'autre, tâches sur plusieurs jours, couleurs par dossier.
+- **Les réglages restent en haut à droite.** L'icône est maintenant sur les quatre onglets (Dossiers, Notes, Tâches, Recherche), toujours déclarée en dernier dans la barre du haut : elle reste tout à droite, les autres boutons (corbeille, calendrier) passent à sa gauche. Un seul composant (`SettingsToolbarItem`), identifiant d'accessibilité `settings.open` (avant `notes.settings`).
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.

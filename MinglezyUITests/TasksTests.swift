@@ -564,6 +564,7 @@ extension TasksTests {
         let today = dayButton(.now, in: app)
         XCTAssertTrue(today.waitForExistence(timeout: 10))
         XCTAssertTrue(waitForLabel(of: today, toContain: "2 tâches", timeout: 10), "Deux tâches ouvertes aujourd'hui")
+        shot("calendrier-agenda")
 
         XCTAssertTrue(filterMenu(in: app).waitForExistence(timeout: 5), "Le filtre reste dans le calendrier")
         chooseFilter("Maison", in: app)

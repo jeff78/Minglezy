@@ -14,7 +14,7 @@ final class SettingsTests: XCTestCase {
     }
 
     fileprivate func openSettings(in app: XCUIApplication) {
-        let button = app.buttons["notes.settings"]
+        let button = app.buttons["settings.open"]
         XCTAssertTrue(button.waitForExistence(timeout: 5), "Le bouton des réglages est dans l'onglet Notes")
         button.tap()
         XCTAssertTrue(app.navigationBars["Réglages"].waitForExistence(timeout: 5))
@@ -34,7 +34,7 @@ final class SettingsTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["La synchronisation n'est pas disponible dans cette version."].exists)
 
         app.buttons["settings.done"].tap()
-        XCTAssertTrue(app.buttons["notes.settings"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["settings.open"].waitForExistence(timeout: 5))
     }
 
     /// Sans compte iCloud (cas du simulateur), l'app reste entièrement utilisable et l'explique dans les réglages.

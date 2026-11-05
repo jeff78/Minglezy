@@ -16,6 +16,9 @@
     "^[%lld tâche](inflect: true)" : {
 
     },
+    "+%lld" : {
+
+    },
     "À venir" : {
 
     },
@@ -43,10 +46,19 @@
     "Ajouter une tâche" : {
 
     },
+    "Année précédente" : {
+
+    },
+    "Année suivante" : {
+
+    },
     "Annuler" : {
 
     },
     "Apple Intelligence est éteint. Active-le dans les réglages de l'iPhone, puis réessaie." : {
+
+    },
+    "Appuie sur le bouton plus pour ajouter une note ou une tâche." : {
 
     },
     "Appuie sur le bouton plus pour écrire ta première note." : {
@@ -67,6 +79,9 @@
     "Aucune" : {
 
     },
+    "Aucune note" : {
+
+    },
     "Aucune tâche" : {
 
     },
@@ -83,6 +98,9 @@
 
     },
     "Bienvenue sur Minglezy" : {
+
+    },
+    "Ce dossier est vide" : {
 
     },
     "Ce dossier n'existe plus." : {
@@ -116,6 +134,15 @@
 
     },
     "Chercher un dossier" : {
+
+    },
+    "Chercher une note" : {
+
+    },
+    "Choisir un mois et une année" : {
+
+    },
+    "Choisir une note existante" : {
 
     },
     "Choisis un modèle pour avoir quelques dossiers prêts, ou pars de zéro. Tu pourras tout changer ensuite." : {
@@ -199,40 +226,13 @@
     "Écris tout de suite, Minglezy t'aide à tout ranger sans complication." : {
 
     },
-    "Écris une tâche puis valide pour en ajouter d'autres, comme une liste de courses. Le bouton plus ajoute une note." : {
+    "Écris une note pour pouvoir la lier à une tâche." : {
 
     },
     "Elle est peut-être trop longue. Essaie sur un passage plus court, ou réessaie dans un instant." : {
 
     },
     "En retard" : {
-
-    },
-    "Nouvelle note" : {
-
-    },
-    "Choisir une note existante" : {
-
-    },
-    "Aucune note" : {
-
-    },
-    "Écris une note pour pouvoir la lier à une tâche." : {
-
-    },
-    "Chercher une note" : {
-
-    },
-    "Lier une note" : {
-
-    },
-    "Année précédente" : {
-
-    },
-    "Année suivante" : {
-
-    },
-    "Choisir un mois et une année" : {
 
     },
     "Études" : {
@@ -322,6 +322,9 @@
     "Les tâches sans dossier apparaîtront ici." : {
 
     },
+    "Lier une note" : {
+
+    },
     "Liste" : {
 
     },
@@ -374,6 +377,9 @@
 
     },
     "Nouveau dossier" : {
+
+    },
+    "Nouvelle note" : {
 
     },
     "Nouvelle tâche" : {

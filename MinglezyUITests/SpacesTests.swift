@@ -133,11 +133,21 @@ final class SpacesTests: XCTestCase {
         createSpace(named: "Courses", in: app)
         row("Courses", in: app).tap()
 
-        // Un dossier vide propose déjà la ligne d'ajout. Chaque validation crée une tâche et garde le clavier ouvert.
+        // Un dossier neuf n'a pas de section « Tâches » (D71) : la première tâche passe par le bouton plus.
+        XCTAssertFalse(field("space.quickAdd", in: app).exists, "Pas de ligne d'ajout dans un dossier sans tâche")
+        let plus = app.buttons["space.add"]
+        XCTAssertTrue(plus.waitForExistence(timeout: 5))
+        plus.tap()
+        app.buttons["Tâche"].tap()
+        let title = field("task.title", in: app)
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        title.typeText("Lait")
+        app.buttons["task.done"].tap()
+
+        // La section apparaît avec sa ligne d'ajout. Chaque validation crée une tâche et garde le clavier ouvert.
         let quickAdd = field("space.quickAdd", in: app)
-        XCTAssertTrue(quickAdd.waitForExistence(timeout: 5))
+        XCTAssertTrue(quickAdd.waitForExistence(timeout: 5), "La ligne d'ajout apparaît avec la première tâche")
         quickAdd.tap()
-        quickAdd.typeText("Lait\n")
         quickAdd.typeText("Pain\n")
         quickAdd.typeText("Pommes\n")
 

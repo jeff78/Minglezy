@@ -6,6 +6,7 @@ public struct SpacesView: View {
     private let services: AppServices
     @State private var model = SpaceOverviewModel()
     @State private var editing: SpaceEditing?
+    @State private var showsSettings = false
 
     public init(services: AppServices) {
         self.services = services
@@ -58,7 +59,9 @@ public struct SpacesView: View {
                 .accessibilityLabel(Text("Corbeille", bundle: .module))
                 .accessibilityIdentifier("spaces.trash")
             }
+            SettingsToolbarItem(isPresented: $showsSettings)
         }
+        .settingsSheet(isPresented: $showsSettings, services: services)
         .navigationDestination(for: SpaceRoute.self) { route in
             SpaceDetailView(spaceId: route.id, services: services)
         }

@@ -28,6 +28,7 @@ final class AccessibilityTests: XCTestCase {
         in app: XCUIApplication,
         types: XCUIAccessibilityAuditType = AccessibilityTests.reliable,
         onlyInRowOf row: XCUIElement? = nil,
+        onlyAbove limit: XCUIElement? = nil,
         file: StaticString = #filePath,
         line: UInt = #line
     ) throws {
@@ -38,6 +39,10 @@ final class AccessibilityTests: XCTestCase {
         try app.performAccessibilityAudit(for: types) { issue in
             // Pour un écran dont seule une rangée est à auditer : le reste est écarté, un autre test l'audite.
             if let row, let frame = issue.element?.frame, frame.minY > row.frame.maxY || frame.maxY < row.frame.minY {
+                return true
+            }
+            // Pour un écran dont seul le haut est à auditer : tout ce qui commence à la hauteur de `limit` ou plus bas est écarté.
+            if let limit, let frame = issue.element?.frame, frame.minY >= limit.frame.minY - 1 {
                 return true
             }
             // Le bouton « Terminé » de la barre est dessiné par le système sur du verre, hors de notre contrôle.
@@ -90,42 +95,15 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertTrue(title.waitForExistence(timeout: 5))
         title.typeText("Payer la facture")
         app.buttons["Terminé"].tap()
-        XCTAssertTrue(
-            app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Payer la facture'")).firstMatch.waitForExistence(
-                timeout: 5
-            )
-        )
-        try audit("Tâches", in: app)
-    }
-
-    func testTasksWithFolderFilter() throws {
-        let app = launch(["-reset-data", "-demo-data"])
-        // Les données d'exemple s'installent après le lancement : toucher un onglet avant la fin se perd.
-        XCTAssertTrue(app.staticTexts["Idées pour le week-end"].waitForExistence(timeout: 15))
-        app.tabBars.buttons["Tâches"].tap()
-        XCTAssertTrue(app.buttons["tasks.filter.menu"].waitForExistence(timeout: 10))
-        // L'audit ne regarde que la barre du filtre. Avec les données d'exemple, la liste est plus longue que l'écran
-        // et son bas passe sous le verre de la barre d'onglets, ce que `testTasks` audite sur une liste courte.
-        try audit("Tâches avec filtre", in: app, onlyInRowOf: app.buttons["tasks.filter.menu"])
-    }
-
-    func testTaskCalendar() throws {
-        let app = launch()
-        app.tabBars.buttons["Tâches"].tap()
-        XCTAssertTrue(app.buttons["tasks.viewMode"].waitForExistence(timeout: 5))
-        app.buttons["tasks.viewMode"].tap()
-        let quickAdd = app.descendants(matching: .any)["calendar.quickAdd"].firstMatch
-        XCTAssertTrue(quickAdd.waitForExistence(timeout: 5))
-        quickAdd.tap()
-        quickAdd.typeText("Payer la facture\n")
-        // Une ligne vide ferme le clavier, qui cacherait le bas de l'écran à l'audit.
-        quickAdd.typeText("\n")
-        XCTAssertTrue(
-            app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Payer la facture'")).firstMatch.waitForExistence(
-                timeout: 5
-            )
-        )
-        try audit("Calendrier des tâches", in: app)
+        let paid = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Payer la facture'")).firstMatch
+        XCTAssertTrue(paid.waitForExistence(timeout: 5))
+        // La grille est plus haute que l'écran : toucher la ligne d'ajout fait défiler la liste, et le haut de la grille
+        // passe sous la barre translucide, qui brouille la mesure du contraste. On remonte avant d'auditer.
+        app.swipeDown()
+        XCTAssertTrue(app.buttons["calendar.month"].waitForExistence(timeout: 5))
+        // On n'audite que le haut : les mois et la grille. La liste du jour, plus bas, passe sous le verre de la barre
+        // d'onglets (voir `testTasksWithFolderFilter`).
+        try audit("Calendrier des tâches", in: app, onlyAbove: paid)
     }
 
     func testSpaces() throws {
@@ -148,7 +126,7 @@ final class AccessibilityTests: XCTestCase {
 
     func testSettings() throws {
         let app = launch()
-        app.buttons["notes.settings"].tap()
+        app.buttons["settings.open"].tap()
         XCTAssertTrue(app.navigationBars["Réglages"].waitForExistence(timeout: 5))
         try audit("Réglages", in: app)
     }

@@ -80,22 +80,9 @@ public struct NotesView: View {
         }
         .navigationTitle(Text("Notes", bundle: .module))
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    showsSettings = true
-                } label: {
-                    Label {
-                        Text("Réglages", bundle: .module)
-                    } icon: {
-                        Image(systemName: "gearshape")
-                    }
-                }
-                .accessibilityIdentifier("notes.settings")
-            }
+            SettingsToolbarItem(isPresented: $showsSettings)
         }
-        .sheet(isPresented: $showsSettings) {
-            SettingsView(services: services)
-        }
+        .settingsSheet(isPresented: $showsSettings, services: services)
         .navigationDestination(for: Note.self) { note in
             NoteEditorView(note: note, services: services)
         }

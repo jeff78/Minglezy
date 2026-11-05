@@ -38,6 +38,7 @@ public struct TasksView: View {
     @State private var origins = OriginTitleModel()
     @State private var editing: Editing?
     @State private var moving: MoveTarget?
+    @State private var showsSettings = false
     /// Liste ou calendrier, retenu d'un lancement à l'autre.
     @AppStorage(TasksViewMode.key) private var showsCalendar = false
     /// Le filtre ne se retient pas : un filtre oublié cacherait des tâches au prochain lancement.
@@ -123,7 +124,9 @@ public struct TasksView: View {
                 )
                 .accessibilityIdentifier("tasks.viewMode")
             }
+            SettingsToolbarItem(isPresented: $showsSettings)
         }
+        .settingsSheet(isPresented: $showsSettings, services: services)
         .task { await model.observe(services.tasks) }
         .task { await model.observeSpaces(services.spaces) }
         .task { await origins.observe(services.notes) }

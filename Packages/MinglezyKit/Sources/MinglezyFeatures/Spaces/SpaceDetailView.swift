@@ -49,7 +49,19 @@ struct SpaceDetailView: View {
         Group {
             if let contents = model.contents {
                 if let space = contents.space {
-                    content(of: contents, space: space)
+                    if contents.isEmpty {
+                        ContentUnavailableView {
+                            Label {
+                                Text("Ce dossier est vide", bundle: .module)
+                            } icon: {
+                                Image(systemName: "folder")
+                            }
+                        } description: {
+                            Text("Appuie sur le bouton plus pour ajouter une note ou une tâche.", bundle: .module)
+                        }
+                    } else {
+                        content(of: contents, space: space)
+                    }
                 } else {
                     ContentUnavailableView {
                         Label {
@@ -89,16 +101,7 @@ struct SpaceDetailView: View {
     private func content(of contents: SpaceContents, space: Space) -> some View {
         List {
             childrenSection(of: contents)
-            Section {
-                ForEach(contents.tasks) { task in taskRow(task) }
-                QuickAddTaskRow(spaceId: spaceId, services: services)
-            } header: {
-                Text("Tâches", bundle: .module)
-            } footer: {
-                if contents.isEmpty {
-                    Text("Écris une tâche puis valide pour en ajouter d'autres, comme une liste de courses. Le bouton plus ajoute une note.", bundle: .module)
-                }
-            }
+            tasksSection(of: contents)
             notesSection(of: contents)
             if !contents.doneTasks.isEmpty {
                 Section {
@@ -106,6 +109,20 @@ struct SpaceDetailView: View {
                 } header: {
                     Text("Terminées", bundle: .module)
                 }
+            }
+        }
+    }
+
+    /// La partie « Tâches » n'existe qu'à partir de la première tâche : un dossier neuf n'affiche pas de section vide.
+    /// Jusque-là, on ajoute une tâche avec le bouton plus. La ligne d'ajout rapide arrive avec la section (D71).
+    @ViewBuilder
+    private func tasksSection(of contents: SpaceContents) -> some View {
+        if !contents.tasks.isEmpty || !contents.doneTasks.isEmpty {
+            Section {
+                ForEach(contents.tasks) { task in taskRow(task) }
+                QuickAddTaskRow(spaceId: spaceId, services: services)
+            } header: {
+                Text("Tâches", bundle: .module)
             }
         }
     }

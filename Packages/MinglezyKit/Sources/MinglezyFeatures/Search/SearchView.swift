@@ -41,6 +41,7 @@ public struct SearchView: View {
     @State private var model = SearchModel()
     @State private var editingTask: TaskItem?
     @State private var refresh = 0
+    @State private var showsSettings = false
 
     public init(services: AppServices) {
         self.services = services
@@ -69,6 +70,8 @@ public struct SearchView: View {
             }
         }
         .navigationTitle(Text("Recherche", bundle: .module))
+        .toolbar { SettingsToolbarItem(isPresented: $showsSettings) }
+        .settingsSheet(isPresented: $showsSettings, services: services)
         .searchable(text: $query, prompt: Text("Notes et tâches", bundle: .module))
         .navigationDestination(for: Note.self) { note in
             NoteEditorView(note: note, services: services)

@@ -35,7 +35,7 @@ final class TaskCalendarModel {
     }
 }
 
-/// Le calendrier des tâches : un mois en grille, des points sur les jours qui ont des tâches,
+/// Le calendrier des tâches : un mois en grille avec le titre des tâches dans chaque case, comme un agenda,
 /// et sous la grille les tâches du jour touché.
 struct TaskCalendarView: View {
     let services: AppServices
@@ -76,11 +76,14 @@ struct TaskCalendarView: View {
             Section {
                 VStack(spacing: 6) {
                     header
+                        .padding(.horizontal, 16)
                     weekdayNames
                     grid(of: days)
                 }
                 .padding(.vertical, 4)
                 .simultaneousGesture(monthSwipe)
+                // La grille prend toute la largeur, comme un agenda.
+                .listRowInsets(EdgeInsets())
             }
 
             Section {
@@ -215,15 +218,18 @@ struct TaskCalendarView: View {
                     .frame(maxWidth: .infinity)
             }
         }
+        // De l'air avant la première ligne de séparation : collée au texte, elle fausse la mesure du contraste.
+        .padding(.bottom, 6)
         .accessibilityHidden(true)
     }
 
     private func grid(of days: [Date]) -> some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 7), spacing: 2) {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 7), spacing: 0) {
             ForEach(days, id: \.self) { day in cell(for: day) }
         }
     }
 
+    /// Une case du mois, à la façon d'un agenda : le numéro du jour, puis le titre des tâches du jour (D71).
     private func cell(for day: Date) -> some View {
         let tasks = model.tasksByDay[day] ?? []
         let isSelected = day == selectedDay
@@ -234,20 +240,30 @@ struct TaskCalendarView: View {
         } label: {
             VStack(spacing: 3) {
                 Text(calendar.component(.day, from: day), format: .number)
-                    .font(.body.weight(isToday ? .bold : .regular))
+                    .font(.footnote.weight(isToday || isSelected ? .bold : .regular))
                     .monospacedDigit()
                     .foregroundStyle(numberStyle(isSelected: isSelected, isToday: isToday, isInMonth: isInMonth))
-                    .frame(width: 34, height: 34)
+                    .frame(width: 26, height: 26)
                     .background {
-                        if isSelected {
+                        if isToday {
                             Circle().fill(Color.accentColor)
-                        } else if isToday {
-                            Circle().stroke(Color.accentColor, lineWidth: 1.5)
+                        } else if isSelected {
+                            Circle().fill(Color.accentColor.opacity(0.18))
                         }
                     }
-                dots(for: tasks, day: day)
+                taskTitles(for: tasks, day: day)
+                    .opacity(isInMonth ? 1 : 0.45)
+                Spacer(minLength: 0)
             }
-            .frame(maxWidth: .infinity, minHeight: Metrics.minimumTapTarget + 8)
+            .padding(.top, 4)
+            .padding(.horizontal, 1)
+            // Le texte grandit avec les réglages de l'iPhone, mais pas au point de vider la case.
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
+            .frame(maxWidth: .infinity, minHeight: Self.cellHeight, maxHeight: Self.cellHeight, alignment: .top)
+            .background(isSelected ? Color.accentColor.opacity(0.07) : Color.clear)
+            .overlay(alignment: .top) {
+                Rectangle().fill(Color(.separator).opacity(0.6)).frame(height: 0.5)
+            }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -256,23 +272,42 @@ struct TaskCalendarView: View {
         .accessibilityIdentifier("calendar.day.\(Self.identifier(of: day, calendar: calendar))")
     }
 
+    private static let cellHeight: CGFloat = 76
+    /// Le nombre de lignes de titres dans une case. Au-delà, la dernière devient « +n ».
+    private static let visibleTitles = 3
+
     private func numberStyle(isSelected: Bool, isToday: Bool, isInMonth: Bool) -> Color {
-        if isSelected { return .white }
-        if isToday { return .accentColor }
+        if isToday { return .white }
+        if isSelected { return .accentColor }
         return isInMonth ? .primary : .readableSecondary
     }
 
-    /// Jusqu'à trois points : bleu pour une tâche à faire, rouge si elle est en retard, gris si elle est faite.
-    private func dots(for tasks: [TaskItem], day: Date) -> some View {
+    /// Les titres des tâches du jour sur de petites étiquettes : bleu pour une tâche à faire, rouge si elle est en
+    /// retard, gris et barré si elle est faite. Les cases en disent assez pour ne pas avoir à ouvrir chaque jour.
+    private func taskTitles(for tasks: [TaskItem], day: Date) -> some View {
         let isPast = day < calendar.startOfDay(for: .now)
-        return HStack(spacing: 3) {
-            ForEach(Array(tasks.prefix(3)), id: \.id) { task in
-                Circle()
-                    .fill(color(of: task, isPast: isPast))
-                    .frame(width: 6, height: 6)
+        let overflows = tasks.count > Self.visibleTitles
+        let shown = overflows ? Array(tasks.prefix(Self.visibleTitles - 1)) : tasks
+        return VStack(spacing: 2) {
+            ForEach(shown, id: \.id) { task in
+                let tint = color(of: task, isPast: isPast)
+                Text(task.title)
+                    .font(.system(size: 10, weight: .medium))
+                    .strikethrough(task.status == .done)
+                    .lineLimit(1)
+                    .foregroundStyle(tint)
+                    .padding(.horizontal, 3)
+                    .frame(maxWidth: .infinity, minHeight: 14, alignment: .leading)
+                    .background(tint.opacity(0.16), in: RoundedRectangle(cornerRadius: 3))
+            }
+            if overflows {
+                Text("+\(tasks.count - shown.count)")
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(.readableSecondary)
+                    .frame(maxWidth: .infinity, minHeight: 14)
             }
         }
-        .frame(height: 6)
+        .accessibilityHidden(true)
     }
 
     private func color(of task: TaskItem, isPast: Bool) -> Color {
