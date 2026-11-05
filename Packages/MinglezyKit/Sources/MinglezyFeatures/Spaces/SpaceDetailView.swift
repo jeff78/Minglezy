@@ -88,35 +88,25 @@ struct SpaceDetailView: View {
         }
     }
 
-    @ViewBuilder
     private func content(of contents: SpaceContents, space: Space) -> some View {
-        if contents.isEmpty {
-            ContentUnavailableView {
-                Label {
-                    Text("Rien ici pour l'instant", bundle: .module)
-                } icon: {
-                    Image(systemName: "folder")
+        List {
+            childrenSection(of: contents)
+            Section {
+                ForEach(contents.tasks) { task in taskRow(task) }
+                QuickAddTaskRow(spaceId: spaceId, services: services)
+            } header: {
+                Text("Tâches", bundle: .module)
+            } footer: {
+                if contents.isEmpty {
+                    Text("Écris une tâche puis valide pour en ajouter d'autres, comme une liste de courses. Le bouton plus ajoute une note ou une photo.", bundle: .module)
                 }
-            } description: {
-                Text("Touche le bouton plus pour ajouter une note ou une tâche.", bundle: .module)
             }
-        } else {
-            List {
-                childrenSection(of: contents)
-                if !contents.tasks.isEmpty {
-                    Section {
-                        ForEach(contents.tasks) { task in taskRow(task) }
-                    } header: {
-                        Text("Tâches", bundle: .module)
-                    }
-                }
-                notesSection(of: contents)
-                if !contents.doneTasks.isEmpty {
-                    Section {
-                        ForEach(contents.doneTasks) { task in taskRow(task) }
-                    } header: {
-                        Text("Terminées", bundle: .module)
-                    }
+            notesSection(of: contents)
+            if !contents.doneTasks.isEmpty {
+                Section {
+                    ForEach(contents.doneTasks) { task in taskRow(task) }
+                } header: {
+                    Text("Terminées", bundle: .module)
                 }
             }
         }

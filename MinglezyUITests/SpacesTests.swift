@@ -128,6 +128,34 @@ final class SpacesTests: XCTestCase {
         shot("dossier-avec-note")
     }
 
+    func testQuickAddBuildsAShoppingList() {
+        let app = launch()
+        createSpace(named: "Courses", in: app)
+        row("Courses", in: app).tap()
+
+        // Un dossier vide propose déjà la ligne d'ajout. Chaque validation crée une tâche et garde le clavier ouvert.
+        let quickAdd = field("space.quickAdd", in: app)
+        XCTAssertTrue(quickAdd.waitForExistence(timeout: 5))
+        quickAdd.tap()
+        quickAdd.typeText("Lait\n")
+        quickAdd.typeText("Pain\n")
+        quickAdd.typeText("Pommes\n")
+
+        let milk = row("Lait", in: app)
+        let bread = row("Pain", in: app)
+        let apples = row("Pommes", in: app)
+        XCTAssertTrue(milk.waitForExistence(timeout: 5))
+        XCTAssertTrue(bread.waitForExistence(timeout: 5))
+        XCTAssertTrue(apples.waitForExistence(timeout: 5))
+        XCTAssertLessThan(milk.frame.minY, bread.frame.minY, "Les articles gardent l'ordre de saisie")
+        XCTAssertLessThan(bread.frame.minY, apples.frame.minY, "Les articles gardent l'ordre de saisie")
+        shot("dossier-liste-de-courses")
+
+        // Les tâches sont de vraies tâches : elles se cochent ici et se retrouvent dans l'onglet Tâches.
+        app.buttons["Terminer la tâche"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Terminées"].waitForExistence(timeout: 5))
+    }
+
     func testFolderShowsOpenTasksAboveNotes() {
         let app = launch()
         createSpace(named: "Mariage", in: app)
