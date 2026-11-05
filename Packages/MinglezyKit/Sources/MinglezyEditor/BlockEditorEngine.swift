@@ -30,7 +30,12 @@ public final class BlockEditorEngine: NSObject {
     var onChange: (() -> Void)?
     var onEmptyChange: ((Bool) -> Void)?
     var onCaretOnOpenCheckboxChange: ((Bool) -> Void)?
+    var onCaretLinkedTaskChange: ((UUID?) -> Void)?
+    var onLinkedCheckboxToggle: ((UUID, Bool) -> Void)?
     var onRequestImage: (() -> Void)?
+    /// L'état des tâches liées à une case de cette note, par identifiant (vrai si la tâche est faite). Une case dont la
+    /// tâche n'y figure pas, parce qu'elle est supprimée ou pas encore arrivée, se comporte comme une case ordinaire.
+    var linkedTasks: [UUID: Bool] = [:]
 
     var isApplying = false
     var pendingEdit: NSRange?
@@ -101,7 +106,19 @@ public final class BlockEditorEngine: NSObject {
             guard hasNewline else { break }
             location = newline.location + 1
         }
-        return blocks
+        return uniqueLinks(in: blocks)
+    }
+
+    /// Une tâche n'est liée qu'à une seule case. Une ligne copiée et collée garderait le même lien : seule la première
+    /// le garde, les suivantes redeviennent des cases ordinaires.
+    private func uniqueLinks(in blocks: [NoteBlock]) -> [NoteBlock] {
+        var seen: Set<UUID> = []
+        return blocks.map { block in
+            guard let id = block.taskId, !seen.insert(id).inserted else { return block }
+            var copy = block
+            copy.taskId = nil
+            return copy
+        }
     }
 
     func makeBlocks(forParagraph content: NSRange) -> [NoteBlock] {
@@ -116,7 +133,7 @@ public final class BlockEditorEngine: NSObject {
         }
 
         if let marker = attributes[.attachment] as? MarkerAttachment {
-            return [NoteBlock(kind: marker.kind, text: text(after: 1), isChecked: marker.isChecked)]
+            return [NoteBlock(kind: marker.kind, text: text(after: 1), isChecked: marker.isChecked, taskId: marker.taskId)]
         }
         if let image = attributes[.attachment] as? ImageAttachment {
             var result = [NoteBlock(kind: .image, attachmentId: image.attachmentId)]
@@ -137,7 +154,9 @@ public final class BlockEditorEngine: NSObject {
             let image = block.attachmentId.flatMap(imageProvider)
             result = NSMutableAttributedString(attachment: ImageAttachment(id: id, image: image))
         case .bullet, .checkbox:
-            result = NSMutableAttributedString(attachment: MarkerAttachment(kind: block.kind, isChecked: block.isChecked))
+            result = NSMutableAttributedString(
+                attachment: MarkerAttachment(kind: block.kind, isChecked: block.isChecked, taskId: block.taskId)
+            )
             result.append(NSAttributedString(string: block.text))
         case .paragraph, .heading:
             result = NSMutableAttributedString(string: block.text)
@@ -147,8 +166,8 @@ public final class BlockEditorEngine: NSObject {
         return result
     }
 
-    func markerString(kind: NoteBlock.Kind, checked: Bool) -> NSAttributedString {
-        let result = NSMutableAttributedString(attachment: MarkerAttachment(kind: kind, isChecked: checked))
+    func markerString(kind: NoteBlock.Kind, checked: Bool, taskId: UUID? = nil) -> NSAttributedString {
+        let result = NSMutableAttributedString(attachment: MarkerAttachment(kind: kind, isChecked: checked, taskId: taskId))
         result.addAttributes(BlockStyle.attributes(for: kind, checked: checked), range: NSRange(location: 0, length: result.length))
         return result
     }
@@ -235,7 +254,9 @@ public final class BlockEditorEngine: NSObject {
 
             if info.kind == .bullet || info.kind == .checkbox {
                 let marker = NSRange(location: paragraph.location, length: 1)
-                storage.addAttribute(.foregroundColor, value: info.checked ? UIColor.tintColor : UIColor.label, range: marker)
+                // Une case liée à une tâche vivante garde la couleur d'accent, cochée ou non : c'est un signe qu'elle compte ailleurs.
+                let isLinked = linkedTaskId(of: paragraph).map { linkedTasks[$0] != nil } ?? false
+                storage.addAttribute(.foregroundColor, value: info.checked || isLinked ? UIColor.tintColor : UIColor.label, range: marker)
                 let terminator = nsString.character(at: NSMaxRange(paragraph) - 1) == 10 ? 1 : 0
                 let contentLength = paragraph.length - 1 - terminator
                 if info.checked, contentLength > 0 {

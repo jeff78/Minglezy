@@ -18,6 +18,8 @@ final class NoteEditorModel {
     }
 
     private(set) var saveFailed = false
+    /// Les tâches qui viennent de cette note, ouvertes et terminées.
+    private(set) var noteTasks: [TaskItem] = []
     private(set) var isFavorite: Bool
     /// L'espace où la note est rangée.
     private(set) var spaceId: UUID?
@@ -47,6 +49,18 @@ final class NoteEditorModel {
     }
 
     var noteId: Note.ID { note.id }
+
+    /// Suit les tâches de la note. Les cases liées prennent l'état de leur tâche, qui fait foi (décision D58), sans que
+    /// la note soit enregistrée pour autant.
+    func observeTasks(_ repository: TaskRepository) async {
+        do {
+            for try await tasks in repository.observeTasks(ofNote: note.id) {
+                noteTasks = tasks
+                let states = Dictionary(tasks.map { ($0.id, $0.status == .done) }, uniquingKeysWith: { first, _ in first })
+                controller.applyLinkedTasks(states)
+            }
+        } catch {}
+    }
 
     func markDirty() {
         isDirty = true

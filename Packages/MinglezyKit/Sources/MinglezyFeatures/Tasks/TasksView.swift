@@ -35,6 +35,7 @@ final class TaskListModel {
 public struct TasksView: View {
     private let services: AppServices
     @State private var model = TaskListModel()
+    @State private var origins = OriginTitleModel()
     @State private var editing: Editing?
     @State private var moving: MoveTarget?
     /// Liste ou calendrier, retenu d'un lancement à l'autre.
@@ -135,6 +136,7 @@ public struct TasksView: View {
         }
         .task { await model.observe(services.tasks) }
         .task { await model.observeSpaces(services.spaces) }
+        .task { await origins.observe(services.notes) }
         .moveSheet($moving, services: services)
         .sheet(item: $editing) { target in
             TaskEditorScreen(task: target.task, services: services, isNew: target.isNew)
@@ -144,6 +146,7 @@ public struct TasksView: View {
     private func row(for task: TaskItem) -> some View {
         TaskRow(
             task: task,
+            originTitle: origins.title(for: task),
             onToggle: { toggle(task) },
             onOpen: { editing = Editing(task: task, isNew: false) }
         )

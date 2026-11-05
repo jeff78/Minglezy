@@ -2,8 +2,15 @@ import Foundation
 
 /// Rend une note en Markdown : titre, puis ses blocs. Lisible tel quel et par Obsidian, Bear, iA Writer et les autres.
 public enum NoteMarkdown {
-    /// - Parameter imagePath: le chemin, relatif au fichier de la note, de l'image d'une pièce jointe, ou `nil` si elle manque.
-    public static func render(_ note: Note, imagePath: (UUID) -> String?) -> String {
+    /// - Parameters:
+    ///   - imagePath: le chemin, relatif au fichier de la note, de l'image d'une pièce jointe, ou `nil` si elle manque.
+    ///   - taskIsDone: l'état d'une tâche liée à une case, ou `nil` si elle n'existe pas. La tâche fait foi (D58) :
+    ///     sans elle, la case garde l'état enregistré dans la note.
+    public static func render(
+        _ note: Note,
+        imagePath: (UUID) -> String?,
+        taskIsDone: (UUID) -> Bool? = { _ in nil }
+    ) -> String {
         var sections: [String] = []
 
         var meta = ["created: \(ExportDates.moment(note.createdAt))", "updated: \(ExportDates.moment(note.updatedAt))"]
@@ -28,7 +35,8 @@ public enum NoteMarkdown {
             case .bullet:
                 currentList.append("- " + block.text)
             case .checkbox:
-                currentList.append((block.isChecked ? "- [x] " : "- [ ] ") + block.text)
+                let isChecked = block.taskId.flatMap(taskIsDone) ?? block.isChecked
+                currentList.append((isChecked ? "- [x] " : "- [ ] ") + block.text)
             case .heading:
                 flushList()
                 sections.append("## " + block.text)

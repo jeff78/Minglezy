@@ -11,10 +11,14 @@ public final class EditorController {
     public private(set) var isEmpty = true
     /// Vrai quand le curseur est dans une case à cocher non cochée qui contient du texte.
     public private(set) var caretOnOpenCheckbox = false
+    /// La tâche liée à la case où se trouve le curseur, `nil` ailleurs.
+    public private(set) var caretLinkedTaskId: UUID?
     /// Appelé à chaque modification du contenu.
     @ObservationIgnored public var onChange: (() -> Void)?
     /// Appelé quand l'utilisateur appuie sur le bouton image du clavier.
     @ObservationIgnored public var onRequestImage: (() -> Void)?
+    /// Appelé quand l'utilisateur coche ou décoche une case liée à une tâche : l'identifiant de la tâche et le nouvel état.
+    @ObservationIgnored public var onLinkedCheckboxToggled: ((UUID, Bool) -> Void)?
     @ObservationIgnored private weak var engine: BlockEditorEngine?
 
     public init() {}
@@ -33,6 +37,17 @@ public final class EditorController {
         engine?.insertImage(id: id, image: image)
     }
 
+    /// Lie la case où se trouve le curseur à une tâche. Renvoie `false` si le curseur n'est pas dans une case.
+    @discardableResult
+    public func linkCheckboxAtCaret(to taskId: UUID) -> Bool {
+        engine?.linkCheckboxAtCaret(to: taskId) ?? false
+    }
+
+    /// Met les cases liées dans l'état de leur tâche (vrai si elle est faite), sans modifier la note.
+    public func applyLinkedTasks(_ states: [UUID: Bool]) {
+        engine?.applyLinkedTasks(states)
+    }
+
     public func focus() {
         engine?.focus()
     }
@@ -47,6 +62,10 @@ public final class EditorController {
         engine.onCaretOnOpenCheckboxChange = { [weak self] onCheckbox in
             if self?.caretOnOpenCheckbox != onCheckbox { self?.caretOnOpenCheckbox = onCheckbox }
         }
+        engine.onCaretLinkedTaskChange = { [weak self] taskId in
+            if self?.caretLinkedTaskId != taskId { self?.caretLinkedTaskId = taskId }
+        }
+        engine.onLinkedCheckboxToggle = { [weak self] taskId, done in self?.onLinkedCheckboxToggled?(taskId, done) }
         isEmpty = engine.textView.textStorage.length == 0
     }
 }

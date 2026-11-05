@@ -99,6 +99,8 @@ public final class ExportService: Sendable {
         let zip = try ZipWriter(url: url, modified: now)
 
         let layout = Layout(spaces: spaces)
+        // Une case liée à une tâche prend l'état de la tâche, qui fait foi (D58).
+        let doneByTask = Dictionary(tasks.map { ($0.id, $0.status == .done) }, uniquingKeysWith: { first, _ in first })
         var summary = ExportSummary(notes: 0, tasks: tasks.count, images: 0)
         var folders: [String: Set<String>] = [:]
         var writtenImages: Set<UUID> = []
@@ -114,10 +116,7 @@ public final class ExportService: Sendable {
             let depth = folder.split(separator: "/").count
             let prefix = String(repeating: "../", count: depth)
 
-            let markdown = NoteMarkdown.render(note) { id in
-                guard self.attachments.data(for: id) != nil else { return nil }
-                return "\(prefix)Images/\(self.attachments.fileName(for: id))"
-            }
+            let markdown = NoteMarkdown.render(note, imagePath: imagePath(prefix: prefix), taskIsDone: { doneByTask[$0] })
             try zip.add(path: "\(folder)/\(name)", data: Data(markdown.utf8))
             summary.notes += 1
 
@@ -140,6 +139,14 @@ public final class ExportService: Sendable {
         try zip.add(path: "Taches.csv", data: Data(csv.utf8))
         try zip.finish()
         return (url, summary)
+    }
+
+    /// Le chemin d'une image depuis le fichier d'une note, `nil` si son fichier manque.
+    private func imagePath(prefix: String) -> (UUID) -> String? {
+        { id in
+            guard self.attachments.data(for: id) != nil else { return nil }
+            return "\(prefix)Images/\(self.attachments.fileName(for: id))"
+        }
     }
 
     /// Les dossiers de l'archive pour chaque espace, sur deux niveaux comme dans l'app (décision D19).

@@ -33,6 +33,7 @@ extension NoteEditorView {
         guard let text = model.controller.openCheckboxTextAtCaret() else { return }
         Task {
             guard let snapshot = await model.persistedSnapshot() else { return }
+            convertsALine = true
             convertedTask = TaskItem(title: text, spaceId: snapshot.spaceId, sourceNoteId: snapshot.id)
         }
     }

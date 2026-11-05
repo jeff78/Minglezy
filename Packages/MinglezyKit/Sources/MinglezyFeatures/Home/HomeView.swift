@@ -85,6 +85,7 @@ final class HomeModel {
 public struct HomeView: View {
     private let services: AppServices
     @State private var model = HomeModel()
+    @State private var origins = OriginTitleModel()
     @State private var editingTask: TaskItem?
     @State private var moving: MoveTarget?
     @State private var showsSettings = false
@@ -166,6 +167,7 @@ public struct HomeView: View {
         .task { await model.observeTasks(services.tasks) }
         .task { await model.observeFavoriteNotes(services.notes) }
         .task { await model.observeFavoriteTasks(services.tasks) }
+        .task { await origins.observe(services.notes) }
         .moveSheet($moving, services: services)
         .sheet(item: $editingTask) { task in
             TaskEditorScreen(task: task, services: services, isNew: false)
@@ -182,6 +184,7 @@ public struct HomeView: View {
     private func taskRow(_ task: TaskItem) -> some View {
         TaskRow(
             task: task,
+            originTitle: origins.title(for: task),
             onToggle: { Task { try? await services.tasks.setDone(task.status == .todo, id: task.id) } },
             onOpen: { editingTask = task }
         )

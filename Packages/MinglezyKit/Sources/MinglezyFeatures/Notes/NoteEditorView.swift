@@ -12,8 +12,12 @@ public struct NoteEditorView: View {
     @State private var showCamera = false
     @State var photoItem: PhotosPickerItem?
     @State var convertedTask: TaskItem?
-    @State private var showSpacePicker = false
-    @State private var space: Space?
+    /// Vrai quand la tâche en cours de création vient d'une ligne : une fois enregistrée, la ligne y est liée.
+    @State var convertsALine = false
+    @State private var openedTask: TaskItem?
+    @State var showsNoteTasks = false
+    @State var showSpacePicker = false
+    @State var space: Space?
     @State var showsPaywall = false
     @State var extractionNote: Note?
     @State var showsScanner = false
@@ -100,6 +104,7 @@ public struct NoteEditorView: View {
                     Button {
                         Task {
                             guard let snapshot = await model.persistedSnapshot() else { return }
+                            convertsALine = false
                             convertedTask = TaskItem(convertingFrom: snapshot)
                         }
                     } label: {
@@ -109,7 +114,19 @@ public struct NoteEditorView: View {
                             Image(systemName: "checklist")
                         }
                     }
-                    if model.controller.caretOnOpenCheckbox {
+                    // Une case déjà liée à une tâche vivante n'en refait pas une : on propose plutôt d'ouvrir cette tâche.
+                    if let linkedTask {
+                        Button {
+                            openedTask = linkedTask
+                        } label: {
+                            Label {
+                                Text("Voir la tâche liée", bundle: .module)
+                            } icon: {
+                                Image(systemName: "link")
+                            }
+                        }
+                        .accessibilityIdentifier("note.menu.linkedTask")
+                    } else if model.controller.caretOnOpenCheckbox {
                         Button {
                             convertLine()
                         } label: {
@@ -179,7 +196,16 @@ public struct NoteEditorView: View {
         }
         .photosPicker(isPresented: $showPhotoPicker, selection: $photoItem, matching: .images)
         .sheet(item: $convertedTask) { task in
-            TaskEditorScreen(task: task, services: services, isNew: true)
+            TaskEditorScreen(task: task, services: services, isNew: true) { saved in
+                // La ligne devient la case de la tâche : cocher l'une termine l'autre (décision D58).
+                if convertsALine { model.controller.linkCheckboxAtCaret(to: saved.id) }
+            }
+        }
+        .sheet(item: $openedTask) { task in
+            TaskEditorScreen(task: task, services: services, isNew: false)
+        }
+        .sheet(isPresented: $showsNoteTasks) {
+            NoteTasksSheet(model: model, services: services)
         }
         .plusPaywall(isPresented: $showsPaywall, services: services)
         .sheet(item: $extractionNote) { note in
@@ -212,7 +238,12 @@ public struct NoteEditorView: View {
         }
         .onAppear {
             model.controller.onRequestImage = { showPhotoPicker = true }
+            // Cocher une case liée termine la tâche, ou la rouvre.
+            model.controller.onLinkedCheckboxToggled = { [tasks = services.tasks] taskId, done in
+                Task { try? await tasks.setDone(done, id: taskId) }
+            }
         }
+        .task(id: model.noteId) { await model.observeTasks(services.tasks) }
         .onDisappear {
             model.captureContent()
             let center = suggestionCenter
@@ -229,30 +260,6 @@ public struct NoteEditorView: View {
             model.captureContent()
             Task { await model.flush() }
         }
-    }
-
-    /// Le bouton sous le titre : l'espace de la note, un toucher pour la ranger ailleurs.
-    private var spaceButton: some View {
-        Button {
-            showSpacePicker = true
-        } label: {
-            Label {
-                if let space {
-                    Text(space.name)
-                } else {
-                    Text("Sans espace", bundle: .module)
-                }
-            } icon: {
-                Image(systemName: space == nil ? "tray" : "folder")
-            }
-        }
-        .buttonStyle(.bordered)
-        .buttonBorderShape(.capsule)
-        .controlSize(.small)
-        .padding(.horizontal, 16)
-        .padding(.bottom, 6)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityIdentifier("note.space")
     }
 }
 

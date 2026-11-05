@@ -54,6 +54,11 @@ final class TaskEditorModel {
 
     var canDelete: Bool { isPersisted }
 
+    /// La tâche telle que la base la garde, `nil` tant qu'elle n'y est pas (titre vide) ou si elle a été supprimée.
+    var savedTask: TaskItem? {
+        isPersisted && !isDeleted && !task.title.isEmpty ? task : nil
+    }
+
     func setDueEnabled(_ enabled: Bool) {
         dueDate = enabled ? Calendar.current.startOfDay(for: .now) : nil
     }

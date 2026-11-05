@@ -193,9 +193,13 @@ extension BlockEditorEngine {
         withApplying {
             storage.replaceCharacters(
                 in: NSRange(location: location, length: 1),
-                with: markerString(kind: .checkbox, checked: !marker.isChecked)
+                with: markerString(kind: .checkbox, checked: !marker.isChecked, taskId: marker.taskId)
             )
         }
         finishStructuralEdit(around: location)
+        // Une case liée à une tâche vivante la termine ou la rouvre. La tâche fait foi, la case n'en est que le reflet.
+        if let taskId = marker.taskId, linkedTasks[taskId] != nil {
+            onLinkedCheckboxToggle?(taskId, !marker.isChecked)
+        }
     }
 }

@@ -22,6 +22,8 @@ struct TaskRow: View {
     let task: TaskItem
     /// Faux dans le calendrier, où le jour est déjà indiqué par la section.
     var showsDue = true
+    /// Le titre de la note d'où vient la tâche, s'il y en a une.
+    var originTitle: String?
     let onToggle: () -> Void
     let onOpen: () -> Void
 
@@ -51,6 +53,16 @@ struct TaskRow: View {
                             Text(TaskDueText.text(for: due))
                                 .font(.caption)
                                 .foregroundStyle(TaskDueText.isOverdue(task) ? Color.red : .readableSecondary)
+                        }
+                        if let originTitle {
+                            Label {
+                                Text(originTitle)
+                            } icon: {
+                                Image(systemName: "note.text")
+                            }
+                            .font(.caption)
+                            .foregroundStyle(.readableSecondary)
+                            .adaptiveLineLimit(1)
                         }
                     }
                     Spacer(minLength: 0)

@@ -14,11 +14,15 @@ public struct TaskEditorScreen: View {
 
     private let services: AppServices
     private let isNew: Bool
+    private let onSaved: ((TaskItem) -> Void)?
 
-    public init(task: TaskItem, services: AppServices, isNew: Bool) {
+    /// - Parameter onSaved: appelé à la fermeture, quand la tâche est bien enregistrée. Une note s'en sert pour lier
+    ///   la ligne qui vient d'en faire une tâche (décision D58).
+    public init(task: TaskItem, services: AppServices, isNew: Bool, onSaved: ((TaskItem) -> Void)? = nil) {
         _model = State(initialValue: TaskEditorModel(task: task, services: services, isNew: isNew))
         self.services = services
         self.isNew = isNew
+        self.onSaved = onSaved
     }
 
     public var body: some View {
@@ -173,7 +177,10 @@ public struct TaskEditorScreen: View {
             if isNew { titleFocused = true }
         }
         .onDisappear {
-            Task { await model.finish() }
+            Task {
+                await model.finish()
+                if let saved = model.savedTask { onSaved?(saved) }
+            }
         }
         .onChange(of: scenePhase) { _, phase in
             guard phase != .active else { return }

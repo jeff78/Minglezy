@@ -51,6 +51,13 @@ extension Note {
 
     /// Le titre de la note, ou sa première ligne de texte à défaut. `nil` si elle est vide.
     public var suggestedTitle: String? {
+        NoteContent.suggestedTitle(title: title, plainText: plainText)
+    }
+}
+
+extension NoteContent {
+    /// Le titre, ou la première ligne du texte à défaut. `plainText` peut n'être que le début du texte.
+    public static func suggestedTitle(title: String, plainText: String) -> String? {
         let own = title.trimmingCharacters(in: .whitespacesAndNewlines)
         if !own.isEmpty { return own }
         return

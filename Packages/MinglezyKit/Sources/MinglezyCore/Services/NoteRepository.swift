@@ -142,6 +142,32 @@ public final class NoteRepository: Sendable {
             .values(in: database.reader)
     }
 
+    /// Le titre des notes d'où vient au moins une tâche vivante, par identifiant de note. Une note sans titre prend sa
+    /// première ligne, une note vide ou supprimée n'y figure pas. Seul le début du texte est lu, car une longue note
+    /// ne doit pas être relue entière à chaque changement.
+    public func observeOriginTitles() -> AsyncValueObservation<[UUID: String]> {
+        ValueObservation
+            .tracking { db in
+                let rows = try Row.fetchAll(
+                    db,
+                    sql: """
+                        SELECT id, title, substr(plainText, 1, 200) AS start FROM note
+                        WHERE deletedAt IS NULL
+                          AND id IN (SELECT sourceNoteId FROM task WHERE deletedAt IS NULL AND sourceNoteId IS NOT NULL)
+                        """
+                )
+                var titles: [UUID: String] = [:]
+                for row in rows {
+                    let id: UUID = row["id"]
+                    let title: String = row["title"]
+                    let start: String = row["start"]
+                    if let shown = NoteContent.suggestedTitle(title: title, plainText: start) { titles[id] = shown }
+                }
+                return titles
+            }
+            .values(in: database.reader)
+    }
+
     /// Réduit l'image, l'enregistre et renvoie l'identifiant de la pièce jointe,
     /// ou `nil` si les données ne sont pas une image lisible.
     @concurrent

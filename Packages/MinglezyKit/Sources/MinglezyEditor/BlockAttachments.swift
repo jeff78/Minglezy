@@ -2,13 +2,18 @@ import MinglezyCore
 import UIKit
 
 /// Puce ou case à cocher, placée comme premier caractère d'un paragraphe de liste.
+///
+/// Le lien avec une tâche (`taskId`) vit ici et non dans les attributs du texte : une nouvelle ligne, créée avec
+/// Entrée, reçoit une pièce jointe neuve et ne copie donc jamais le lien.
 final class MarkerAttachment: NSTextAttachment {
     let kind: NoteBlock.Kind
     let isChecked: Bool
+    let taskId: UUID?
 
-    init(kind: NoteBlock.Kind, isChecked: Bool) {
+    init(kind: NoteBlock.Kind, isChecked: Bool, taskId: UUID? = nil) {
         self.kind = kind
         self.isChecked = isChecked
+        self.taskId = kind == .checkbox ? taskId : nil
         super.init(data: nil, ofType: nil)
 
         let font = BlockStyle.bodyFont

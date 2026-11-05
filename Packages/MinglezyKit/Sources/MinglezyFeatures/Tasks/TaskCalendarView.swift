@@ -44,6 +44,7 @@ struct TaskCalendarView: View {
     let tree: SpaceTree
 
     @State private var model = TaskCalendarModel()
+    @State private var origins = OriginTitleModel()
     @State private var selectedDay = Calendar.current.startOfDay(for: .now)
     @State private var editing: Editing?
     @State private var moving: MoveTarget?
@@ -107,6 +108,7 @@ struct TaskCalendarView: View {
             context?.calendarDay = day
         }
         .onDisappear { context?.calendarDay = nil }
+        .task { await origins.observe(services.notes) }
         .task(id: days.first) {
             guard let first = days.first, let last = days.last,
                 let end = calendar.date(byAdding: .day, value: 1, to: last)
@@ -276,6 +278,7 @@ struct TaskCalendarView: View {
         TaskRow(
             task: task,
             showsDue: false,
+            originTitle: origins.title(for: task),
             onToggle: { Task { try? await services.tasks.setDone(task.status == .todo, id: task.id) } },
             onOpen: { editing = Editing(task: task, isNew: false) }
         )

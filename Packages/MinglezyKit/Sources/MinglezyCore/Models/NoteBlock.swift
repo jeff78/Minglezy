@@ -17,12 +17,22 @@ public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
     public var isChecked: Bool
     /// Identifiant de la pièce jointe, pour les blocs image.
     public var attachmentId: UUID?
+    /// La tâche que cette case à cocher représente (décision D58). La tâche fait foi pour l'état fait ou à faire :
+    /// `isChecked` n'en garde qu'une copie pour l'export et pour une tâche qui n'est pas encore arrivée.
+    public var taskId: UUID?
 
-    public init(kind: Kind = .paragraph, text: String = "", isChecked: Bool = false, attachmentId: UUID? = nil) {
+    public init(
+        kind: Kind = .paragraph,
+        text: String = "",
+        isChecked: Bool = false,
+        attachmentId: UUID? = nil,
+        taskId: UUID? = nil
+    ) {
         self.kind = kind
         self.text = text
         self.isChecked = isChecked
         self.attachmentId = attachmentId
+        self.taskId = taskId
     }
 
     /// Un bloc vide, sauf une image, ne compte pas comme du contenu.
@@ -35,6 +45,7 @@ public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
         case text
         case checked
         case attachmentId
+        case taskId
     }
 
     public init(from decoder: any Decoder) throws {
@@ -45,6 +56,8 @@ public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
         text = try container.decodeIfPresent(String.self, forKey: .text) ?? ""
         isChecked = try container.decodeIfPresent(Bool.self, forKey: .checked) ?? false
         attachmentId = try container.decodeIfPresent(UUID.self, forKey: .attachmentId)
+        // Une version plus ancienne de l'app ne connaît pas ce champ : elle le laisse de côté en lisant la note.
+        taskId = try container.decodeIfPresent(UUID.self, forKey: .taskId)
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -53,5 +66,6 @@ public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
         if !text.isEmpty { try container.encode(text, forKey: .text) }
         if isChecked { try container.encode(true, forKey: .checked) }
         try container.encodeIfPresent(attachmentId, forKey: .attachmentId)
+        try container.encodeIfPresent(taskId, forKey: .taskId)
     }
 }
