@@ -566,6 +566,15 @@ Jamais lus par un utilisateur : `-reset-data` (base vide, sans iCloud, sans bien
 - **Conflit :** une même occurrence terminée sur deux appareils hors ligne donne deux avances. La dernière écriture l'emporte champ par champ, la tâche peut donc sauter ou garder une occurrence.
 - **Pas fait :** intervalle personnalisé, jours de la semaine, fin de série, répéter depuis la date de fin, historique des occurrences.
 
+### D62. « Espace » devient « dossier » partout où l'utilisateur le lit
+
+*Demandé par Jeff le 5 novembre 2026, « pour que tout le monde comprenne ». Ferme la question de vocabulaire laissée ouverte en D59.*
+
+- **Textes changés :** l'onglet **Dossiers**, le titre de l'écran et de la corbeille, « Aucun dossier », « Ce dossier n'existe plus », « Sans dossier » (puce, feuille de rangement, éditeur de note et de tâche), le libellé « Dossier » de l'éditeur de tâche, les écrans vides de l'onglet Tâches et « onglet Dossiers » dans l'aide de la feuille de rangement.
+- **Le modèle « Espace vide » devient « Sans modèle »,** car il ne crée aucun dossier. Dans l'accueil, « pars d'un espace vide » devient « pars de zéro ».
+- **Exports :** `Taches.md` écrit « dossier Nom » et la colonne de `Taches.csv` s'appelle `dossier` au lieu de `espace`.
+- **Ce qui ne change pas :** « espace iCloud » (le stockage d'Apple, un autre sens du mot), le code (`Space`, `spaceId`, `SpaceRepository`, colonnes de la base et champs CloudKit, pour ne pas toucher aux données ni à la synchronisation), les commentaires et les décisions plus anciennes, qui gardent le mot de leur époque. Les captures de `docs/appstore` montrent encore l'ancien nom d'onglet et sont à refaire.
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.
