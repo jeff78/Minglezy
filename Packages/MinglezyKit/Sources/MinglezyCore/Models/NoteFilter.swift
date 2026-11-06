@@ -32,6 +32,7 @@ public struct NoteFilter: Codable, Sendable, Equatable, Hashable {
     public var hasChecklist = false
     public var hasImages = false
     public var hasTables = false
+    public var hasAttachments = false
     public var modified: Window?
     public var created: Window?
 
@@ -44,7 +45,8 @@ public struct NoteFilter: Codable, Sendable, Equatable, Hashable {
     /// Le nombre de critères posés, pour l'afficher sur le bouton de filtre.
     public var activeCount: Int {
         [
-            !tags.isEmpty, spaceId != nil, pinnedOnly, hasChecklist, hasImages, hasTables, modified != nil, created != nil,
+            !tags.isEmpty, spaceId != nil, pinnedOnly, hasChecklist, hasImages, hasTables, hasAttachments, modified != nil,
+            created != nil,
         ].filter { $0 }.count
     }
 
@@ -53,6 +55,7 @@ public struct NoteFilter: Codable, Sendable, Equatable, Hashable {
         if hasChecklist, !item.hasChecklist { return false }
         if hasImages, !item.hasImages { return false }
         if hasTables, !item.hasTables { return false }
+        if hasAttachments, !item.hasAttachments { return false }
         if !tags.isEmpty {
             let own = Set(item.tags)
             switch tagMatch {
@@ -77,7 +80,7 @@ public struct NoteFilter: Codable, Sendable, Equatable, Hashable {
     // MARK: - Enregistrement
 
     private enum CodingKeys: String, CodingKey {
-        case tags, tagMatch, spaceId, pinnedOnly, hasChecklist, hasImages, hasTables, modified, created
+        case tags, tagMatch, spaceId, pinnedOnly, hasChecklist, hasImages, hasTables, hasAttachments, modified, created
     }
 
     /// Un champ absent ou inconnu (venu d'une version plus récente) vaut « pas de critère ».
@@ -90,6 +93,7 @@ public struct NoteFilter: Codable, Sendable, Equatable, Hashable {
         hasChecklist = (try? container.decodeIfPresent(Bool.self, forKey: .hasChecklist)) ?? false
         hasImages = (try? container.decodeIfPresent(Bool.self, forKey: .hasImages)) ?? false
         hasTables = (try? container.decodeIfPresent(Bool.self, forKey: .hasTables)) ?? false
+        hasAttachments = (try? container.decodeIfPresent(Bool.self, forKey: .hasAttachments)) ?? false
         modified = (try? container.decodeIfPresent(Window.self, forKey: .modified)) ?? nil
         created = (try? container.decodeIfPresent(Window.self, forKey: .created)) ?? nil
     }
@@ -106,6 +110,7 @@ public struct NoteFilter: Codable, Sendable, Equatable, Hashable {
         if hasChecklist { try container.encode(true, forKey: .hasChecklist) }
         if hasImages { try container.encode(true, forKey: .hasImages) }
         if hasTables { try container.encode(true, forKey: .hasTables) }
+        if hasAttachments { try container.encode(true, forKey: .hasAttachments) }
         try container.encodeIfPresent(modified, forKey: .modified)
         try container.encodeIfPresent(created, forKey: .created)
     }

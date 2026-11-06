@@ -163,6 +163,55 @@ extension AppDatabase {
             try db.execute(sql: SyncSource(table: "smartFolder", kind: "smartFolder").triggersAndBackfill)
         }
 
+        // Texte lu dans les images, les scans et les PDF (D93). Table locale, sans déclencheur de synchronisation : le texte
+        // se recalcule sur chaque appareil. Il entre dans l'index de recherche sous le genre `attachment`, la ligne de
+        // l'index étant repérée par l'identifiant de la pièce jointe. Quand une pièce jointe est effacée pour de bon
+        // (purge de la corbeille, suppression reçue d'iCloud), son texte part avec elle.
+        migrator.registerMigration("v10-texte-des-pieces-jointes") { db in
+            try db.execute(
+                sql: """
+                    CREATE TABLE attachmentText (
+                        attachmentId BLOB PRIMARY KEY,
+                        noteId BLOB NOT NULL,
+                        text TEXT NOT NULL,
+                        sourceUpdatedAt DATETIME NOT NULL
+                    );
+                    CREATE INDEX attachmentTextNote ON attachmentText (noteId);
+
+                    CREATE TRIGGER attachmentTextSearchInsert AFTER INSERT ON attachmentText
+                    WHEN new.text != ''
+                    BEGIN
+                        INSERT OR IGNORE INTO searchEntry (kind, itemId) VALUES ('attachment', new.attachmentId);
+                        INSERT INTO searchIndex (rowid, title, body)
+                            SELECT id, '', new.text FROM searchEntry WHERE kind = 'attachment' AND itemId = new.attachmentId;
+                    END;
+
+                    CREATE TRIGGER attachmentTextSearchUpdate AFTER UPDATE OF text ON attachmentText
+                    BEGIN
+                        DELETE FROM searchIndex
+                            WHERE rowid IN (SELECT id FROM searchEntry WHERE kind = 'attachment' AND itemId = old.attachmentId);
+                        INSERT OR IGNORE INTO searchEntry (kind, itemId)
+                            SELECT 'attachment', new.attachmentId WHERE new.text != '';
+                        INSERT INTO searchIndex (rowid, title, body)
+                            SELECT id, '', new.text FROM searchEntry
+                            WHERE kind = 'attachment' AND itemId = new.attachmentId AND new.text != '';
+                    END;
+
+                    CREATE TRIGGER attachmentTextSearchDelete AFTER DELETE ON attachmentText
+                    BEGIN
+                        DELETE FROM searchIndex
+                            WHERE rowid IN (SELECT id FROM searchEntry WHERE kind = 'attachment' AND itemId = old.attachmentId);
+                        DELETE FROM searchEntry WHERE kind = 'attachment' AND itemId = old.attachmentId;
+                    END;
+
+                    CREATE TRIGGER attachmentTextCleanup AFTER DELETE ON attachment
+                    BEGIN
+                        DELETE FROM attachmentText WHERE attachmentId = old.id;
+                    END;
+                    """
+            )
+        }
+
         return migrator
     }
 }

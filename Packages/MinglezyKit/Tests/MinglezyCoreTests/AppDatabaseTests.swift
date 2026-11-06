@@ -13,7 +13,10 @@ struct AppDatabaseTests {
     @Test("Les migrations créent toutes les tables")
     func migrationsCreateTables() throws {
         let database = try AppDatabase.inMemory()
-        for table in ["space", "note", "task", "attachment", "searchIndex", "searchEntry", "syncPending", "syncRecord", "syncMeta"] {
+        let tables = [
+            "space", "note", "task", "attachment", "searchIndex", "searchEntry", "syncPending", "syncRecord", "syncMeta", "attachmentText",
+        ]
+        for table in tables {
             let exists = try database.reader.read { try $0.tableExists(table) }
             #expect(exists, "Table manquante \(table)")
         }
@@ -28,7 +31,7 @@ struct AppDatabaseTests {
         #expect(
             applied == [
                 "v1-schema", "v2-priorite-aucune", "v3-recherche", "v4-synchronisation", "v5-sans-projets", "v6-recurrence", "v7-liste",
-                "v8-dossiers-epingles", "v9-dossiers-intelligents",
+                "v8-dossiers-epingles", "v9-dossiers-intelligents", "v10-texte-des-pieces-jointes",
             ])
     }
 

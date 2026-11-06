@@ -42,12 +42,32 @@ extension DemoData {
         let drawingId = try await services.notes.addDrawing(drawingData, noteId: note.id)
         let drawingSize = DrawingRenderer.size(of: drawingData)
         blocks.append(NoteBlock(kind: .drawing, attachmentId: drawingId, width: drawingSize?.width, height: drawingSize?.height))
+        // Une photo de document avec du texte imprimé, que la lecture de texte (D93) doit retrouver : « Facture électricité ».
+        if let scanId = try await services.notes.addImage(sampleScan(), noteId: note.id) {
+            blocks.append(NoteBlock(kind: .image, attachmentId: scanId))
+        }
         blocks.append(NoteBlock(kind: .paragraph, text: "Fin de la note."))
         note.setBlocks(blocks)
         try await services.notes.save(note)
     }
 
     // MARK: - Fichiers d'exemple
+
+    /// Une page blanche avec du texte imprimé en gros, comme une facture photographiée.
+    static func sampleScan() -> Data {
+        let size = CGSize(width: 1600, height: 560)
+        let image = UIGraphicsImageRenderer(size: size).image { context in
+            UIColor.white.setFill()
+            context.fill(CGRect(origin: .zero, size: size))
+            for (index, line) in ["Facture électricité", "Numéro 4821"].enumerated() {
+                (line as NSString).draw(
+                    at: CGPoint(x: 60, y: 60 + 220 * CGFloat(index)),
+                    withAttributes: [.font: UIFont.systemFont(ofSize: 130), .foregroundColor: UIColor.black]
+                )
+            }
+        }
+        return image.jpegData(compressionQuality: 0.9) ?? Data()
+    }
 
     /// Un dessin d'exemple : une maison sous un soleil, avec trois outils différents.
     static func sampleDrawing() -> PKDrawing {

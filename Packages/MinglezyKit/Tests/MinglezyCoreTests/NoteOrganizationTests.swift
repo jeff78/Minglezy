@@ -146,8 +146,9 @@ struct NoteFilterTests {
         withAll.hasChecklist = true
         withAll.hasTables = true
         withAll.firstImageId = UUID()
+        withAll.hasAttachments = true
         let plain = item("Simple")
-        for keyPath in [\NoteFilter.pinnedOnly, \.hasChecklist, \.hasImages, \.hasTables] {
+        for keyPath in [\NoteFilter.pinnedOnly, \.hasChecklist, \.hasImages, \.hasTables, \.hasAttachments] {
             var filter = NoteFilter()
             filter[keyPath: keyPath] = true
             #expect(filter.apply(to: [withAll, plain], tree: tree) == [withAll])
@@ -281,10 +282,10 @@ struct NoteOrganizationDatabaseTests {
         #expect(Set(items.map(\.title)) == ["Projet #Alpha", "Simple"])
         let rich = try #require(items.first { $0.id == note.id })
         #expect(Set(rich.tags) == ["alpha", "urgent"])
-        #expect(rich.hasChecklist && rich.hasTables && rich.hasImages)
+        #expect(rich.hasChecklist && rich.hasTables && rich.hasImages && rich.hasAttachments)
         #expect(rich.firstImageId == imageId)
         let simple = try #require(items.first { $0.id == plain.id })
-        #expect(simple.tags.isEmpty && !simple.hasChecklist && !simple.hasTables && !simple.hasImages)
+        #expect(simple.tags.isEmpty && !simple.hasChecklist && !simple.hasTables && !simple.hasImages && !simple.hasAttachments)
         #expect(TagCount.counts(in: items).map(\.tag).sorted() == ["alpha", "urgent"])
     }
 

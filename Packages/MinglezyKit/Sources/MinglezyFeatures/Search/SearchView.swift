@@ -43,6 +43,7 @@ public struct SearchView: View {
     @State private var refresh = 0
     @State private var showsSettings = false
     @State private var tags: [TagCount] = []
+    @State private var library = AttachmentLibrary()
     @State private var showsAllTags = false
 
     public init(services: AppServices) {
@@ -53,7 +54,7 @@ public struct SearchView: View {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         Group {
             if trimmed.isEmpty {
-                if tags.isEmpty {
+                if tags.isEmpty, library.entries.isEmpty {
                     ContentUnavailableView {
                         Label {
                             Text("Retrouve tout", bundle: .module)
@@ -64,7 +65,7 @@ public struct SearchView: View {
                         Text("Cherche un mot dans tes notes et tes tâches, même sans connexion.", bundle: .module)
                     }
                 } else {
-                    tagsList
+                    browseList
                 }
             } else if model.resultsQuery == trimmed, model.results.isEmpty {
                 ContentUnavailableView.search(text: trimmed)
@@ -87,6 +88,19 @@ public struct SearchView: View {
             }
         }
         .task { await observeTags() }
+        .task { await library.observe(services.notes) }
+        .task {
+            // Du texte d'image lu pendant qu'on cherche doit apparaître sans retaper la recherche.
+            do {
+                for try await _ in services.search.observeAttachmentTextChanges() { refresh += 1 }
+            } catch {}
+        }
+        .navigationDestination(for: AttachmentGroup.self) { group in
+            AttachmentGroupView(group: group, library: library, services: services)
+        }
+        .navigationDestination(for: NoteRoute.self) { route in
+            NoteRouteView(id: route.id, services: services)
+        }
         .navigationDestination(for: Note.self) { note in
             NoteEditorView(note: note, services: services)
         }
@@ -100,47 +114,89 @@ public struct SearchView: View {
         )
     }
 
-    /// Les étiquettes en pastilles, quand rien n'est encore tapé. Un toucher cherche les notes de l'étiquette.
-    private var tagsList: some View {
+    /// Ce qu'on propose quand rien n'est encore tapé : les étiquettes en pastilles, dont un toucher cherche les notes,
+    /// et les pièces jointes par rubrique (décision D92).
+    private var browseList: some View {
         List {
+            if !tags.isEmpty { tagsSection }
+            attachmentsSection
+        }
+    }
+
+    @ViewBuilder
+    private var attachmentsSection: some View {
+        let groups = library.groups
+        if !groups.isEmpty {
             Section {
-                let visible = TagCount.visible(from: tags)
-                FlowLayout(spacing: 8) {
-                    ForEach(visible.shown) { entry in
-                        Button {
-                            query = NoteTags.display(entry.tag) + " "
-                        } label: {
-                            Text(NoteTags.display(entry.tag))
-                                .font(.subheadline)
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 5)
-                                .background(Color.accentColor.opacity(0.12), in: Capsule())
-                        }
-                        .buttonStyle(.borderless)
-                        .accessibilityIdentifier("search.tag.\(entry.tag)")
-                    }
-                }
-                .padding(.vertical, 4)
-                if visible.hidden > 0 {
-                    Button {
-                        showsAllTags = true
-                    } label: {
-                        HStack {
-                            Text("Toutes les étiquettes (\(tags.count))", bundle: .module)
+                ForEach(groups, id: \.group) { entry in
+                    NavigationLink(value: entry.group) {
+                        HStack(spacing: 12) {
+                            Image(systemName: entry.group.symbol)
+                                .font(.title3)
+                                .foregroundStyle(Color.accentColor)
+                                .frame(width: 28)
+                            entry.group.title
                             Spacer()
-                            Image(systemName: "chevron.right")
-                                .font(.footnote.weight(.semibold))
-                                .foregroundStyle(.tertiary)
+                            Text(entry.count, format: .number)
+                                .foregroundStyle(.readableSecondary)
                         }
+                        .accessibilityElement(children: .combine)
                     }
-                    .foregroundStyle(.primary)
-                    .accessibilityIdentifier("search.tags.all")
+                    .accessibilityIdentifier("search.attachments.\(entry.group.rawValue)")
                 }
             } header: {
-                Text("Étiquettes", bundle: .module)
+                Text("Pièces jointes", bundle: .module)
             } footer: {
-                Text("Cherche un mot dans tes notes et tes tâches, même sans connexion. Écris un dièse pour chercher une étiquette.", bundle: .module)
+                if tags.isEmpty { hint }
             }
+        }
+    }
+
+    private var hint: some View {
+        Text(
+            "Cherche un mot dans tes notes et tes tâches, même sans connexion. Écris un dièse pour chercher une étiquette.",
+            bundle: .module
+        )
+    }
+
+    private var tagsSection: some View {
+        Section {
+            let visible = TagCount.visible(from: tags)
+            FlowLayout(spacing: 8) {
+                ForEach(visible.shown) { entry in
+                    Button {
+                        query = NoteTags.display(entry.tag) + " "
+                    } label: {
+                        Text(NoteTags.display(entry.tag))
+                            .font(.subheadline)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 5)
+                            .background(Color.accentColor.opacity(0.12), in: Capsule())
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityIdentifier("search.tag.\(entry.tag)")
+                }
+            }
+            .padding(.vertical, 4)
+            if visible.hidden > 0 {
+                Button {
+                    showsAllTags = true
+                } label: {
+                    HStack {
+                        Text("Toutes les étiquettes (\(tags.count))", bundle: .module)
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(.tertiary)
+                    }
+                }
+                .foregroundStyle(.primary)
+                .accessibilityIdentifier("search.tags.all")
+            }
+        } header: {
+            Text("Étiquettes", bundle: .module)
+        } footer: {
+            hint
         }
     }
 
@@ -150,7 +206,10 @@ public struct SearchView: View {
         if let last = query.split(whereSeparator: \.isWhitespace).last, last.hasPrefix("#"), !query.hasSuffix(" ") {
             let typed = last.dropFirst().folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)
             let prefix = String(query.dropLast(last.count))
-            ForEach(tags.filter { typed.isEmpty || $0.tag.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).hasPrefix(typed) }.prefix(8)) { entry in
+            let matching = tags.filter {
+                typed.isEmpty || $0.tag.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).hasPrefix(typed)
+            }
+            ForEach(matching.prefix(8)) { entry in
                 Text(NoteTags.display(entry.tag))
                     .searchCompletion(prefix + NoteTags.display(entry.tag) + " ")
             }
@@ -212,6 +271,18 @@ struct SearchResultRow: View {
                 Text(title)
                     .font(.headline)
                     .adaptiveLineLimit(1)
+                if let foundIn = result.foundIn {
+                    Label {
+                        switch foundIn {
+                        case .image: Text("Dans une image", bundle: .module)
+                        case .document: Text("Dans un document", bundle: .module)
+                        }
+                    } icon: {
+                        Image(systemName: foundIn == .image ? "photo" : "doc.text")
+                    }
+                    .font(.caption)
+                    .foregroundStyle(.readableSecondary)
+                }
                 if !snippet.isEmpty {
                     Text(SearchHighlight.attributed(snippet))
                         .font(.subheadline)

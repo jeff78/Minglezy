@@ -73,6 +73,7 @@ struct NoteFilterForm: View {
             Toggle(isOn: $filter.hasChecklist) { Text("Avec des cases à cocher", bundle: .module) }
             Toggle(isOn: $filter.hasImages) { Text("Avec des images", bundle: .module) }
             Toggle(isOn: $filter.hasTables) { Text("Avec des tableaux", bundle: .module) }
+            Toggle(isOn: $filter.hasAttachments) { Text("Avec des pièces jointes", bundle: .module) }
         } header: {
             Text("Contenu", bundle: .module)
         }

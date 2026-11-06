@@ -15,9 +15,16 @@ public struct SearchResult: Identifiable, Sendable, Equatable {
         case task(TaskItem)
     }
 
+    /// Ce où le texte a été trouvé quand ce n'est pas dans la note elle-même (décision D93).
+    public enum FoundIn: Sendable, Equatable {
+        case image, document
+    }
+
     public let item: Item
     public let title: String
     public let snippet: String
+    /// Vaut `nil` quand le texte est dans la note. Sinon c'est une pièce jointe de la note, dont le texte a été lu.
+    public let foundIn: FoundIn?
 
     public var id: UUID {
         switch item {
@@ -26,10 +33,11 @@ public struct SearchResult: Identifiable, Sendable, Equatable {
         }
     }
 
-    public init(item: Item, title: String, snippet: String) {
+    public init(item: Item, title: String, snippet: String, foundIn: FoundIn? = nil) {
         self.item = item
         self.title = title
         self.snippet = snippet
+        self.foundIn = foundIn
     }
 }
 
@@ -52,13 +60,13 @@ public final class SearchRepository: Sendable {
         let query = SearchQuery(text)
         if query.tags.isEmpty {
             guard let pattern = Self.matchPattern(for: text) else { return [] }
-            return try await database.reader.read { db in try Self.fullText(db, pattern: pattern, kind: nil, limit: limit) }
+            return try await database.reader.read { db in try Self.fullText(db, pattern: pattern, limit: limit) }
         }
         return try await database.reader.read { db in
             if let pattern = Self.matchPattern(for: query.words) {
                 // Le texte est cherché partout, puis on garde les notes qui portent les étiquettes : on en lit plus que
                 // `limit`, sinon les premières ne seraient pas forcément celles qui ont l'étiquette.
-                let found = try Self.fullText(db, pattern: pattern, kind: "note", limit: Self.tagCandidateLimit)
+                let found = try Self.fullText(db, pattern: pattern, limit: Self.tagCandidateLimit)
                 return Array(found.filter { result in
                     guard case .note(let note) = result.item else { return false }
                     return query.accepts(note)
@@ -78,10 +86,20 @@ public final class SearchRepository: Sendable {
         }
     }
 
+    /// Change chaque fois que du texte de pièce jointe est lu ou effacé : l'écran de recherche relance alors la recherche en
+    /// cours, car la lecture des images se fait en tâche de fond et peut finir pendant qu'on cherche (décision D93).
+    public func observeAttachmentTextChanges() -> AsyncValueObservation<Int> {
+        ValueObservation
+            .tracking { db in try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM attachmentText WHERE text != ''") ?? 0 }
+            .removeDuplicates()
+            .values(in: database.reader)
+    }
+
     /// Combien de résultats du texte on lit avant de garder ceux qui ont l'étiquette demandée.
     private static let tagCandidateLimit = 1000
 
-    private static func fullText(_ db: Database, pattern: String, kind: String?, limit: Int) throws -> [SearchResult] {
+    private static func fullText(_ db: Database, pattern: String, limit: Int) throws -> [SearchResult] {
+        // On lit un peu plus que `limit` : un texte de pièce jointe dont la note est déjà dans les résultats ne compte pas.
         let rows = try Row.fetchAll(
             db,
             sql: """
@@ -90,33 +108,53 @@ public final class SearchRepository: Sendable {
                        snippet(searchIndex, 1, ?, ?, '…', 14) AS snippet
                 FROM searchIndex
                 JOIN searchEntry e ON e.id = searchIndex.rowid
-                WHERE searchIndex MATCH ? AND (? IS NULL OR e.kind = ?)
+                WHERE searchIndex MATCH ?
                 ORDER BY bm25(searchIndex, 8.0, 1.0)
                 LIMIT ?
                 """,
             arguments: [
-                SearchMarkup.start, SearchMarkup.end, SearchMarkup.start, SearchMarkup.end, pattern, kind, kind, limit,
+                SearchMarkup.start, SearchMarkup.end, SearchMarkup.start, SearchMarkup.end, pattern, limit * 2,
             ]
         )
 
-        let noteIds = rows.compactMap { row -> UUID? in (row["kind"] as String) == "note" ? row["itemId"] : nil }
-        let taskIds = rows.compactMap { row -> UUID? in (row["kind"] as String) == "task" ? row["itemId"] : nil }
-        let notes = Dictionary(uniqueKeysWithValues: try Note.fetchAll(db, keys: noteIds).map { ($0.id, $0) })
-        let tasks = Dictionary(uniqueKeysWithValues: try TaskItem.fetchAll(db, keys: taskIds).map { ($0.id, $0) })
-
-        return rows.compactMap { row -> SearchResult? in
-            let itemKind: String = row["kind"]
-            let itemId: UUID = row["itemId"]
-            let item: SearchResult.Item
-            if itemKind == "note", let note = notes[itemId] {
-                item = .note(note)
-            } else if itemKind == "task", let task = tasks[itemId] {
-                item = .task(task)
-            } else {
-                return nil
-            }
-            return SearchResult(item: item, title: row["title"], snippet: row["snippet"])
+        func ids(_ kind: String) -> [UUID] {
+            rows.compactMap { row in (row["kind"] as String) == kind ? row["itemId"] : nil }
         }
+        let attachmentTexts = Dictionary(
+            uniqueKeysWithValues: try AttachmentText.fetchAll(db, keys: ids("attachment")).map { ($0.attachmentId, $0) }
+        )
+        let files = Dictionary(uniqueKeysWithValues: try Attachment.fetchAll(db, keys: ids("attachment")).map { ($0.id, $0) })
+        let noteIds = ids("note") + attachmentTexts.values.map(\.noteId)
+        let notes = Dictionary(uniqueKeysWithValues: try Note.fetchAll(db, keys: noteIds).map { ($0.id, $0) })
+        let tasks = Dictionary(uniqueKeysWithValues: try TaskItem.fetchAll(db, keys: ids("task")).map { ($0.id, $0) })
+
+        var seenNotes = Set<UUID>()
+        var results: [SearchResult] = []
+        for row in rows {
+            let kind: String = row["kind"]
+            let itemId: UUID = row["itemId"]
+            switch kind {
+            case "note":
+                guard let note = notes[itemId], seenNotes.insert(note.id).inserted else { continue }
+                results.append(SearchResult(item: .note(note), title: row["title"], snippet: row["snippet"]))
+            case "task":
+                guard let task = tasks[itemId] else { continue }
+                results.append(SearchResult(item: .task(task), title: row["title"], snippet: row["snippet"]))
+            case "attachment":
+                // Le texte d'une pièce jointe ne compte que si sa note est vivante et la montre encore : retirer une image
+                // d'une note ne supprime pas son fichier (on peut annuler), son texte ne doit pas la faire trouver.
+                guard let text = attachmentTexts[itemId], let note = notes[text.noteId], note.deletedAt == nil,
+                    note.blocks.contains(itemId.uuidString), seenNotes.insert(note.id).inserted
+                else { continue }
+                let isPDF = files[itemId]?.mimeType == "application/pdf"
+                results.append(
+                    SearchResult(item: .note(note), title: note.title, snippet: row["snippet"], foundIn: isPDF ? .document : .image)
+                )
+            default:
+                continue
+            }
+        }
+        return Array(results.prefix(limit))
     }
 
     /// Transforme ce que l'utilisateur a tapé en requête FTS5 : chaque mot est mis entre guillemets,

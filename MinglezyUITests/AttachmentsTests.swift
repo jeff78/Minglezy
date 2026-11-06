@@ -139,4 +139,78 @@ final class AttachmentsTests: XCTestCase {
         let expectation = NSPredicate(format: "count == %d", before - 1)
         wait(for: [XCTNSPredicateExpectation(predicate: expectation, object: cards)], timeout: 10)
     }
+
+    /// L'onglet Recherche range les pièces jointes de toutes les notes par rubrique (décision D92).
+    @MainActor
+    func testSearchTabBrowsesAttachmentsByGroup() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-reset-data", "-demo-attachments"]
+        app.launch()
+        app.tabBars.buttons["Recherche"].tap()
+
+        for group in ["media", "drawings", "documents", "audio", "links", "places"] {
+            let row = app.buttons["search.attachments.\(group)"]
+            XCTAssertTrue(row.waitForExistence(timeout: 20), "La rubrique \(group) est proposée")
+        }
+        snapshot("recherche-pieces-jointes", app)
+
+        app.buttons["search.attachments.documents"].tap()
+        let document = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "Contrat de location")).firstMatch
+        XCTAssertTrue(document.waitForExistence(timeout: 10), "Le PDF est dans les documents")
+        snapshot("pieces-jointes-documents", app)
+        document.tap()
+        XCTAssertTrue(app.textViews["note.body"].waitForExistence(timeout: 10), "Toucher une pièce jointe ouvre sa note")
+    }
+
+    @MainActor
+    func testDrawingsAreShownAsThumbnails() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-reset-data", "-demo-attachments"]
+        app.launch()
+        app.tabBars.buttons["Recherche"].tap()
+        let row = app.buttons["search.attachments.drawings"]
+        XCTAssertTrue(row.waitForExistence(timeout: 20))
+        row.tap()
+        let tile = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Dessin")).firstMatch
+        XCTAssertTrue(tile.waitForExistence(timeout: 10))
+        snapshot("pieces-jointes-dessins", app)
+    }
+
+    @MainActor
+    func testFilterKeepsNotesWithAttachments() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-reset-data", "-demo-attachments"]
+        app.launch()
+        app.tabBars.buttons["Notes"].tap()
+        let demo = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Pièces jointes")).firstMatch
+        XCTAssertTrue(demo.waitForExistence(timeout: 20))
+        app.buttons["notes.filter"].tap()
+        let toggle = app.switches["Avec des pièces jointes"]
+        for _ in 0..<4 where !toggle.exists { app.swipeUp() }
+        XCTAssertTrue(toggle.exists, "Le critère est dans le filtre")
+        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        XCTAssertEqual(toggle.value as? String, "1", "La case est cochée")
+        app.buttons["filter.done"].tap()
+        XCTAssertTrue(app.otherElements["filter.summary"].waitForExistence(timeout: 5), "Le filtre posé se voit")
+        XCTAssertTrue(demo.exists, "La note d'exemple a des pièces jointes")
+    }
+
+    /// Le texte imprimé dans une photo de la note d'exemple se cherche : la lecture tourne en tâche de fond (D93).
+    @MainActor
+    func testSearchFindsTextInsideAnImage() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-reset-data", "-demo-attachments"]
+        app.launch()
+        app.tabBars.buttons["Recherche"].tap()
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 20))
+        field.tap()
+        field.typeText("electricite")
+
+        let found = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "Dans une image")).firstMatch
+        XCTAssertTrue(found.waitForExistence(timeout: 30), "La note est trouvée par le texte de sa photo")
+        snapshot("recherche-texte-dans-image", app)
+        found.tap()
+        XCTAssertTrue(app.textViews["note.body"].waitForExistence(timeout: 10))
+    }
 }

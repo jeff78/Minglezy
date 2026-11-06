@@ -9,6 +9,7 @@ struct RootView: View {
     @State private var suggestions = SuggestionCenter()
     @State private var tasksContext = TasksContext()
     @State private var showsOnboarding: Bool
+    @Environment(\.scenePhase) private var scenePhase
     /// L'app s'ouvre sur les notes, même si les dossiers sont le premier onglet : écrire doit rester immédiat.
     @State private var selectedTab = AppTab.notes
 
@@ -53,6 +54,15 @@ struct RootView: View {
             if TestLaunch.contains("-demo-attachments") {
                 try? await DemoData.installAttachments(into: services)
             }
+        }
+        .task(priority: .utility) {
+            // Le texte des images, des scans et des PDF est lu sur l'appareil, en tâche de fond, pour la recherche (D93).
+            await services.attachmentText.run()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            // Un fichier reçu d'iCloud peut arriver après sa fiche : on regarde de nouveau au retour dans l'app.
+            guard phase == .active else { return }
+            Task(priority: .utility) { await services.attachmentText.indexPending() }
         }
         .task {
             // La synchronisation tourne en arrière-plan : l'app n'attend jamais iCloud pour s'afficher.

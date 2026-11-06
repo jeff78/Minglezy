@@ -42,6 +42,9 @@ public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
             }
         }
 
+        /// Les genres qui sont des pièces jointes : tout ce qui n'est ni du texte ni un tableau (décision D92).
+        public static let attachmentKinds: [Kind] = [.image, .video, .audio, .file, .link, .place, .drawing]
+
         /// Les genres dont le contenu est un fichier rangé dans le magasin des pièces jointes (`attachmentId`).
         public var hasAttachmentFile: Bool {
             switch self {

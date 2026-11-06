@@ -16,6 +16,8 @@ public struct NoteListItem: Sendable, Identifiable, Equatable, Hashable {
     public var tags: [String]
     public var hasChecklist: Bool
     public var hasTables: Bool
+    /// La note contient au moins une pièce jointe : image, vidéo, son, fichier, dessin, lien ou lieu (décision D92).
+    public var hasAttachments: Bool
     /// L'identifiant de la première image de la note, s'il y en a une.
     public var firstImageId: UUID?
 
@@ -32,6 +34,7 @@ public struct NoteListItem: Sendable, Identifiable, Equatable, Hashable {
         tags: [String] = [],
         hasChecklist: Bool = false,
         hasTables: Bool = false,
+        hasAttachments: Bool = false,
         firstImageId: UUID? = nil
     ) {
         self.id = id
@@ -44,6 +47,7 @@ public struct NoteListItem: Sendable, Identifiable, Equatable, Hashable {
         self.tags = tags
         self.hasChecklist = hasChecklist
         self.hasTables = hasTables
+        self.hasAttachments = hasAttachments
         self.firstImageId = firstImageId
     }
 
@@ -55,6 +59,11 @@ public struct NoteListItem: Sendable, Identifiable, Equatable, Hashable {
     /// La longueur du texte lu pour l'aperçu.
     static let previewLength = 400
 
+    /// Vrai quand les blocs de la note contiennent un genre de pièce jointe.
+    private static let attachmentCondition = NoteBlock.Kind.attachmentKinds
+        .map { "instr(n.blocks, '\"kind\":\"\($0.rawValue)\"') > 0" }
+        .joined(separator: " OR ")
+
     /// La requête qui donne une ligne par note vivante et non vide. Les notes à la corbeille et celles où rien n'a
     /// été écrit n'y sont pas.
     static let query = """
@@ -63,6 +72,7 @@ public struct NoteListItem: Sendable, Identifiable, Equatable, Hashable {
                CASE WHEN instr(n.plainText, '#') > 0 THEN n.plainText ELSE '' END AS taggedText,
                instr(n.blocks, '"kind":"checkbox"') > 0 AS hasChecklist,
                instr(n.blocks, '"kind":"table"') > 0 AS hasTables,
+               (\(attachmentCondition)) AS hasAttachments,
                CASE WHEN instr(n.blocks, '"kind":"image"') > 0 THEN
                    (SELECT a.id FROM attachment a
                     WHERE a.noteId = n.id AND a.deletedAt IS NULL AND a.mimeType LIKE 'image/%' ORDER BY a.createdAt LIMIT 1)
@@ -87,6 +97,7 @@ extension NoteListItem: FetchableRecord {
             tags: NoteTags.tags(in: title + "\n" + taggedText),
             hasChecklist: row["hasChecklist"],
             hasTables: row["hasTables"],
+            hasAttachments: row["hasAttachments"],
             firstImageId: row["firstImageId"]
         )
     }

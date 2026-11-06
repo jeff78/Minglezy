@@ -4,6 +4,16 @@
     "" : {
 
     },
+    "%@, dans la note %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, dans la note %2$@"
+          }
+        }
+      }
+    },
     "%lld" : {
 
     },
@@ -139,6 +149,9 @@
     "Aucune note ne correspond" : {
 
     },
+    "Aucune pièce jointe" : {
+
+    },
     "Aucune tâche" : {
 
     },
@@ -155,6 +168,9 @@
 
     },
     "Avec des images" : {
+
+    },
+    "Avec des pièces jointes" : {
 
     },
     "Avec des tableaux" : {
@@ -212,6 +228,9 @@
 
     },
     "Cherche un mot dans tes notes et tes tâches, même sans connexion." : {
+
+    },
+    "Cherche un mot dans tes notes et tes tâches, même sans connexion. Écris un dièse pour chercher une étiquette." : {
 
     },
     "Chercher un dossier" : {
@@ -274,6 +293,12 @@
     "Dans le dossier" : {
 
     },
+    "Dans un document" : {
+
+    },
+    "Dans une image" : {
+
+    },
     "Date" : {
 
     },
@@ -331,6 +356,9 @@
     "Dessiner avec le doigt ou le stylet" : {
 
     },
+    "Dessins" : {
+
+    },
     "Détacher la note" : {
 
     },
@@ -338,6 +366,9 @@
 
     },
     "Disparaît dans ^[%lld jour](inflect: true)" : {
+
+    },
+    "Documents" : {
 
     },
     "Dossier" : {
@@ -535,10 +566,19 @@
     "Les tâches sans dossier apparaîtront ici." : {
 
     },
+    "Lien" : {
+
+    },
+    "Liens" : {
+
+    },
     "Lier une note" : {
 
     },
     "Lieu" : {
+
+    },
+    "Lieux" : {
 
     },
     "Liste" : {
@@ -604,7 +644,7 @@
     "Notes" : {
 
     },
-    "Notes et tâches" : {
+    "Notes, tâches et étiquettes" : {
 
     },
     "Nouveau dossier" : {
@@ -643,7 +683,16 @@
     "Personnel" : {
 
     },
+    "Photo" : {
+
+    },
+    "Photos et vidéos" : {
+
+    },
     "Photothèque" : {
+
+    },
+    "Pièces jointes" : {
 
     },
     "Plus d'actions" : {
@@ -770,6 +819,9 @@
 
     },
     "Sélectionner" : {
+
+    },
+    "Sons" : {
 
     },
     "Supprimées récemment" : {

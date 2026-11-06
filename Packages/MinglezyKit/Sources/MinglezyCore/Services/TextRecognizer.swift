@@ -1,0 +1,111 @@
+import CoreGraphics
+import Foundation
+import ImageIO
+import PDFKit
+import UIKit
+import Vision
+
+/// Lit le texte imprimé d'une image ou d'un PDF, sur l'appareil, sans réseau (décision D93).
+///
+/// C'est du texte imprimé ou tapé (une page scannée, une capture d'écran, une affiche, une facture). L'écriture à la main
+/// n'est pas lue de façon fiable (décision D90) : un dessin n'est jamais passé ici.
+public enum TextRecognizer {
+    /// Les langues essayées, dans l'ordre. Vision choisit la meilleure parmi elles.
+    static let languages = ["fr-FR", "en-US"]
+    /// Le plus long côté d'une image lue, en pixels : assez pour des petits caractères, sans surcharger la mémoire.
+    static let maximumPixelSize = 3000
+    /// Les pages d'un PDF lues, au plus. Une page qui a déjà du texte n'est pas relue par la vision.
+    public static let maximumPDFPages = 30
+    /// Au-delà, le texte d'une pièce jointe est coupé : un livre entier n'a pas à peser dans la base.
+    static let maximumCharacters = 200_000
+    /// Une page de PDF qui a au moins ce nombre de caractères a un vrai texte, il n'y a pas de scan à lire.
+    static let textLayerThreshold = 20
+
+    /// Une seule lecture à la fois, sur sa propre file. Vision bloque le fil qui l'appelle pendant tout son travail et garde sa
+    /// propre file d'attente à capacité limitée : des lectures lancées ensemble depuis le réservoir de fils de Swift le
+    /// bloquaient tout entier (constaté en test, huit lectures en parallèle ne finissaient jamais). La file série évite cela
+    /// et ne prend aucun fil à l'app pendant qu'une image est lue.
+    private static let queue = DispatchQueue(label: "minglezy.text-recognition", qos: .utility)
+
+    private static func onQueue<T: Sendable>(_ work: @escaping @Sendable () -> T) async -> T {
+        await withCheckedContinuation { continuation in
+            queue.async { continuation.resume(returning: work()) }
+        }
+    }
+
+    /// Le texte d'une image du magasin, vide si rien n'est lu. `nil` si le fichier n'a pas pu être ouvert.
+    public static func text(inImageAt url: URL) async -> String? {
+        await onQueue {
+            guard let image = cgImage(at: url) else { return nil }
+            return clipped(recognize(image))
+        }
+    }
+
+    /// Le texte d'un PDF : celui que le document porte déjà, et pour une page sans texte (un scan), celui que la vision y lit.
+    /// `nil` si le fichier n'a pas pu être ouvert.
+    public static func text(inPDFAt url: URL) async -> String? {
+        await onQueue {
+            guard let document = PDFDocument(url: url) else { return nil }
+            var pages: [String] = []
+            for index in 0 ..< min(document.pageCount, maximumPDFPages) {
+                guard let page = document.page(at: index) else { continue }
+                let own = (page.string ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+                if own.count >= textLayerThreshold {
+                    pages.append(own)
+                } else if let image = render(page) {
+                    pages.append(recognize(image))
+                }
+            }
+            return clipped(pages.filter { !$0.isEmpty }.joined(separator: "\n"))
+        }
+    }
+
+    private static func clipped(_ text: String) -> String {
+        text.count > maximumCharacters ? String(text.prefix(maximumCharacters)) : text
+    }
+
+    private static func cgImage(at url: URL) -> CGImage? {
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: maximumPixelSize,
+        ]
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+        return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
+    }
+
+    /// Une page de PDF dessinée sur fond blanc, à une taille qui permet de lire de petits caractères.
+    private static func render(_ page: PDFPage) -> CGImage? {
+        let bounds = page.bounds(for: .mediaBox)
+        guard bounds.width > 0, bounds.height > 0 else { return nil }
+        let scale = CGFloat(maximumPixelSize) / max(bounds.width, bounds.height)
+        let size = CGSize(width: bounds.width * scale, height: bounds.height * scale)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        let image = UIGraphicsImageRenderer(size: size, format: format).image { context in
+            UIColor.white.setFill()
+            context.fill(CGRect(origin: .zero, size: size))
+            context.cgContext.translateBy(x: 0, y: size.height)
+            context.cgContext.scaleBy(x: scale, y: -scale)
+            page.draw(with: .mediaBox, to: context.cgContext)
+        }
+        return image.cgImage
+    }
+
+    /// Le texte lu dans l'image, une ligne par ligne trouvée. Vide si la vision ne trouve rien ou échoue.
+    static func recognize(_ image: CGImage) -> String {
+        let request = VNRecognizeTextRequest()
+        request.recognitionLevel = .accurate
+        request.recognitionLanguages = languages
+        request.usesLanguageCorrection = true
+        do {
+            try VNImageRequestHandler(cgImage: image, options: [:]).perform([request])
+        } catch {
+            return ""
+        }
+        return (request.results ?? [])
+            .compactMap { $0.topCandidates(1).first?.string }
+            .joined(separator: "\n")
+    }
+}
