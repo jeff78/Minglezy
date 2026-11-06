@@ -851,7 +851,7 @@ Jamais lus par un utilisateur : `-reset-data` (base vide, sans iCloud, sans bien
 - **Papier blanc en tout temps.** Le dessin est toujours rendu et édité en style clair, même en mode sombre (`overrideUserInterfaceStyle = .light`) : l'encre « noire » de PencilKit devient blanche en mode sombre, ce qui donnerait un dessin différent sur la carte, à l'écran et à l'export. **Choix de Claude, à confirmer** : Apple Notes, lui, inverse les couleurs en mode sombre.
 - **L'éditeur de dessin** (`DrawingEditorView`) s'ouvre en plein écran depuis le trombone (« Dessiner ») ou en touchant la carte d'un dessin. **Choix de Claude, à confirmer :** Apple Notes dessine directement dans la note, ici le dessin a sa propre page, comme un tableau a sa grille. C'est le plus sûr avec un éditeur de texte TextKit, où une toile qui défile dans le texte se bat avec le défilement de la note.
   - Les outils sont la palette d'Apple (`PKToolPicker`) : stylo, feutre, crayon, gomme, lasso, **règle**, couleurs. Sur iPhone elle est repliée en un bouton crayon en bas à gauche, qu'on touche pour la déplier.
-  - **Doigt ou Apple Pencil :** un bouton en haut choisit « Dessiner avec le doigt » (par défaut) ou « Apple Pencil seulement », auquel cas le doigt fait défiler la toile. Retenu d'un lancement à l'autre (`drawingAllowsFinger`).
+  - **Doigt ou Apple Pencil :** ~~un bouton en haut choisissait « Dessiner avec le doigt » ou « Apple Pencil seulement »~~. **Remplacé par D98** : l'éditeur suit le réglage du système.
   - Annuler et rétablir en haut à gauche. La toile est zoomable (1 à 4 fois) et s'agrandit quand le tracé approche du bord.
   - **Enregistrement :** 1,5 seconde après le dernier trait, à « Terminé » et quand l'app passe en arrière-plan. Un nouveau dessin sans trait n'entre pas dans la note. Le glissement vers le bas ne ferme pas l'éditeur (`interactiveDismissDisabled`), pour ne pas perdre un dessin par geste malheureux.
   - À la fermeture, la carte est refaite (`EditorController.reloadAttachment`, sans passer par l'historique d'annulation) et la note remonte dans les listes (`markDirty`).
@@ -862,7 +862,7 @@ Jamais lus par un utilisateur : `-reset-data` (base vide, sans iCloud, sans bien
 - **Anciennes versions de l'app :** un genre inconnu est lu comme un paragraphe vide (comportement existant, testé), donc le dessin n'y apparaît pas, et il disparaîtrait de la note si elle y était réenregistrée.
 - **Fonctions de la liste couvertes :** écrire à la main, dessiner avec le doigt, dessiner avec Apple Pencil, différents pinceaux, différentes couleurs, tracer des lignes droites avec une règle. **Pas encore :** annoter un PDF (jalon 2), convertir l'écriture en texte (jalon 3). **Les formes** : PencilKit ne redresse pas un trait au doigt, contrairement à Markup et à Notes. Jeff l'a constaté sur iPhone, d'où D88.
 - **Écrire à la main dans le texte d'une note** (Scribble, avec Apple Pencil) est fourni par le système dans toute zone de texte. L'éditeur ne le désactive pas, mais **il n'a pas été essayé**.
-- **Non vérifié, car cela demande un iPhone ou un iPad avec Apple Pencil :** la pression et l'inclinaison, la règle, le redressement des formes, le bouton « Apple Pencil seulement », Scribble, le dépliage de la palette (le simulateur la montre repliée). Vérifié sur simulateur : le menu, la carte d'un dessin, l'ouverture de l'éditeur, un trait tracé au doigt qui entre dans la note, la fermeture sans trait, l'export en PNG, la copie, la purge.
+- **Non vérifié, car cela demande un iPhone ou un iPad avec Apple Pencil :** la pression et l'inclinaison, la règle, le redressement des formes, Scribble, le dépliage de la palette (le simulateur la montre repliée). Vérifié sur simulateur : le menu, la carte d'un dessin, l'ouverture de l'éditeur, un trait tracé au doigt qui entre dans la note, la fermeture sans trait, l'export en PNG, la copie, la purge.
 - **Argument de test `-demo-attachments`** (D84) : la note d'exemple porte maintenant un dessin (une maison sous un soleil, en stylo, feutre et crayon).
 
 ### D87. Annoter un PDF (jalon 2)
@@ -1026,6 +1026,16 @@ Jamais lus par un utilisateur : `-reset-data` (base vide, sans iCloud, sans bien
 - **Non vérifié, car cela demande iCloud et un compte développeur :** le vrai comportement de CloudKit pour ce type d'enregistrement (création du schéma, conflit `serverRecordChanged` sur l'élément de numéro fixe), exactement comme pour le jalon 5. Le faux iCloud se comporte comme CloudKit pour ce qui nous intéresse, mais il n'a jamais parlé au vrai.
 - **Tests d'accessibilité.** `testEmptyNotes`, `testNoteEditor` et `testTasks` échouent déjà sur le commit d'avant le jalon 1 de cette liste (contraste de « Tout commence ici », éléments sans description). `testNotesAtLargestTextSize` est instable : contraste de « il y a 5 secondes », échoué puis réussi sur le même code. Aucun n'est lié au verrouillage.
 - **Code.** `NoteKeyRing`, `WrappedNoteKey`, `NoteLockRecord` (`NoteKeyRing.swift`), `NoteLockService` (trousseau, changer, réinitialiser), `SyncKind.noteLock`, `SyncCodec`, `SyncStore`, `SyncMerge`, `CloudKitMapping`, `NoteLockPasswordSheet` (quatre modes), réglages. Tests : `NoteLockTests` (+11), `NoteLockSyncTests` (7), `LockTests` (+1, interface).
+
+### D98. Dessin : le doigt et le Pencil suivent le réglage du système
+
+*Demande de Jeff le 6 novembre 2026, après avoir demandé pourquoi l'éditeur distinguait le doigt et le Pencil et ce que fait Apple Notes.*
+
+- **Le bouton du haut est retiré** (« Dessiner avec le doigt » / « Apple Pencil seulement ») avec son réglage retenu `drawingAllowsFinger`. Il doublait un réglage qu'Apple fournit déjà.
+- **La toile suit le système** (`canvasView.drawingPolicy = .default`), comme Notes. Sur iPhone, sans Pencil, le doigt dessine. Sur iPad, le réglage « Dessiner uniquement avec l'Apple Pencil » (Réglages > Apple Pencil) décide : actif, le doigt fait défiler la toile, éteint, il dessine aussi.
+- **Textes retirés** du catalogue : « Dessiner avec », « Dessiner avec le doigt », « Apple Pencil seulement », « Dessiner avec le doigt ou le stylet ».
+- **Contrepartie.** Sur iPad, qui veut dessiner au doigt avec un Pencil associé doit éteindre le réglage dans les Réglages du système. Un ancien choix « Apple Pencil seulement » gardé par l'app est simplement ignoré.
+- **Non vérifié, car cela demande un iPad avec Apple Pencil :** que `.default` se comporte comme décrit. C'est le comportement documenté de PencilKit, mais je ne l'ai pas essayé.
 
 ## Leçons d'interface à retenir
 

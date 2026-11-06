@@ -37,6 +37,8 @@ final class DrawingCanvasModel: NSObject, PKCanvasViewDelegate {
         super.init()
         if let data, let drawing = DrawingRenderer.drawing(from: data) { canvasView.drawing = drawing }
         canvasView.delegate = self
+        // Qui peut dessiner : on suit le réglage du système (Réglages > Apple Pencil), comme Notes (décision D98).
+        canvasView.drawingPolicy = .default
         // Papier blanc en tout temps : le dessin est le même sur la carte, à l'écran et à l'export (décision D86).
         canvasView.overrideUserInterfaceStyle = .light
         canvasView.backgroundColor = .white
@@ -51,11 +53,6 @@ final class DrawingCanvasModel: NSObject, PKCanvasViewDelegate {
         strokeCount = canvasView.drawing.strokes.count
         toolPicker.addObserver(canvasView)
         refreshHistory()
-    }
-
-    /// Qui peut dessiner : le doigt et le stylet, ou le stylet seul (le doigt fait alors défiler la toile).
-    func setAllowsFinger(_ allows: Bool) {
-        canvasView.drawingPolicy = allows ? .anyInput : .pencilOnly
     }
 
     /// Montre la palette d'outils d'Apple : stylo, feutre, crayon, gomme, lasso, règle et couleurs.
@@ -216,7 +213,6 @@ struct DrawingEditorView: View {
     /// Le dernier enregistrement demandé : le suivant l'attend.
     @State private var saveChain: Task<Void, Never>?
     @State private var saveFailed = false
-    @AppStorage("drawingAllowsFinger") private var allowsFinger = true
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
 
@@ -257,30 +253,6 @@ struct DrawingEditorView: View {
                             .accessibilityIdentifier("drawing.redo")
                         }
                     }
-                    ToolbarItem(placement: .principal) {
-                        Menu {
-                            Picker(selection: $allowsFinger) {
-                                Label {
-                                    Text("Dessiner avec le doigt", bundle: .module)
-                                } icon: {
-                                    Image(systemName: "hand.draw")
-                                }
-                                .tag(true)
-                                Label {
-                                    Text("Apple Pencil seulement", bundle: .module)
-                                } icon: {
-                                    Image(systemName: "pencil.tip")
-                                }
-                                .tag(false)
-                            } label: {
-                                Text("Dessiner avec", bundle: .module)
-                            }
-                        } label: {
-                            Image(systemName: allowsFinger ? "hand.draw" : "pencil.tip")
-                        }
-                        .accessibilityLabel(Text("Dessiner avec le doigt ou le stylet", bundle: .module))
-                        .accessibilityIdentifier("drawing.input")
-                    }
                     ToolbarItem(placement: .confirmationAction) {
                         Button {
                             close()
@@ -293,14 +265,12 @@ struct DrawingEditorView: View {
         }
         .interactiveDismissDisabled()
         .task {
-            model.setAllowsFinger(allowsFinger)
             model.onChange = { scheduleSave() }
             // La palette a besoin que la toile soit déjà à l'écran pour la recevoir.
             try? await Task.sleep(for: .milliseconds(150))
             model.scrollToDrawing()
             model.showTools()
         }
-        .onChange(of: allowsFinger) { _, value in model.setAllowsFinger(value) }
         .onChange(of: scenePhase) { _, phase in
             guard phase != .active else { return }
             Task { await saveNow() }
