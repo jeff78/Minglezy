@@ -960,7 +960,7 @@ Jamais lus par un utilisateur : `-reset-data` (base vide, sans iCloud, sans bien
 
 ## Fonctions d'Apple Notes : sixième liste
 
-*À valider par Jeff. Demande du 6 novembre 2026 : « Sécurité et confidentialité ». Quatre jalons, plan validé (D95) : 1) mot de passe et notes verrouillées (fait, D96), 2) le même mot de passe sur tous les appareils (fait, D97), 3) Face ID et Touch ID (fait, D98), 4) pièces jointes et tâches des notes verrouillées.*
+*À valider par Jeff. Demande du 6 novembre 2026 : « Sécurité et confidentialité ». Quatre jalons, plan validé (D95) : 1) mot de passe et notes verrouillées (fait, D96), 2) le même mot de passe sur tous les appareils (fait, D97), 3) Face ID et Touch ID (fait, D99), 4) pièces jointes et tâches des notes verrouillées.*
 
 **Ce qui existait déjà et couvre deux lignes de la liste :** synchroniser les notes via iCloud et les retrouver sur plusieurs appareils (jalon 5, D32 et suivantes). Le texte des notes est déjà chiffré de bout en bout dans iCloud (`encryptedValues`). Ce que la liste ajoute, c'est de cacher une note **sur l'iPhone lui-même**, à quelqu'un qui tient l'appareil déverrouillé.
 
@@ -991,7 +991,7 @@ Jamais lus par un utilisateur : `-reset-data` (base vide, sans iCloud, sans bien
 
 1. **Mot de passe et notes verrouillées** (D96).
 2. **Le même mot de passe sur tous les appareils** (D97). La clé enveloppée voyage vers iCloud dans un enregistrement à part : un champ de plus dans le schéma CloudKit, à déployer en Production avant TestFlight (comme D52 et D61). Changer le mot de passe, le réinitialiser.
-3. **Face ID et Touch ID** (D98). La clé est gardée dans le Trousseau, protégée par la biométrie. Il faut `NSFaceIDUsageDescription` dans `Info.plist`. Le mot de passe reste le recours.
+3. **Face ID et Touch ID** (D99). La clé est gardée dans le Trousseau, protégée par la biométrie. Il faut `NSFaceIDUsageDescription` dans `Info.plist`. Le mot de passe reste le recours.
 4. **Les trous autour de la note.** Fichiers des pièces jointes chiffrés, texte lu dans les images (D93), tâches liées, rappels, dossiers intelligents (D81), suggestions, corbeille, copies. Revue de sécurité de tous les endroits où le contenu d'une note est copié. Le bouton « Verrouiller » apparaît à la fin de ce jalon.
 
 ### D96. Mot de passe et notes verrouillées (jalon 1)
@@ -1037,7 +1037,7 @@ Jamais lus par un utilisateur : `-reset-data` (base vide, sans iCloud, sans bien
 - **Contrepartie.** Sur iPad, qui veut dessiner au doigt avec un Pencil associé doit éteindre le réglage dans les Réglages du système. Un ancien choix « Apple Pencil seulement » gardé par l'app est simplement ignoré.
 - **Non vérifié, car cela demande un iPad avec Apple Pencil :** que `.default` se comporte comme décrit. C'est le comportement documenté de PencilKit, mais je ne l'ai pas essayé.
 
-### D98. Face ID et Touch ID (jalon 3)
+### D99. Face ID et Touch ID (jalon 3)
 
 - **Où sont les clés.** Dans le **Trousseau de l'iPhone**, en **un seul élément** (une seule reconnaissance ouvre toutes les clés). `KeychainBiometricKeyStore` l'écrit avec la règle `biometryCurrentSet`, `WhenPasscodeSetThisDeviceOnly`, sans passer par le Trousseau iCloud. Si les visages ou les empreintes enregistrés **changent**, l'élément devient illisible et l'app repart du mot de passe : quelqu'un qui ajouterait son visage sur un iPhone déverrouillé n'ouvre rien. Un code d'accès réglé est nécessaire (condition d'Apple).
 - **Qui choisit.** Rien n'est allumé d'office. Après la **création du premier mot de passe**, une fenêtre propose « Utiliser Face ID ? » (ou Touch ID, Optic ID, selon l'appareil). On peut aussi l'allumer ou l'éteindre dans **Réglages, Notes verrouillées, « Déverrouiller avec Face ID »**. L'allumer demande le mot de passe, car les clés ne sont ouvertes qu'avec lui. L'éteindre efface les clés du Trousseau. Sans biométrie sur l'appareil, rien n'est montré.

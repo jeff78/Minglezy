@@ -1,7 +1,7 @@
 import MinglezyCore
 import SwiftUI
 
-/// Les fenêtres et le voile d'une note qu'on verrouille (décisions D94 à D98) : le mot de passe, la proposition d'utiliser Face ID ou
+/// Les fenêtres et le voile d'une note qu'on verrouille (décisions D94 à D99) : le mot de passe, la proposition d'utiliser Face ID ou
 /// Touch ID, le refus quand la note contient des tâches, et le voile du sélecteur d'applications.
 struct NoteLockPresentations: ViewModifier {
     let services: AppServices

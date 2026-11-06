@@ -29,7 +29,7 @@ public enum BiometricFailure: Error, Equatable {
     case unavailable
 }
 
-/// L'endroit où les clés des notes sont gardées pour être ouvertes par Face ID ou Touch ID (décision D98).
+/// L'endroit où les clés des notes sont gardées pour être ouvertes par Face ID ou Touch ID (décision D99).
 ///
 /// Une seule implémentation réelle, `KeychainBiometricKeyStore`. Les tests et les aperçus utilisent `ManualBiometrics`.
 public protocol BiometricKeyStoring: Sendable {
@@ -55,7 +55,7 @@ public struct NoBiometrics: BiometricKeyStoring {
     public func remove() {}
 }
 
-/// Une biométrie simulée, en mémoire, pour les tests (décision D98). Elle reconnaît toujours la personne, sauf si `failure` est réglé.
+/// Une biométrie simulée, en mémoire, pour les tests (décision D99). Elle reconnaît toujours la personne, sauf si `failure` est réglé.
 public final class ManualBiometrics: BiometricKeyStoring, @unchecked Sendable {
     private let lock = NSLock()
     private var keys: [StoredNoteKey]?
@@ -103,7 +103,7 @@ public final class ManualBiometrics: BiometricKeyStoring, @unchecked Sendable {
     }
 }
 
-/// Le Trousseau de l'iPhone, avec une règle d'accès qui exige Face ID ou Touch ID (décision D98).
+/// Le Trousseau de l'iPhone, avec une règle d'accès qui exige Face ID ou Touch ID (décision D99).
 ///
 /// - Les clés sont gardées dans **un seul élément** du Trousseau : une seule reconnaissance suffit pour toutes.
 /// - L'élément n'est lisible que sur cet appareil, avec un code réglé (`WhenPasscodeSetThisDeviceOnly`), et il ne passe jamais par
