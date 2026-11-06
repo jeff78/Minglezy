@@ -255,3 +255,69 @@ struct SearchRepositoryTests {
         #expect(worst < .milliseconds(200), "Recherche la plus lente : \(worst)")
     }
 }
+
+@Suite("Recherche par étiquettes")
+struct SearchTagTests {
+    @Test("Un mot avec un dièse est une étiquette, les autres sont des mots")
+    func parsesTags() {
+        let query = SearchQuery("#Voyage budget #IDÉE_2 # 2027 #12")
+        #expect(query.tags == ["voyage", "idee_2"])
+        #expect(query.words == "budget # 2027 #12")
+    }
+
+    @Test("#voyage ne trouve que les notes qui portent l'étiquette, pas celles qui citent le mot")
+    func findsOnlyTaggedNotes() async throws {
+        let services = try AppServices.inMemory()
+        try await services.notes.save(note("Été", "Préparer #voyage en Grèce"))
+        try await services.notes.save(note("Agenda", "Réserver le voyage demain"))
+        try await services.notes.save(note("Autre", "Rien à voir #cuisine"))
+
+        let results = try await services.search.search("#voyage")
+        #expect(titles(results) == ["Été"])
+        #expect(results.first?.snippet == SearchMarkup.start + "#voyage" + SearchMarkup.end)
+    }
+
+    @Test("L'étiquette est un début, sans tenir compte des accents ni de la casse")
+    func prefixAndAccents() async throws {
+        let services = try AppServices.inMemory()
+        try await services.notes.save(note("Pense-bête", "Une #Idée_2027 à creuser"))
+
+        for query in ["#idee", "#IDÉE_20", "#i"] {
+            #expect(try await services.search.search(query).count == 1, "La requête \(query) doit trouver la note")
+        }
+        #expect(try await services.search.search("#idées").isEmpty)
+    }
+
+    @Test("Plusieurs étiquettes sont toutes exigées, et un mot restreint encore")
+    func combinesTagsAndWords() async throws {
+        let services = try AppServices.inMemory()
+        try await services.notes.save(note("A", "#voyage #budget Grèce"))
+        try await services.notes.save(note("B", "#voyage Italie"))
+        try await services.notes.save(note("C", "#budget Grèce"))
+
+        #expect(titles(try await services.search.search("#voyage #budget")) == ["A"])
+        #expect(Set(titles(try await services.search.search("#voyage"))) == ["A", "B"])
+        #expect(titles(try await services.search.search("#voyage grèce")) == ["A"])
+        #expect(try await services.search.search("#voyage japon").isEmpty)
+    }
+
+    @Test("Les tâches et les notes à la corbeille ne sortent pas d'une recherche d'étiquette")
+    func ignoresTasksAndTrashedNotes() async throws {
+        let services = try AppServices.inMemory()
+        try await services.tasks.save(TaskItem(title: "Appeler pour le #voyage", now: now))
+        let trashed = note("Vieille note", "#voyage")
+        try await services.notes.save(trashed)
+        try await services.notes.trash(id: trashed.id)
+
+        #expect(try await services.search.search("#voyage").isEmpty)
+    }
+
+    @Test("Un dièse sans lettre cherche du texte comme avant")
+    func hashWithoutLetterIsText() async throws {
+        let services = try AppServices.inMemory()
+        try await services.notes.save(note("Liste", "Le numéro #12 est gagnant"))
+
+        #expect(try await services.search.search("#12").count == 1)
+        #expect(try await services.search.search("#").isEmpty)
+    }
+}

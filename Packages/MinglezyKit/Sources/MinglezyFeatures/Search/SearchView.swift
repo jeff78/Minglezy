@@ -42,6 +42,8 @@ public struct SearchView: View {
     @State private var editingTask: TaskItem?
     @State private var refresh = 0
     @State private var showsSettings = false
+    @State private var tags: [TagCount] = []
+    @State private var showsAllTags = false
 
     public init(services: AppServices) {
         self.services = services
@@ -51,14 +53,18 @@ public struct SearchView: View {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         Group {
             if trimmed.isEmpty {
-                ContentUnavailableView {
-                    Label {
-                        Text("Retrouve tout", bundle: .module)
-                    } icon: {
-                        Image(systemName: "magnifyingglass")
+                if tags.isEmpty {
+                    ContentUnavailableView {
+                        Label {
+                            Text("Retrouve tout", bundle: .module)
+                        } icon: {
+                            Image(systemName: "magnifyingglass")
+                        }
+                    } description: {
+                        Text("Cherche un mot dans tes notes et tes tâches, même sans connexion.", bundle: .module)
                     }
-                } description: {
-                    Text("Cherche un mot dans tes notes et tes tâches, même sans connexion.", bundle: .module)
+                } else {
+                    tagsList
                 }
             } else if model.resultsQuery == trimmed, model.results.isEmpty {
                 ContentUnavailableView.search(text: trimmed)
@@ -72,7 +78,15 @@ public struct SearchView: View {
         .navigationTitle(Text("Recherche", bundle: .module))
         .toolbar { SettingsToolbarItem(isPresented: $showsSettings) }
         .settingsSheet(isPresented: $showsSettings, services: services)
-        .searchable(text: $query, prompt: Text("Notes et tâches", bundle: .module))
+        .searchable(text: $query, prompt: Text("Notes, tâches et étiquettes", bundle: .module))
+        .searchSuggestions { tagSuggestions }
+        .navigationDestination(isPresented: $showsAllTags) {
+            TagListView(tags: tags) { tag in
+                showsAllTags = false
+                query = NoteTags.display(tag) + " "
+            }
+        }
+        .task { await observeTags() }
         .navigationDestination(for: Note.self) { note in
             NoteEditorView(note: note, services: services)
         }
@@ -84,6 +98,71 @@ public struct SearchView: View {
             onDismiss: { refresh += 1 },
             content: { task in TaskEditorScreen(task: task, services: services, isNew: false) }
         )
+    }
+
+    /// Les étiquettes en pastilles, quand rien n'est encore tapé. Un toucher cherche les notes de l'étiquette.
+    private var tagsList: some View {
+        List {
+            Section {
+                let visible = TagCount.visible(from: tags)
+                FlowLayout(spacing: 8) {
+                    ForEach(visible.shown) { entry in
+                        Button {
+                            query = NoteTags.display(entry.tag) + " "
+                        } label: {
+                            Text(NoteTags.display(entry.tag))
+                                .font(.subheadline)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 5)
+                                .background(Color.accentColor.opacity(0.12), in: Capsule())
+                        }
+                        .buttonStyle(.borderless)
+                        .accessibilityIdentifier("search.tag.\(entry.tag)")
+                    }
+                }
+                .padding(.vertical, 4)
+                if visible.hidden > 0 {
+                    Button {
+                        showsAllTags = true
+                    } label: {
+                        HStack {
+                            Text("Toutes les étiquettes (\(tags.count))", bundle: .module)
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(.tertiary)
+                        }
+                    }
+                    .foregroundStyle(.primary)
+                    .accessibilityIdentifier("search.tags.all")
+                }
+            } header: {
+                Text("Étiquettes", bundle: .module)
+            } footer: {
+                Text("Cherche un mot dans tes notes et tes tâches, même sans connexion. Écris un dièse pour chercher une étiquette.", bundle: .module)
+            }
+        }
+    }
+
+    /// Quand le dernier mot tapé commence par un dièse, les étiquettes qui y ressemblent sont proposées sous le champ.
+    @ViewBuilder
+    private var tagSuggestions: some View {
+        if let last = query.split(whereSeparator: \.isWhitespace).last, last.hasPrefix("#"), !query.hasSuffix(" ") {
+            let typed = last.dropFirst().folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)
+            let prefix = String(query.dropLast(last.count))
+            ForEach(tags.filter { typed.isEmpty || $0.tag.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).hasPrefix(typed) }.prefix(8)) { entry in
+                Text(NoteTags.display(entry.tag))
+                    .searchCompletion(prefix + NoteTags.display(entry.tag) + " ")
+            }
+        }
+    }
+
+    private func observeTags() async {
+        do {
+            for try await items in services.notes.observeListItems() {
+                tags = TagCount.counts(in: items)
+            }
+        } catch {}
     }
 
     @ViewBuilder

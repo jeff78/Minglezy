@@ -111,4 +111,33 @@ final class SearchTests: XCTestCase {
         found.tap()
         XCTAssertTrue(app.textViews["note.body"].waitForExistence(timeout: 5), "Toucher une note trouvée l'ouvre")
     }
+
+    func testTagPillSearchesOnlyTaggedNotes() {
+        let app = launch()
+        createNote("Séjour en Grèce #voyage", in: app)
+        createNote("Réserver le voyage de Paul", in: app)
+
+        app.tabBars.buttons["Recherche"].tap()
+        let pill = app.buttons["search.tag.voyage"]
+        XCTAssertTrue(pill.waitForExistence(timeout: 5), "Les étiquettes sont proposées quand le champ est vide")
+        shot("recherche-etiquettes")
+        pill.tap()
+
+        XCTAssertTrue(result(containing: "Grèce", in: app).waitForExistence(timeout: 5), "La note étiquetée est trouvée")
+        XCTAssertFalse(result(containing: "Paul", in: app).exists, "Une note qui cite seulement le mot n'est pas trouvée")
+        shot("recherche-par-etiquette")
+    }
+
+    func testTypingAHashSuggestsTags() {
+        let app = launch()
+        createNote("Séjour en Grèce #voyage", in: app)
+
+        search("#voy", in: app)
+
+        let suggestion = app.buttons.matching(NSPredicate(format: "label == %@", "#voyage")).firstMatch
+        XCTAssertTrue(suggestion.waitForExistence(timeout: 5), "L'étiquette est proposée sous le champ")
+        shot("recherche-suggestion")
+        suggestion.tap()
+        XCTAssertTrue(result(containing: "Grèce", in: app).waitForExistence(timeout: 5))
+    }
 }
