@@ -1,10 +1,13 @@
 import Foundation
 
-/// Un bloc du contenu d'une note : un paragraphe, un intertitre, une liste, une citation, un bloc de texte,
+/// Un bloc du contenu d'une note : un paragraphe, un titre, un intertitre, une liste, une citation, un bloc de texte,
 /// une image ou un tableau. Une note est une liste ordonnée de blocs, stockée en JSON dans la colonne `note.blocks`.
 public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
     public enum Kind: String, Codable, Sendable {
         case paragraph
+        /// Le plus grand des trois niveaux de titre (décision D77).
+        case title
+        /// Le niveau du milieu, appelé « Intertitre » à l'écran.
         case heading
         /// Un intertitre plus discret que `heading` (décision D73).
         case subheading
@@ -27,6 +30,17 @@ public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
         public static let bold = Style(rawValue: 1)
         public static let italic = Style(rawValue: 2)
         public static let underline = Style(rawValue: 4)
+        public static let strikethrough = Style(rawValue: 8)
+    }
+
+    /// Les couleurs de texte proposées (décision D77). Leur teinte exacte se règle à l'écran, selon le mode clair ou sombre.
+    public enum TextColor: String, Codable, Sendable, CaseIterable {
+        case red, orange, yellow, green, blue, purple
+    }
+
+    /// L'alignement d'un paragraphe. `leading` est l'alignement ordinaire, il n'est pas enregistré.
+    public enum Alignment: String, Codable, Sendable, CaseIterable {
+        case leading, center, trailing, justified
     }
 
     /// Une plage du texte du bloc qui porte une mise en forme. Les positions comptent en unités UTF-16, comme `NSRange`.
@@ -34,17 +48,37 @@ public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
         public var location: Int
         public var length: Int
         public var style: Style
+        public var color: TextColor?
 
-        public init(location: Int, length: Int, style: Style) {
+        public init(location: Int, length: Int, style: Style = [], color: TextColor? = nil) {
             self.location = location
             self.length = length
             self.style = style
+            self.color = color
         }
 
         private enum CodingKeys: String, CodingKey {
             case location = "at"
             case length = "len"
             case style
+            case color
+        }
+
+        public init(from decoder: any Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            location = try container.decode(Int.self, forKey: .location)
+            length = try container.decode(Int.self, forKey: .length)
+            style = try container.decodeIfPresent(Style.self, forKey: .style) ?? []
+            // Une couleur inconnue (venant d'une version plus récente de l'app) est laissée de côté.
+            color = try container.decodeIfPresent(String.self, forKey: .color).flatMap(TextColor.init(rawValue:))
+        }
+
+        public func encode(to encoder: any Encoder) throws {
+            var container = encoder.container(keyedBy: CodingKeys.self)
+            try container.encode(location, forKey: .location)
+            try container.encode(length, forKey: .length)
+            if !style.isEmpty { try container.encode(style, forKey: .style) }
+            try container.encodeIfPresent(color, forKey: .color)
         }
     }
 
@@ -58,8 +92,13 @@ public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
     public var taskId: UUID?
     /// Les mises en forme du texte, triées et sans chevauchement. Vide pour un bloc sans gras, italique ni souligné.
     public var spans: [Span]
-    /// Les cellules d'un tableau, ligne par ligne. Vide pour tout autre bloc.
+    /// Les cellules d'un tableau, ligne par ligne. Vide pour tout autre bloc. Une cellule peut tenir sur plusieurs lignes.
     public var cells: [[String]]
+    /// Les mises en forme du texte de chaque cellule, rangées comme `cells`. Vide tant qu'aucune cellule n'est mise en forme,
+    /// sinon de la même taille que `cells`.
+    public var cellSpans: [[[Span]]]
+    /// L'alignement du paragraphe.
+    public var alignment: Alignment
 
     public init(
         kind: Kind = .paragraph,
@@ -68,7 +107,9 @@ public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
         attachmentId: UUID? = nil,
         taskId: UUID? = nil,
         spans: [Span] = [],
-        cells: [[String]] = []
+        cells: [[String]] = [],
+        cellSpans: [[[Span]]] = [],
+        alignment: Alignment = .leading
     ) {
         self.kind = kind
         self.text = text
@@ -77,6 +118,8 @@ public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
         self.taskId = taskId
         self.spans = spans
         self.cells = cells
+        self.cellSpans = cellSpans
+        self.alignment = alignment
     }
 
     /// Un bloc vide, sauf une image ou un tableau, ne compte pas comme du contenu.
@@ -89,20 +132,37 @@ public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
         NoteBlock(kind: .table, cells: Array(repeating: Array(repeating: "", count: max(1, columns)), count: max(1, rows)))
     }
 
-    /// Les mises en forme ramenées au texte : hors limites coupées, vides retirées, voisines de même style fusionnées.
+    /// Les mises en forme ramenées au texte : hors limites coupées, vides retirées, voisines identiques fusionnées.
     public static func cleaned(_ spans: [Span], textLength: Int) -> [Span] {
         var result: [Span] = []
         for span in spans.sorted(by: { $0.location < $1.location }) {
             let start = max(0, span.location)
             let end = min(textLength, span.location + span.length)
-            guard end > start, !span.style.isEmpty else { continue }
-            if let last = result.last, last.style == span.style, last.location + last.length == start {
+            guard end > start, !span.style.isEmpty || span.color != nil else { continue }
+            if let last = result.last, last.style == span.style, last.color == span.color, last.location + last.length == start {
                 result[result.count - 1].length += end - start
             } else {
-                result.append(Span(location: start, length: end - start, style: span.style))
+                result.append(Span(location: start, length: end - start, style: span.style, color: span.color))
             }
         }
         return result
+    }
+
+    /// Les mises en forme de la cellule (ligne, colonne), ou aucune.
+    public func spans(row: Int, column: Int) -> [Span] {
+        guard cellSpans.indices.contains(row), cellSpans[row].indices.contains(column) else { return [] }
+        return cellSpans[row][column]
+    }
+
+    /// Les mises en forme des cellules ramenées au texte de chacune, et `[]` si aucune cellule n'est mise en forme.
+    public static func cleanedCellSpans(_ spans: [[[Span]]], cells: [[String]]) -> [[[Span]]] {
+        let cleaned = cells.enumerated().map { rowIndex, row in
+            row.enumerated().map { column, text -> [Span] in
+                guard spans.indices.contains(rowIndex), spans[rowIndex].indices.contains(column) else { return [] }
+                return Self.cleaned(spans[rowIndex][column], textLength: (text as NSString).length)
+            }
+        }
+        return cleaned.allSatisfy { $0.allSatisfy(\.isEmpty) } ? [] : cleaned
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -113,6 +173,8 @@ public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
         case taskId
         case spans
         case cells
+        case cellSpans
+        case alignment = "align"
     }
 
     public init(from decoder: any Decoder) throws {
@@ -127,6 +189,9 @@ public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
         taskId = try container.decodeIfPresent(UUID.self, forKey: .taskId)
         spans = try container.decodeIfPresent([Span].self, forKey: .spans) ?? []
         cells = try container.decodeIfPresent([[String]].self, forKey: .cells) ?? []
+        cellSpans = try container.decodeIfPresent([[[Span]]].self, forKey: .cellSpans) ?? []
+        // Un alignement inconnu (venant d'une version plus récente de l'app) devient l'alignement ordinaire.
+        alignment = try container.decodeIfPresent(String.self, forKey: .alignment).flatMap(Alignment.init(rawValue:)) ?? .leading
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -138,5 +203,7 @@ public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
         try container.encodeIfPresent(taskId, forKey: .taskId)
         if !spans.isEmpty { try container.encode(spans, forKey: .spans) }
         if !cells.isEmpty { try container.encode(cells, forKey: .cells) }
+        if !cellSpans.isEmpty { try container.encode(cellSpans, forKey: .cellSpans) }
+        if alignment != .leading { try container.encode(alignment, forKey: .alignment) }
     }
 }

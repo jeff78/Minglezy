@@ -33,7 +33,9 @@ public enum NoteContent {
 
     private static func plainLine(of block: NoteBlock) -> String {
         guard block.kind == .table else { return block.text }
-        return block.cells.map { $0.filter { !$0.isEmpty }.joined(separator: " ") }.joined(separator: "\n")
+        return block.cells
+            .map { $0.map { $0.replacingOccurrences(of: "\n", with: " ") }.filter { !$0.isEmpty }.joined(separator: " ") }
+            .joined(separator: "\n")
     }
 }
 

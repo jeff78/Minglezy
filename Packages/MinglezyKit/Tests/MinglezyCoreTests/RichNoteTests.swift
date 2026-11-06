@@ -82,6 +82,70 @@ struct RichBlockModelTests {
     }
 }
 
+@Suite("Titre, barré, couleur, alignement et cellules : modèle")
+struct TextFormatModelTests {
+    @Test("Le titre, le barré, la couleur, l'alignement et les cellules mises en forme survivent au JSON")
+    func jsonRoundTrip() {
+        let blocks = [
+            NoteBlock(kind: .title, text: "Mon projet", alignment: .center),
+            NoteBlock(
+                text: "rouge barré",
+                spans: [.init(location: 0, length: 5, color: .red), .init(location: 6, length: 5, style: .strikethrough)],
+                alignment: .justified
+            ),
+            NoteBlock(
+                kind: .table,
+                cells: [["a", "b\nc"]],
+                cellSpans: [[[.init(location: 0, length: 1, style: .bold)], []]]
+            ),
+        ]
+        #expect(NoteContent.decode(NoteContent.encode(blocks)) == blocks)
+    }
+
+    @Test("Un alignement ordinaire, une couleur absente et des cellules sans style ne s'écrivent pas")
+    func compact() {
+        let json = NoteContent.encode([NoteBlock(text: "Salut", spans: [.init(location: 0, length: 2, style: .bold)])])
+        #expect(!json.contains("align"))
+        #expect(!json.contains("color"))
+        #expect(!json.contains("cellSpans"))
+    }
+
+    @Test("Une couleur ou un alignement inconnus, venus d'une version plus récente, se lisent sans erreur")
+    func unknownValues() {
+        let json = #"[{"kind":"paragraph","text":"abc","align":"vertical","spans":[{"at":0,"len":2,"style":1,"color":"turquoise"}]}]"#
+        let blocks = NoteContent.decode(json)
+        #expect(blocks == [NoteBlock(text: "abc", spans: [.init(location: 0, length: 2, style: .bold)])])
+    }
+
+    @Test("Une plage de couleur seule compte, une plage sans style ni couleur non")
+    func colorOnlySpan() {
+        let spans = NoteBlock.cleaned(
+            [
+                .init(location: 0, length: 2, color: .red),
+                .init(location: 2, length: 2, color: .red),
+                .init(location: 4, length: 2),
+            ],
+            textLength: 6
+        )
+        #expect(spans == [.init(location: 0, length: 4, color: .red)])
+    }
+
+    @Test("Les plages de cellules sans aucun style sont ramenées à rien")
+    func cleanedCellSpans() {
+        let cells = [["ab", "cd"]]
+        #expect(NoteBlock.cleanedCellSpans([[[], []]], cells: cells).isEmpty)
+        #expect(NoteBlock.cleanedCellSpans([[[.init(location: 5, length: 2, style: .bold)], []]], cells: cells).isEmpty)
+        let kept = NoteBlock.cleanedCellSpans([[[], [.init(location: 0, length: 9, style: .bold)]]], cells: cells)
+        #expect(kept == [[[], [.init(location: 0, length: 2, style: .bold)]]])
+    }
+
+    @Test("Une cellule sur plusieurs lignes tient sur une ligne du texte brut")
+    func plainTextMultilineCell() {
+        let blocks = [NoteBlock(kind: .table, cells: [["a\nb", "c"]])]
+        #expect(NoteContent.plainText(of: blocks) == "a b c")
+    }
+}
+
 @Suite("Blocs riches : Markdown")
 struct RichBlockMarkdownTests {
     private func body(_ blocks: [NoteBlock]) -> String {
@@ -173,6 +237,44 @@ struct RichBlockMarkdownTests {
     func spacesStayOutsideMarkers() {
         let markdown = body([NoteBlock(text: "a b c", spans: [.init(location: 1, length: 3, style: .bold)])])
         #expect(markdown.contains("a **b** c"))
+    }
+
+    @Test("Titre, barré, couleur et alignement")
+    func titleStrikeColorAlignment() {
+        let markdown = body([
+            NoteBlock(kind: .title, text: "Mon projet", alignment: .center),
+            NoteBlock(
+                text: "un deux trois",
+                spans: [.init(location: 3, length: 4, style: .strikethrough), .init(location: 8, length: 5, style: .bold, color: .red)],
+                alignment: .trailing
+            ),
+        ])
+        #expect(markdown == "\n# Mon projet\n\nun ~~deux~~ **trois**\n")
+    }
+
+    @Test("Une couleur seule n'écrit rien")
+    func colorAloneIsDropped() {
+        #expect(body([NoteBlock(text: "abc", spans: [.init(location: 0, length: 3, color: .blue)])]) == "\nabc\n")
+    }
+
+    @Test("Un tableau avec des cellules sur plusieurs lignes et en gras")
+    func richTable() {
+        let markdown = body([
+            NoteBlock(
+                kind: .table,
+                cells: [["Nom", "Détail"], ["Léa", "Une ligne\nUne autre"]],
+                cellSpans: [[[], []], [[.init(location: 0, length: 3, style: .bold)], []]]
+            )
+        ])
+        #expect(
+            markdown == """
+
+                | Nom | Détail |
+                | --- | --- |
+                | **Léa** | Une ligne<br>Une autre |
+
+                """
+        )
     }
 
     @Test("Un paragraphe gras qui commence par une étoile garde sa forme de texte")

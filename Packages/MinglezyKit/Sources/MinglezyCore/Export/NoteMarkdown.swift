@@ -77,6 +77,9 @@ public enum NoteMarkdown {
                 flushList()
                 flushQuote()
                 currentCode.append(block.text)
+            case .title:
+                flushGroups()
+                sections.append("# " + styled(block))
             case .heading:
                 flushGroups()
                 sections.append("## " + styled(block))
@@ -90,7 +93,7 @@ public enum NoteMarkdown {
                 }
             case .table:
                 flushGroups()
-                if let table = tableMarkdown(block.cells) { sections.append(table) }
+                if let table = tableMarkdown(block) { sections.append(table) }
             case .paragraph:
                 flushGroups()
                 if !block.text.isEmpty {
@@ -102,12 +105,17 @@ public enum NoteMarkdown {
         return sections.joined(separator: "\n\n") + "\n"
     }
 
-    /// Le texte du bloc avec ses mises en forme : `**gras**`, `*italique*`, `<u>souligné</u>`.
-    /// Les espaces au bord d'une plage restent dehors, sinon le Markdown ne reconnaîtrait pas la mise en forme.
+    /// Le texte du bloc avec ses mises en forme : `**gras**`, `*italique*`, `~~barré~~`, `<u>souligné</u>`.
+    /// Les couleurs et l'alignement n'ont pas d'équivalent en Markdown, ils sont laissés de côté.
     static func styled(_ block: NoteBlock) -> String {
-        let text = block.text as NSString
-        let spans = NoteBlock.cleaned(block.spans, textLength: text.length)
-        guard !spans.isEmpty else { return block.text }
+        styled(block.text, spans: block.spans)
+    }
+
+    /// Les espaces au bord d'une plage restent dehors, sinon le Markdown ne reconnaîtrait pas la mise en forme.
+    static func styled(_ string: String, spans: [NoteBlock.Span]) -> String {
+        let text = string as NSString
+        let spans = NoteBlock.cleaned(spans, textLength: text.length).filter { !$0.style.isEmpty }
+        guard !spans.isEmpty else { return string }
         var result = ""
         var cursor = 0
         for span in spans {
@@ -121,6 +129,7 @@ public enum NoteMarkdown {
                 let trailing = String(piece.reversed().prefix { $0 == " " || $0 == "\t" })
                 var marked = core
                 if span.style.contains(.underline) { marked = "<u>" + marked + "</u>" }
+                if span.style.contains(.strikethrough) { marked = "~~" + marked + "~~" }
                 if span.style.contains(.bold) && span.style.contains(.italic) {
                     marked = "***" + marked + "***"
                 } else if span.style.contains(.bold) {
@@ -137,18 +146,23 @@ public enum NoteMarkdown {
     }
 
     /// Un tableau Markdown : la première ligne sert d'en-tête. `nil` pour un tableau sans cellule.
-    static func tableMarkdown(_ cells: [[String]]) -> String? {
+    /// Une cellule sur plusieurs lignes les sépare par `<br>`, la seule façon d'en écrire une dans un tableau Markdown.
+    static func tableMarkdown(_ block: NoteBlock) -> String? {
+        let cells = block.cells
         let columns = cells.map(\.count).max() ?? 0
         guard columns > 0, !cells.isEmpty else { return nil }
-        func line(_ row: [String]) -> String {
+        func line(_ row: [String], rowIndex: Int) -> String {
             let padded = row + Array(repeating: "", count: columns - row.count)
-            let escaped = padded.map {
-                $0.replacingOccurrences(of: "|", with: "\\|").replacingOccurrences(of: "\n", with: " ")
+            let escaped = padded.enumerated().map { column, text in
+                styled(text, spans: block.spans(row: rowIndex, column: column))
+                    .replacingOccurrences(of: "|", with: "\\|")
+                    .replacingOccurrences(of: "\r\n", with: "<br>")
+                    .replacingOccurrences(of: "\n", with: "<br>")
             }
             return "| " + escaped.joined(separator: " | ") + " |"
         }
-        var lines = [line(cells[0]), "| " + Array(repeating: "---", count: columns).joined(separator: " | ") + " |"]
-        lines += cells.dropFirst().map(line)
+        var lines = [line(cells[0], rowIndex: 0), "| " + Array(repeating: "---", count: columns).joined(separator: " | ") + " |"]
+        lines += cells.enumerated().dropFirst().map { line($0.element, rowIndex: $0.offset) }
         return lines.joined(separator: "\n")
     }
 
