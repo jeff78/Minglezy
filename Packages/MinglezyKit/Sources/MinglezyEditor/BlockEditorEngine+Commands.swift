@@ -15,7 +15,7 @@ extension BlockEditorEngine {
         textView.becomeFirstResponder()
     }
 
-    /// Passe les paragraphes sélectionnés à ce genre : titre, intertitre, sous-intertitre, puce, numéro, case à cocher,
+    /// Passe les paragraphes sélectionnés à ce genre : titre, sous-titre, titre secondaire, puce, numéro, case à cocher,
     /// citation ou bloc de texte. Si tous ont déjà ce genre, ils redeviennent des paragraphes.
     public func toggle(_ kind: NoteBlock.Kind) {
         guard kind.isTextKind || kind.hasMarker else { return }
@@ -452,7 +452,6 @@ extension BlockEditorEngine {
 
     func updateUndoItems() {
         undoItem?.isEnabled = textView.undoManager?.canUndo ?? false
-        redoItem?.isEnabled = textView.undoManager?.canRedo ?? false
     }
 
     public func undo() {
@@ -478,8 +477,8 @@ extension BlockEditorEngine {
             return button
         }
 
-        // Le menu « Aa » porte le formatage et le tableau. La barre ne peut pas montrer beaucoup plus de sept boutons : au-delà,
-        // iOS range les derniers dans un menu « … ».
+        // La barre ne peut pas montrer plus de sept boutons : au-delà, iOS range les derniers dans un menu « … ». C'est pour
+        // cela que « Rétablir » n'y est pas : il reste atteignable en secouant l'appareil, et par `redo()`.
         let format = UIBarButtonItem(
             image: UIImage(systemName: "textformat"),
             menu: UIMenu(children: [
@@ -504,35 +503,21 @@ extension BlockEditorEngine {
         lists.accessibilityLabel = String(localized: "Listes", bundle: .module)
         lists.accessibilityIdentifier = "toolbar.lists"
 
-        // Un seul bouton pour ce qu'on insère : l'image et le tableau.
-        let insert = UIBarButtonItem(
-            image: UIImage(systemName: "plus.square"),
-            menu: UIMenu(children: [
-                UIAction(title: String(localized: "Ajouter une image", bundle: .module), image: UIImage(systemName: "photo")) {
-                    [weak self] _ in self?.onRequestImage?()
-                },
-                UIAction(title: String(localized: "Tableau", bundle: .module), image: UIImage(systemName: "tablecells")) {
-                    [weak self] _ in self?.insertTable()
-                },
-            ])
-        )
-        insert.accessibilityLabel = String(localized: "Insérer", bundle: .module)
-        insert.accessibilityIdentifier = "toolbar.insert"
+        // L'image et le tableau ont chacun leur bouton, sans menu entre les deux.
+        let image = item("photo", String(localized: "Ajouter une image", bundle: .module), "toolbar.image", #selector(imageTapped))
+        let table = item("tablecells", String(localized: "Tableau", bundle: .module), "toolbar.table", #selector(tableTapped))
 
         let undo = item("arrow.uturn.backward", String(localized: "Annuler", bundle: .module), "toolbar.undo", #selector(undoTapped))
-        let redo = item("arrow.uturn.forward", String(localized: "Rétablir", bundle: .module), "toolbar.redo", #selector(redoTapped))
         undoItem = undo
-        redoItem = redo
         undo.isEnabled = false
-        redo.isEnabled = false
 
         toolbar.items = [
             format,
             item("checklist", String(localized: "Liste à cocher", bundle: .module), "toolbar.checkbox", #selector(checkboxTapped)),
             lists,
-            insert,
+            image,
+            table,
             undo,
-            redo,
             item(
                 "keyboard.chevron.compact.down",
                 String(localized: "Fermer le clavier", bundle: .module),
@@ -557,8 +542,8 @@ extension BlockEditorEngine {
         return [
             UIMenu(options: .displayInline, children: [
                 block(String(localized: "Titre", bundle: .module), "textformat.size.larger", .title),
-                block(String(localized: "Intertitre", bundle: .module), "textformat.size", .heading),
-                block(String(localized: "Sous-intertitre", bundle: .module), "textformat.size.smaller", .subheading),
+                block(String(localized: "Sous-titre", bundle: .module), "textformat.size", .heading),
+                block(String(localized: "Titre secondaire", bundle: .module), "textformat.size.smaller", .subheading),
                 block(String(localized: "Texte", bundle: .module), "textformat", .paragraph),
                 block(String(localized: "Bloc de texte", bundle: .module), "chevron.left.forwardslash.chevron.right", .monospaced),
                 block(String(localized: "Citation", bundle: .module), "text.quote", .quote),
@@ -566,7 +551,11 @@ extension BlockEditorEngine {
             UIMenu(options: [.displayInline, .displayAsPalette], children: styleActions()),
             UIMenu(options: [.displayInline, .displayAsPalette], children: alignmentActions()),
             UIMenu(options: .displayInline, children: [
-                FormatMenu.colorMenu(current: currentTextColor()) { [weak self] in self?.setTextColor($0) }
+                FormatMenu.colorMenu(
+                    current: currentTextColor(),
+                    setColor: { [weak self] in self?.setTextColor($0) },
+                    pickCustom: { [weak self] in self?.pickCustomColor() }
+                )
             ]),
         ]
     }
@@ -577,7 +566,18 @@ extension BlockEditorEngine {
             style: currentInlineStyle(),
             color: currentTextColor(),
             toggle: { [weak self] in self?.toggleInline($0) },
-            setColor: { [weak self] in self?.setTextColor($0) }
+            setColor: { [weak self] in self?.setTextColor($0) },
+            pickCustom: { [weak self] in self?.pickCustomColor() }
+        )
+    }
+
+    /// Ouvre le sélecteur de couleurs du système, puis colore la sélection (ou la saisie à venir) de la couleur choisie.
+    func pickCustomColor() {
+        CustomColorPicker.present(
+            from: textView,
+            initial: currentTextColor(),
+            apply: { [weak self] in self?.setTextColor($0) },
+            restoreFocus: { [weak self] in self?.textView.becomeFirstResponder() }
         )
     }
 
@@ -603,7 +603,8 @@ extension BlockEditorEngine {
 
     @objc func checkboxTapped() { toggle(.checkbox) }
     @objc func undoTapped() { undo() }
-    @objc func redoTapped() { redo() }
+    @objc func imageTapped() { onRequestImage?() }
+    @objc func tableTapped() { insertTable() }
     @objc func dismissTapped() { textView.resignFirstResponder() }
 
     // MARK: - Cases à cocher

@@ -141,7 +141,7 @@ final class NotesTests: XCTestCase {
         let app = launch(reset: true)
         let body = openNewNote(in: app)
 
-        tapFormat("Intertitre", in: app)
+        tapFormat("Sous-titre", in: app)
         body.typeText("Courses\n")
         body.typeText("Pour samedi soir\n")
         app.buttons["Liste à cocher"].tap()
@@ -275,14 +275,14 @@ final class NotesTests: XCTestCase {
         tapEntry(name)
     }
 
-    /// Ouvre le menu « Insérer » de la barre d'outils du clavier et touche une entrée.
+    /// Touche le bouton direct « Tableau » ou « Ajouter une image » de la barre d'outils du clavier.
     @MainActor
     private func tapInsert(_ name: String, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
-        let insert = app.buttons["toolbar.insert"]
-        XCTAssertTrue(insert.waitForExistence(timeout: 10), file: file, line: line)
-        insert.tap()
-        XCTAssertTrue(app.buttons[name].waitForExistence(timeout: 6), "Le menu Insérer n'a pas proposé « \(name) »", file: file, line: line)
-        app.buttons[name].tap()
+        let identifier = name == "Tableau" ? "toolbar.table" : "toolbar.image"
+        let button = app.buttons[identifier]
+        XCTAssertTrue(button.waitForExistence(timeout: 10), "La barre n'a pas de bouton « \(name) »", file: file, line: line)
+        XCTAssertEqual(button.label, name, file: file, line: line)
+        button.tap()
     }
 
     @MainActor
@@ -290,7 +290,7 @@ final class NotesTests: XCTestCase {
         let app = launch(reset: true)
         let body = openNewNote(in: app)
 
-        tapFormat("Sous-intertitre", in: app)
+        tapFormat("Titre secondaire", in: app)
         body.typeText("Détails\n")
         app.buttons["toolbar.lists"].tap()
         app.buttons["Liste numérotée"].tap()
@@ -382,7 +382,7 @@ final class NotesTests: XCTestCase {
     }
 
     @MainActor
-    func testUndoAndRedoButtonsFollowFormatting() {
+    func testUndoButtonFollowsFormatting() {
         let app = launch(reset: true)
         let body = openNewNote(in: app)
         body.typeText("Texte")
@@ -390,7 +390,7 @@ final class NotesTests: XCTestCase {
         XCTAssertTrue(app.buttons["toolbar.undo"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["toolbar.undo"].isEnabled, "Annuler est disponible après un changement de genre")
         app.buttons["toolbar.undo"].tap()
-        XCTAssertTrue(app.buttons["toolbar.redo"].isEnabled, "Rétablir l'est après avoir annulé")
+        XCTAssertFalse(app.buttons["toolbar.redo"].exists, "La barre n'a pas de bouton Rétablir")
         snapshot("annuler-retablir", app: app)
     }
 
@@ -416,5 +416,29 @@ final class NotesTests: XCTestCase {
             RunLoop.current.run(until: Date().addingTimeInterval(0.25))
         }
         return query.count == count
+    }
+}
+
+/// Le choix d'une couleur libre, à part pour que la classe principale reste sous la limite de longueur.
+extension NotesTests {
+    @MainActor
+    func testAnyColorCanBePickedFromTheSystemPicker() {
+        let app = launch(reset: true)
+        let body = openNewNote(in: app)
+        body.typeText("Texte")
+        tapFormat("Autre couleur…", in: app, submenu: "Couleur")
+
+        // Le sélecteur de couleurs du système s'ouvre : on choisit une teinte de la grille puis on le ferme.
+        let cell = app.cells.matching(NSPredicate(format: "label BEGINSWITH 'ambre vive'")).firstMatch
+        XCTAssertTrue(cell.waitForExistence(timeout: 10), "Le sélecteur de couleurs ne s'est pas ouvert")
+        cell.tap()
+        let close = app.buttons["fermer"]
+        XCTAssertTrue(close.exists)
+        close.tap()
+
+        // La saisie reprend, dans la couleur choisie.
+        XCTAssertTrue(body.waitForExistence(timeout: 10))
+        body.typeText(" orange")
+        snapshot("couleur-libre", app: app)
     }
 }

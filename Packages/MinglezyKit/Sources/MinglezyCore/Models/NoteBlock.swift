@@ -1,15 +1,15 @@
 import Foundation
 
-/// Un bloc du contenu d'une note : un paragraphe, un titre, un intertitre, une liste, une citation, un bloc de texte,
+/// Un bloc du contenu d'une note : un paragraphe, un titre, un sous-titre, un titre secondaire, une liste, une citation, un bloc de texte,
 /// une image ou un tableau. Une note est une liste ordonnée de blocs, stockée en JSON dans la colonne `note.blocks`.
 public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
     public enum Kind: String, Codable, Sendable {
         case paragraph
         /// Le plus grand des trois niveaux de titre (décision D77).
         case title
-        /// Le niveau du milieu, appelé « Intertitre » à l'écran.
+        /// Le niveau du milieu, appelé « Sous-titre » à l'écran.
         case heading
-        /// Un intertitre plus discret que `heading` (décision D73).
+        /// Le plus discret des trois, appelé « Titre secondaire » à l'écran (décisions D73 et D78).
         case subheading
         case bullet
         /// Un élément de liste numérotée. Le numéro n'est pas stocké : il se déduit de la place dans la liste.
@@ -33,9 +33,58 @@ public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
         public static let strikethrough = Style(rawValue: 8)
     }
 
-    /// Les couleurs de texte proposées (décision D77). Leur teinte exacte se règle à l'écran, selon le mode clair ou sombre.
-    public enum TextColor: String, Codable, Sendable, CaseIterable {
-        case red, orange, yellow, green, blue, purple
+    /// Une couleur de texte (décisions D77 et D79). Soit l'une des onze teintes proposées, enregistrée par son nom (sa teinte
+    /// exacte se règle à l'écran, selon le mode clair ou sombre), soit une couleur libre enregistrée par sa valeur,
+    /// au format `#RRGGBB`, qui reste la même dans les deux modes. Une valeur ni nommée ni en hexadécimal est refusée.
+    public struct TextColor: RawRepresentable, Hashable, Sendable, Codable {
+        public let rawValue: String
+
+        public init?(rawValue: String) {
+            let hex = rawValue.uppercased()
+            if Self.presetNames.contains(rawValue) {
+                self.rawValue = rawValue
+            } else if Self.components(ofHex: hex) != nil {
+                self.rawValue = hex
+            } else {
+                return nil
+            }
+        }
+
+        private init(preset name: String) { rawValue = name }
+
+        public static let red = TextColor(preset: "red")
+        public static let orange = TextColor(preset: "orange")
+        public static let yellow = TextColor(preset: "yellow")
+        public static let green = TextColor(preset: "green")
+        public static let teal = TextColor(preset: "teal")
+        public static let blue = TextColor(preset: "blue")
+        public static let indigo = TextColor(preset: "indigo")
+        public static let purple = TextColor(preset: "purple")
+        public static let pink = TextColor(preset: "pink")
+        public static let brown = TextColor(preset: "brown")
+        public static let gray = TextColor(preset: "gray")
+
+        /// Les teintes proposées d'un toucher, dans l'ordre du menu.
+        public static let presets: [TextColor] = [red, orange, yellow, green, teal, blue, indigo, purple, pink, brown, gray]
+        private static let presetNames = Set(presets.map(\.rawValue))
+
+        /// Une couleur libre, à partir de ses composantes rouge, vert et bleu entre 0 et 1.
+        public init(red: Double, green: Double, blue: Double) {
+            func byte(_ value: Double) -> Int { Int((min(max(value, 0), 1) * 255).rounded()) }
+            rawValue = String(format: "#%02X%02X%02X", byte(red), byte(green), byte(blue))
+        }
+
+        /// Les composantes rouge, vert et bleu entre 0 et 1 d'une couleur libre. `nil` pour une des onze teintes.
+        public var components: (red: Double, green: Double, blue: Double)? {
+            Self.components(ofHex: rawValue)
+        }
+
+        public var isPreset: Bool { components == nil }
+
+        private static func components(ofHex text: String) -> (red: Double, green: Double, blue: Double)? {
+            guard text.count == 7, text.hasPrefix("#"), let value = UInt32(text.dropFirst(), radix: 16) else { return nil }
+            return (Double((value >> 16) & 0xFF) / 255, Double((value >> 8) & 0xFF) / 255, Double(value & 0xFF) / 255)
+        }
     }
 
     /// L'alignement d'un paragraphe. `leading` est l'alignement ordinaire, il n'est pas enregistré.

@@ -54,7 +54,7 @@ struct TextFormatTests {
         #expect(makeEngine(blocks).currentBlocks() == blocks)
     }
 
-    @Test("Un titre a une police plus grande que l'intertitre, lui-même plus grand que le sous-intertitre")
+    @Test("Un titre a une police plus grande que le sous-titre, lui-même plus grand que le titre secondaire")
     func fontSizes() throws {
         let engine = makeEngine([
             NoteBlock(kind: .title, text: "A"), NoteBlock(kind: .heading, text: "B"), NoteBlock(kind: .subheading, text: "C"),
@@ -64,6 +64,36 @@ struct TextFormatTests {
         func size(at index: Int) throws -> CGFloat { try #require(storage.attribute(.font, at: index, effectiveRange: nil) as? UIFont).pointSize }
         let sizes = try [size(at: 0), size(at: 2), size(at: 4), size(at: 6)]
         #expect(sizes[0] > sizes[1] && sizes[1] > sizes[2] && sizes[2] > sizes[3])
+        // Chaque niveau se voit au premier coup d'œil : au moins quatre points d'écart entre les trois titres.
+        #expect(sizes[0] - sizes[1] >= 4 && sizes[1] - sizes[2] >= 4)
+    }
+
+    @Test("Les onze couleurs s'appliquent et s'enregistrent")
+    func allColors() {
+        #expect(NoteBlock.TextColor.presets.count == 11)
+        for color in NoteBlock.TextColor.presets {
+            let engine = makeEngine([NoteBlock(text: "Texte")])
+            select(1, 4, in: engine)
+            engine.setTextColor(color)
+            #expect(engine.currentTextColor() == color)
+            #expect(engine.currentBlocks().first?.spans == [.init(location: 1, length: 4, color: color)])
+        }
+    }
+
+    @Test("Une couleur libre s'applique, s'enregistre et se relit à l'identique")
+    func customColor() throws {
+        let color = NoteBlock.TextColor(red: 0.2, green: 0.4, blue: 0.6)
+        #expect(color.rawValue == "#336699")
+        #expect(!color.isPreset)
+        let engine = makeEngine([NoteBlock(text: "Texte")])
+        select(1, 4, in: engine)
+        engine.setTextColor(color)
+        #expect(engine.currentTextColor() == color)
+        let blocks = engine.currentBlocks()
+        #expect(blocks.first?.spans == [.init(location: 1, length: 4, color: color)])
+        let data = try JSONEncoder().encode(blocks)
+        #expect(try JSONDecoder().decode([NoteBlock].self, from: data) == blocks)
+        #expect(makeEngine(blocks).currentBlocks() == blocks)
     }
 
     @Test("Passer un paragraphe en titre, puis le défaire")

@@ -50,7 +50,7 @@ public final class BlockTextView: UITextView {
 /// Un seul `UITextView` TextKit 2 porte toute la note. Chaque paragraphe du texte
 /// correspond à un bloc :
 /// - le genre d'un paragraphe se déduit de son premier caractère (une puce, un numéro, une case,
-///   une image, un tableau, ou l'attribut `blockKind` pour les intertitres, citations et blocs de texte) ;
+///   une image, un tableau, ou l'attribut `blockKind` pour les titres, citations et blocs de texte) ;
 /// - les puces, numéros et cases sont des pièces jointes d'un caractère en début de paragraphe ;
 /// - le gras, l'italique, le souligné et le barré sont l'attribut `inlineStyle` des caractères touchés,
 ///   la couleur est `inlineColor`, l'alignement `blockAlignment` ;
@@ -77,7 +77,6 @@ public final class BlockEditorEngine: NSObject {
     /// La mise en forme choisie sans sélection (gras, couleur…), valable jusqu'à ce que le curseur bouge.
     var typingInlineOverride: InlineFormat?
     var undoItem: UIBarButtonItem?
-    var redoItem: UIBarButtonItem?
     let linkDetector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue)
 
     public init(imageProvider: @escaping (UUID) -> UIImage? = { _ in nil }) {

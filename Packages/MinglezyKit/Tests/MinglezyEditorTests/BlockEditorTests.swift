@@ -93,7 +93,7 @@ struct BlockEditorTests {
         #expect(engine.currentBlocks() == [NoteBlock(kind: .bullet, text: "Pain"), NoteBlock(kind: .paragraph)])
     }
 
-    @Test("Entrée dans un intertitre crée un paragraphe normal")
+    @Test("Entrée dans un sous-titre crée un paragraphe normal")
     func returnInHeading() {
         let engine = makeEngine([NoteBlock(kind: .heading, text: "Titre")])
         engine.textView.selectedRange = NSRange(location: engine.textView.textStorage.length, length: 0)
@@ -102,7 +102,7 @@ struct BlockEditorTests {
         #expect(engine.currentBlocks() == [NoteBlock(kind: .heading, text: "Titre"), NoteBlock(kind: .paragraph, text: "Texte")])
     }
 
-    @Test("Entrée au milieu d'un intertitre coupe le texte")
+    @Test("Entrée au milieu d'un sous-titre coupe le texte")
     func returnInsideHeading() {
         let engine = makeEngine([NoteBlock(kind: .heading, text: "Bonjour monde")])
         engine.textView.selectedRange = NSRange(location: 7, length: 0)
@@ -162,7 +162,7 @@ struct BlockEditorTests {
         )
     }
 
-    @Test("Un intertitre créé dans une note vide garde son genre")
+    @Test("Un sous-titre créé dans une note vide garde son genre")
     func headingOnEmptyNote() {
         let engine = makeEngine()
         engine.toggle(.heading)
@@ -365,7 +365,7 @@ struct RichBlockKindTests {
         #expect(engine.currentBlocks().last == NoteBlock(text: "Fin"))
     }
 
-    @Test("Entrée dans un sous-intertitre crée un paragraphe normal")
+    @Test("Entrée dans un titre secondaire crée un paragraphe normal")
     func returnInSubheading() {
         let engine = makeEngine([NoteBlock(kind: .subheading, text: "Détail")])
         moveToEnd(of: engine)

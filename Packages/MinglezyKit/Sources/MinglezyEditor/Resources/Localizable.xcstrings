@@ -19,10 +19,10 @@
     "Ajouter une ligne" : {
 
     },
-    "Alignement" : {
+    "Annuler" : {
 
     },
-    "Annuler" : {
+    "Autre couleur…" : {
 
     },
     "Barré" : {
@@ -55,10 +55,10 @@
     "Gras" : {
 
     },
-    "Insérer" : {
+    "Gris" : {
 
     },
-    "Intertitre" : {
+    "Indigo" : {
 
     },
     "Italique" : {
@@ -85,13 +85,16 @@
     "Listes" : {
 
     },
+    "Marron" : {
+
+    },
     "Mise en forme" : {
 
     },
     "Orange" : {
 
     },
-    "Rétablir" : {
+    "Rose" : {
 
     },
     "Rouge" : {
@@ -100,7 +103,7 @@
     "Souligné" : {
 
     },
-    "Sous-intertitre" : {
+    "Sous-titre" : {
 
     },
     "Supprimer la colonne" : {
@@ -119,6 +122,12 @@
 
     },
     "Titre" : {
+
+    },
+    "Titre secondaire" : {
+
+    },
+    "Turquoise" : {
 
     },
     "Vert" : {

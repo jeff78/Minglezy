@@ -65,7 +65,7 @@ extension BlockEditorEngine: UITextViewDelegate {
 
     // MARK: Règles de saisie des blocs
 
-    /// Touche Entrée dans une liste ou un intertitre. Renvoie `true` si le moteur a géré la saisie.
+    /// Touche Entrée dans une liste ou un titre. Renvoie `true` si le moteur a géré la saisie.
     func handleReturn(in range: NSRange) -> Bool {
         let storage = textView.textStorage
         let nsString = storage.string as NSString

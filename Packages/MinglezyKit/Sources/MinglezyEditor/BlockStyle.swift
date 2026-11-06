@@ -55,12 +55,14 @@ enum BlockStyle {
         .preferredFont(forTextStyle: .body)
     }
 
+    /// Titre, sous-titre et titre secondaire descendent d'un cran bien visible chacun (décision D78) :
+    /// environ 34, 28 et 20 points pour un texte courant de 17.
     static var titleFont: UIFont {
-        boldFont(forTextStyle: .title1)
+        boldFont(forTextStyle: .largeTitle)
     }
 
     static var headingFont: UIFont {
-        boldFont(forTextStyle: .title2)
+        boldFont(forTextStyle: .title1)
     }
 
     static var subheadingFont: UIFont {
@@ -181,8 +183,10 @@ enum BlockStyle {
         return result
     }
 
-    /// La teinte d'une couleur de texte, assombrie en mode clair pour rester lisible sur le fond blanc.
+    /// La teinte d'une couleur de texte. Pour les onze teintes nommées, elle est assombrie en mode clair pour rester lisible
+    /// sur le fond blanc. Une couleur libre est rendue telle quelle.
     static func uiColor(for color: NoteBlock.TextColor) -> UIColor {
+        if let rgb = color.components { return UIColor(red: rgb.red, green: rgb.green, blue: rgb.blue, alpha: 1) }
         func adaptive(light: (CGFloat, CGFloat, CGFloat), dark: UIColor) -> UIColor {
             UIColor { traits in
                 traits.userInterfaceStyle == .dark ? dark : UIColor(red: light.0, green: light.1, blue: light.2, alpha: 1)
@@ -195,6 +199,12 @@ enum BlockStyle {
         case .green: return adaptive(light: (0.10, 0.50, 0.20), dark: .systemGreen)
         case .blue: return .systemBlue
         case .purple: return .systemPurple
+        case .teal: return .systemTeal
+        case .indigo: return .systemIndigo
+        case .pink: return .systemPink
+        case .brown: return .systemBrown
+        case .gray: return .systemGray
+        default: return .label
         }
     }
 }

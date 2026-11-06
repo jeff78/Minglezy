@@ -509,10 +509,25 @@ final class TableGridView: UIView, UITextViewDelegate {
                     guard let self, let view = self.focusedView else { return completion([]) }
                     // Le bouton est déjà celui de la couleur : on montre directement les teintes.
                     completion(
-                        FormatMenu.colorMenu(current: self.format(of: view).color) { [weak self, weak view] color in
-                            guard let self, let view else { return }
-                            self.setColor(color, in: view)
-                        }.children
+                        FormatMenu.colorMenu(
+                            current: self.format(of: view).color,
+                            setColor: { [weak self, weak view] color in
+                                guard let self, let view else { return }
+                                self.setColor(color, in: view)
+                            },
+                            pickCustom: { [weak self, weak view] in
+                                guard let self, let view else { return }
+                                CustomColorPicker.present(
+                                    from: view,
+                                    initial: self.format(of: view).color,
+                                    apply: { [weak self, weak view] color in
+                                        guard let self, let view else { return }
+                                        self.setColor(color, in: view)
+                                    },
+                                    restoreFocus: { [weak view] in view?.becomeFirstResponder() }
+                                )
+                            }
+                        ).children
                     )
                 }
             ])

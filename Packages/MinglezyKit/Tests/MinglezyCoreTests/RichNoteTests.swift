@@ -155,7 +155,7 @@ struct RichBlockMarkdownTests {
         return markdown.components(separatedBy: "---\n").last ?? ""
     }
 
-    @Test("Sous-intertitre, liste numérotée, citation et bloc de texte")
+    @Test("Titre secondaire, liste numérotée, citation et bloc de texte")
     func newKinds() {
         let markdown = body([
             NoteBlock(kind: .subheading, text: "Détail"),
@@ -364,5 +364,35 @@ struct DuplicateNoteTests {
         try await services.notes.trash(id: note.id)
         #expect(try await services.notes.duplicate(id: note.id) == nil)
         #expect(try await services.notes.duplicate(id: UUID()) == nil)
+    }
+}
+
+@Suite("Couleurs de texte")
+struct TextColorTests {
+    @Test("Une teinte nommée et une couleur libre en hexadécimal sont acceptées, le reste est refusé")
+    func parsing() {
+        #expect(NoteBlock.TextColor(rawValue: "red") == .red)
+        #expect(NoteBlock.TextColor(rawValue: "#ff8000")?.rawValue == "#FF8000")
+        #expect(NoteBlock.TextColor(rawValue: "#FF80") == nil)
+        #expect(NoteBlock.TextColor(rawValue: "#GGGGGG") == nil)
+        #expect(NoteBlock.TextColor(rawValue: "mauve") == nil)
+        #expect(NoteBlock.TextColor.presets.allSatisfy { $0.isPreset })
+    }
+
+    @Test("Les composantes sont bornées et arrondies")
+    func components() throws {
+        #expect(NoteBlock.TextColor(red: 2, green: -1, blue: 0.5).rawValue == "#FF0080")
+        let rgb = try #require(NoteBlock.TextColor(rawValue: "#00FF00")?.components)
+        #expect(rgb.red == 0 && rgb.green == 1 && rgb.blue == 0)
+    }
+
+    @Test("Une couleur libre passe par le JSON, une valeur inconnue est ignorée")
+    func coding() throws {
+        let span = NoteBlock.Span(location: 0, length: 3, color: NoteBlock.TextColor(red: 1, green: 0, blue: 0.5))
+        let data = try JSONEncoder().encode(span)
+        #expect(String(decoding: data, as: UTF8.self).contains("#FF0080"))
+        #expect(try JSONDecoder().decode(NoteBlock.Span.self, from: data) == span)
+        let unknown = Data(#"{"at":0,"len":2,"color":"mauve"}"#.utf8)
+        #expect(try JSONDecoder().decode(NoteBlock.Span.self, from: unknown).color == nil)
     }
 }

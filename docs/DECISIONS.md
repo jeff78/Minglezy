@@ -723,7 +723,7 @@ Jamais lus par un utilisateur : `-reset-data` (base vide, sans iCloud, sans bien
 - **Annuler et rétablir :** deux boutons dans la barre du clavier, actifs selon l'historique. UIKit ne retient que la frappe. Chaque autre modification (genre de bloc, style, case cochée, tableau, image) garde d'abord un **instantané** de tout le texte, que « Annuler » rétablit. L'ancien comportement vidait l'historique après chacune de ces modifications. Charger une note le vide.
 - **Épingler :** c'est le favori existant, renommé pour les notes (« Épingler », « Désépingler », section « Épinglées », icône épingle). Aucune propriété ni migration de plus. Les tâches gardent « favori ».
 - **Dupliquer :** dans le menu de la note, le menu contextuel de la liste. La copie garde le dossier, le contenu et ses images (dupliquées), s'appelle « *titre* (copie) », n'est pas épinglée, et ses cases ne sont pas liées aux tâches de l'original (une tâche n'a qu'une case).
-- **Barre du clavier :** sept boutons (Aa, cases, listes, insérer, annuler, rétablir, fermer le clavier). Au-delà, iOS 26 range les derniers dans un menu « … » : constaté sur capture avec huit. Le style des blocs est donc dans le menu « Aa », et l'image et le tableau dans le menu « Insérer ».
+- **Barre du clavier :** sept boutons (Aa, cases, listes, insérer, annuler, rétablir, fermer le clavier, état de D76, modifié par D79). Au-delà, iOS 26 range les derniers dans un menu « … » : constaté sur capture avec huit. Le style des blocs est donc dans le menu « Aa », et l'image et le tableau dans le menu « Insérer ».
 
 ### D77. Titre, barré, couleurs, alignement, raccourcis, cellules de tableau riches
 
@@ -738,6 +738,24 @@ Jamais lus par un utilisateur : `-reset-data` (base vide, sans iCloud, sans bien
 - **Menus :** le menu « Aa » garde les types de bloc, puis une ligne d'icônes pour le style et une autre pour l'alignement, puis « Couleur ». Il s'ouvre vers le haut et défile. Le tableau est passé dans un nouveau menu « Insérer » avec l'image.
 - **Anciennes versions de l'app :** elles ignorent les champs `color`, `align` et `cellSpans`, et lisent un titre comme un paragraphe. Une note réenregistrée par elles perdrait cette mise en forme.
 - **À savoir :** ⌘B, ⌘I et ⌘U sont branchés comme ⇧⌘X, mais l'envoi de ⌘B par les tests d'interface n'atteint pas l'éditeur dans le simulateur : ils n'ont donc pas été vus en action, contrairement à ⇧⌘X. Frapper dans une cellule n'a pas son propre point d'annulation. Un style collé depuis une autre app est ramené à nos styles.
+
+### D78. Sous-titre, titre secondaire, tailles distinctes, onze couleurs
+
+*À valider par Jeff. Demande du 6 novembre 2026. J'ai compris que « interligne » et « sous-interligne » désignaient « Intertitre » et « Sous-intertitre » : ces deux noms disparaissent.*
+
+- **Noms :** Titre (`title`), **Sous-titre** (`heading`, avant « Intertitre ») et **Titre secondaire** (`subheading`, avant « Sous-intertitre »). Seuls les noms à l'écran changent, les genres enregistrés restent les mêmes : aucune note existante n'est touchée.
+- **Tailles :** elles étaient trop proches (28, 22 et 20 points). Elles sont maintenant d'environ 34, 28 et 20 points, tous en gras, pour un texte courant de 17. Elles suivent la taille de texte choisie dans les réglages.
+- **Couleurs :** onze au lieu de six (rouge, orange, jaune, vert, turquoise, bleu, indigo, violet, rose, marron, gris). Les nouvelles viennent des couleurs du système et suivent le mode sombre. Le menu les range en rangées de six pastilles. Les notes écrites avec les six premières couleurs ne changent pas, et une couleur inconnue d'une ancienne version est ignorée.
+- Remplace les noms et la liste de couleurs de D77.
+
+### D79. Image et tableau en boutons directs, couleur libre
+
+*À valider par Jeff. Demande du 6 novembre 2026.*
+
+- **Barre du clavier :** le bouton « + » (menu « Insérer ») disparaît. « Ajouter une image » et « Tableau » ont chacun leur bouton, un toucher suffit. La barre reste à sept boutons : Aa, cases, listes, image, tableau, annuler, fermer le clavier. **« Rétablir » n'y est plus** (choix de Claude, à confirmer) : il reste atteignable en secouant l'appareil, et le moteur garde `redo()`. Remplace la liste de D76 et le menu « Insérer » de D77.
+- **Couleur libre :** le menu « Couleur » garde les onze pastilles et ajoute **« Autre couleur… »**, qui ouvre le sélecteur de couleurs du système (grille, spectre, curseurs, code hexadécimal, pipette). La couleur est appliquée à la fermeture du sélecteur, pas à chaque déplacement du doigt. Même chose dans la barre des cellules de tableau.
+- **Enregistrement :** une couleur libre est écrite par sa valeur `#RRGGBB` (sRGB), une teinte nommée par son nom, dans le même champ `color`. Une valeur ni nommée ni hexadécimale est ignorée. Une couleur libre **ne change pas avec le mode sombre** : une teinte sombre choisie en mode clair reste sombre sur fond noir. Les anciennes versions de l'app ignorent ces couleurs.
+- **Limite :** le sélecteur travaille en Display P3, la valeur enregistrée est ramenée au sRGB, donc une teinte très saturée peut être légèrement atténuée.
 
 ## Leçons d'interface à retenir
 
