@@ -4,8 +4,6 @@ import Foundation
 public enum PlusFeature: String, Sendable, CaseIterable {
     /// Repérer les tâches d'une note avec l'IA de l'iPhone.
     case taskExtraction
-    /// Scanner un document avec l'appareil photo et l'ajouter à une note.
-    case documentScan
 }
 
 /// La seule source de vérité sur Minglezy Plus. Les fonctionnalités l'interrogent, jamais StoreKit directement,

@@ -6,15 +6,15 @@
 
 ## En bref
 
-Minglezy ne collecte aucune donnée sur toi. Tes notes, tes tâches et tes images restent sur ton iPhone et, si tu le veux, dans ton propre espace iCloud.
+Minglezy ne collecte aucune donnée sur toi. Tes notes, tes tâches, tes images et tes fichiers restent sur ton iPhone et, si tu le veux, dans ton propre espace iCloud.
 
 ## Sur ton iPhone
 
-Minglezy enregistre sur ton iPhone les notes, les tâches, les dossiers et les images que tu crées. Elles sont protégées par le chiffrement de l'iPhone.
+Minglezy enregistre sur ton iPhone les notes, les tâches, les dossiers, les images, les vidéos, les sons et les fichiers que tu crées ou que tu joins. Elles sont protégées par le chiffrement de l'iPhone.
 
 ## Dans iCloud
 
-Si tu es connecté à iCloud, Minglezy envoie tes données dans ton espace iCloud privé pour que tu les retrouves sur tes autres appareils. Le texte de tes notes et de tes tâches et le nom de tes dossiers sont chiffrés de bout en bout, seuls tes appareils peuvent les lire. Minglezy n'a pas de serveur et n'a aucun accès à tes données. Tu peux couper la synchronisation ou supprimer tes données iCloud à tout moment dans les réglages de l'app. Tes notes restent alors sur chaque appareil.
+Si tu es connecté à iCloud, Minglezy envoie tes données dans ton espace iCloud privé pour que tu les retrouves sur tes autres appareils. Le texte de tes notes et de tes tâches et le nom de tes dossiers sont chiffrés de bout en bout, seuls tes appareils peuvent les lire. Minglezy n'a pas de serveur et n'a aucun accès à tes données. Tu peux couper la synchronisation ou supprimer tes données iCloud à tout moment dans les réglages de l'app. Tes notes restent alors sur chaque appareil. Les fichiers joints voyagent aussi, jusqu'à 100 Mo chacun : un fichier plus gros reste sur l'iPhone qui l'a ajouté.
 
 ## Ce que Minglezy ne fait pas
 
@@ -22,7 +22,7 @@ Minglezy ne te demande pas de créer un compte, n'affiche aucune publicité, ne 
 
 ## Les autorisations
 
-Minglezy te demande d'autoriser les notifications seulement quand tu ajoutes ton premier rappel, et les rappels sont programmés sur ton iPhone. L'appareil photo et tes photos ne servent que quand tu ajoutes une image à une note.
+Minglezy te demande d'autoriser les notifications seulement quand tu ajoutes ton premier rappel, et les rappels sont programmés sur ton iPhone. L'appareil photo, le micro, tes photos et ta position ne servent que quand tu ajoutes une photo, une vidéo, un son ou un lieu à une note. Quand tu cherches un lieu, ta recherche est envoyée à Plans d'Apple. Quand tu ajoutes un lien, Minglezy demande son titre au site concerné.
 
 ## Minglezy Plus
 

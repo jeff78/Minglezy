@@ -65,9 +65,6 @@ public struct PlusSubscriptionView: View {
                         Text("Extrais les tâches d'une note avec l'IA de ton iPhone.", bundle: .module)
                     }
                 }
-                feature("doc.viewfinder") {
-                    Text("Scanne un document et ajoute-le à une note.", bundle: .module)
-                }
             }
             Text(
                 """
