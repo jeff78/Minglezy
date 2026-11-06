@@ -85,6 +85,17 @@ extension NoteRepository {
     }
 }
 
+/// Les pièces jointes dont le fichier est repris sur place : un PDF annoté (décision D87).
+extension NoteRepository {
+    /// Dit que le fichier d'une pièce jointe a changé : sa date change, ce qui l'envoie de nouveau vers iCloud.
+    @concurrent
+    public func markAttachmentUpdated(id: UUID, now: Date = .now) async throws {
+        try await database.writer.write { db in
+            _ = try Attachment.filter(key: id).updateAll(db, Column("updatedAt").set(to: now))
+        }
+    }
+}
+
 /// Une pièce jointe qui vient d'être rangée : son identifiant, le genre de bloc qui la montre et son nom.
 public struct ImportedAttachment: Sendable, Equatable {
     public let id: UUID

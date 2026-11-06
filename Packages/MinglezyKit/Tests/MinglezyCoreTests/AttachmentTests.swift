@@ -80,6 +80,61 @@ struct AttachmentStoreTests {
         #expect(store.data(for: id) == Data("b".utf8))
     }
 
+    @Test("Remplacer le contenu garde l'identifiant, l'extension et un seul fichier")
+    func replaceContentsKeepsIdentity() throws {
+        let directory = try scratchDirectory()
+        let store = AttachmentStore(directory: directory)
+        let id = UUID()
+        try store.write(Data("avant".utf8), id: id, fileExtension: "pdf")
+        let source = try write("après", named: "annoté.pdf", in: try scratchDirectory())
+
+        try store.replaceContents(of: id, withFileAt: source)
+
+        #expect(store.data(for: id) == Data("après".utf8))
+        #expect(store.fileName(for: id) == "\(id.uuidString).pdf")
+        #expect(try FileManager.default.contentsOfDirectory(atPath: directory.path()) == ["\(id.uuidString).pdf"])
+        // La source n'est pas déplacée, et un autre magasin retrouve le fichier.
+        #expect(FileManager.default.fileExists(atPath: source.path(percentEncoded: false)))
+        #expect(AttachmentStore(directory: directory).data(for: id) == Data("après".utf8))
+    }
+
+    @Test("Remplacer le contenu d'un fichier inconnu échoue sans rien créer")
+    func replaceContentsOfUnknownFileFails() throws {
+        let directory = try scratchDirectory()
+        let store = AttachmentStore(directory: directory)
+        let source = try write("x", named: "a.pdf", in: try scratchDirectory())
+        #expect(throws: (any Error).self) { try store.replaceContents(of: UUID(), withFileAt: source) }
+        #expect(try FileManager.default.contentsOfDirectory(atPath: directory.path()).isEmpty)
+    }
+
+    @Test("Une source illisible laisse l'ancien fichier intact")
+    func failedReplaceKeepsOldFile() throws {
+        let directory = try scratchDirectory()
+        let store = AttachmentStore(directory: directory)
+        let id = UUID()
+        try store.write(Data("avant".utf8), id: id, fileExtension: "pdf")
+        let missing = directory.appending(path: "absent.pdf")
+
+        #expect(throws: (any Error).self) { try store.replaceContents(of: id, withFileAt: missing) }
+
+        #expect(store.data(for: id) == Data("avant".utf8))
+        #expect(try FileManager.default.contentsOfDirectory(atPath: directory.path()).count == 1)
+    }
+
+    @Test("Marquer une pièce jointe comme changée change sa date, pas sa création")
+    func markAttachmentUpdated() async throws {
+        let services = try AppServices.inMemory()
+        let source = try write("%PDF", named: "a.pdf", in: try scratchDirectory())
+        let imported = try #require(try await services.notes.addAttachment(fileAt: source, noteId: UUID()))
+        let before = try #require(try await services.database.reader.read { try Attachment.fetchOne($0, key: imported.id) })
+
+        try await services.notes.markAttachmentUpdated(id: imported.id, now: before.updatedAt.addingTimeInterval(60))
+
+        let after = try #require(try await services.database.reader.read { try Attachment.fetchOne($0, key: imported.id) })
+        #expect(after.updatedAt > before.updatedAt)
+        #expect(after.createdAt == before.createdAt)
+    }
+
     @Test("Adopter copie ou déplace sans lire le fichier en mémoire")
     func adoptCopiesOrMoves() throws {
         let sources = try scratchDirectory()

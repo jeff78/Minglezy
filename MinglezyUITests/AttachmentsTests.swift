@@ -108,6 +108,24 @@ final class AttachmentsTests: XCTestCase {
     }
 
     @MainActor
+    func testTouchingAPDFOpensItForAnnotation() {
+        let app = openDemoNote()
+        let card = app.descendants(matching: .any).matching(
+            NSPredicate(format: "identifier == %@ AND label BEGINSWITH %@", "note.attachment.file", "Contrat de location")
+        ).firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 10), "La carte du PDF doit être affichée")
+        card.tap()
+        // L'aperçu du système montre le document, avec le bouton du Markup (annoter) dans sa barre du bas.
+        XCTAssertTrue(app.buttons["pdf.done"].waitForExistence(timeout: 15), "L'aperçu du PDF doit s'ouvrir avec son bouton Terminé")
+        snapshot("pdf-annoter", app)
+        // Rien n'a été annoté : fermer ne touche pas à la note, et la carte garde le même PDF.
+        app.buttons["pdf.done"].tap()
+        XCTAssertTrue(app.textViews["note.body"].waitForExistence(timeout: 10))
+        XCTAssertTrue(card.exists)
+        XCTAssertEqual(card.label, "Contrat de location.pdf, PDF · 2 pages · 5 ko")
+    }
+
+    @MainActor
     func testDeletingACardFromItsMenu() {
         let app = openDemoNote()
         let cards = app.descendants(matching: .any).matching(identifier: "note.attachment.file")

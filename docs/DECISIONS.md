@@ -841,7 +841,7 @@ Jamais lus par un utilisateur : `-reset-data` (base vide, sans iCloud, sans bien
 
 ## Fonctions d'Apple Notes : quatrième liste
 
-*À valider par Jeff. Demande du 6 novembre 2026 : « Écriture manuscrite et dessin ». Trois jalons : 1) le dessin (fait), 2) annoter un PDF ou une image, 3) convertir l'écriture manuscrite en texte. Le jalon 1 est fini, les deux autres attendent ta validation.*
+*À valider par Jeff. Demande du 6 novembre 2026 : « Écriture manuscrite et dessin ». Trois jalons : 1) le dessin (fait, D86), 2) annoter un PDF (fait, D87), 3) convertir l'écriture manuscrite en texte. Le jalon 3 attend ta validation.*
 
 ### D86. Dessiner et écrire à la main dans une note (jalon 1)
 
@@ -864,6 +864,18 @@ Jamais lus par un utilisateur : `-reset-data` (base vide, sans iCloud, sans bien
 - **Écrire à la main dans le texte d'une note** (Scribble, avec Apple Pencil) est fourni par le système dans toute zone de texte. L'éditeur ne le désactive pas, mais **il n'a pas été essayé**.
 - **Non vérifié, car cela demande un iPhone ou un iPad avec Apple Pencil :** la pression et l'inclinaison, la règle, le redressement des formes, le bouton « Apple Pencil seulement », Scribble, le dépliage de la palette (le simulateur la montre repliée). Vérifié sur simulateur : le menu, la carte d'un dessin, l'ouverture de l'éditeur, un trait tracé au doigt qui entre dans la note, la fermeture sans trait, l'export en PNG, la copie, la purge.
 - **Argument de test `-demo-attachments`** (D84) : la note d'exemple porte maintenant un dessin (une maison sous un soleil, en stylo, feutre et crayon).
+
+### D87. Annoter un PDF (jalon 2)
+
+- **Le Markup du système.** Toucher la carte d'un PDF ouvre l'aperçu de QuickLook en mode « mise à jour du contenu » (`QLPreviewItemEditingMode.updateContents`). Le bouton d'annotation (un stylo dans un cercle, en bas à gauche) donne ce que fournit Apple : stylo, feutre, crayon, couleurs, formes, règle, texte, signature, loupe. Rien n'est refait à la main. Gratuit (D83).
+- **Une copie de travail.** Le système modifie une copie dans le dossier temporaire (`Annotations/<identifiant>/<nom du document>.pdf`), jamais le fichier de la note. Elle porte le nom du document, que le système affiche en titre. Elle est effacée à la fermeture.
+- **Aperçu dans une pile de navigation.** QuickLook n'affiche sa barre d'outils (donc le Markup) que dans un `UINavigationController` : constaté sur capture, sans lui l'aperçu s'ouvre nu. Le bouton « Terminé » est le nôtre (`pdf.done`).
+- **Reprendre sur place.** Chaque fois que le système enregistre des annotations (`didUpdateContentsOf`), le fichier de la note est remplacé : même identifiant, même extension, même carte. **Le système appelle ce rappel depuis un fil qui n'est pas le principal.** Une première version, dont le coordinateur était lié au fil principal, plantait à l'enregistrement (`EXC_BREAKPOINT`, vu sur iPhone par Jeff, puis reproduit par un test qui appelle le rappel depuis un fil d'arrière-plan). Le coordinateur n'est maintenant lié à aucun fil (`nonisolated`), remplace le fichier lui-même, puis prévient l'écran sur le fil principal. Le test d'arrière-plan reste comme garde. `AttachmentStore.replaceContents` copie d'abord à côté (fichier `.remplacement-…`, ignoré par la liste du dossier) puis échange d'un coup : une copie qui échoue ou une coupure laisse l'ancien PDF intact, et un identifiant sans fichier est refusé au lieu de créer une pièce jointe orpheline. La pièce jointe reçoit une nouvelle date (`markAttachmentUpdated`), ce qui l'envoie de nouveau vers iCloud, et la note remonte dans les listes.
+- **La carte se refait** à la fermeture (taille, pages). L'aperçu gardé en mémoire dépend maintenant de la date du fichier, pour un PDF comme pour un dessin.
+- **Les annotations sont dans le PDF.** Ce sont de vraies annotations PDF : elles se voient dans l'aperçu du système, dans Fichiers et dans l'export (`Fichiers/`). Toute autre app qui lit les PDF les montre.
+- **Les images ne sont pas annotables** : seules les cartes de PDF ouvrent le Markup. Une image garde l'aperçu simple. Les ajouter demande de rafraîchir une image dans le texte de la note et ses vignettes de liste, ce que les cartes de fichier n'ont pas à faire. **À décider.**
+- **Annulation :** les annotations sont enregistrées par le système, pas par l'historique d'annulation de la note.
+- **Non vérifié :** l'annotation elle-même de bout en bout (tracer, valider, retrouver le trait dans la note). Le simulateur n'active pas le Markup par un toucher piloté par les tests. Vus séparément : l'aperçu avec le bouton d'annotation à l'écran, le rappel du système appelé depuis un fil d'arrière-plan (réussite et échec), et le remplacement de fichier (copie qui échoue, identifiant inconnu, reprise par un autre magasin). **À réessayer sur l'iPhone après la correction du plantage.**
 
 ## Leçons d'interface à retenir
 

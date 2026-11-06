@@ -34,6 +34,11 @@ public struct NoteEditorView: View {
     @State var extractionNote: Note?
     @State var showsScanner = false
     @State var drawingSession: DrawingSession?
+    @State var pdfSession: PDFAnnotationSession?
+    /// Le dernier PDF ouvert, gardé après la fermeture pour effacer sa copie de travail et refaire sa carte.
+    @State var lastPDFSession: PDFAnnotationSession?
+    /// Vrai quand le PDF ouvert a reçu des annotations : à la fermeture, sa carte est refaite.
+    @State var pdfWasAnnotated = false
     @State private var duplicates = 0
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) var openURL
@@ -277,6 +282,15 @@ public struct NoteEditorView: View {
                 showsScanner = false
             }
             .ignoresSafeArea()
+        }
+        .fullScreenCover(item: $pdfSession, onDismiss: pdfClosed) { session in
+            PDFAnnotationView(
+                session: session,
+                store: services.attachments,
+                onUpdate: pdfAnnotated,
+                onDone: { pdfSession = nil }
+            )
+                .ignoresSafeArea()
         }
         .fullScreenCover(item: $drawingSession) { session in
             DrawingEditorView(session: session, save: saveDrawing) { id in

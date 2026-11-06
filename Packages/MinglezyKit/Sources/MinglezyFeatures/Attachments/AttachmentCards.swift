@@ -102,11 +102,11 @@ enum AttachmentThumbnails {
     static func thumbnail(for block: NoteBlock, store: AttachmentStore) async -> UIImage? {
         let key: String
         switch block.kind {
-        case .video, .file:
+        case .video:
             guard let id = block.attachmentId, store.fileExists(id: id) else { return nil }
             key = id.uuidString
-        case .drawing:
-            // Un dessin repris garde son identifiant : la date de son fichier dit si l'aperçu gardé est encore le bon.
+        case .file, .drawing:
+            // Un dessin repris ou un PDF annoté garde son identifiant : la date de son fichier dit si l'aperçu gardé est encore le bon.
             guard let id = block.attachmentId, store.fileExists(id: id) else { return nil }
             let modified = (try? store.fileURL(for: id).resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
             key = "\(id.uuidString) \(modified?.timeIntervalSince1970 ?? 0)"

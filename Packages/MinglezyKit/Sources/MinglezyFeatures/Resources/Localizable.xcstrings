@@ -91,6 +91,9 @@
     "Apple Intelligence est éteint. Active-le dans les réglages de l'iPhone, puis réessaie." : {
 
     },
+    "Apple Pencil seulement" : {
+
+    },
     "Appuie pour arrêter quand tu as fini." : {
 
     },
@@ -161,6 +164,9 @@
 
     },
     "Bienvenue sur Minglezy" : {
+
+    },
+    "Ce dessin n'est pas sur cet iPhone" : {
 
     },
     "Ce dossier est vide" : {
@@ -310,6 +316,21 @@
     "Désépingler" : {
 
     },
+    "Dessin" : {
+
+    },
+    "Dessiner" : {
+
+    },
+    "Dessiner avec" : {
+
+    },
+    "Dessiner avec le doigt" : {
+
+    },
+    "Dessiner avec le doigt ou le stylet" : {
+
+    },
     "Détacher la note" : {
 
     },
@@ -394,6 +415,9 @@
     "Épinglés" : {
 
     },
+    "Essaie encore dans un instant." : {
+
+    },
     "Étiquettes" : {
 
     },
@@ -476,6 +500,9 @@
 
     },
     "Lancer l'enregistrement" : {
+
+    },
+    "Le dessin n'a pas pu être gardé" : {
 
     },
     "Le fichier n'a pas pu être lu." : {
@@ -697,6 +724,9 @@
     "Reste sur cet iPhone" : {
 
     },
+    "Rétablir" : {
+
+    },
     "Retirer" : {
 
     },
@@ -844,6 +874,9 @@
     "Ton stockage iCloud est plein. Libère de la place dans les réglages iCloud pour reprendre la synchronisation. Tes notes restent sur cet iPhone." : {
 
     },
+    "Touche pour modifier" : {
+
+    },
     "Tous les dossiers" : {
 
     },
@@ -920,36 +953,6 @@
 
     },
     "Voir la tâche liée" : {
-
-    },
-    "Dessiner" : {
-
-    },
-    "Dessin" : {
-
-    },
-    "Touche pour modifier" : {
-
-    },
-    "Ce dessin n'est pas sur cet iPhone" : {
-
-    },
-    "Dessiner avec le doigt" : {
-
-    },
-    "Apple Pencil seulement" : {
-
-    },
-    "Dessiner avec" : {
-
-    },
-    "Dessiner avec le doigt ou le stylet" : {
-
-    },
-    "Le dessin n'a pas pu être gardé" : {
-
-    },
-    "Essaie encore dans un instant." : {
 
     }
   },

@@ -99,6 +99,26 @@ public final class AttachmentStore: Sendable {
         remember(id: id, name: name)
     }
 
+    /// Remplace le contenu d'un fichier déjà rangé, sous le même identifiant et la même extension (un PDF annoté). Le nouveau
+    /// contenu est d'abord copié à côté, puis échangé d'un coup : un échec ou une coupure laisse l'ancien fichier intact.
+    /// Lève une erreur si l'identifiant n'a pas de fichier, pour ne jamais créer une pièce jointe orpheline.
+    public func replaceContents(of id: UUID, withFileAt source: URL) throws {
+        guard let name = withIndex({ $0[id] }) else { throw CocoaError(.fileNoSuchFile) }
+        let manager = FileManager.default
+        let destination = directory.appending(path: name)
+        // Un nom qui commence par un point n'est jamais pris pour une pièce jointe par la liste du dossier.
+        let staging = directory.appending(path: ".remplacement-\(UUID().uuidString)")
+        defer { try? manager.removeItem(at: staging) }
+        try manager.copyItem(at: source, to: staging)
+        #if os(iOS)
+            try? manager.setAttributes(
+                [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication],
+                ofItemAtPath: staging.path(percentEncoded: false)
+            )
+        #endif
+        _ = try manager.replaceItemAt(destination, withItemAt: staging)
+    }
+
     public func data(for id: UUID) -> Data? {
         guard fileExists(id: id) else { return nil }
         return try? Data(contentsOf: fileURL(for: id))

@@ -241,10 +241,50 @@ extension NoteEditorView {
         model.markDirty()
     }
 
+    // MARK: - PDF annotés
+
+    /// Ouvre un PDF avec le Markup du système, sur une copie de travail.
+    func annotatePDF(_ block: NoteBlock) {
+        guard let id = block.attachmentId, services.attachments.fileExists(id: id),
+            let session = PDFAnnotationSession.make(attachmentId: id, name: block.text, store: services.attachments)
+        else {
+            showsAttachmentError = true
+            return
+        }
+        pdfWasAnnotated = false
+        lastPDFSession = session
+        pdfSession = session
+    }
+
+    /// Le système vient d'enregistrer des annotations. Le fichier de la note a déjà été remplacé (sous le même identifiant) par
+    /// l'aperçu, qui n'est pas sur le fil principal : il ne reste ici qu'à renvoyer la pièce jointe vers iCloud.
+    func pdfAnnotated(replaced: Bool) {
+        guard replaced, let id = lastPDFSession?.attachmentId else {
+            showsAttachmentError = true
+            return
+        }
+        pdfWasAnnotated = true
+        Task { try? await services.notes.markAttachmentUpdated(id: id) }
+    }
+
+    /// À la fermeture : la copie de travail est effacée, la carte montre le PDF annoté et la note remonte dans les listes.
+    func pdfClosed() {
+        guard let session = lastPDFSession else { return }
+        session.cleanUp()
+        if pdfWasAnnotated {
+            model.controller.reloadAttachment(id: session.attachmentId)
+            model.markDirty()
+        }
+        pdfWasAnnotated = false
+        lastPDFSession = nil
+    }
+
     // MARK: - Ouvrir
 
     func openAttachment(_ block: NoteBlock) {
         switch block.kind {
+        case .file where block.attachmentId.map({ services.attachments.fileExtension(for: $0) == "pdf" }) == true:
+            annotatePDF(block)
         case .image, .video, .file:
             guard let id = block.attachmentId, services.attachments.fileExists(id: id) else { return }
             previewURL = services.attachments.fileURL(for: id)
