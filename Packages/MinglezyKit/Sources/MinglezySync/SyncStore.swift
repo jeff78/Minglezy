@@ -56,9 +56,11 @@ public final class SyncStore: Sendable {
                 guard let fields = try Self.loadFields(key, in: db) else { continue }
                 var assetURL: URL?
                 if key.kind == .attachment {
-                    let url = self.attachments.fileURL(for: key.id)
-                    guard FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) else { continue }
-                    assetURL = url
+                    guard self.attachments.fileExists(id: key.id) else { continue }
+                    // Un fichier trop gros pour iCloud reste sur cet iPhone : sa fiche part, pas son contenu (décision D83).
+                    if (self.attachments.byteCount(for: key.id) ?? 0) <= AttachmentLimits.maximumSyncBytes {
+                        assetURL = self.attachments.fileURL(for: key.id)
+                    }
                 }
                 let systemFields = try Data.fetchOne(
                     db,
@@ -131,8 +133,10 @@ public final class SyncStore: Sendable {
     public func apply(saves: [SyncRecord], deletions: [RecordKey] = []) async throws -> ApplyReport {
         // Les fichiers d'abord : une pièce jointe sans fichier ne servirait à rien.
         for record in saves where record.key.kind == .attachment {
-            if let url = record.assetURL, let data = try? Data(contentsOf: url) {
-                try attachments.write(data, id: record.key.id)
+            if let url = record.assetURL, FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) {
+                let fileExtension = record.fields.text("localFileName")
+                    .flatMap { AttachmentStore.extensionOfStoredName($0, id: record.key.id) } ?? "jpg"
+                try attachments.adopt(fileAt: url, id: record.key.id, fileExtension: fileExtension, move: false)
             }
         }
 

@@ -118,6 +118,8 @@ enum SyncCodec {
         var fields = SyncFields()
         fields["noteId"] = .id(attachment.noteId)
         fields["mimeType"] = .text(attachment.mimeType)
+        // Le nom du fichier porte son extension (vidéo, son, PDF…), dont l'autre appareil a besoin pour l'ouvrir.
+        fields["localFileName"] = .text(attachment.localFileName)
         fields["width"] = attachment.width.map { .integer(Int64($0)) }
         fields["height"] = attachment.height.map { .integer(Int64($0)) }
         addDates(&fields, created: attachment.createdAt, updated: attachment.updatedAt, deleted: attachment.deletedAt)
@@ -125,7 +127,11 @@ enum SyncCodec {
     }
 
     static func attachment(id: UUID, fields: SyncFields, fileName: String) -> Attachment {
-        var attachment = Attachment(id: id, noteId: fields.uuid("noteId") ?? id, localFileName: fileName, mimeType: "image/jpeg")
+        // Le nom vient d'un autre appareil : seule son extension est gardée, après nettoyage. Sans nom, celui du magasin.
+        let storedName = fields.text("localFileName")
+            .flatMap { AttachmentStore.extensionOfStoredName($0, id: id) }
+            .map { "\(id.uuidString).\($0)" } ?? fileName
+        var attachment = Attachment(id: id, noteId: fields.uuid("noteId") ?? id, localFileName: storedName, mimeType: "image/jpeg")
         attachment.mimeType = fields.text("mimeType") ?? "image/jpeg"
         attachment.width = fields.integer("width")
         attachment.height = fields.integer("height")

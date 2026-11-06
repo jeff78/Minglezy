@@ -34,7 +34,7 @@ enum CloudKitMapping {
             "createdAt": .date, "updatedAt": .date, "deletedAt": .date,
         ],
         .attachment: [
-            "noteId": .id, "mimeType": .text, "width": .integer, "height": .integer,
+            "noteId": .id, "mimeType": .text, "width": .integer, "height": .integer, "localFileName": .text,
             "createdAt": .date, "updatedAt": .date, "deletedAt": .date,
         ],
     ]
