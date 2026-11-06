@@ -398,3 +398,138 @@ struct NoteLockPasswordChangeTests {
         #expect(service.key(opening: note) != nil)
     }
 }
+
+@Suite("Face ID et Touch ID")
+struct NoteLockBiometricsTests {
+    private func makeService(_ biometrics: ManualBiometrics, database: AppDatabase? = nil) throws -> (NoteLockService, AppDatabase) {
+        let database = try database ?? AppDatabase.inMemory()
+        return (NoteLockService(database: database, iterations: 1_000, biometrics: biometrics), database)
+    }
+
+    @Test("Sans biométrie, rien n'est proposé")
+    func noBiometrics() throws {
+        let service = NoteLockService(database: try AppDatabase.inMemory(), iterations: 1_000)
+        #expect(service.biometryKind == .none)
+        #expect(!service.isBiometricUnlockEnabled)
+    }
+
+    @Test("Il faut avoir déverrouillé les notes pour allumer la biométrie")
+    func enableNeedsUnlock() async throws {
+        let (service, _) = try makeService(ManualBiometrics())
+        try await service.createPassword("un mot de passe")
+        service.lock()
+        #expect(throws: NoteLockService.Failure.locked) { try service.enableBiometricUnlock() }
+        #expect(!service.isBiometricUnlockEnabled)
+    }
+
+    @Test("Un appareil sans biométrie refuse de l'allumer")
+    func enableNeedsHardware() async throws {
+        let (service, _) = try makeService(ManualBiometrics(kind: .none))
+        try await service.createPassword("un mot de passe")
+        #expect(throws: BiometricFailure.unavailable) { try service.enableBiometricUnlock() }
+        #expect(!service.isBiometricUnlockEnabled)
+    }
+
+    @Test("Après un nouveau lancement, la biométrie ouvre les notes sans mot de passe")
+    func opensWithoutPassword() async throws {
+        let biometrics = ManualBiometrics()
+        let (first, database) = try makeService(biometrics)
+        try await first.createPassword("un mot de passe")
+        let note = try secretNote().sealed(with: #require(first.key))
+        try first.enableBiometricUnlock()
+        #expect(first.isBiometricUnlockEnabled)
+
+        let (relaunched, _) = try makeService(biometrics, database: database)
+        #expect(!relaunched.isUnlocked)
+        try await relaunched.unlockWithBiometrics(reason: "Test")
+        #expect(relaunched.key(opening: note) != nil)
+    }
+
+    @Test("Annuler garde les notes fermées, et la biométrie reste allumée")
+    func cancelledKeepsLocked() async throws {
+        let biometrics = ManualBiometrics()
+        let (service, _) = try makeService(biometrics)
+        try await service.createPassword("un mot de passe")
+        try service.enableBiometricUnlock()
+        service.lock()
+
+        biometrics.failure = .cancelled
+        await #expect(throws: BiometricFailure.cancelled) { try await service.unlockWithBiometrics(reason: "Test") }
+        #expect(!service.isUnlocked)
+        #expect(service.isBiometricUnlockEnabled)
+    }
+
+    @Test("Des clés qui ne sont plus dans le trousseau n'ouvrent rien, et sont effacées")
+    func staleKeysAreDropped() async throws {
+        let biometrics = ManualBiometrics()
+        let (service, _) = try makeService(biometrics)
+        try await service.createPassword("un mot de passe")
+        service.lock()
+        try biometrics.save([StoredNoteKey(keyId: UUID(), key: Data(repeating: 7, count: 32))])
+
+        await #expect(throws: BiometricFailure.invalidated) { try await service.unlockWithBiometrics(reason: "Test") }
+        #expect(!service.isUnlocked)
+        #expect(!service.isBiometricUnlockEnabled)
+    }
+
+    @Test("Une biométrie qui a changé ramène au mot de passe")
+    func invalidatedFallsBack() async throws {
+        let biometrics = ManualBiometrics()
+        let (service, _) = try makeService(biometrics)
+        try await service.createPassword("un mot de passe")
+        try service.enableBiometricUnlock()
+        service.lock()
+        biometrics.failure = .invalidated
+        await #expect(throws: BiometricFailure.invalidated) { try await service.unlockWithBiometrics(reason: "Test") }
+        biometrics.failure = nil
+        try await service.unlock(password: "un mot de passe")
+        #expect(service.isUnlocked)
+    }
+
+    @Test("Taper le mot de passe ajoute à la biométrie les clés qu'elle n'avait pas")
+    func passwordRefreshesStoredKeys() async throws {
+        let biometrics = ManualBiometrics()
+        let (service, database) = try makeService(biometrics)
+        try await service.createPassword("premier mot de passe")
+        try service.enableBiometricUnlock()
+        #expect(biometrics.storedKeys?.count == 1)
+
+        // Une deuxième clé arrive (créée sur un autre appareil), avec son mot de passe.
+        let other = NoteLockService(database: database, iterations: 1_000)
+        try await other.resetPassword(to: "second mot de passe")
+
+        try await service.unlock(password: "second mot de passe")
+        #expect(biometrics.storedKeys?.count == 2)
+    }
+
+    @Test("Réinitialiser le mot de passe éteint la biométrie, et l'éteindre efface les clés")
+    func resetAndDisable() async throws {
+        let biometrics = ManualBiometrics()
+        let (service, _) = try makeService(biometrics)
+        try await service.createPassword("premier mot de passe")
+        try service.enableBiometricUnlock()
+        try await service.resetPassword(to: "second mot de passe")
+        #expect(!service.isBiometricUnlockEnabled)
+        #expect(biometrics.storedKeys == nil)
+
+        try await service.unlock(password: "second mot de passe")
+        try service.enableBiometricUnlock()
+        service.disableBiometricUnlock()
+        #expect(biometrics.storedKeys == nil)
+    }
+
+    @Test("Changer le mot de passe garde la biométrie : les clés sont les mêmes")
+    func changeKeepsBiometrics() async throws {
+        let biometrics = ManualBiometrics()
+        let (service, database) = try makeService(biometrics)
+        try await service.createPassword("premier mot de passe")
+        let note = try secretNote().sealed(with: #require(service.key))
+        try service.enableBiometricUnlock()
+        try await service.changePassword(current: "premier mot de passe", to: "second mot de passe")
+        service.lock()
+
+        let (relaunched, _) = try makeService(biometrics, database: database)
+        try await relaunched.unlockWithBiometrics(reason: "Test")
+        #expect(relaunched.key(opening: note) != nil)
+    }
+}

@@ -54,7 +54,8 @@ struct MinglezyApp: App {
             try AppServices.live(
                 resetData: resetData,
                 entitlements: Self.makeEntitlements(arguments),
-                taskExtractor: Self.makeTaskExtractor(arguments)
+                taskExtractor: Self.makeTaskExtractor(arguments),
+                biometrics: Self.makeBiometrics(arguments)
             ) { database, attachments, reminders in
                 if resetData { return NoSync() }
                 return CloudKitSyncService(database: database, attachments: attachments, reminders: reminders)
@@ -84,6 +85,13 @@ struct MinglezyApp: App {
             return CannedTaskExtractor(tasks: [], availability: .notEnabled)
         }
         return OnDeviceTaskExtractor()
+    }
+
+    /// Face ID et Touch ID viennent du Trousseau de l'iPhone. `-fake-biometrics` les remplace par une reconnaissance simulée qui réussit
+    /// toujours, pour les tests d'interface : le simulateur n'a pas de visage ou d'empreinte enregistrés.
+    private static func makeBiometrics(_ arguments: [String]) -> any BiometricKeyStoring {
+        if arguments.contains("-fake-biometrics") { return ManualBiometrics() }
+        return KeychainBiometricKeyStore()
     }
 
     var body: some Scene {

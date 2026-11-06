@@ -43,6 +43,7 @@ struct NoteEditorContent: View {
     @State private var duplicates = 0
     @State var lockPrompt: NoteLockPasswordSheet.Mode?
     @State var showsLockBlocked = false
+    @State var offersBiometrics = false
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) var openURL
     @Environment(\.scenePhase) private var scenePhase
@@ -222,23 +223,15 @@ struct NoteEditorContent: View {
         .sheet(isPresented: $showSpacePicker) {
             SpacePickerSheet(services: services, currentSpaceId: model.spaceId) { model.setSpace($0) }
         }
-        .sheet(item: $lockPrompt) { mode in
-            NoteLockPasswordSheet(mode: mode, services: services) {
-                if let key = services.noteLock.key { model.lock(with: key) }
-            }
-                .presentationDetents([.medium, .large])
-        }
-        .alert(Text("Cette note contient des tâches", bundle: .module), isPresented: $showsLockBlocked) {
-            Button {} label: { Text("OK", bundle: .module) }
-        } message: {
-            Text("Retire leur lien pour la verrouiller.", bundle: .module)
-        }
-        .overlay {
-            // Le sélecteur d'applications garde une image de l'écran : une note ouverte ne doit pas y rester lisible.
-            if model.isLocked && scenePhase != .active {
-                Rectangle().fill(.background).ignoresSafeArea()
-            }
-        }
+        .modifier(
+            NoteLockPresentations(
+                services: services,
+                model: model,
+                prompt: $lockPrompt,
+                showsBlocked: $showsLockBlocked,
+                offersBiometrics: $offersBiometrics
+            )
+        )
         .task(id: model.spaceId) {
             space = await services.liveSpace(id: model.spaceId)
         }

@@ -960,7 +960,7 @@ Jamais lus par un utilisateur : `-reset-data` (base vide, sans iCloud, sans bien
 
 ## Fonctions d'Apple Notes : sixième liste
 
-*À valider par Jeff. Demande du 6 novembre 2026 : « Sécurité et confidentialité ». Quatre jalons, plan validé (D95) : 1) mot de passe et notes verrouillées (fait, D96), 2) le même mot de passe sur tous les appareils (fait, D97), 3) Face ID et Touch ID, 4) pièces jointes et tâches des notes verrouillées.*
+*À valider par Jeff. Demande du 6 novembre 2026 : « Sécurité et confidentialité ». Quatre jalons, plan validé (D95) : 1) mot de passe et notes verrouillées (fait, D96), 2) le même mot de passe sur tous les appareils (fait, D97), 3) Face ID et Touch ID (fait, D98), 4) pièces jointes et tâches des notes verrouillées.*
 
 **Ce qui existait déjà et couvre deux lignes de la liste :** synchroniser les notes via iCloud et les retrouver sur plusieurs appareils (jalon 5, D32 et suivantes). Le texte des notes est déjà chiffré de bout en bout dans iCloud (`encryptedValues`). Ce que la liste ajoute, c'est de cacher une note **sur l'iPhone lui-même**, à quelqu'un qui tient l'appareil déverrouillé.
 
@@ -991,7 +991,7 @@ Jamais lus par un utilisateur : `-reset-data` (base vide, sans iCloud, sans bien
 
 1. **Mot de passe et notes verrouillées** (D96).
 2. **Le même mot de passe sur tous les appareils** (D97). La clé enveloppée voyage vers iCloud dans un enregistrement à part : un champ de plus dans le schéma CloudKit, à déployer en Production avant TestFlight (comme D52 et D61). Changer le mot de passe, le réinitialiser.
-3. **Face ID et Touch ID.** La clé est gardée dans le Trousseau, protégée par la biométrie. Il faut `NSFaceIDUsageDescription` dans `Info.plist`. Le mot de passe reste le recours.
+3. **Face ID et Touch ID** (D98). La clé est gardée dans le Trousseau, protégée par la biométrie. Il faut `NSFaceIDUsageDescription` dans `Info.plist`. Le mot de passe reste le recours.
 4. **Les trous autour de la note.** Fichiers des pièces jointes chiffrés, texte lu dans les images (D93), tâches liées, rappels, dossiers intelligents (D81), suggestions, corbeille, copies. Revue de sécurité de tous les endroits où le contenu d'une note est copié. Le bouton « Verrouiller » apparaît à la fin de ce jalon.
 
 ### D96. Mot de passe et notes verrouillées (jalon 1)
@@ -1036,6 +1036,18 @@ Jamais lus par un utilisateur : `-reset-data` (base vide, sans iCloud, sans bien
 - **Textes retirés** du catalogue : « Dessiner avec », « Dessiner avec le doigt », « Apple Pencil seulement », « Dessiner avec le doigt ou le stylet ».
 - **Contrepartie.** Sur iPad, qui veut dessiner au doigt avec un Pencil associé doit éteindre le réglage dans les Réglages du système. Un ancien choix « Apple Pencil seulement » gardé par l'app est simplement ignoré.
 - **Non vérifié, car cela demande un iPad avec Apple Pencil :** que `.default` se comporte comme décrit. C'est le comportement documenté de PencilKit, mais je ne l'ai pas essayé.
+
+### D98. Face ID et Touch ID (jalon 3)
+
+- **Où sont les clés.** Dans le **Trousseau de l'iPhone**, en **un seul élément** (une seule reconnaissance ouvre toutes les clés). `KeychainBiometricKeyStore` l'écrit avec la règle `biometryCurrentSet`, `WhenPasscodeSetThisDeviceOnly`, sans passer par le Trousseau iCloud. Si les visages ou les empreintes enregistrés **changent**, l'élément devient illisible et l'app repart du mot de passe : quelqu'un qui ajouterait son visage sur un iPhone déverrouillé n'ouvre rien. Un code d'accès réglé est nécessaire (condition d'Apple).
+- **Qui choisit.** Rien n'est allumé d'office. Après la **création du premier mot de passe**, une fenêtre propose « Utiliser Face ID ? » (ou Touch ID, Optic ID, selon l'appareil). On peut aussi l'allumer ou l'éteindre dans **Réglages, Notes verrouillées, « Déverrouiller avec Face ID »**. L'allumer demande le mot de passe, car les clés ne sont ouvertes qu'avec lui. L'éteindre efface les clés du Trousseau. Sans biométrie sur l'appareil, rien n'est montré.
+- **À l'ouverture d'une note verrouillée depuis une liste**, Face ID est demandé tout de suite. Annuler ou ne pas être reconnu ouvre la saisie du mot de passe, qui reste toujours le recours. **Après « Verrouiller maintenant »**, la note reste fermée et ne demande rien tant qu'on ne touche pas « Déverrouiller » (un test d'interface avait montré que Face ID la rouvrait aussitôt). Cela change aussi le comportement sans biométrie : le mot de passe n'est plus demandé tout seul à ce moment-là.
+- **Une clé qui n'est plus dans le trousseau d'iCloud** n'ouvre rien : elle est écartée et, si plus aucune ne reste, la biométrie est éteinte. Les clés reçues d'un autre appareil sont ajoutées au Trousseau biométrique la prochaine fois qu'on tape le mot de passe. **Changer le mot de passe** garde la biométrie (les clés sont les mêmes). **Réinitialiser le mot de passe l'éteint** (la nouvelle clé n'y est pas, et on ne peut pas relire l'ancien contenu sans reconnaissance) : il faut la rallumer.
+- **Pour les tests.** `ManualBiometrics`, une biométrie en mémoire qui reconnaît toujours la personne (ou échoue sur demande), et `-fake-biometrics` pour les tests d'interface (Debug seulement, D47). `NoBiometrics` par défaut dans les aperçus. `NSFaceIDUsageDescription` est dans `Info.plist` et `project.yml` : « Minglezy utilise Face ID pour ouvrir tes notes verrouillées. »
+- **Choix de Claude, à confirmer :** Face ID est proposé une fois, à la création, puis seulement dans les Réglages. Il n'y a pas de bouton « Utiliser le mot de passe » à côté de Face ID : l'annulation y mène.
+- **Vérifié.** Avec la biométrie simulée : allumer exige les notes ouvertes, refus sans matériel, ouverture après un nouveau lancement sans mot de passe, annulation (notes fermées, biométrie toujours allumée), clés périmées écartées et effacées, biométrie changée qui ramène au mot de passe, mot de passe qui ajoute les clés reçues, réinitialisation qui éteint, changement qui garde (10 tests). Un parcours d'interface : créer le mot de passe, accepter Face ID, verrouiller maintenant, la note reste fermée, « Déverrouiller » l'ouvre sans mot de passe, éteindre dans les Réglages, le mot de passe est de nouveau demandé.
+- **Non vérifié, et c'est le gros point de ce jalon.** **`KeychainBiometricKeyStore` n'a jamais tourné avec une vraie biométrie** : ni l'écriture dans le Trousseau avec `biometryCurrentSet`, ni la lecture après reconnaissance, ni le comportement quand les visages changent, ni la fenêtre du système et son texte. J'ai essayé d'enregistrer un visage fictif sur le simulateur et de le faire reconnaître : l'enregistrement n'a pas pris (le Trousseau a répondu « indisponible »), et j'ai retiré ce test. **À essayer sur un iPhone avec Face ID avant de s'y fier :** allumer, verrouiller, rouvrir, annuler, puis ajouter un visage dans les réglages d'iOS et vérifier que le mot de passe est redemandé.
+- **Code.** `BiometricKeyStore.swift` (protocole, `KeychainBiometricKeyStore`, `ManualBiometrics`, `NoBiometrics`), `NoteLockService` (allumer, éteindre, ouvrir par biométrie, mise à jour des clés), `LockedNoteView` (`opensAutomatically`), `NoteLockPresentations` (la fenêtre de proposition, sortie de l'éditeur pour sa taille), `SettingsView`. Tests : `NoteLockBiometricsTests` (10), `LockTests` (+1, interface).
 
 ## Leçons d'interface à retenir
 

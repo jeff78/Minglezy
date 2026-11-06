@@ -6,6 +6,9 @@ import SwiftUI
 struct LockedNoteView: View {
     let note: Note
     let services: AppServices
+    /// Vrai quand on arrive depuis une liste : la note s'ouvre toute seule, par Face ID ou Touch ID, sinon par le mot de passe.
+    /// Faux après « Verrouiller maintenant » : la note reste fermée tant qu'on ne touche pas « Déverrouiller ».
+    let opensAutomatically: Bool
     let onOpen: (UnlockedNote) -> Void
 
     @State private var prompt: NoteLockPasswordSheet.Mode?
@@ -28,7 +31,7 @@ struct LockedNoteView: View {
             Text("Cette note est verrouillée.", bundle: .module)
                 .foregroundStyle(.readableSecondary)
             Button {
-                Task { await askPassword() }
+                Task { await unlock() }
             } label: {
                 Text("Déverrouiller", bundle: .module)
                     .padding(.horizontal, 12)
@@ -65,11 +68,9 @@ struct LockedNoteView: View {
             )
         }
         .task {
-            guard !didAutoPrompt else { return }
+            guard opensAutomatically, !didAutoPrompt else { return }
             didAutoPrompt = true
-            // Les notes sont peut-être déjà déverrouillées : on ouvre sans rien demander.
-            if services.noteLock.key(opening: note) != nil, open() { return }
-            await askPassword()
+            await unlock()
         }
     }
 
@@ -81,6 +82,17 @@ struct LockedNoteView: View {
         }
         onOpen(unlocked)
         return true
+    }
+
+    /// Les notes sont peut-être déjà déverrouillées : on ouvre sans rien demander. Sinon Face ID ou Touch ID d'abord, si la personne
+    /// l'a choisi. Annuler ou ne pas être reconnu ramène au mot de passe.
+    private func unlock() async {
+        if services.noteLock.key(opening: note) != nil, open() { return }
+        if services.noteLock.isBiometricUnlockEnabled {
+            let reason = String(localized: "Ouvrir tes notes verrouillées", bundle: .module)
+            if (try? await services.noteLock.unlockWithBiometrics(reason: reason)) != nil, open() { return }
+        }
+        await askPassword()
     }
 
     private func askPassword() async {

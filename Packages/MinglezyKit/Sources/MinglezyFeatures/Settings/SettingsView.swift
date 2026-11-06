@@ -114,6 +114,10 @@ public struct SettingsView: View {
     @State private var confirmsDeletion = false
     @State private var hasLockPassword = false
     @State private var lockPrompt: NoteLockPasswordSheet.Mode?
+    @State private var biometryKind: BiometryKind = .none
+    @State private var isBiometricOn = false
+    /// Vrai quand le mot de passe vient d'être demandé pour allumer Face ID ou Touch ID.
+    @State private var enablesBiometricsAfterPassword = false
     @Environment(\.dismiss) private var dismiss
 
     public init(services: AppServices) {
@@ -145,11 +149,19 @@ public struct SettingsView: View {
             }
             .task { await sync.observe() }
             .task { await plus.observe() }
-            .task { hasLockPassword = (try? await services.noteLock.hasPassword()) ?? false }
+            .task { await refreshLockState() }
             .sheet(item: $lockPrompt) { mode in
                 // Trois champs et le clavier : en grand, aucun n'est caché.
-                NoteLockPasswordSheet(mode: mode, services: services) {}
-                    .presentationDetents([.large])
+                NoteLockPasswordSheet(mode: mode, services: services) {
+                    if enablesBiometricsAfterPassword, mode == .enter {
+                        isBiometricOn = (try? services.noteLock.enableBiometricUnlock()) != nil
+                    }
+                    enablesBiometricsAfterPassword = false
+                    // Les clés ouvertes pour régler les réglages ne restent pas ouvertes.
+                    services.noteLock.lock()
+                    Task { await refreshLockState() }
+                }
+                .presentationDetents([.large])
             }
         }
         .plusPaywall(isPresented: $showsPaywall, services: services)
@@ -228,6 +240,12 @@ public struct SettingsView: View {
     private var lockSection: some View {
         if hasLockPassword {
             Section {
+                if biometryKind != .none {
+                    Toggle(isOn: biometricBinding) {
+                        Text("Déverrouiller avec \(biometryKind.name)", bundle: .module)
+                    }
+                    .accessibilityIdentifier("settings.lock.biometrics")
+                }
                 Button {
                     lockPrompt = .change
                 } label: {
@@ -244,6 +262,30 @@ public struct SettingsView: View {
                 Text("Notes verrouillées", bundle: .module)
             }
         }
+    }
+
+    /// Allumer demande d'abord le mot de passe, car les clés ne sont ouvertes qu'avec lui. Éteindre efface les clés gardées.
+    private var biometricBinding: Binding<Bool> {
+        Binding(
+            get: { isBiometricOn },
+            set: { enabled in
+                if !enabled {
+                    services.noteLock.disableBiometricUnlock()
+                    isBiometricOn = false
+                } else if services.noteLock.isUnlocked {
+                    isBiometricOn = (try? services.noteLock.enableBiometricUnlock()) != nil
+                } else {
+                    enablesBiometricsAfterPassword = true
+                    lockPrompt = .enter
+                }
+            }
+        )
+    }
+
+    private func refreshLockState() async {
+        hasLockPassword = (try? await services.noteLock.hasPassword()) ?? false
+        biometryKind = services.noteLock.biometryKind
+        isBiometricOn = services.noteLock.isBiometricUnlockEnabled
     }
 
     private var exportSection: some View {

@@ -26,7 +26,8 @@ public final class AppServices: Sendable {
         sync: any SyncControlling = NoSync(),
         entitlements: any EntitlementProviding = NoEntitlements(),
         taskExtractor: any TaskExtracting = NoTaskExtractor(),
-        lockIterations: Int = NoteLockService.defaultIterations
+        lockIterations: Int = NoteLockService.defaultIterations,
+        biometrics: any BiometricKeyStoring = NoBiometrics()
     ) {
         self.database = database
         self.attachments = attachments
@@ -44,7 +45,7 @@ public final class AppServices: Sendable {
         self.attachmentText = AttachmentTextIndexer(database: database, attachments: attachments)
         self.suggestions = SuggestionService(database: database, notes: notes, tasks: tasks)
         self.export = ExportService(database: database, attachments: attachments)
-        self.noteLock = NoteLockService(database: database, iterations: lockIterations)
+        self.noteLock = NoteLockService(database: database, iterations: lockIterations, biometrics: biometrics)
         self.trash = TrashRepository(database: database, attachments: attachments, reminders: reminders)
     }
 
@@ -55,6 +56,7 @@ public final class AppServices: Sendable {
         resetData: Bool = false,
         entitlements: any EntitlementProviding = NoEntitlements(),
         taskExtractor: any TaskExtracting = NoTaskExtractor(),
+        biometrics: any BiometricKeyStoring = NoBiometrics(),
         makeSync: (AppDatabase, AttachmentStore, any ReminderScheduling) -> any SyncControlling = { _, _, _ in NoSync() }
     ) throws -> AppServices {
         let fileManager = FileManager.default
@@ -80,7 +82,8 @@ public final class AppServices: Sendable {
             reminders: reminders,
             sync: makeSync(database, attachments, reminders),
             entitlements: entitlements,
-            taskExtractor: taskExtractor
+            taskExtractor: taskExtractor,
+            biometrics: biometrics
         )
     }
 
@@ -90,7 +93,8 @@ public final class AppServices: Sendable {
         sync: any SyncControlling = NoSync(),
         entitlements: any EntitlementProviding = NoEntitlements(),
         taskExtractor: any TaskExtracting = NoTaskExtractor(),
-        lockIterations: Int = 1_000
+        lockIterations: Int = 1_000,
+        biometrics: any BiometricKeyStoring = NoBiometrics()
     ) throws -> AppServices {
         let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
         return AppServices(
@@ -100,7 +104,8 @@ public final class AppServices: Sendable {
             sync: sync,
             entitlements: entitlements,
             taskExtractor: taskExtractor,
-            lockIterations: lockIterations
+            lockIterations: lockIterations,
+            biometrics: biometrics
         )
     }
 }

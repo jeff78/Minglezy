@@ -7,6 +7,8 @@ public struct NoteEditorView: View {
     @State private var stored: Note
     @State private var unlocked: UnlockedNote?
     @State private var isNew: Bool
+    /// Faux après « Verrouiller maintenant » : la note ne se rouvre pas toute seule.
+    @State private var opensAutomatically = true
 
     private let services: AppServices
     private let autofocus: Bool
@@ -32,7 +34,7 @@ public struct NoteEditorView: View {
 
     public var body: some View {
         if stored.isLocked, unlocked == nil {
-            LockedNoteView(note: stored, services: services) { unlocked = $0 }
+            LockedNoteView(note: stored, services: services, opensAutomatically: opensAutomatically) { unlocked = $0 }
         } else {
             NoteEditorContent(
                 note: stored,
@@ -51,6 +53,7 @@ public struct NoteEditorView: View {
         Task {
             guard let fresh = try? await services.notes.note(id: stored.id), fresh.isLocked else { return }
             isNew = false
+            opensAutomatically = false
             unlocked = nil
             stored = fresh
         }

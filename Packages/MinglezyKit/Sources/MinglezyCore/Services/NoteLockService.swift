@@ -24,6 +24,8 @@ public final class NoteLockService: Sendable {
         case alreadyExists
         case noPassword
         case wrongPassword
+        /// Il faut d'abord déverrouiller les notes avec le mot de passe.
+        case locked
     }
 
     private struct OpenKey: Sendable {
@@ -40,12 +42,18 @@ public final class NoteLockService: Sendable {
 
     private let database: AppDatabase
     private let iterations: Int
+    private let biometrics: any BiometricKeyStoring
     private let session = Mutex<[OpenKey]>([])
 
     /// - Parameter iterations: le nombre de tours de PBKDF2 d'un nouveau mot de passe. Un mot de passe déjà créé garde le sien.
-    public init(database: AppDatabase, iterations: Int = NoteLockService.defaultIterations) {
+    public init(
+        database: AppDatabase,
+        iterations: Int = NoteLockService.defaultIterations,
+        biometrics: any BiometricKeyStoring = NoBiometrics()
+    ) {
         self.database = database
         self.iterations = iterations
+        self.biometrics = biometrics
     }
 
     /// Vrai quand au moins un mot de passe existe sur cet appareil, créé ici ou reçu d'iCloud.
@@ -75,6 +83,7 @@ public final class NoteLockService: Sendable {
         guard password.count >= Self.minimumPasswordLength else { throw Failure.tooShort }
         guard try await loadRing().isEmpty else { throw Failure.alreadyExists }
         try await addNewKey(password, keepsOpen: true)
+        refreshBiometricKeys()
     }
 
     /// Déverrouille les notes. Tous les mots de passe qui existent sont essayés. Lève `wrongPassword` si aucun n'ouvre une clé.
@@ -85,6 +94,7 @@ public final class NoteLockService: Sendable {
         let opened = try await open(ring.keys, with: password)
         guard !opened.isEmpty else { throw Failure.wrongPassword }
         remember(opened)
+        refreshBiometricKeys()
     }
 
     /// Oublie les clés : les notes sont de nouveau verrouillées.
@@ -128,6 +138,56 @@ public final class NoteLockService: Sendable {
         let new = Self.normalized(new)
         guard new.count >= Self.minimumPasswordLength else { throw Failure.tooShort }
         try await addNewKey(new, keepsOpen: false)
+        // Les clés gardées pour la biométrie ne contiennent pas la nouvelle : on les efface, la personne la réactivera.
+        biometrics.remove()
+    }
+
+    // MARK: - Face ID et Touch ID
+
+    /// La biométrie que l'appareil peut utiliser pour ouvrir les notes.
+    public var biometryKind: BiometryKind { biometrics.kind }
+
+    public var isBiometricUnlockEnabled: Bool { biometrics.isEnabled }
+
+    /// Garde les clés ouvertes pour les ouvrir ensuite par biométrie. Il faut avoir déverrouillé les notes avec le mot de passe.
+    public func enableBiometricUnlock() throws {
+        let keys = openKeys()
+        guard !keys.isEmpty else { throw Failure.locked }
+        try biometrics.save(keys)
+    }
+
+    public func disableBiometricUnlock() {
+        biometrics.remove()
+    }
+
+    /// Déverrouille les notes après avoir reconnu la personne. Seules les clés encore dans le trousseau sont reprises : une clé
+    /// que le trousseau n'a plus ne rouvrirait rien. Lève `BiometricFailure` si la personne annule ou si la biométrie a changé.
+    public func unlockWithBiometrics(reason: String) async throws {
+        let stored = try await biometrics.load(reason: reason)
+        let ring = try await loadRing()
+        let opened = stored.compactMap { entry -> Opened? in
+            guard let wrapped = ring.keys.first(where: { $0.keyId == entry.keyId }) else { return nil }
+            return Opened(wrapped: wrapped, key: SymmetricKey(data: entry.key))
+        }
+        guard !opened.isEmpty else {
+            biometrics.remove()
+            throw BiometricFailure.invalidated
+        }
+        remember(opened)
+    }
+
+    private func openKeys() -> [StoredNoteKey] {
+        session.withLock { keys in
+            keys.map { StoredNoteKey(keyId: $0.keyId, key: $0.key.withUnsafeBytes { Data($0) }) }
+        }
+    }
+
+    /// Quand la biométrie est allumée, les clés qu'un mot de passe vient d'ouvrir (une venue d'un autre appareil, par exemple)
+    /// la rejoignent. Si l'écriture échoue, la biométrie reste sur les clés d'avant.
+    private func refreshBiometricKeys() {
+        guard biometrics.isEnabled else { return }
+        let keys = openKeys()
+        if !keys.isEmpty { try? biometrics.save(keys) }
     }
 
     // MARK: - Trousseau

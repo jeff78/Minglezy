@@ -7,9 +7,9 @@ final class LockTests: XCTestCase {
     }
 
     @MainActor
-    private func launch() -> XCUIApplication {
+    private func launch(_ extra: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-reset-data"]
+        app.launchArguments = ["-reset-data"] + extra
         app.launch()
         return app
     }
@@ -46,7 +46,7 @@ final class LockTests: XCTestCase {
         XCTAssertFalse(app.textViews["note.body"].exists)
 
         // Dans la liste : le titre, sans le contenu.
-        if app.buttons["Annuler"].waitForExistence(timeout: 3) { app.buttons["Annuler"].tap() }
+        XCTAssertFalse(app.secureTextFields["lock.password"].exists)
         app.buttons["Terminé"].tap()
         XCTAssertTrue(app.staticTexts["Coffre"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.staticTexts["Code 4821"].exists)
@@ -79,7 +79,7 @@ final class LockTests: XCTestCase {
         XCTAssertTrue(body.waitForExistence(timeout: 5))
         app.buttons["Plus d'actions"].tap()
         app.buttons["note.menu.lockNow"].tap()
-        if app.buttons["Annuler"].waitForExistence(timeout: 3) { app.buttons["Annuler"].tap() }
+        XCTAssertTrue(app.staticTexts["Cette note est verrouillée."].waitForExistence(timeout: 5))
         app.buttons["Terminé"].tap()
 
         // Dans les réglages, le mot de passe se change : l'actuel est demandé.
@@ -103,6 +103,59 @@ final class LockTests: XCTestCase {
         app.buttons["lock.submit"].tap()
         XCTAssertTrue(app.staticTexts["Ce mot de passe est incorrect."].waitForExistence(timeout: 5))
         type("secondmot12", into: app.secureTextFields["lock.password"])
+        app.buttons["lock.submit"].tap()
+        XCTAssertEqual(app.textViews["note.body"].value as? String, "Code 4821")
+    }
+
+    /// Face ID est simulé (`-fake-biometrics`) : le simulateur n'a pas de visage enregistré.
+    @MainActor
+    func testFaceIDOpensANoteWithoutThePassword() {
+        let app = launch(["-fake-biometrics"])
+        app.buttons["Nouvelle note"].tap()
+        let body = app.textViews["note.body"]
+        XCTAssertTrue(body.waitForExistence(timeout: 5))
+        type("Coffre", into: app.textFields["note.title"])
+        type("Code 4821", into: body)
+        app.buttons["Plus d'actions"].tap()
+        app.buttons["note.menu.lock"].tap()
+        type("motdepasse1", into: app.secureTextFields["lock.password"])
+        type("motdepasse1", into: app.secureTextFields["lock.confirmation"])
+        app.buttons["lock.submit"].tap()
+
+        // Le premier mot de passe créé, Face ID est proposé.
+        let use = app.alerts.buttons["Utiliser Face ID"].firstMatch
+        XCTAssertTrue(use.waitForExistence(timeout: 8))
+        use.tap()
+
+        XCTAssertTrue(body.waitForExistence(timeout: 5))
+        app.buttons["Plus d'actions"].tap()
+        app.buttons["note.menu.lockNow"].tap()
+        // La note reste fermée, sans rien demander, jusqu'à ce qu'on touche « Déverrouiller ».
+        XCTAssertTrue(app.staticTexts["Cette note est verrouillée."].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.textViews["note.body"].exists)
+        XCTAssertFalse(app.secureTextFields["lock.password"].exists)
+        // Face ID ouvre alors la note, sans mot de passe.
+        app.buttons["lock.unlock"].tap()
+        XCTAssertTrue(app.textViews["note.body"].waitForExistence(timeout: 8))
+        XCTAssertFalse(app.secureTextFields["lock.password"].exists)
+        XCTAssertEqual(app.textViews["note.body"].value as? String, "Code 4821")
+        app.buttons["Terminé"].tap()
+
+        // Éteint dans les réglages, le mot de passe est de nouveau demandé.
+        app.buttons["settings.open"].firstMatch.tap()
+        let toggle = app.switches["settings.lock.biometrics"]
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+        XCTAssertEqual(toggle.value as? String, "1")
+        // L'interrupteur est à droite de la ligne.
+        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+        let off = NSPredicate(format: "value == '0'")
+        wait(for: [XCTNSPredicateExpectation(predicate: off, object: toggle)], timeout: 5)
+        XCTAssertEqual(toggle.value as? String, "0")
+        app.buttons["settings.done"].tap()
+        XCTAssertTrue(app.buttons["settings.done"].waitForNonExistence(timeout: 5))
+
+        app.staticTexts["Coffre"].firstMatch.tap()
+        type("motdepasse1", into: app.secureTextFields["lock.password"])
         app.buttons["lock.submit"].tap()
         XCTAssertEqual(app.textViews["note.body"].value as? String, "Code 4821")
     }

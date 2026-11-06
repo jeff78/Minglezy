@@ -80,6 +80,9 @@
     "Déverrouiller" : {
 
     },
+    "Déverrouiller avec %@" : {
+
+    },
     "Elle a été verrouillée avec un autre mot de passe." : {
 
     },
@@ -113,6 +116,12 @@
     "Ouvrir" : {
 
     },
+    "Ouvrir tes notes verrouillées" : {
+
+    },
+    "Pas maintenant" : {
+
+    },
     "Retire leur lien pour la verrouiller." : {
 
     },
@@ -120,6 +129,15 @@
 
     },
     "Si tu l'oublies, tes notes verrouillées resteront illisibles pour toujours." : {
+
+    },
+    "Tu pourras ouvrir tes notes verrouillées sans taper ton mot de passe." : {
+
+    },
+    "Utiliser %@" : {
+
+    },
+    "Utiliser %@ ?" : {
 
     },
     "Verrouiller la note" : {
