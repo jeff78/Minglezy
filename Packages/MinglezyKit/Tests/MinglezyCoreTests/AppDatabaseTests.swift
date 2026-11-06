@@ -34,6 +34,7 @@ struct AppDatabaseTests {
                 "v8-dossiers-epingles", "v9-dossiers-intelligents", "v10-texte-des-pieces-jointes",
                 "v11-mot-de-passe-des-notes",
                 "v12-trousseau-synchronise",
+                "v13-ordre-des-taches",
             ])
     }
 

@@ -1,4 +1,5 @@
 import Foundation
+import GRDB
 import Testing
 
 @testable import MinglezyCore
@@ -223,6 +224,124 @@ struct TaskRepositoryTests {
         #expect(lists.open.map(\.id) == [task.id])
         #expect(lists.done.isEmpty)
         #expect(lists.open.first?.dueAt == day(2), "Elle garde son échéance, donc retrouve sa place par date")
+    }
+}
+
+@Suite("Ordre des tâches choisi à la main")
+struct TaskManualOrderTests {
+    /// Trois tâches du même jour, enregistrées dans l'ordre A, B, C.
+    private func threeTasks() async throws -> (AppServices, [TaskItem]) {
+        let services = try AppServices.inMemory()
+        var tasks: [TaskItem] = []
+        for (index, title) in ["A", "B", "C"].enumerated() {
+            let task = TaskItem(title: title, dueAt: day(0), now: now.addingTimeInterval(Double(index)))
+            try await services.tasks.save(task)
+            tasks.append(task)
+        }
+        return (services, tasks)
+    }
+
+    private func openTitles(_ services: AppServices) async throws -> [String] {
+        var iterator = services.tasks.observeLists().makeAsyncIterator()
+        let lists = try #require(try await iterator.next())
+        return TaskGrouping.sections(for: lists.open, now: now, calendar: calendar).flatMap(\.tasks).map(\.title)
+    }
+
+    @Test("Sans déplacement, l'ordre reste celui des priorités et des dates")
+    func automaticOrderIsUnchanged() async throws {
+        let services = try AppServices.inMemory()
+        let low = TaskItem(title: "Basse", dueAt: day(0), priority: .low, now: now)
+        let high = TaskItem(title: "Haute", dueAt: day(0), priority: .high, now: now)
+        try await services.tasks.save(low)
+        try await services.tasks.save(high)
+        #expect(try await openTitles(services) == ["Haute", "Basse"])
+        #expect(try await services.tasks.task(id: high.id)?.sortOrder == nil)
+    }
+
+    @Test("Glisser une tâche la place où on l'a lâchée, et cela dure")
+    func moveSticks() async throws {
+        let (services, tasks) = try await threeTasks()
+        // C passe en tête : l'affichage est C, A, B.
+        try await services.tasks.reorder(orderedIds: [tasks[2].id, tasks[0].id, tasks[1].id], moved: tasks[2].id)
+        #expect(try await openTitles(services) == ["C", "A", "B"])
+        // A passe en dernier : C, B, A.
+        try await services.tasks.reorder(orderedIds: [tasks[2].id, tasks[1].id, tasks[0].id], moved: tasks[0].id)
+        #expect(try await openTitles(services) == ["C", "B", "A"])
+    }
+
+    @Test("Après le premier déplacement, un déplacement n'écrit qu'une seule tâche")
+    func laterMovesTouchOneTask() async throws {
+        let (services, tasks) = try await threeTasks()
+        try await services.tasks.reorder(orderedIds: [tasks[2].id, tasks[0].id, tasks[1].id], moved: tasks[2].id)
+        var before: [UUID: TaskItem] = [:]
+        for task in tasks { before[task.id] = try await services.tasks.task(id: task.id) }
+        let later = now.addingTimeInterval(3_600)
+
+        try await services.tasks.reorder(orderedIds: [tasks[2].id, tasks[1].id, tasks[0].id], moved: tasks[1].id, now: later)
+
+        let moved = try #require(try await services.tasks.task(id: tasks[1].id))
+        #expect(moved.updatedAt.databaseMilliseconds == later.databaseMilliseconds)
+        for other in [tasks[0], tasks[2]] {
+            let after = try #require(try await services.tasks.task(id: other.id))
+            #expect(after.updatedAt == before[other.id]?.updatedAt, "Les autres tâches ne sont pas réécrites")
+            #expect(after.sortOrder == before[other.id]?.sortOrder)
+        }
+    }
+
+    @Test("Une tâche neuve passe après celles qu'on a placées")
+    func newTaskGoesLast() async throws {
+        let (services, tasks) = try await threeTasks()
+        try await services.tasks.reorder(orderedIds: [tasks[2].id, tasks[1].id, tasks[0].id], moved: tasks[2].id)
+        try await services.tasks.save(TaskItem(title: "Neuve", dueAt: day(0), priority: .high, now: now))
+        #expect(try await openTitles(services) == ["C", "B", "A", "Neuve"], "Même en priorité haute")
+    }
+
+    @Test("Un espace trop petit entre deux places renumérote le groupe sans changer l'ordre")
+    func tinyGapRenumbers() async throws {
+        let (services, tasks) = try await threeTasks()
+        for (position, task) in tasks.enumerated() {
+            try await services.database.writer.write { db in
+                _ = try TaskItem.filter(key: task.id).updateAll(db, Column("sortOrder").set(to: Double(position) * 1e-12))
+            }
+        }
+        // C se glisse entre A et B, dont les places sont presque confondues.
+        try await services.tasks.reorder(orderedIds: [tasks[0].id, tasks[2].id, tasks[1].id], moved: tasks[2].id)
+        #expect(try await openTitles(services) == ["A", "C", "B"])
+        let orders = try await tasks.asyncMap { try await services.tasks.task(id: $0.id)?.sortOrder }
+        #expect(orders == [0, 2, 1])
+    }
+
+    @Test("Dans un dossier, les tâches placées à la main passent avant les autres, qui gardent l'ordre des groupes")
+    func folderOrder() {
+        var placed = TaskItem(title: "Placée", dueAt: day(5), now: now)
+        placed.sortOrder = 3
+        var placedFirst = TaskItem(title: "Placée d'abord", now: now)
+        placedFirst.sortOrder = 1
+        let late = TaskItem(title: "En retard", dueAt: day(-1), now: now)
+        let today = TaskItem(title: "Aujourd'hui", dueAt: day(0), now: now)
+
+        let ordered = TaskGrouping.folderOrder(for: [today, placed, late, placedFirst], now: now, calendar: calendar)
+
+        #expect(ordered.map(\.title) == ["Placée d'abord", "Placée", "En retard", "Aujourd'hui"])
+    }
+
+    @Test("Une tâche modifiée dans son écran garde la place qu'on lui a donnée")
+    func editingKeepsThePlace() async throws {
+        let (services, tasks) = try await threeTasks()
+        try await services.tasks.reorder(orderedIds: [tasks[2].id, tasks[0].id, tasks[1].id], moved: tasks[2].id)
+        var edited = try #require(try await services.tasks.task(id: tasks[2].id))
+        let known = edited
+        edited.title = "C modifiée"
+        _ = try await services.tasks.saveEdited(edited, basedOn: known)
+        #expect(try await openTitles(services) == ["C modifiée", "A", "B"])
+    }
+}
+
+extension Sequence {
+    fileprivate func asyncMap<T>(_ transform: (Element) async throws -> T) async rethrows -> [T] {
+        var result: [T] = []
+        for element in self { result.append(try await transform(element)) }
+        return result
     }
 }
 

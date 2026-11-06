@@ -10,6 +10,39 @@ import Testing
 struct SyncScenarioTests {
     // MARK: - Premier échange
 
+    @Test("L'ordre choisi à la main voyage, et deux appareils qui déplacent des tâches différentes ne se contredisent pas")
+    func manualTaskOrderTravels() async throws {
+        let cloud = FakeCloud()
+        let deviceA = try FakeDevice("A")
+        let deviceB = try FakeDevice("B")
+        let tasks = ["A", "B", "C", "D"].enumerated().map { TaskItem(title: $1, now: moment(Double($0))) }
+        for task in tasks { try await deviceA.services.tasks.save(task) }
+        try await deviceA.sync(with: cloud)
+        try await deviceB.sync(with: cloud)
+
+        // Premier déplacement sur A : D passe en tête, tout le groupe reçoit une place.
+        try await deviceA.services.tasks.reorder(orderedIds: [tasks[3], tasks[0], tasks[1], tasks[2]].map(\.id), moved: tasks[3].id)
+        try await deviceA.sync(with: cloud)
+        try await deviceB.sync(with: cloud)
+        #expect(try await deviceB.task(tasks[3].id)?.sortOrder != nil)
+        #expect(try await deviceB.task(tasks[3].id)?.sortOrder == (try await deviceA.task(tasks[3].id)?.sortOrder))
+
+        // Chacun déplace une tâche différente, hors ligne.
+        try await deviceA.services.tasks.reorder(
+            orderedIds: [tasks[3], tasks[1], tasks[0], tasks[2]].map(\.id), moved: tasks[1].id, now: moment(100))
+        try await deviceB.services.tasks.reorder(
+            orderedIds: [tasks[3], tasks[0], tasks[2], tasks[1]].map(\.id), moved: tasks[2].id, now: moment(101))
+        try await deviceA.sync(with: cloud, rounds: 2)
+        try await deviceB.sync(with: cloud, rounds: 2)
+        try await deviceA.sync(with: cloud, rounds: 2)
+
+        for device in [deviceA, deviceB] {
+            let orders = try await [tasks[3], tasks[1], tasks[0], tasks[2]].asyncMap { try await device.task($0.id)?.sortOrder ?? .nan }
+            #expect(orders.allSatisfy { !$0.isNaN })
+            #expect(orders == orders.sorted(), "Les deux déplacements sont gardés, des deux côtés")
+        }
+    }
+
     @Test("Un nouvel appareil retrouve tout : espaces, notes, tâches et images")
     func newDeviceGetsEverything() async throws {
         let cloud = FakeCloud()
@@ -170,5 +203,13 @@ struct SyncScenarioTests {
         let onA = try #require(try await deviceA.task(task.id))
         #expect(onA.status == .done)
         #expect(onA.completedAt != nil)
+    }
+}
+
+extension Sequence {
+    fileprivate func asyncMap<T>(_ transform: (Element) async throws -> T) async rethrows -> [T] {
+        var result: [T] = []
+        for element in self { result.append(try await transform(element)) }
+        return result
     }
 }

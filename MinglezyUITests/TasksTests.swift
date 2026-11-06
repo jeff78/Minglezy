@@ -297,6 +297,40 @@ final class TasksTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Quand"].waitForExistence(timeout: 5), "Le choix de l'heure apparaît une fois le rappel activé")
     }
 
+    /// La poignée de déplacement de la ligne d'une tâche, visible pendant « Réorganiser ».
+    private func reorderHandle(of title: String, in app: XCUIApplication) -> XCUIElement {
+        app.cells.containing(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
+            .buttons.matching(NSPredicate(format: "label CONTAINS[c] 'organ' OR label CONTAINS[c] 'order'")).firstMatch
+    }
+
+    func testDraggingATaskChangesItsPlaceAndKeepsIt() {
+        let app = launch()
+        for title in ["Alpha", "Bravo", "Charlie"] { createTask(titled: title, in: app) }
+        app.tabBars.buttons["Tâches"].tap()
+        XCTAssertTrue(taskRow("Charlie", in: app).waitForExistence(timeout: 5))
+        let before = taskRow("Alpha", in: app).frame.minY < taskRow("Charlie", in: app).frame.minY
+        XCTAssertTrue(before, "Au départ, Alpha est avant Charlie")
+
+        app.buttons["tasks.reorder"].tap()
+        let handle = reorderHandle(of: "Charlie", in: app)
+        XCTAssertTrue(handle.waitForExistence(timeout: 5), "Chaque tâche a sa poignée")
+        shot("reorganiser")
+        handle.press(forDuration: 0.6, thenDragTo: taskRow("Alpha", in: app))
+        app.buttons["tasks.reorder"].tap()
+
+        XCTAssertTrue(taskRow("Charlie", in: app).waitForExistence(timeout: 5))
+        XCTAssertLessThan(taskRow("Charlie", in: app).frame.minY, taskRow("Alpha", in: app).frame.minY, "Charlie est passée devant")
+
+        // La place est gardée quand on relance l'app.
+        app.terminate()
+        let again = XCUIApplication()
+        again.launchArguments = []
+        again.launch()
+        again.tabBars.buttons["Tâches"].tap()
+        XCTAssertTrue(taskRow("Charlie", in: again).waitForExistence(timeout: 10))
+        XCTAssertLessThan(taskRow("Charlie", in: again).frame.minY, taskRow("Alpha", in: again).frame.minY)
+    }
+
     func testTasksTour() {
         let app = launch()
         createTask(titled: "Appeler le dentiste", in: app) {

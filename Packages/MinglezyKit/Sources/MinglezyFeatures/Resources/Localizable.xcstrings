@@ -788,6 +788,12 @@
     "Renommer le dossier intelligent" : {
 
     },
+    "Réorganiser" : {
+
+    },
+    "Réorganiser les tâches" : {
+
+    },
     "Répéter" : {
 
     },
@@ -930,6 +936,9 @@
 
     },
     "Terminer l'élément" : {
+
+    },
+    "Terminer la réorganisation" : {
 
     },
     "Terminer la tâche" : {

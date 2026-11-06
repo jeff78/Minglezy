@@ -175,7 +175,7 @@ public final class SpaceRepository: Sendable {
                 return SpaceContents(
                     space: tree.space(id: id),
                     children: tree.children(of: id),
-                    tasks: TaskGrouping.sections(for: tasks).flatMap(\.tasks),
+                    tasks: TaskGrouping.folderOrder(for: tasks),
                     doneTasks: doneTasks,
                     notes: notes,
                     noteCounts: counts.notes,

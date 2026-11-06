@@ -166,6 +166,37 @@ final class SpacesTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Terminées"].waitForExistence(timeout: 5))
     }
 
+    func testDraggingATaskInAFolderKeepsItsPlace() {
+        let app = launch()
+        createSpace(named: "Courses", in: app)
+        row("Courses", in: app).tap()
+        app.buttons["space.add"].tap()
+        app.buttons["Tâche"].tap()
+        let title = field("task.title", in: app)
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        title.typeText("Lait")
+        app.buttons["task.done"].tap()
+        let quickAdd = field("space.quickAdd", in: app)
+        XCTAssertTrue(quickAdd.waitForExistence(timeout: 5))
+        quickAdd.tap()
+        quickAdd.typeText("Pain\n")
+        quickAdd.typeText("Pommes\n")
+        XCTAssertTrue(row("Pommes", in: app).waitForExistence(timeout: 5))
+
+        app.buttons["Plus d'actions"].tap()
+        XCTAssertTrue(app.buttons["space.reorder"].waitForExistence(timeout: 5), "Le menu propose de réorganiser")
+        app.buttons["space.reorder"].tap()
+        let handle = app.cells.containing(NSPredicate(format: "label BEGINSWITH %@", "Pommes")).firstMatch
+            .buttons.matching(NSPredicate(format: "label CONTAINS[c] 'organ' OR label CONTAINS[c] 'order'")).firstMatch
+        XCTAssertTrue(handle.waitForExistence(timeout: 5), "Chaque tâche a sa poignée")
+        handle.press(forDuration: 0.6, thenDragTo: row("Lait", in: app))
+        app.buttons["space.reorder.done"].tap()
+
+        XCTAssertTrue(row("Pommes", in: app).waitForExistence(timeout: 5))
+        XCTAssertLessThan(row("Pommes", in: app).frame.minY, row("Lait", in: app).frame.minY, "Pommes est passée devant Lait")
+        XCTAssertLessThan(row("Lait", in: app).frame.minY, row("Pain", in: app).frame.minY, "Les autres gardent leur ordre")
+    }
+
     func testFolderShowsOpenTasksAboveNotes() {
         let app = launch()
         createSpace(named: "Mariage", in: app)

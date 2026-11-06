@@ -51,6 +51,9 @@ public struct TaskItem: Codable, Sendable, Identifiable, Equatable, Hashable {
     public var recurrence: Recurrence?
     /// La liste d'éléments de la tâche, vide la plupart du temps (D65).
     public var checklist: [ChecklistItem]
+    /// La place choisie à la main en glissant la tâche (D101). `nil` tant qu'on ne l'a pas déplacée : l'ordre est alors
+    /// celui de D15. Les tâches placées à la main passent avant les autres, dans l'ordre de ce nombre.
+    public var sortOrder: Double?
 
     public init(
         id: UUID = UUID(),
@@ -65,6 +68,7 @@ public struct TaskItem: Codable, Sendable, Identifiable, Equatable, Hashable {
         isFavorite: Bool = false,
         recurrence: Recurrence? = nil,
         checklist: [ChecklistItem] = [],
+        sortOrder: Double? = nil,
         now: Date = .now
     ) {
         self.id = id
@@ -83,6 +87,7 @@ public struct TaskItem: Codable, Sendable, Identifiable, Equatable, Hashable {
         self.isFavorite = isFavorite
         self.recurrence = recurrence
         self.checklist = checklist
+        self.sortOrder = sortOrder
     }
 }
 

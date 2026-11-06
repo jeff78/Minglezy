@@ -259,6 +259,14 @@ extension AppDatabase {
             try db.execute(sql: SyncSource(table: "noteLock", kind: "noteLock").triggersAndBackfill)
         }
 
+        // Ordre des tâches choisi à la main (D101) : un nombre facultatif, vide tant que la tâche n'a pas été déplacée. Les
+        // déclencheurs de synchronisation couvrent la table entière.
+        migrator.registerMigration("v13-ordre-des-taches") { db in
+            try db.alter(table: "task") { table in
+                table.add(column: "sortOrder", .double)
+            }
+        }
+
         return migrator
     }
 }

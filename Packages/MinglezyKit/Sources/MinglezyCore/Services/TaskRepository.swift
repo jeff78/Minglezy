@@ -60,6 +60,7 @@ public final class TaskRepository: Sendable {
         follow(\.isFavorite)
         follow(\.recurrence)
         follow(\.checklist)
+        follow(\.sortOrder)
         // Le statut et la date de fin vont ensemble.
         if edited.status == known.status {
             merged.status = current.status
@@ -91,6 +92,47 @@ public final class TaskRepository: Sendable {
         }
         if let updated { await reminders.sync(updated) }
     }
+
+    /// Enregistre la place d'une tâche que l'utilisateur vient de glisser (D101).
+    ///
+    /// `orderedIds` est la liste telle qu'elle s'affiche **après** le déplacement : toutes les tâches du groupe, dans l'ordre.
+    /// `moved` est la tâche déplacée. Si ses voisins ont déjà une place, seule la tâche déplacée change : elle prend un nombre
+    /// entre les leurs, donc une seule ligne est écrite et envoyée. Au premier déplacement, ou si l'espace entre deux
+    /// places est devenu trop petit, tout le groupe reçoit des places neuves (0, 1, 2...), dans l'ordre affiché.
+    public func reorder(orderedIds: [UUID], moved: UUID, now: Date = .now) async throws {
+        guard let index = orderedIds.firstIndex(of: moved) else { return }
+        try await database.writer.write { db in
+            let tasks = try TaskItem.filter(keys: orderedIds).fetchAll(db)
+            let byId = Dictionary(tasks.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            guard byId[moved] != nil else { return }
+            let before = index > 0 ? byId[orderedIds[index - 1]]?.sortOrder : nil
+            let after = index + 1 < orderedIds.count ? byId[orderedIds[index + 1]]?.sortOrder : nil
+            let hasBefore = index > 0
+            let hasAfter = index + 1 < orderedIds.count
+
+            var order: Double?
+            switch (hasBefore, hasAfter) {
+            case (false, false): order = 0
+            case (false, true): order = after.map { $0 - 1 }
+            case (true, false): order = before.map { $0 + 1 }
+            case (true, true):
+                if let before, let after, after - before > Self.smallestGap { order = (before + after) / 2 }
+            }
+
+            if let order {
+                _ = try TaskItem.filter(key: moved).updateAll(db, Column("sortOrder").set(to: order), Column("updatedAt").set(to: now))
+            } else {
+                // Un voisin n'a pas de place, ou l'espace est trop petit : tout le groupe est renuméroté.
+                for (position, id) in orderedIds.enumerated() where byId[id]?.sortOrder != Double(position) {
+                    _ = try TaskItem.filter(key: id).updateAll(
+                        db, Column("sortOrder").set(to: Double(position)), Column("updatedAt").set(to: now))
+                }
+            }
+        }
+    }
+
+    /// En dessous de cet écart entre deux places, on renumérote le groupe plutôt que de couper encore en deux.
+    private static let smallestGap = 1e-9
 
     /// Suppression logique : la tâche reste en base pour la corbeille et la synchronisation.
     public func trash(id: UUID, now: Date = .now) async throws {

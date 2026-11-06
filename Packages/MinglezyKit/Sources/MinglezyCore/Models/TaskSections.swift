@@ -27,8 +27,8 @@ public struct TaskSection: Identifiable, Sendable, Equatable {
 
 public enum TaskGrouping {
     /// Groupes dans l'ordre d'affichage : en retard, aujourd'hui, à venir, sans date.
-    /// Les groupes vides n'apparaissent pas. Dans un groupe, les tâches de priorité haute passent
-    /// en premier, puis celles dont l'échéance est la plus proche, puis les plus anciennes.
+    /// Les groupes vides n'apparaissent pas. Dans un groupe, les tâches placées à la main passent d'abord (D101), puis les
+    /// tâches de priorité haute, puis celles dont l'échéance est la plus proche, puis les plus anciennes.
     public static func sections(for open: [TaskItem], now: Date = .now, calendar: Calendar = .current) -> [TaskSection] {
         let startOfToday = calendar.startOfDay(for: now)
         let startOfTomorrow = calendar.date(byAdding: .day, value: 1, to: startOfToday) ?? startOfToday
@@ -48,6 +48,14 @@ public enum TaskGrouping {
         }
     }
 
+    /// Toutes les tâches ouvertes en une seule liste, comme dans un dossier : les tâches placées à la main d'abord, dans l'ordre
+    /// choisi, puis les autres dans l'ordre des groupes (D101).
+    public static func folderOrder(for open: [TaskItem], now: Date = .now, calendar: Calendar = .current) -> [TaskItem] {
+        let manual = open.filter { $0.sortOrder != nil }.sorted(by: isOrderedBefore)
+        let rest = open.filter { $0.sortOrder == nil }
+        return manual + sections(for: rest, now: now, calendar: calendar).flatMap(\.tasks)
+    }
+
     /// Les tâches en retard et celles du jour, pour l'accueil.
     public static func dueTodayOrOverdue(_ open: [TaskItem], now: Date = .now, calendar: Calendar = .current) -> [TaskItem] {
         sections(for: open, now: now, calendar: calendar)
@@ -62,6 +70,13 @@ public enum TaskGrouping {
     }
 
     private static func isOrderedBefore(_ lhs: TaskItem, _ rhs: TaskItem) -> Bool {
+        // Une place choisie à la main l'emporte sur tout le reste, et celles-ci passent avant les tâches jamais déplacées.
+        switch (lhs.sortOrder, rhs.sortOrder) {
+        case (let left?, let right?) where left != right: return left < right
+        case (.some, nil): return true
+        case (nil, .some): return false
+        default: break
+        }
         if lhs.priority != rhs.priority { return lhs.priority > rhs.priority }
         switch (lhs.dueAt, rhs.dueAt) {
         case (let left?, let right?) where left != right: return left < right

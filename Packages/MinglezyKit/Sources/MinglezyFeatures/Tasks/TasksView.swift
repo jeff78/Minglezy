@@ -39,6 +39,8 @@ public struct TasksView: View {
     @State private var editing: Editing?
     @State private var moving: MoveTarget?
     @State private var showsSettings = false
+    /// Vrai pendant « Réorganiser » : les tâches ouvertes ont une poignée pour les glisser dans leur groupe (D101).
+    @State private var isReordering = false
     /// Liste ou calendrier, retenu d'un lancement à l'autre.
     @AppStorage(TasksViewMode.key) private var showsCalendar = false
     /// Le filtre ne se retient pas : un filtre oublié cacherait des tâches au prochain lancement.
@@ -78,6 +80,7 @@ public struct TasksView: View {
                             ForEach(section.tasks) { task in
                                 row(for: task)
                             }
+                            .onMove { source, destination in move(section.tasks, from: source, to: destination) }
                         } header: {
                             header(for: section.kind)
                         }
@@ -101,7 +104,12 @@ public struct TasksView: View {
                     }
                 }
                 .contentMargins(.bottom, 80, for: .scrollContent)
+                .environment(\.editMode, .constant(isReordering ? .active : .inactive))
             }
+        }
+        // Le calendrier n'a pas de poignées, et sans deux tâches dans un groupe il n'y a rien à ranger.
+        .onChange(of: showsCalendar) { _, shown in
+            if shown { isReordering = false }
         }
         // Le bouton plus range la tâche neuve dans l'espace choisi, sinon elle disparaîtrait de la liste filtrée.
         .onChange(of: filter, initial: true) { _, chosen in
@@ -109,6 +117,19 @@ public struct TasksView: View {
         }
         .navigationTitle(Text("Tâches", bundle: .module))
         .toolbar {
+            if !showsCalendar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        isReordering.toggle()
+                    } label: {
+                        Image(systemName: isReordering ? "checkmark" : "arrow.up.arrow.down")
+                    }
+                    .accessibilityLabel(
+                        isReordering ? Text("Terminer la réorganisation", bundle: .module) : Text("Réorganiser", bundle: .module)
+                    )
+                    .accessibilityIdentifier("tasks.reorder")
+                }
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     showsCalendar.toggle()
@@ -174,6 +195,15 @@ public struct TasksView: View {
         case .upcoming: Text("À venir", bundle: .module)
         case .noDate: Text("Sans date", bundle: .module)
         }
+    }
+
+    /// Glisse une tâche ouverte à sa nouvelle place, dans son groupe, et l'enregistre (D101).
+    private func move(_ tasks: [TaskItem], from source: IndexSet, to destination: Int) {
+        guard let first = source.first, tasks.indices.contains(first) else { return }
+        var ordered = tasks
+        ordered.move(fromOffsets: source, toOffset: destination)
+        let moved = tasks[first].id
+        Task { try? await services.tasks.reorder(orderedIds: ordered.map(\.id), moved: moved) }
     }
 
     private func toggle(_ task: TaskItem) {
