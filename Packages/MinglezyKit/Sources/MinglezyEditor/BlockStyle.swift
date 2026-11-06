@@ -42,11 +42,6 @@ extension NoteBlock.Kind {
     var hasMarker: Bool {
         self == .bullet || self == .numbered || self == .checkbox
     }
-
-    /// Les genres qui occupent un paragraphe à eux seuls, sans texte à écrire dedans.
-    var isAtomic: Bool {
-        self == .image || self == .table
-    }
 }
 
 /// Polices, espacements et couleurs de chaque genre de bloc.
@@ -146,7 +141,7 @@ enum BlockStyle {
             style.headIndent = blockPadding
             style.tailIndent = -blockPadding
             style.paragraphSpacing = 2
-        case .image, .table:
+        case .image, .table, .video, .audio, .file, .link, .place:
             style.alignment = .natural
             style.paragraphSpacingBefore = 6
             style.paragraphSpacing = 10

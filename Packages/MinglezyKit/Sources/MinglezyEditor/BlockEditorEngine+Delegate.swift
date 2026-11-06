@@ -146,7 +146,7 @@ extension BlockEditorEngine: UITextViewDelegate {
             }
             return true
 
-        case .paragraph, .image, .table:
+        case .paragraph, .image, .table, .video, .audio, .file, .link, .place:
             return false
         }
     }
@@ -158,7 +158,7 @@ extension BlockEditorEngine: UITextViewDelegate {
         let nsString = storage.string as NSString
         guard range.location > 0, range.location < nsString.length, nsString.character(at: range.location) == 10,
             let attachment = storage.attribute(.attachment, at: range.location - 1, effectiveRange: nil),
-            attachment is ImageAttachment || attachment is TableAttachment
+            attachment is ImageAttachment || attachment is TableAttachment || attachment is CardAttachment
         else { return false }
         recordUndoPoint()
         storage.replaceCharacters(in: NSRange(location: range.location - 1, length: 2), with: "")

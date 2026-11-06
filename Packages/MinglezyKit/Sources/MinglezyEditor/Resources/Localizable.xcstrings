@@ -13,10 +13,10 @@
     "Ajouter une colonne" : {
 
     },
-    "Ajouter une image" : {
+    "Ajouter une ligne" : {
 
     },
-    "Ajouter une ligne" : {
+    "Ajouter une photo ou une vidéo" : {
 
     },
     "Annuler" : {
@@ -41,6 +41,9 @@
 
     },
     "Contenu de la note" : {
+
+    },
+    "Copier le lien" : {
 
     },
     "Couleur" : {
@@ -94,6 +97,9 @@
     "Orange" : {
 
     },
+    "Ouvrir" : {
+
+    },
     "Rose" : {
 
     },
@@ -104,6 +110,9 @@
 
     },
     "Sous-titre" : {
+
+    },
+    "Supprimer" : {
 
     },
     "Supprimer la colonne" : {
@@ -125,6 +134,12 @@
 
     },
     "Titre secondaire" : {
+
+    },
+    "Touche deux fois pour lire ou mettre en pause." : {
+
+    },
+    "Touche deux fois pour ouvrir." : {
 
     },
     "Turquoise" : {

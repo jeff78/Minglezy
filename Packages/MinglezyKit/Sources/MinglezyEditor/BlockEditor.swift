@@ -17,6 +17,8 @@ public final class EditorController {
     @ObservationIgnored public var onChange: (() -> Void)?
     /// Appelé quand l'utilisateur appuie sur le bouton image du clavier.
     @ObservationIgnored public var onRequestImage: (() -> Void)?
+    /// Appelé quand l'utilisateur touche une image, une vidéo, un fichier, un lien ou un lieu pour l'ouvrir.
+    @ObservationIgnored public var onOpenAttachment: ((NoteBlock) -> Void)?
     /// Appelé quand l'utilisateur coche ou décoche une case liée à une tâche : l'identifiant de la tâche et le nouvel état.
     @ObservationIgnored public var onLinkedCheckboxToggled: ((UUID, Bool) -> Void)?
     @ObservationIgnored private weak var engine: BlockEditorEngine?
@@ -35,6 +37,18 @@ public final class EditorController {
 
     public func insertImage(id: UUID, image: UIImage) {
         engine?.insertImage(id: id, image: image)
+    }
+
+    /// Insère une vidéo, un son, un fichier, un lien ou un lieu à la suite du paragraphe où se trouve le curseur.
+    public func insertAttachment(_ block: NoteBlock) {
+        engine?.insertAttachment(block)
+    }
+
+    /// Ouvre la lecture de texte par l'appareil photo : le texte repéré est inséré au curseur, comme une frappe.
+    public func scanText() {
+        guard let textView = engine?.textView else { return }
+        textView.becomeFirstResponder()
+        textView.captureTextFromCamera(nil)
     }
 
     /// Insère un tableau vide à la suite du paragraphe où se trouve le curseur.
@@ -64,6 +78,7 @@ public final class EditorController {
             if self?.isEmpty != isEmpty { self?.isEmpty = isEmpty }
         }
         engine.onRequestImage = { [weak self] in self?.onRequestImage?() }
+        engine.onOpenAttachment = { [weak self] block in self?.onOpenAttachment?(block) }
         engine.onCaretOnOpenCheckboxChange = { [weak self] onCheckbox in
             if self?.caretOnOpenCheckbox != onCheckbox { self?.caretOnOpenCheckbox = onCheckbox }
         }
@@ -80,22 +95,25 @@ public struct BlockEditor: UIViewRepresentable {
     private let blocks: [NoteBlock]
     private let controller: EditorController
     private let imageProvider: (UUID) -> UIImage?
+    private let media: EditorMedia
     private let autofocus: Bool
 
     public init(
         blocks: [NoteBlock],
         controller: EditorController,
         autofocus: Bool = false,
+        media: EditorMedia = .none,
         imageProvider: @escaping (UUID) -> UIImage?
     ) {
         self.blocks = blocks
         self.controller = controller
         self.autofocus = autofocus
         self.imageProvider = imageProvider
+        self.media = media
     }
 
     public func makeCoordinator() -> Coordinator {
-        Coordinator(imageProvider: imageProvider)
+        Coordinator(imageProvider: imageProvider, media: media)
     }
 
     public func makeUIView(context: Context) -> BlockTextView {
@@ -112,8 +130,8 @@ public struct BlockEditor: UIViewRepresentable {
     public final class Coordinator {
         let engine: BlockEditorEngine
 
-        init(imageProvider: @escaping (UUID) -> UIImage?) {
-            engine = BlockEditorEngine(imageProvider: imageProvider)
+        init(imageProvider: @escaping (UUID) -> UIImage?, media: EditorMedia) {
+            engine = BlockEditorEngine(imageProvider: imageProvider, media: media)
         }
     }
 }

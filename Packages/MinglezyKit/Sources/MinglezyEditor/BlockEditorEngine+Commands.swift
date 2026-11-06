@@ -291,6 +291,42 @@ extension BlockEditorEngine {
         insertAtomicBlock(ImageAttachment(id: id, image: image), kind: .image)
     }
 
+    /// Insère une vidéo, un son, un fichier, un lien ou un lieu dans son propre paragraphe, à la suite du paragraphe courant.
+    public func insertAttachment(_ block: NoteBlock) {
+        guard block.kind.isAtomic, block.kind != .image, block.kind != .table else { return }
+        insertAtomicBlock(makeCardAttachment(for: block), kind: block.kind)
+    }
+
+    func makeCardAttachment(for block: NoteBlock) -> CardAttachment {
+        let card = CardAttachment(block: block, media: media)
+        card.onOpen = { [weak self] block in self?.onOpenAttachment?(block) }
+        card.onDelete = { [weak self] card in self?.remove(card) }
+        return card
+    }
+
+    /// Retire la pièce jointe et son paragraphe. « Annuler » la rend.
+    func remove(_ card: CardAttachment) {
+        guard let range = range(ofAttachment: card) else { return }
+        let storage = textView.textStorage
+        recordUndoPoint()
+        let paragraph = (storage.string as NSString).paragraphRange(for: range)
+        storage.deleteCharacters(in: paragraph)
+        textView.selectedRange = NSRange(location: min(paragraph.location, storage.length), length: 0)
+        finishStructuralEdit(around: paragraph.location)
+    }
+
+    private func range(ofAttachment attachment: NSTextAttachment) -> NSRange? {
+        var found: NSRange?
+        let storage = textView.textStorage
+        storage.enumerateAttribute(.attachment, in: NSRange(location: 0, length: storage.length)) { value, range, stop in
+            if (value as? NSTextAttachment) === attachment {
+                found = range
+                stop.pointee = true
+            }
+        }
+        return found
+    }
+
     /// Insère un tableau vide dans son propre paragraphe, à la suite du paragraphe courant.
     public func insertTable(rows: Int = 2, columns: Int = 2) {
         insertAtomicBlock(makeTableAttachment(cells: NoteBlock.table(rows: rows, columns: columns).cells), kind: .table)
@@ -504,7 +540,7 @@ extension BlockEditorEngine {
         lists.accessibilityIdentifier = "toolbar.lists"
 
         // L'image et le tableau ont chacun leur bouton, sans menu entre les deux.
-        let image = item("photo", String(localized: "Ajouter une image", bundle: .module), "toolbar.image", #selector(imageTapped))
+        let image = item("photo", String(localized: "Ajouter une photo ou une vidéo", bundle: .module), "toolbar.image", #selector(imageTapped))
         let table = item("tablecells", String(localized: "Tableau", bundle: .module), "toolbar.table", #selector(tableTapped))
 
         let undo = item("arrow.uturn.backward", String(localized: "Annuler", bundle: .module), "toolbar.undo", #selector(undoTapped))
@@ -610,7 +646,26 @@ extension BlockEditorEngine {
     // MARK: - Cases à cocher
 
     @objc func handleTap(_ recognizer: UITapGestureRecognizer) {
-        toggleCheckboxIfTapped(at: recognizer.location(in: textView))
+        let point = recognizer.location(in: textView)
+        toggleCheckboxIfTapped(at: point)
+        openImageIfTapped(at: point)
+    }
+
+    /// Un toucher sur une image l'ouvre en grand.
+    private func openImageIfTapped(at point: CGPoint) {
+        let storage = textView.textStorage
+        let nsString = storage.string as NSString
+        guard nsString.length > 0, let position = textView.closestPosition(to: point) else { return }
+        let offset = textView.offset(from: textView.beginningOfDocument, to: position)
+        let paragraph = nsString.paragraphRange(for: NSRange(location: min(offset, nsString.length - 1), length: 0))
+        guard paragraph.length > 0,
+            let image = storage.attribute(.attachment, at: paragraph.location, effectiveRange: nil) as? ImageAttachment,
+            let start = textView.position(from: textView.beginningOfDocument, offset: paragraph.location),
+            let end = textView.position(from: start, offset: 1),
+            let range = textView.textRange(from: start, to: end),
+            textView.firstRect(for: range).insetBy(dx: -4, dy: -4).contains(point)
+        else { return }
+        onOpenAttachment?(NoteBlock(kind: .image, attachmentId: image.attachmentId))
     }
 
     private func toggleCheckboxIfTapped(at point: CGPoint) {

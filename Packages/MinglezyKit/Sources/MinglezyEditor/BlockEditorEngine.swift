@@ -59,6 +59,8 @@ public final class BlockTextView: UITextView {
 public final class BlockEditorEngine: NSObject {
     public let textView: BlockTextView
     var imageProvider: (UUID) -> UIImage?
+    var media: EditorMedia
+    var onOpenAttachment: ((NoteBlock) -> Void)?
     var onChange: (() -> Void)?
     var onEmptyChange: ((Bool) -> Void)?
     var onCaretOnOpenCheckboxChange: ((Bool) -> Void)?
@@ -79,8 +81,9 @@ public final class BlockEditorEngine: NSObject {
     var undoItem: UIBarButtonItem?
     let linkDetector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue)
 
-    public init(imageProvider: @escaping (UUID) -> UIImage? = { _ in nil }) {
+    public init(imageProvider: @escaping (UUID) -> UIImage? = { _ in nil }, media: EditorMedia = .none) {
         self.imageProvider = imageProvider
+        self.media = media
         textView = BlockTextView(usingTextLayoutManager: true)
         super.init()
 
@@ -127,6 +130,7 @@ public final class BlockEditorEngine: NSObject {
         if let marker = attributes[.attachment] as? MarkerAttachment { return (marker.kind, marker.isChecked) }
         if attributes[.attachment] is ImageAttachment { return (.image, false) }
         if attributes[.attachment] is TableAttachment { return (.table, false) }
+        if let card = attributes[.attachment] as? CardAttachment { return (card.block.kind, false) }
         if let kind = (attributes[.blockKind] as? String).flatMap(NoteBlock.Kind.init(rawValue:)), kind.isTextKind {
             return (kind, false)
         }

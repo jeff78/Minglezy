@@ -105,6 +105,13 @@ extension BlockEditorEngine {
             if !rest.text.isEmpty { result.append(NoteBlock(kind: .paragraph, text: rest.text, spans: rest.spans)) }
             return result
         }
+        if let card = attributes[.attachment] as? CardAttachment {
+            var result = [card.block]
+            // Du texte collé à une pièce jointe ne doit jamais disparaître.
+            let rest = textAndSpans(after: 1)
+            if !rest.text.isEmpty { result.append(NoteBlock(kind: .paragraph, text: rest.text, spans: rest.spans)) }
+            return result
+        }
         if let image = attributes[.attachment] as? ImageAttachment {
             var result = [NoteBlock(kind: .image, attachmentId: image.attachmentId)]
             // Du texte collé à une image ne doit jamais disparaître.
@@ -138,6 +145,8 @@ extension BlockEditorEngine {
             result = NSMutableAttributedString(attachment: ImageAttachment(id: id, image: image))
         case .table:
             result = NSMutableAttributedString(attachment: makeTableAttachment(cells: block.cells, spans: block.cellSpans))
+        case .video, .audio, .file, .link, .place:
+            result = NSMutableAttributedString(attachment: makeCardAttachment(for: block))
         case .bullet, .numbered, .checkbox:
             result = NSMutableAttributedString(
                 attachment: MarkerAttachment(kind: block.kind, isChecked: block.isChecked, taskId: block.taskId)
