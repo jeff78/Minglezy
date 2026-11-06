@@ -26,6 +26,8 @@ public final class NoteLockService: Sendable {
         case wrongPassword
         /// Il faut d'abord déverrouiller les notes avec le mot de passe.
         case locked
+        /// Le nouveau mot de passe est celui qu'on a déjà : le changer ne protégerait de rien de plus.
+        case samePassword
     }
 
     private struct OpenKey: Sendable {
@@ -113,6 +115,8 @@ public final class NoteLockService: Sendable {
         guard !ring.isEmpty else { throw Failure.noPassword }
         let opened = try await open(ring.keys, with: current)
         guard !opened.isEmpty else { throw Failure.wrongPassword }
+        // Vérifié après le mot de passe actuel : un mauvais mot de passe est signalé en premier.
+        guard current != new else { throw Failure.samePassword }
 
         let iterations = iterations
         let rewrapped = try await Task.detached(priority: .userInitiated) { () throws -> [WrappedNoteKey] in

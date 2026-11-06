@@ -311,6 +311,37 @@ struct NoteLockPasswordChangeTests {
         #expect(fresh.key(opening: note) != nil)
     }
 
+    @Test("Le même mot de passe est refusé, et rien ne change")
+    func samePasswordIsRefused() async throws {
+        let (service, database) = try makeService()
+        try await service.createPassword("premier mot de passe")
+        let before = try await database.reader.read { try String.fetchOne($0, sql: "SELECT keys FROM noteLock") }
+
+        await #expect(throws: NoteLockService.Failure.samePassword) {
+            try await service.changePassword(current: "premier mot de passe", to: "premier mot de passe")
+        }
+        let after = try await database.reader.read { try String.fetchOne($0, sql: "SELECT keys FROM noteLock") }
+        #expect(before == after)
+    }
+
+    @Test("Deux saisies équivalentes en Unicode sont le même mot de passe")
+    func unicodeEquivalentIsTheSamePassword() async throws {
+        let (service, _) = try makeService()
+        try await service.createPassword("l\u{E9}gumes du jardin")
+        await #expect(throws: NoteLockService.Failure.samePassword) {
+            try await service.changePassword(current: "l\u{E9}gumes du jardin", to: "le\u{301}gumes du jardin")
+        }
+    }
+
+    @Test("Un mauvais mot de passe actuel est signalé avant le même mot de passe")
+    func wrongCurrentComesFirst() async throws {
+        let (service, _) = try makeService()
+        try await service.createPassword("premier mot de passe")
+        await #expect(throws: NoteLockService.Failure.wrongPassword) {
+            try await service.changePassword(current: "mauvais mot de passe", to: "mauvais mot de passe")
+        }
+    }
+
     @Test("Changer le mot de passe demande l'actuel, et un nouveau assez long")
     func changeNeedsCurrent() async throws {
         let (service, _) = try makeService()

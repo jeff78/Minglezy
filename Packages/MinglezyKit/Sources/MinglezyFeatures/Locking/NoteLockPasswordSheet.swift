@@ -169,6 +169,11 @@ struct NoteLockPasswordSheet: View {
                 confirmation = ""
                 onDone()
                 dismiss()
+            } catch NoteLockService.Failure.samePassword {
+                error = Text("Choisis un mot de passe différent de l'actuel.", bundle: .module)
+                password = ""
+                confirmation = ""
+                focus = .password
             } catch NoteLockService.Failure.wrongPassword {
                 error = Text("Ce mot de passe est incorrect.", bundle: .module)
                 current = ""
