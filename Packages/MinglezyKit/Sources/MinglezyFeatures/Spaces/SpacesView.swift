@@ -73,7 +73,7 @@ public struct SpacesView: View {
                         Label {
                             Text("Nouveau dossier intelligent", bundle: .module)
                         } icon: {
-                            Image(systemName: "gearshape")
+                            Image(systemName: "folder.badge.gearshape")
                         }
                     }
                     .accessibilityIdentifier("spaces.newSmartFolder")
@@ -161,7 +161,7 @@ public struct SpacesView: View {
                 ForEach(library.smartFolders) { folder in
                     NavigationLink(value: SmartFolderRoute(id: folder.id)) {
                         HStack(spacing: 12) {
-                            Image(systemName: "gearshape")
+                            Image(systemName: "folder.badge.gearshape")
                                 .font(.title3)
                                 .foregroundStyle(Color.accentColor)
                                 .frame(width: 28)
