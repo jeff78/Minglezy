@@ -344,7 +344,7 @@ Règles découvertes pendant l'essai, toutes couvertes par des tests :
 
 - Réglages, « Exporter mes notes et mes tâches » : un `ShareLink` propose un fichier ZIP dans la feuille de partage iOS. L'archive est construite **à ce moment-là** (`Transferable` avec `FileRepresentation`), sur l'appareil, sans réseau.
 - Contenu : `Notes/` reprend l'arborescence des dossiers et des projets (deux niveaux, D19) avec un fichier `.md` par note, `Images/` garde les images, `Taches.md` et `Taches.csv` contiennent toutes les tâches. Les éléments à la corbeille et les notes vides n'y figurent pas.
-- Une note en Markdown : métadonnées en tête (création, modification, favori) puis titre, intertitres `##`, puces `-`, cases `- [ ]` et `- [x]`, images `![](../Images/…)` avec le bon nombre de `../`. Un texte qui commence comme du Markdown (« - », « # », « 1. ») est protégé par une barre oblique inverse. Une image dont le fichier manque est omise sans casser la note. Sous-intertitres, listes numérotées, citations, blocs de texte, styles et tableaux : voir D73 à D75.
+- Une note en Markdown : métadonnées en tête (création, modification, favori) puis titre, intertitres `##`, puces `-`, cases `- [ ]` et `- [x]`, images `![](../Images/…)` avec le bon nombre de `../`. Un texte qui commence comme du Markdown (« - », « # », « 1. ») est protégé par une barre oblique inverse. Une image dont le fichier manque est omise sans casser la note. Sous-intertitres, listes numérotées, citations, blocs de texte, styles et tableaux : voir D73 à D75 et D77.
 - Noms de fichiers : caractères interdits remplacés, points en tête retirés, 80 caractères au plus, doublons numérotés sans tenir compte de la casse (« Idée », « Idée 2 »). Une note dans un espace disparu va à la racine de `Notes/`.
 - CSV selon la RFC 4180, en UTF-8 avec marque d'ordre des octets pour qu'Excel lise les accents. Dates en ISO 8601 en heure locale. Une échéance est un début de jour local : elle est écrite avec le calendrier local, pas en UTC, sinon elle glisserait d'un jour.
 - **Écrivain ZIP maison** (`ZipWriter`, environ 150 lignes, aucune dépendance) : deflate par le framework Compression, stocké tel quel quand la compression ne gagne rien (JPEG), noms déclarés en UTF-8. Vérifié par un lecteur indépendant dans les tests, **et par `unzip -t` sur le Mac** (accents des noms compris).
@@ -708,14 +708,14 @@ Jamais lus par un utilisateur : `-reset-data` (base vide, sans iCloud, sans bien
 - **Sans sélection,** le bouton choisit le style de la suite de la frappe. Sinon, le style de ce qu'on tape est celui du caractère avant le curseur, ou du premier caractère au début d'un paragraphe.
 - **Où le trouver :** menu « Aa » de la barre du clavier, et menu d'édition qui s'ouvre sur un texte sélectionné.
 - **Export Markdown :** `**gras**`, `*italique*`, `<u>souligné</u>`. Les espaces au bord d'une plage restent hors des marques. Un paragraphe qui commence comme du Markdown garde sa barre oblique inverse devant le style.
-- **Pas fait :** raccourcis clavier ⌘B, ⌘I, ⌘U, barré, couleurs, tailles.
+- **Ensuite :** le barré, les couleurs et les raccourcis clavier sont venus avec D77. Pas fait : les tailles de texte.
 
 ### D75. Tableaux
 
 - **Un bloc `table`** avec ses `cells` (lignes de textes), dans son propre paragraphe, comme une image. On ne tape pas dedans, un retour arrière au début du paragraphe suivant le supprime, et un dernier tableau est toujours suivi d'un paragraphe.
-- **Affichage :** une vue de grille (`NSTextAttachmentViewProvider`) de cellules à une ligne. Un menu « … » au-dessus ajoute ou retire une ligne ou une colonne (autour de la cellule active) ou supprime le tableau. Entrée passe à la cellule suivante. Une grille plus large que l'écran défile de côté.
+- **Affichage :** une vue de grille (`NSTextAttachmentViewProvider`). Un menu « … » au-dessus ajoute ou retire une ligne ou une colonne (autour de la cellule active) ou supprime le tableau. Une grille plus large que l'écran défile de côté. Les cellules sont devenues des zones de texte sur plusieurs lignes avec D77, et Entrée y fait donc un retour à la ligne (Tab passe à la cellule suivante avec un clavier matériel).
 - **Export Markdown :** tableau à barres, la première ligne en en-tête. Le texte brut (recherche) contient les cellules.
-- **Pas fait :** cellules sur plusieurs lignes, gras ou liens dans une cellule, redimensionner les colonnes, trier.
+- **Pas fait :** redimensionner les colonnes, trier, fusionner des cellules.
 - **À savoir :** modifier le texte d'une cellule se fait sur place et n'a pas son propre point d'annulation, contrairement à ajouter ou retirer une ligne ou une colonne.
 
 ### D76. Annuler et rétablir, épingler, dupliquer
@@ -723,12 +723,27 @@ Jamais lus par un utilisateur : `-reset-data` (base vide, sans iCloud, sans bien
 - **Annuler et rétablir :** deux boutons dans la barre du clavier, actifs selon l'historique. UIKit ne retient que la frappe. Chaque autre modification (genre de bloc, style, case cochée, tableau, image) garde d'abord un **instantané** de tout le texte, que « Annuler » rétablit. L'ancien comportement vidait l'historique après chacune de ces modifications. Charger une note le vide.
 - **Épingler :** c'est le favori existant, renommé pour les notes (« Épingler », « Désépingler », section « Épinglées », icône épingle). Aucune propriété ni migration de plus. Les tâches gardent « favori ».
 - **Dupliquer :** dans le menu de la note, le menu contextuel de la liste. La copie garde le dossier, le contenu et ses images (dupliquées), s'appelle « *titre* (copie) », n'est pas épinglée, et ses cases ne sont pas liées aux tâches de l'original (une tâche n'a qu'une case).
-- **Barre du clavier :** sept boutons (Aa, cases, listes, image, annuler, rétablir, fermer le clavier). Au-delà, iOS 26 range les derniers dans un menu « … » : constaté sur capture avec huit. Le tableau et le style des blocs sont donc dans le menu « Aa ».
+- **Barre du clavier :** sept boutons (Aa, cases, listes, insérer, annuler, rétablir, fermer le clavier). Au-delà, iOS 26 range les derniers dans un menu « … » : constaté sur capture avec huit. Le style des blocs est donc dans le menu « Aa », et l'image et le tableau dans le menu « Insérer ».
+
+### D77. Titre, barré, couleurs, alignement, raccourcis, cellules de tableau riches
+
+*À valider par Jeff. Demande du 6 novembre 2026 : les formats de texte simples et ce qui manquait à la liste précédente.*
+
+- **Trois niveaux de titre**, dans l'ordre d'Apple Notes : Titre (nouveau, genre `title`, le plus grand), Intertitre (`heading`, déjà là) et Sous-intertitre (`subheading`). Entrée au bout d'un titre ouvre un paragraphe normal. En Markdown, `# `, `## ` et `### `.
+- **Barré :** un quatrième style (valeur 8) dans les plages, avec gras, italique et souligné. Une case cochée reste barrée à l'affichage, quel que soit le style du texte. En Markdown, `~~barré~~`.
+- **Couleurs :** six teintes (rouge, orange, jaune, vert, bleu, violet) dans les plages, enregistrées par leur nom et non par leur valeur : la teinte exacte se règle à l'écran selon le mode clair ou sombre, et un nom inconnu (version plus récente) est ignoré. Elles n'ont pas d'équivalent en Markdown et n'y sont pas écrites.
+- **Alignement :** à gauche (par défaut, non enregistré), centré, à droite, justifié, par paragraphe (champ `align`). Il suit le paragraphe quand son genre change et passe à la ligne suivante avec Entrée. Les images et les tableaux ne sont pas alignés. Pas d'équivalent en Markdown.
+- **Raccourcis clavier :** ⌘B, ⌘I, ⌘U et ⇧⌘X (barré), pour les claviers matériels, dans l'éditeur et dans les cellules.
+- **Cellules de tableau :** zones de texte sur plusieurs lignes, avec gras, italique, souligné, barré, couleur et liens repérés automatiquement. La mise en forme est dans `cellSpans`, rangée comme `cells`, et n'est écrite que si une cellule en a. La hauteur d'une rangée est celle de sa cellule la plus haute, et le tableau replace la suite de la note quand elle change. Un clavier propre aux cellules offre la mise en forme. En Markdown, `<br>` pour un retour à la ligne dans une cellule.
+- **Menus :** le menu « Aa » garde les types de bloc, puis une ligne d'icônes pour le style et une autre pour l'alignement, puis « Couleur ». Il s'ouvre vers le haut et défile. Le tableau est passé dans un nouveau menu « Insérer » avec l'image.
+- **Anciennes versions de l'app :** elles ignorent les champs `color`, `align` et `cellSpans`, et lisent un titre comme un paragraphe. Une note réenregistrée par elles perdrait cette mise en forme.
+- **À savoir :** ⌘B, ⌘I et ⌘U sont branchés comme ⇧⌘X, mais l'envoi de ⌘B par les tests d'interface n'atteint pas l'éditeur dans le simulateur : ils n'ont donc pas été vus en action, contrairement à ⇧⌘X. Frapper dans une cellule n'a pas son propre point d'annulation. Un style collé depuis une autre app est ramené à nos styles.
 
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.
 - Une `UIToolbar` en accessoire de clavier range sous « … » tout ce qui dépasse sept boutons, sans avertir. Un menu `UIMenu` trop long sort de l'écran : ses derniers éléments existent mais restent hors de portée.
-- UIKit ne reprend pas un attribut personnalisé de `typingAttributes` de façon fiable : le style de saisie se déduit du texte autour du curseur.
+- UIKit ne reprend pas un attribut personnalisé de `typingAttributes` de façon fiable : le style de saisie se déduit du texte autour du curseur, et celui d'un paragraphe vide, du paragraphe d'avant. Dans une cellule de tableau, le style choisi sans sélection est gardé à part puis appliqué au texte tapé.
+- Un `UIMenu` qui s'ouvre vers le haut montre son premier élément en bas. Ses éléments hors écran n'existent pas pour l'accessibilité tant qu'on ne l'a pas fait défiler : un test doit le faire défiler avant de les chercher.
 - Un appel à `UNUserNotificationCenter` peut bloquer : jamais sur le chemin d'une écriture en base ou d'une synchronisation (D39).
 - Une vue SwiftUI qui n'affiche rien n'exécute jamais son `.task`. Un écran qui attend son premier chargement avant d'afficher quoi que ce soit restait donc blanc pour toujours, on l'a vu sur l'onglet Tâches. Les écrans gardent toujours un contenu, même transparent, pendant le chargement.
