@@ -49,6 +49,14 @@ public final class EditorController {
         engine?.reloadAttachments(id: id)
     }
 
+    /// Refait la carte d'un dessin qu'on vient de reprendre, avec la nouvelle taille de son papier (`nil` pour un dessin vide).
+    public func reloadDrawing(id: UUID, width: Int?, height: Int?) {
+        engine?.reloadAttachments(id: id) { block in
+            block.width = width
+            block.height = height
+        }
+    }
+
     /// Ouvre la lecture de texte par l'appareil photo : le texte repéré est inséré au curseur, comme une frappe.
     public func scanText() {
         guard let textView = engine?.textView else { return }

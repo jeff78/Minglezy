@@ -112,6 +112,29 @@ enum CardMetrics {
     static func height(kind: NoteBlock.Kind, width: CGFloat) -> CGFloat {
         isWide(kind) ? previewHeight(kind: kind, width: width) + textHeight + inset * 2 : compactHeight
     }
+
+    /// La hauteur d'un dessin : celle de son papier à la largeur de la carte, sans trop court ni trop haut (décision D89).
+    /// Sans sa taille (un dessin plus ancien), la forme presque carrée d'avant.
+    static let drawingHeightRange: ClosedRange<CGFloat> = 96...400
+
+    static func drawingHeight(of block: NoteBlock, width: CGFloat) -> CGFloat {
+        guard let paperWidth = block.width, let paperHeight = block.height, paperWidth > 0, paperHeight > 0 else {
+            return previewHeight(kind: .drawing, width: width)
+        }
+        let natural = (width * CGFloat(paperHeight) / CGFloat(paperWidth)).rounded()
+        return min(max(natural, drawingHeightRange.lowerBound), drawingHeightRange.upperBound)
+    }
+
+    /// Un dessin qu'on a sur l'iPhone n'est que son papier, sans légende : seule une carte « absente » garde du texte.
+    static func isBareDrawing(_ block: NoteBlock, isUnavailable: Bool) -> Bool {
+        block.kind == .drawing && !isUnavailable
+    }
+
+    /// La hauteur de la carte d'un bloc. Pour un dessin : celle de son papier, ou une ligne s'il manque sur cet iPhone.
+    static func height(of block: NoteBlock, isUnavailable: Bool, width: CGFloat) -> CGFloat {
+        guard block.kind == .drawing else { return height(kind: block.kind, width: width) }
+        return isUnavailable ? compactHeight : drawingHeight(of: block, width: width)
+    }
 }
 
 final class CardViewProvider: NSTextAttachmentViewProvider {
@@ -141,8 +164,9 @@ final class CardViewProvider: NSTextAttachmentViewProvider {
     ) -> CGRect {
         guard let card = textAttachment as? CardAttachment else { return .zero }
         let width = max(proposedLineFragment.width, 1)
-        let kind = card.block.kind
-        let height = MainActor.assumeIsolated { CardMetrics.height(kind: kind, width: width) }
+        let block = card.block
+        let isUnavailable = card.content.isUnavailable
+        let height = MainActor.assumeIsolated { CardMetrics.height(of: block, isUnavailable: isUnavailable, width: width) }
         return CGRect(x: 0, y: 0, width: width, height: height)
     }
 }

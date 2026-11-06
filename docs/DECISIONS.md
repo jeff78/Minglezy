@@ -855,7 +855,7 @@ Jamais lus par un utilisateur : `-reset-data` (base vide, sans iCloud, sans bien
   - Annuler et rétablir en haut à gauche. La toile est zoomable (1 à 4 fois) et s'agrandit quand le tracé approche du bord.
   - **Enregistrement :** 1,5 seconde après le dernier trait, à « Terminé » et quand l'app passe en arrière-plan. Un nouveau dessin sans trait n'entre pas dans la note. Le glissement vers le bas ne ferme pas l'éditeur (`interactiveDismissDisabled`), pour ne pas perdre un dessin par geste malheureux.
   - À la fermeture, la carte est refaite (`EditorController.reloadAttachment`, sans passer par l'historique d'annulation) et la note remonte dans les listes (`markDirty`).
-- **La carte** a un grand aperçu presque carré (jusqu'à 280 points), le dessin rogné autour du tracé avec une marge sur papier blanc, et « Touche pour modifier ». Appui long : Ouvrir, Supprimer. Retour arrière au début du paragraphe suivant la supprime aussi. Un dessin vide n'a pas d'aperçu, seulement son symbole.
+- **La carte** montre le dessin rogné autour du tracé avec une marge, sur papier blanc (légende et hauteur : voir D89). Appui long : Ouvrir, Supprimer. Retour arrière au début du paragraphe suivant la supprime aussi. Un dessin vide n'a pas d'aperçu, seulement son symbole.
 - **Export (D36).** Un dessin sort en **PNG sur fond blanc** dans `Images/`, lié en `![](…)` depuis la note, jamais en fichier `.drawing`. Un dessin vide ou illisible n'est ni écrit ni lié. Il compte dans `images` du résumé.
 - **Recherche.** Rien : un dessin n'a pas de texte (voir le jalon 3).
 - **Copie d'une note** (duplication, copie en conflit) : le dessin est copié sous un nouvel identifiant, comme les autres pièces jointes. La purge de la corbeille efface son fichier.
@@ -891,6 +891,17 @@ Jamais lus par un utilisateur : `-reset-data` (base vide, sans iCloud, sans bien
 - **Lecture d'écran :** la toile annonce la forme reconnue (« ligne », « ovale », « triangle », « rectangle »), ce qui sert aussi aux tests (`drawing.canvas`).
 - **Marche aussi au stylet** (même geste). Si PencilKit redresse déjà un trait au stylet sur iPad, notre passage le trouve déjà propre et le laisse à peu près inchangé.
 - **Vérifié :** la reconnaissance sur des tracés fabriqués et tremblants (cercle, ovale, carré, rectangle, triangle, lignes dans trois directions, et sept cas qui ne doivent rien donner), le remplacement dans la toile, et de vrais touchers sur simulateur (un glissement suivi d'un doigt posé est redressé en « ligne », un glissement sans pause est laissé). **Non vérifié :** une vraie forme tracée à la main sur l'iPhone. Les seuils (0,5 seconde, 5 points, 6 %, 25 %, 7 %) sont des valeurs de départ à ajuster selon ce que Jeff constate.
+
+### D89. Carte de dessin : papier seul, hauteur du dessin (jalon 1, correction)
+
+*Demande de Jeff le 6 novembre 2026 : le bandeau gris « Dessin · Touche pour modifier » sous un dessin est moche. Il a choisi de le retirer et d'adapter la hauteur de la carte au dessin.*
+
+- **Plus de légende.** La carte d'un dessin est le papier blanc seul, coins arrondis, avec un fin contour gris (`separator`, qui suit le mode clair ou sombre de la note). Sans contour, un papier blanc sur une note blanche n'avait pas de bord, et le bandeau gris avait l'air d'une barre détachée. Un toucher ouvre le dessin, un appui long propose Ouvrir ou Supprimer. VoiceOver dit toujours « Dessin, Touche pour modifier ».
+- **Un dessin absent garde son texte.** Si le fichier n'est pas sur cet iPhone, la carte redevient une ligne avec « Ce dessin n'est pas sur cet iPhone » : sans cela, rien ne dirait pourquoi la carte est vide.
+- **La hauteur suit le papier.** Le bloc `drawing` porte maintenant sa taille, `width` et `height` (clés JSON `w` et `h`, en points, tracé et marge compris), comme un lieu porte sa position. La carte a la hauteur du papier à la largeur de la note, **entre 96 et 400 points**. Un dessin très plat ou très haut a donc des bords blancs de chaque côté. Les anciennes versions de l'app ignorent ces champs.
+- **Pourquoi dans le bloc.** La hauteur d'une carte doit être connue tout de suite, quand la note s'affiche, sans lire ni décoder le fichier du dessin. La taille est écrite à la fermeture de l'éditeur de dessin (`DrawingRenderer.size(of:)`), et à la création du dessin. **Un dessin d'avant D89, sans taille, garde l'ancienne forme presque carrée** (jusqu'à 280 points) jusqu'à sa prochaine retouche. Un dessin vidé perd sa taille et reprend cette forme.
+- **Copie d'une note :** les blocs sont copiés tels quels, avec leur taille.
+- **Pas fait :** colonnes `width` et `height` de la pièce jointe (elles existent dans la base, mais seule la note les lit ici, il n'y a pas de besoin d'une seconde source de vérité).
 
 ## Leçons d'interface à retenir
 

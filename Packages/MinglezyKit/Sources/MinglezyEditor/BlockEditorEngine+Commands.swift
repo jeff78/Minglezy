@@ -304,9 +304,10 @@ extension BlockEditorEngine {
         return card
     }
 
-    /// Refait les cartes dont le fichier vient de changer, par exemple un dessin repris. Le contenu de la note ne change pas :
-    /// rien n'est enregistré, rien n'entre dans l'historique d'annulation.
-    func reloadAttachments(id: UUID) {
+    /// Refait les cartes dont le fichier vient de changer, par exemple un dessin repris. Les cartes se remettent à leur bonne
+    /// hauteur, et `update` peut changer le bloc au passage (la taille d'un dessin). La note est enregistrée par l'appelant,
+    /// rien n'entre dans l'historique d'annulation.
+    func reloadAttachments(id: UUID, update: (inout NoteBlock) -> Void = { _ in }) {
         let storage = textView.textStorage
         var found: [(range: NSRange, block: NoteBlock)] = []
         storage.enumerateAttribute(.attachment, in: NSRange(location: 0, length: storage.length)) { value, range, _ in
@@ -315,7 +316,9 @@ extension BlockEditorEngine {
         guard !found.isEmpty else { return }
         storage.beginEditing()
         for item in found {
-            storage.addAttribute(.attachment, value: makeCardAttachment(for: item.block), range: item.range)
+            var block = item.block
+            update(&block)
+            storage.addAttribute(.attachment, value: makeCardAttachment(for: block), range: item.range)
         }
         storage.endEditing()
     }

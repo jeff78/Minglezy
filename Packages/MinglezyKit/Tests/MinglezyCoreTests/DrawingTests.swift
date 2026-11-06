@@ -40,6 +40,34 @@ struct DrawingTests {
         #expect(!block.isBlank)
     }
 
+    @Test("La taille du papier fait l'aller-retour en JSON, et un dessin plus ancien n'en a pas")
+    func sizeRoundTrip() throws {
+        let block = NoteBlock(kind: .drawing, attachmentId: UUID(), width: 412, height: 230)
+        let decoded = try JSONDecoder().decode(NoteBlock.self, from: JSONEncoder().encode(block))
+        #expect(decoded == block)
+        #expect(decoded.width == 412 && decoded.height == 230)
+
+        let older = try JSONDecoder().decode(NoteBlock.self, from: Data(#"{"kind":"drawing","attachmentId":"\#(UUID().uuidString)"}"#.utf8))
+        #expect(older.width == nil && older.height == nil)
+        // Sans taille, rien n'est écrit.
+        let json = try #require(String(data: JSONEncoder().encode(NoteBlock(kind: .drawing, attachmentId: UUID())), encoding: .utf8))
+        #expect(!json.contains("\"w\"") && !json.contains("\"h\""))
+    }
+
+    @Test("La taille du papier est celle du tracé plus sa marge, et un dessin vide n'en a pas")
+    func paperSize() throws {
+        let size = try #require(DrawingRenderer.size(of: sampleDrawing().dataRepresentation()))
+        let bounds = sampleDrawing().bounds
+        #expect(size.width == Int((bounds.width + DrawingRenderer.margin * 2).rounded(.up)))
+        #expect(size.height == Int((bounds.height + DrawingRenderer.margin * 2).rounded(.up)))
+        // Elle suit l'image qu'on en fait.
+        let image = try #require(DrawingRenderer.image(of: sampleDrawing(), scale: 1))
+        #expect(abs(CGFloat(size.width) - image.size.width) < 1.5)
+        #expect(abs(CGFloat(size.height) - image.size.height) < 1.5)
+        #expect(DrawingRenderer.size(of: PKDrawing().dataRepresentation()) == nil)
+        #expect(DrawingRenderer.size(of: Data("pas un dessin".utf8)) == nil)
+    }
+
     @Test("Une version plus ancienne lit un dessin comme un paragraphe")
     func olderVersionReadsAParagraph() throws {
         let json = #"{"kind":"drawing","attachmentId":"\#(UUID().uuidString)"}"#

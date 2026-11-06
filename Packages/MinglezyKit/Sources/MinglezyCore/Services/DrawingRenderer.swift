@@ -53,6 +53,14 @@ public enum DrawingRenderer {
         drawing(from: data).flatMap { image(of: $0, scale: scale, maxPixelSize: maxPixelSize) }
     }
 
+    /// La taille du dessin sur son papier (le tracé et sa marge), en points arrondis vers le haut. `nil` s'il est vide ou illisible.
+    public static func size(of data: Data) -> (width: Int, height: Int)? {
+        guard let drawing = drawing(from: data), !drawing.strokes.isEmpty else { return nil }
+        let area = drawing.bounds.insetBy(dx: -margin, dy: -margin)
+        guard area.width > 0, area.height > 0 else { return nil }
+        return (Int(area.width.rounded(.up)), Int(area.height.rounded(.up)))
+    }
+
     /// Le dessin en PNG, pour l'export.
     public static func pngData(from data: Data) -> Data? {
         image(from: data)?.pngData()

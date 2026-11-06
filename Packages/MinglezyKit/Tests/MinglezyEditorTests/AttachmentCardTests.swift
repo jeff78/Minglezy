@@ -186,12 +186,36 @@ struct AttachmentCardTests {
         #expect(CardMetrics.previewHeight(width: 2_000) == 220)
     }
 
-    @Test("Un dessin a une grande carte, plus haute qu'une vidéo")
+    @Test("La carte d'un dessin a la hauteur de son papier, entre un minimum et un maximum")
     func drawingMetrics() {
         #expect(CardMetrics.isWide(.drawing))
-        #expect(CardMetrics.height(kind: .drawing, width: 320) > CardMetrics.height(kind: .video, width: 320))
         #expect(CardMetrics.previewHeight(kind: .drawing, width: 2_000) == 280)
         #expect(CardMetrics.previewHeight(kind: .video, width: 2_000) == 220)
+
+        func card(_ width: Int?, _ height: Int?) -> NoteBlock { NoteBlock(kind: .drawing, attachmentId: UUID(), width: width, height: height) }
+        // Un papier deux fois plus large que haut : la carte est deux fois plus large que haute.
+        #expect(CardMetrics.drawingHeight(of: card(400, 200), width: 320) == 160)
+        // Un papier carré.
+        #expect(CardMetrics.drawingHeight(of: card(300, 300), width: 320) == 320)
+        // Trop plat et trop haut : bornés.
+        #expect(CardMetrics.drawingHeight(of: card(1_000, 20), width: 320) == 96)
+        #expect(CardMetrics.drawingHeight(of: card(100, 900), width: 320) == 400)
+        // Sans taille (dessin plus ancien, ou vide), ou avec une taille absurde : la forme presque carrée d'avant.
+        #expect(CardMetrics.drawingHeight(of: card(nil, nil), width: 320) == CardMetrics.previewHeight(kind: .drawing, width: 320))
+        #expect(CardMetrics.drawingHeight(of: card(0, 0), width: 320) == CardMetrics.previewHeight(kind: .drawing, width: 320))
+    }
+
+    @Test("Un dessin sur l'iPhone est son papier seul, sans légende ; absent, il tient sur une ligne")
+    func bareDrawing() {
+        let block = NoteBlock(kind: .drawing, attachmentId: UUID(), width: 400, height: 200)
+        #expect(CardMetrics.isBareDrawing(block, isUnavailable: false))
+        #expect(!CardMetrics.isBareDrawing(block, isUnavailable: true))
+        #expect(!CardMetrics.isBareDrawing(NoteBlock(kind: .file, attachmentId: UUID()), isUnavailable: false))
+        #expect(CardMetrics.height(of: block, isUnavailable: false, width: 320) == 160)
+        #expect(CardMetrics.height(of: block, isUnavailable: true, width: 320) == CardMetrics.compactHeight)
+        // Les autres genres gardent leur hauteur.
+        let video = NoteBlock(kind: .video, attachmentId: UUID())
+        #expect(CardMetrics.height(of: video, isUnavailable: false, width: 320) == CardMetrics.height(kind: .video, width: 320))
     }
 
     @Test("Un dessin est relu à l'identique, dans son propre paragraphe")
@@ -212,6 +236,22 @@ struct AttachmentCardTests {
         engine.insertAttachment(drawing)
 
         #expect(engine.currentBlocks() == [NoteBlock(text: "Un"), drawing, NoteBlock(text: "Deux")])
+    }
+
+    @Test("Reprendre un dessin met à jour la taille de son papier dans le bloc")
+    func reloadDrawingUpdatesSize() throws {
+        let id = UUID()
+        let engine = makeEngine([NoteBlock(kind: .drawing, attachmentId: id, width: 400, height: 200), NoteBlock(text: "Après")])
+        let controller = EditorController()
+        controller.attach(engine)
+
+        controller.reloadDrawing(id: id, width: 300, height: 450)
+        #expect(engine.currentBlocks().first == NoteBlock(kind: .drawing, attachmentId: id, width: 300, height: 450))
+        #expect(try #require(cards(in: engine).first).block.height == 450)
+
+        // Un dessin vidé n'a plus de taille.
+        controller.reloadDrawing(id: id, width: nil, height: nil)
+        #expect(engine.currentBlocks().first == NoteBlock(kind: .drawing, attachmentId: id))
     }
 
     @Test("Recharger un dessin repris refait sa carte sans toucher à la note ni à l'historique")

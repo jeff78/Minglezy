@@ -88,10 +88,13 @@ final class DrawingTests: XCTestCase {
         snapshot("dessin-trait", app)
 
         app.buttons["drawing.done"].tap()
-        XCTAssertTrue(
-            app.descendants(matching: .any)["note.attachment.drawing"].waitForExistence(timeout: 10),
-            "Le dessin doit entrer dans la note"
-        )
+        let card = app.descendants(matching: .any)["note.attachment.drawing"]
+        XCTAssertTrue(card.waitForExistence(timeout: 10), "Le dessin doit entrer dans la note")
+        sleep(1)
+        snapshot("dessin-neuf-carte", app)
+        // Une ligne en diagonale, plus large que haute : la carte l'est aussi, et n'a plus de légende.
+        XCTAssertGreaterThan(card.frame.width, card.frame.height, "La carte suit la forme du papier")
+        XCTAssertFalse(app.staticTexts["Touche pour modifier"].exists, "La carte d'un dessin n'a plus de légende")
     }
 
     @MainActor

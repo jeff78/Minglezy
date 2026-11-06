@@ -38,8 +38,10 @@ extension DemoData {
         }
         blocks.append(NoteBlock(kind: .link, text: "Apple", url: "https://www.apple.com/fr/"))
         blocks.append(NoteBlock(kind: .place, text: "Tour Eiffel, Paris", latitude: 48.8584, longitude: 2.2945))
-        let drawingId = try await services.notes.addDrawing(sampleDrawing().dataRepresentation(), noteId: note.id)
-        blocks.append(NoteBlock(kind: .drawing, attachmentId: drawingId))
+        let drawingData = sampleDrawing().dataRepresentation()
+        let drawingId = try await services.notes.addDrawing(drawingData, noteId: note.id)
+        let drawingSize = DrawingRenderer.size(of: drawingData)
+        blocks.append(NoteBlock(kind: .drawing, attachmentId: drawingId, width: drawingSize?.width, height: drawingSize?.height))
         blocks.append(NoteBlock(kind: .paragraph, text: "Fin de la note."))
         note.setBlocks(blocks)
         try await services.notes.save(note)

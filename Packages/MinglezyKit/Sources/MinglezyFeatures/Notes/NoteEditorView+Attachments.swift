@@ -231,13 +231,16 @@ extension NoteEditorView {
             return id
         }
         guard let newId = try? await services.notes.addDrawing(data, noteId: model.noteId) else { return nil }
-        model.controller.insertAttachment(NoteBlock(kind: .drawing, attachmentId: newId))
+        let size = DrawingRenderer.size(of: data)
+        model.controller.insertAttachment(NoteBlock(kind: .drawing, attachmentId: newId, width: size?.width, height: size?.height))
         return newId
     }
 
     /// À la fermeture de l'éditeur de dessin : la carte montre le dessin tel qu'il est maintenant, et la note remonte dans les listes.
     func drawingClosed(id: UUID) {
-        model.controller.reloadAttachment(id: id)
+        // La carte prend la hauteur du dessin tel qu'il est maintenant (décision D89).
+        let size = services.attachments.data(for: id).flatMap(DrawingRenderer.size(of:))
+        model.controller.reloadDrawing(id: id, width: size?.width, height: size?.height)
         model.markDirty()
     }
 

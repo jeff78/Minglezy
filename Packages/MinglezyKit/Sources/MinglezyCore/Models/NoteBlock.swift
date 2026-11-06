@@ -170,6 +170,10 @@ public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
     /// La position d'un lieu (`place`), en degrés.
     public var latitude: Double?
     public var longitude: Double?
+    /// La taille du dessin (`drawing`) sur son papier, en points : de quoi donner à sa carte la bonne hauteur sans lire le fichier
+    /// (décision D89). `nil` pour un dessin plus ancien ou vide, et pour tout autre bloc.
+    public var width: Int?
+    public var height: Int?
     /// La tâche que cette case à cocher représente (décision D58). La tâche fait foi pour l'état fait ou à faire :
     /// `isChecked` n'en garde qu'une copie pour l'export et pour une tâche qui n'est pas encore arrivée.
     public var taskId: UUID?
@@ -191,6 +195,8 @@ public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
         url: String? = nil,
         latitude: Double? = nil,
         longitude: Double? = nil,
+        width: Int? = nil,
+        height: Int? = nil,
         taskId: UUID? = nil,
         spans: [Span] = [],
         cells: [[String]] = [],
@@ -204,6 +210,8 @@ public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
         self.url = url
         self.latitude = latitude
         self.longitude = longitude
+        self.width = width
+        self.height = height
         self.taskId = taskId
         self.spans = spans
         self.cells = cells
@@ -262,6 +270,8 @@ public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
         case url
         case latitude = "lat"
         case longitude = "lon"
+        case width = "w"
+        case height = "h"
         case taskId
         case spans
         case cells
@@ -280,6 +290,8 @@ public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
         url = try container.decodeIfPresent(String.self, forKey: .url)
         latitude = try container.decodeIfPresent(Double.self, forKey: .latitude)
         longitude = try container.decodeIfPresent(Double.self, forKey: .longitude)
+        width = try container.decodeIfPresent(Int.self, forKey: .width)
+        height = try container.decodeIfPresent(Int.self, forKey: .height)
         // Une version plus ancienne de l'app ne connaît pas ce champ : elle le laisse de côté en lisant la note.
         taskId = try container.decodeIfPresent(UUID.self, forKey: .taskId)
         spans = try container.decodeIfPresent([Span].self, forKey: .spans) ?? []
@@ -298,6 +310,8 @@ public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
         try container.encodeIfPresent(url, forKey: .url)
         try container.encodeIfPresent(latitude, forKey: .latitude)
         try container.encodeIfPresent(longitude, forKey: .longitude)
+        try container.encodeIfPresent(width, forKey: .width)
+        try container.encodeIfPresent(height, forKey: .height)
         try container.encodeIfPresent(taskId, forKey: .taskId)
         if !spans.isEmpty { try container.encode(spans, forKey: .spans) }
         if !cells.isEmpty { try container.encode(cells, forKey: .cells) }

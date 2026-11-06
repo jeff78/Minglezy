@@ -13,7 +13,10 @@ final class CardView: UIView, UIContextMenuInteractionDelegate {
     private let clip: AudioClip?
 
     private var kind: NoteBlock.Kind { attachment.block.kind }
-    private var isWide: Bool { CardMetrics.isWide(kind) }
+    /// Un dessin sur l'iPhone : le papier seul, sans légende, avec un fin contour.
+    private var isBareDrawing: Bool { CardMetrics.isBareDrawing(attachment.block, isUnavailable: attachment.content.isUnavailable) }
+    /// Un dessin absent n'a pas d'aperçu : il prend la ligne des autres fichiers.
+    private var isWide: Bool { CardMetrics.isWide(kind) && !(kind == .drawing && attachment.content.isUnavailable) }
 
     init(attachment: CardAttachment) {
         self.attachment = attachment
@@ -29,6 +32,12 @@ final class CardView: UIView, UIContextMenuInteractionDelegate {
         clipsToBounds = true
         setUpSubviews()
         setUpInteraction()
+        if isBareDrawing {
+            backgroundColor = .white
+            layer.borderWidth = 1
+            titleLabel.isHidden = true
+            subtitleLabel.isHidden = true
+        }
 
         clip?.onUpdate = { [weak self] in self?.refreshPlayback() }
         refreshPlayback()
@@ -218,6 +227,15 @@ final class CardView: UIView, UIContextMenuInteractionDelegate {
         super.layoutSubviews()
         let inset = CardMetrics.inset
         let width = bounds.width
+        if isBareDrawing {
+            // Le papier remplit toute la carte. Le contour suit le mode clair ou sombre de la note.
+            previewView.frame = bounds
+            symbolView.frame = bounds
+            badgeView.frame = .zero
+            layer.borderColor = UIColor.separator.resolvedColor(with: traitCollection).cgColor
+            progressView.frame = .zero
+            return
+        }
         if isWide {
             let preview = CardMetrics.previewHeight(kind: kind, width: width)
             previewView.frame = CGRect(x: 0, y: 0, width: width, height: preview)
