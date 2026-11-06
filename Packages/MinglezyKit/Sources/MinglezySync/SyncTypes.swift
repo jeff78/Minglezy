@@ -1,12 +1,13 @@
 import CryptoKit
 import Foundation
 
-/// Les quatre sortes d'éléments qui voyagent vers iCloud.
+/// Les cinq sortes d'éléments qui voyagent vers iCloud.
 public enum SyncKind: String, Sendable, Codable, CaseIterable {
     case note
     case task
     case space
     case attachment
+    case smartFolder
 
     /// Le nom du type d'enregistrement CloudKit.
     public var recordType: String {
@@ -15,6 +16,7 @@ public enum SyncKind: String, Sendable, Codable, CaseIterable {
         case .task: "Task"
         case .space: "Space"
         case .attachment: "Attachment"
+        case .smartFolder: "SmartFolder"
         }
     }
 
@@ -30,6 +32,7 @@ public enum SyncKind: String, Sendable, Codable, CaseIterable {
         case .task: ["title", "details"]
         case .space: ["name"]
         case .attachment: []
+        case .smartFolder: ["name", "rules"]
         }
     }
 

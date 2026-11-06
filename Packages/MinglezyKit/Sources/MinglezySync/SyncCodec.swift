@@ -76,6 +76,7 @@ enum SyncCodec {
         fields["parentId"] = space.parentId.map(SyncValue.id)
         fields["sortOrder"] = .real(space.sortOrder)
         fields["color"] = space.color.map(SyncValue.text)
+        fields["isPinned"] = .flag(space.isPinned)
         addDates(&fields, created: space.createdAt, updated: space.updatedAt, deleted: space.deletedAt)
         return fields
     }
@@ -86,8 +87,29 @@ enum SyncCodec {
         space.parentId = fields.uuid("parentId")
         space.sortOrder = fields.real("sortOrder") ?? 0
         space.color = fields.text("color")
+        space.isPinned = fields.flag("isPinned") ?? false
         readDates(fields, created: &space.createdAt, updated: &space.updatedAt, deleted: &space.deletedAt)
         return space
+    }
+
+    // MARK: - Dossier intelligent
+
+    static func fields(of folder: SmartFolder) -> SyncFields {
+        var fields = SyncFields()
+        fields["name"] = .text(folder.name)
+        fields["rules"] = .text(folder.rules)
+        fields["sortOrder"] = .real(folder.sortOrder)
+        addDates(&fields, created: folder.createdAt, updated: folder.updatedAt, deleted: folder.deletedAt)
+        return fields
+    }
+
+    static func smartFolder(id: UUID, fields: SyncFields) -> SmartFolder {
+        var folder = SmartFolder(id: id, name: "")
+        folder.name = fields.text("name") ?? ""
+        folder.rules = fields.text("rules") ?? "{}"
+        folder.sortOrder = fields.real("sortOrder") ?? 0
+        readDates(fields, created: &folder.createdAt, updated: &folder.updatedAt, deleted: &folder.deletedAt)
+        return folder
     }
 
     // MARK: - Pièce jointe

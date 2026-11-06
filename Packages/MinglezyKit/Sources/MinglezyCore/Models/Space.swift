@@ -14,6 +14,8 @@ public struct Space: Codable, Sendable, Identifiable, Equatable, Hashable {
     public var parentId: UUID?
     public var sortOrder: Double
     public var color: String?
+    /// Épinglé en tête de la liste des dossiers (décision D80).
+    public var isPinned: Bool
 
     public init(
         id: UUID = UUID(),
@@ -21,6 +23,7 @@ public struct Space: Codable, Sendable, Identifiable, Equatable, Hashable {
         parentId: UUID? = nil,
         sortOrder: Double = 0,
         color: String? = nil,
+        isPinned: Bool = false,
         now: Date = .now
     ) {
         self.id = id
@@ -31,6 +34,7 @@ public struct Space: Codable, Sendable, Identifiable, Equatable, Hashable {
         self.parentId = parentId
         self.sortOrder = sortOrder
         self.color = color
+        self.isPinned = isPinned
     }
 }
 

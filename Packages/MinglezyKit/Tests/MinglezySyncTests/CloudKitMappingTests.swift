@@ -22,6 +22,24 @@ struct CloudKitMappingTests {
         #expect(try roundTrip(record).fields == record.fields)
     }
 
+    @Test("Un dossier épinglé et un dossier intelligent font l'aller-retour sans perte")
+    func pinnedAndSmartFolderRoundTrip() throws {
+        let space = Space(name: "Travail", sortOrder: 2, color: "blue", isPinned: true)
+        let spaceRecord = SyncRecord(key: RecordKey(.space, space.id), fields: SyncCodec.fields(of: space))
+        #expect(try roundTrip(spaceRecord).fields == spaceRecord.fields)
+        #expect(SyncCodec.space(id: space.id, fields: try roundTrip(spaceRecord).fields).isPinned)
+
+        var filter = NoteFilter()
+        filter.tags = ["idée"]
+        filter.hasImages = true
+        let folder = SmartFolder(name: "Idées en images", filter: filter, sortOrder: 1)
+        let record = SyncRecord(key: RecordKey(.smartFolder, folder.id), fields: SyncCodec.fields(of: folder))
+        let back = SyncCodec.smartFolder(id: folder.id, fields: try roundTrip(record).fields)
+        #expect(back.name == folder.name)
+        #expect(back.filter == filter)
+        #expect(back.sortOrder == 1)
+    }
+
     @Test("Une tâche complète fait l'aller-retour sans perte")
     func taskRoundTrip() throws {
         var task = TaskItem(

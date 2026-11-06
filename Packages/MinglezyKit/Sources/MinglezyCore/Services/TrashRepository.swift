@@ -95,6 +95,41 @@ public final class TrashRepository: Sendable {
         }
     }
 
+    /// Supprime pour de bon des notes déjà à la corbeille, images comprises. Une note qui n'y est pas est laissée telle quelle.
+    /// Renvoie le nombre de notes supprimées.
+    @discardableResult
+    public func deleteNotesPermanently(ids: [UUID]) async throws -> Int {
+        let (count, imageIds) = try await database.writer.write { db -> (Int, [UUID]) in
+            let trashed = try Note.filter(keys: ids).filter(Column("deletedAt") != nil).fetchAll(db).map(\.id)
+            let images = try Attachment.filter(trashed.contains(Column("noteId"))).fetchAll(db).map(\.id)
+            _ = try Attachment.filter(trashed.contains(Column("noteId"))).deleteAll(db)
+            return (try Note.filter(keys: trashed).deleteAll(db), images)
+        }
+        for id in imageIds { attachments.remove(id: id) }
+        return count
+    }
+
+    /// Supprime pour de bon tout ce qui est à la corbeille : notes, tâches et dossiers.
+    @discardableResult
+    public func emptyAll() async throws -> Int {
+        let (count, imageIds) = try await database.writer.write { db -> (Int, [UUID]) in
+            let trashed = Column("deletedAt") != nil
+            let noteIds = try Note.filter(trashed).fetchAll(db).map(\.id)
+            let spaceIds = try Space.filter(trashed).fetchAll(db).map(\.id)
+            let images = try Attachment.filter(noteIds.contains(Column("noteId"))).fetchAll(db).map(\.id)
+            _ = try Attachment.filter(noteIds.contains(Column("noteId"))).deleteAll(db)
+            _ = try Note.filter(spaceIds.contains(Column("spaceId"))).updateAll(db, Column("spaceId").set(to: nil))
+            _ = try TaskItem.filter(spaceIds.contains(Column("spaceId"))).updateAll(db, Column("spaceId").set(to: nil))
+            _ = try Space.filter(spaceIds.contains(Column("parentId"))).updateAll(db, Column("parentId").set(to: nil))
+            let notes = try Note.filter(trashed).deleteAll(db)
+            let tasks = try TaskItem.filter(trashed).deleteAll(db)
+            let spaces = try Space.filter(trashed).deleteAll(db)
+            return (notes + tasks + spaces, images)
+        }
+        for id in imageIds { attachments.remove(id: id) }
+        return count
+    }
+
     /// Supprime pour de bon ce qui est à la corbeille depuis plus de 30 jours, images comprises.
     /// Renvoie le nombre d'éléments supprimés.
     @discardableResult
@@ -116,7 +151,8 @@ public final class TrashRepository: Sendable {
             let notes = try Note.filter(expired).deleteAll(db)
             let tasks = try TaskItem.filter(expired).deleteAll(db)
             let spaces = try Space.filter(expired).deleteAll(db)
-            return (notes + tasks + spaces, images)
+            let smartFolders = try SmartFolder.filter(expired).deleteAll(db)
+            return (notes + tasks + spaces + smartFolders, images)
         }
         for id in imageIds {
             attachments.remove(id: id)

@@ -8,6 +8,7 @@ public final class AppServices: Sendable {
     public let notes: NoteRepository
     public let tasks: TaskRepository
     public let spaces: SpaceRepository
+    public let smartFolders: SmartFolderRepository
     public let trash: TrashRepository
     public let search: SearchRepository
     public let suggestions: SuggestionService
@@ -35,6 +36,7 @@ public final class AppServices: Sendable {
         self.notes = notes
         self.tasks = tasks
         self.spaces = SpaceRepository(database: database)
+        self.smartFolders = SmartFolderRepository(database: database)
         self.search = SearchRepository(database: database)
         self.suggestions = SuggestionService(database: database, notes: notes, tasks: tasks)
         self.export = ExportService(database: database, attachments: attachments)

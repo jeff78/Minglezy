@@ -118,6 +118,16 @@ public final class SpaceRepository: Sendable {
 
     /// Suppression logique. Les notes, les tâches et les espaces qu'il contient ne sont pas touchés :
     /// ils s'affichent sans espace tant qu'il est à la corbeille, et y reviennent s'il est restauré.
+    /// Épingle un dossier en tête de la liste, ou le désépingle (décision D80).
+    public func setPinned(_ isPinned: Bool, id: UUID, now: Date = .now) async throws {
+        try await database.writer.write { db in
+            _ =
+                try Space
+                .filter(key: id)
+                .updateAll(db, Column("isPinned").set(to: isPinned), Column("updatedAt").set(to: now))
+        }
+    }
+
     public func trash(id: UUID, now: Date = .now) async throws {
         try await database.writer.write { db in
             _ =

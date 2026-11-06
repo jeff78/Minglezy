@@ -25,7 +25,11 @@ struct AppDatabaseTests {
         _ = try AppDatabase(queue)
         _ = try AppDatabase(queue)
         let applied = try queue.read { try AppDatabase.migrator.appliedMigrations($0) }
-        #expect(applied == ["v1-schema", "v2-priorite-aucune", "v3-recherche", "v4-synchronisation", "v5-sans-projets", "v6-recurrence", "v7-liste"])
+        #expect(
+            applied == [
+                "v1-schema", "v2-priorite-aucune", "v3-recherche", "v4-synchronisation", "v5-sans-projets", "v6-recurrence", "v7-liste",
+                "v8-dossiers-epingles", "v9-dossiers-intelligents",
+            ])
     }
 
     @Test("La migration des priorités garde basse et haute, et passe « normale » à « aucune »")

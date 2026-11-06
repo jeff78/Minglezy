@@ -79,6 +79,7 @@ public enum DemoData {
                     NoteBlock(kind: .heading, text: "À préparer"),
                     NoteBlock(kind: .checkbox, text: "Réserver une table pour dimanche midi"),
                     NoteBlock(kind: .checkbox, text: "Recharger la batterie de l'appareil photo", isChecked: true),
+                    NoteBlock(text: "#weekend #idées"),
                 ],
                 favorite: true,
                 minutesAgo: 5
@@ -91,6 +92,7 @@ public enum DemoData {
                     NoteBlock(kind: .bullet, text: "Sortie de la version 2 repoussée d'une semaine"),
                     NoteBlock(kind: .bullet, text: "Priorité à la recherche et aux rappels"),
                     NoteBlock(kind: .checkbox, text: "Envoyer le planning mis à jour"),
+                    NoteBlock(text: "#travail"),
                 ],
                 space: work,
                 minutesAgo: 90
@@ -117,6 +119,7 @@ public enum DemoData {
                     NoteBlock(kind: .bullet, text: "Balade dans l'Alfama et dîner à Bairro Alto"),
                     NoteBlock(kind: .heading, text: "Jour 2"),
                     NoteBlock(kind: .bullet, text: "Belém et ses pastéis, puis la tour"),
+                    NoteBlock(text: "#voyage"),
                 ],
                 space: trip,
                 favorite: true,
@@ -138,6 +141,7 @@ public enum DemoData {
                     NoteBlock(kind: .checkbox, text: "Pain complet"),
                     NoteBlock(kind: .checkbox, text: "Citrons et basilic"),
                     NoteBlock(kind: .checkbox, text: "Café en grains"),
+                    NoteBlock(text: "#maison"),
                 ],
                 space: home,
                 minutesAgo: 2_900

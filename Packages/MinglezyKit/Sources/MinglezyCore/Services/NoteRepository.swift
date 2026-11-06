@@ -151,6 +151,44 @@ public final class NoteRepository: Sendable {
         }
     }
 
+    /// Plusieurs notes à la fois, pour la sélection dans une liste (décision D80).
+    public func trash(ids: [UUID], now: Date = .now) async throws {
+        try await database.writer.write { db in
+            _ =
+                try Note
+                .filter(keys: ids)
+                .updateAll(db, Column("deletedAt").set(to: now), Column("updatedAt").set(to: now))
+        }
+    }
+
+    public func move(ids: [UUID], to spaceId: UUID?, now: Date = .now) async throws {
+        try await database.writer.write { db in
+            _ =
+                try Note
+                .filter(keys: ids)
+                .updateAll(db, Column("spaceId").set(to: spaceId), Column("updatedAt").set(to: now))
+        }
+    }
+
+    public func setFavorite(_ isFavorite: Bool, ids: [UUID], now: Date = .now) async throws {
+        try await database.writer.write { db in
+            _ =
+                try Note
+                .filter(keys: ids)
+                .updateAll(db, Column("isFavorite").set(to: isFavorite), Column("updatedAt").set(to: now))
+        }
+    }
+
+    /// Toutes les notes vivantes et non vides, sous la forme légère des listes (`NoteListItem`), dans un ordre quelconque.
+    /// Le tri et le filtre se font ensuite en mémoire. La liste se met à jour à chaque changement de la base.
+    public func observeListItems() -> AsyncValueObservation<[NoteListItem]> {
+        ValueObservation
+            .tracking { db in
+                try NoteListItem.fetchAll(db, sql: NoteListItem.query)
+            }
+            .values(in: database.reader)
+    }
+
     /// Les notes en favori, de la plus récente à la plus ancienne.
     public func observeFavorites() -> AsyncValueObservation<[Note]> {
         ValueObservation

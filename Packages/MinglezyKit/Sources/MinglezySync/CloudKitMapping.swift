@@ -26,7 +26,11 @@ enum CloudKitMapping {
             "createdAt": .date, "updatedAt": .date, "deletedAt": .date,
         ],
         .space: [
-            "name": .text, "parentId": .id, "sortOrder": .real, "color": .text,
+            "name": .text, "parentId": .id, "sortOrder": .real, "color": .text, "isPinned": .flag,
+            "createdAt": .date, "updatedAt": .date, "deletedAt": .date,
+        ],
+        .smartFolder: [
+            "name": .text, "rules": .text, "sortOrder": .real,
             "createdAt": .date, "updatedAt": .date, "deletedAt": .date,
         ],
         .attachment: [

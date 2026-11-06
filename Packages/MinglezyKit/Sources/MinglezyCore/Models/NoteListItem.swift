@@ -1,0 +1,107 @@
+import Foundation
+import GRDB
+
+/// Une note vue de loin, pour les listes (décision D80). On n'y lit ni son contenu entier ni ses images : seulement
+/// de quoi l'afficher, la trier et la filtrer. Ouvrir la note relit la note entière.
+public struct NoteListItem: Sendable, Identifiable, Equatable, Hashable {
+    public var id: UUID
+    public var title: String
+    public var createdAt: Date
+    public var updatedAt: Date
+    public var spaceId: UUID?
+    public var isFavorite: Bool
+    /// Le début du texte brut.
+    public var preview: String
+    /// Les étiquettes du titre et du texte.
+    public var tags: [String]
+    public var hasChecklist: Bool
+    public var hasTables: Bool
+    /// L'identifiant de la première image de la note, s'il y en a une.
+    public var firstImageId: UUID?
+
+    public var hasImages: Bool { firstImageId != nil }
+
+    public init(
+        id: UUID = UUID(),
+        title: String = "",
+        createdAt: Date = .now,
+        updatedAt: Date = .now,
+        spaceId: UUID? = nil,
+        isFavorite: Bool = false,
+        preview: String = "",
+        tags: [String] = [],
+        hasChecklist: Bool = false,
+        hasTables: Bool = false,
+        firstImageId: UUID? = nil
+    ) {
+        self.id = id
+        self.title = title
+        self.createdAt = createdAt
+        self.updatedAt = updatedAt
+        self.spaceId = spaceId
+        self.isFavorite = isFavorite
+        self.preview = preview
+        self.tags = tags
+        self.hasChecklist = hasChecklist
+        self.hasTables = hasTables
+        self.firstImageId = firstImageId
+    }
+
+    /// Le titre de la note, ou sa première ligne à défaut. `nil` si la note n'a rien d'écrit.
+    public var displayTitle: String? {
+        NoteContent.suggestedTitle(title: title, plainText: preview)
+    }
+
+    /// La longueur du texte lu pour l'aperçu.
+    static let previewLength = 400
+
+    /// La requête qui donne une ligne par note vivante et non vide. Les notes à la corbeille et celles où rien n'a
+    /// été écrit n'y sont pas.
+    static let query = """
+        SELECT n.id, n.title, n.createdAt, n.updatedAt, n.spaceId, n.isFavorite,
+               substr(n.plainText, 1, \(previewLength)) AS preview,
+               CASE WHEN instr(n.plainText, '#') > 0 THEN n.plainText ELSE '' END AS taggedText,
+               instr(n.blocks, '"kind":"checkbox"') > 0 AS hasChecklist,
+               instr(n.blocks, '"kind":"table"') > 0 AS hasTables,
+               CASE WHEN instr(n.blocks, '"kind":"image"') > 0 THEN
+                   (SELECT a.id FROM attachment a WHERE a.noteId = n.id AND a.deletedAt IS NULL ORDER BY a.createdAt LIMIT 1)
+               END AS firstImageId
+        FROM note n
+        WHERE n.deletedAt IS NULL AND (n.title <> '' OR n.blocks <> '[]')
+        """
+}
+
+extension NoteListItem: FetchableRecord {
+    public init(row: Row) throws {
+        let title: String = row["title"]
+        let taggedText: String = row["taggedText"]
+        self.init(
+            id: row["id"],
+            title: title,
+            createdAt: row["createdAt"],
+            updatedAt: row["updatedAt"],
+            spaceId: row["spaceId"],
+            isFavorite: row["isFavorite"],
+            preview: row["preview"],
+            tags: NoteTags.tags(in: title + "\n" + taggedText),
+            hasChecklist: row["hasChecklist"],
+            hasTables: row["hasTables"],
+            firstImageId: row["firstImageId"]
+        )
+    }
+}
+
+/// Les étiquettes de toutes les notes, de la plus utilisée à la moins utilisée.
+public struct TagCount: Sendable, Equatable, Hashable, Identifiable {
+    public let tag: String
+    public let count: Int
+    public var id: String { tag }
+
+    public static func counts(in items: [NoteListItem]) -> [TagCount] {
+        var counts: [String: Int] = [:]
+        for item in items { for tag in item.tags { counts[tag, default: 0] += 1 } }
+        return counts
+            .map { TagCount(tag: $0.key, count: $0.value) }
+            .sorted { $0.count != $1.count ? $0.count > $1.count : $0.tag.localizedStandardCompare($1.tag) == .orderedAscending }
+    }
+}

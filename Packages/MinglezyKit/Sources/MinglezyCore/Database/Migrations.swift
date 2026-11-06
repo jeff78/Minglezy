@@ -145,6 +145,24 @@ extension AppDatabase {
             }
         }
 
+        // Dossiers épinglés (D80) : une colonne de plus, les déclencheurs de synchronisation couvrent la table entière.
+        migrator.registerMigration("v8-dossiers-epingles") { db in
+            try db.alter(table: Space.databaseTableName) { table in
+                table.add(column: "isPinned", .boolean).notNull().defaults(to: false)
+            }
+        }
+
+        // Dossiers intelligents (D81) : un nom et des critères enregistrés en JSON. Ils voyagent comme le reste.
+        migrator.registerMigration("v9-dossiers-intelligents") { db in
+            try db.create(table: "smartFolder") { table in
+                table.syncedColumns()
+                table.column("name", .text).notNull().defaults(to: "")
+                table.column("rules", .text).notNull().defaults(to: "{}")
+                table.column("sortOrder", .double).notNull().defaults(to: 0)
+            }
+            try db.execute(sql: SyncSource(table: "smartFolder", kind: "smartFolder").triggersAndBackfill)
+        }
+
         return migrator
     }
 }
