@@ -757,6 +757,36 @@ Jamais lus par un utilisateur : `-reset-data` (base vide, sans iCloud, sans bien
 - **Enregistrement :** une couleur libre est écrite par sa valeur `#RRGGBB` (sRGB), une teinte nommée par son nom, dans le même champ `color`. Une valeur ni nommée ni hexadécimale est ignorée. Une couleur libre **ne change pas avec le mode sombre** : une teinte sombre choisie en mode clair reste sombre sur fond noir. Les anciennes versions de l'app ignorent ces couleurs.
 - **Limite :** le sélecteur travaille en Display P3, la valeur enregistrée est ramenée au sRGB, donc une teinte très saturée peut être légèrement atténuée.
 
+## Fonctions d'Apple Notes : deuxième liste
+
+*À valider par Jeff. Demande du 6 novembre 2026 : « Organisation des notes ».*
+
+### D80. Étiquettes, tri, filtre, galerie, sélection, dossiers épinglés, supprimées récemment
+
+- **Déjà là, gardé :** ranger une note dans un dossier (menu, balayage, feuille de l'éditeur), la corbeille de 30 jours avec restauration (D11), épingler une note (D76).
+- **Étiquettes (#hashtags).** Un mot précédé d'un dièse dans le titre ou le texte, comme `#voyage` ou `#idée_2027`. Le dièse doit être au début du texte ou après une espace, un retour à la ligne, une parenthèse ou un crochet ouvrants. Il faut au moins une lettre (`#1` et `# Titre` n'en sont pas). Les accents sont gardés, tout passe en minuscules. **Elles ne sont pas enregistrées à part** : elles se relisent dans le texte, donc jamais en retard sur la note, rien à migrer, rien à synchroniser. Un code d'exemple (bloc de texte) peut donc en produire par erreur.
+- **Où les voir :** une section « Étiquettes » dans l'onglet Dossiers (des pastilles, la plus utilisée d'abord), qui ouvre la liste des notes de l'étiquette. Elles sont aussi sous la ligne de chaque note et dans le filtre.
+- **Liste légère.** L'onglet Notes montre maintenant **toutes** les notes (il en montrait 30). Pour que cela reste rapide avec des milliers de notes, la liste ne lit pas les notes entières : une requête rend, par note, le début du texte (400 caractères), les drapeaux « a des cases », « a un tableau », la première image, et le texte entier seulement si une note contient un dièse. Ouvrir une note relit la note entière (`NoteRoute`).
+- **Tri :** date de modification, date de création ou titre, dans les deux sens. Choisir un critère reprend son sens naturel (dates du plus récent, titres de A à Z). Retenu d'un lancement à l'autre (`notesSort`, `notesLayout` dans `UserDefaults`). Les notes épinglées restent en tête dans tous les cas. Par date, des groupes à la manière d'Apple Notes : aujourd'hui, 7 derniers jours, 30 derniers jours, puis un groupe par mois de l'année et par année. Par titre, un seul groupe.
+- **Filtre :** étiquettes (toutes ou au moins une), dossier (avec ses sous-dossiers), épinglées, avec cases à cocher, avec images, avec tableaux, modifiées ou créées dans une période (aujourd'hui, 7 jours, 30 jours, 12 mois). Les critères se cumulent. **Il n'est pas retenu d'un lancement à l'autre**, comme D59 : un filtre oublié cacherait des notes. Tant qu'il est posé, un bandeau montre le nombre de notes et un bouton « Effacer ».
+- **Affichage :** en liste ou en galerie. La galerie montre la première image de la note, sinon le début du texte. Les vignettes sont lues à 600 pixels et gardées en mémoire.
+- **Sélection :** « Sélectionner » dans le menu Options, puis « Tout sélectionner », « Ranger dans », « Épingler » ou « Désépingler », « Supprimer » sur plusieurs notes à la fois. La barre d'onglets se cache pendant la sélection. Le bouton plus reste affiché.
+- **Dossiers épinglés :** une colonne `isPinned` sur l'espace (migration v8, champ `isPinned` synchronisé). Un dossier épinglé apparaît dans une section « Épinglés » en tête **et reste aussi à sa place** dans la liste, qui garde son rangement. Balayage vers la droite ou menu contextuel.
+- **Supprimées récemment :** « Corbeille » change de nom. Ce qu'elle contient et sa durée (30 jours) ne changent pas. En plus : balayer une note vers la gauche la supprime pour de bon, après confirmation, et « Tout supprimer » vide tout (notes, tâches, dossiers), après confirmation. Les images des notes supprimées pour de bon sont effacées.
+- **Pas fait :** glisser une note sur un dossier, colorer les étiquettes dans la note, les proposer en tapant le dièse, renommer ou fusionner une étiquette, chercher par étiquette dans l'onglet Recherche, ranger les dossiers à la main, un tri propre à chaque dossier.
+- **Anciennes versions de l'app :** elles ignorent `isPinned` et ne connaissent pas les dossiers intelligents.
+- **À faire avant la publication :** le schéma CloudKit gagne le champ `isPinned` du type `Space` et le type `SmartFolder` (D81). En développement CloudKit les crée tout seul, **il faut les déployer vers la production** dans le tableau de bord CloudKit avant d'envoyer une version.
+
+### D81. Dossiers intelligents
+
+- **Un nom et des critères enregistrés.** Les critères sont ceux du filtre (D80), écrits en JSON dans `rules` (seuls les critères posés sont écrits, un champ inconnu ou illisible ne pose aucun critère). Un dossier intelligent ne contient rien : il montre les notes qui répondent aux critères, et sa liste se met à jour toute seule.
+- **Table `smartFolder`** (migration v9), synchronisée comme le reste : cinquième type d'enregistrement `SmartFolder`, `name` et `rules` chiffrés de bout en bout. La suppression est logique (`deletedAt`) pour qu'elle parte vers iCloud, puis purgée au bout de 30 jours avec le reste. Elle n'est **pas montrée dans « Supprimées récemment »** : ce n'est qu'une règle, qu'on refait en quelques secondes.
+- **Où le créer :** depuis le filtre d'une liste de notes (« Enregistrer comme dossier intelligent », qui demande un nom), ou depuis le menu Options de l'onglet Dossiers (« Nouveau dossier intelligent »). Il faut au moins un critère et un nom.
+- **Où le trouver :** une section « Dossiers intelligents » dans l'onglet Dossiers, avec le nombre de notes.
+- **Le modifier :** dans sa liste, le bouton de filtre change ses critères, **enregistrés à chaque changement**. Le menu Options le renomme ou le supprime (avec confirmation, les notes ne sont pas touchées). Supprimé sur un autre appareil, il se ferme.
+- **Un dossier supprimé** qui servait de critère ne contient plus aucune note, et le filtre le montre comme « Dossier supprimé » pour qu'on puisse le retirer.
+- **Pas fait :** critères de texte, de partage, de notes verrouillées ou rapides (Apple en a, pas nous), « au moins un critère parmi plusieurs » hors des étiquettes, ranger les dossiers intelligents dans des dossiers, les épingler.
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.
