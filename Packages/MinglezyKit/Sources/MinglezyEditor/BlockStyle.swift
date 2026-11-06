@@ -7,12 +7,35 @@ extension NSAttributedString.Key {
     /// Gras, italique et souligné d'un caractère : un `Int` qui est la valeur de `NoteBlock.Style`.
     /// La police et le soulignement affichés s'en déduisent, c'est lui qui fait foi.
     static let inlineStyle = NSAttributedString.Key("com.minglezy.inlineStyle")
+    /// Couleur d'un caractère : le nom d'un `NoteBlock.TextColor`, ou une chaîne vide pour la couleur ordinaire.
+    static let inlineColor = NSAttributedString.Key("com.minglezy.inlineColor")
+    /// Alignement d'un paragraphe, porté par tous ses caractères : la valeur d'un `NoteBlock.Alignment`.
+    static let blockAlignment = NSAttributedString.Key("com.minglezy.blockAlignment")
+}
+
+/// La mise en forme d'un morceau de texte : gras, italique, souligné, barré et couleur.
+struct InlineFormat: Equatable {
+    var style: NoteBlock.Style = []
+    var color: NoteBlock.TextColor?
+
+    init(style: NoteBlock.Style = [], color: NoteBlock.TextColor? = nil) {
+        self.style = style
+        self.color = color
+    }
+
+    /// La mise en forme portée par les attributs d'un caractère (`inlineStyle` et `inlineColor`).
+    init(attributes: [NSAttributedString.Key: Any]) {
+        style = NoteBlock.Style(rawValue: (attributes[.inlineStyle] as? Int) ?? 0)
+        color = (attributes[.inlineColor] as? String).flatMap(NoteBlock.TextColor.init(rawValue:))
+    }
+
+    var isPlain: Bool { style.isEmpty && color == nil }
 }
 
 extension NoteBlock.Kind {
     /// Les genres qui ne sont portés que par l'attribut `blockKind`, sans pièce jointe en début de paragraphe.
     var isTextKind: Bool {
-        self == .heading || self == .subheading || self == .quote || self == .monospaced
+        self == .title || self == .heading || self == .subheading || self == .quote || self == .monospaced
     }
 
     /// Les genres qui commencent par une puce, un numéro ou une case.
@@ -30,6 +53,10 @@ extension NoteBlock.Kind {
 enum BlockStyle {
     static var bodyFont: UIFont {
         .preferredFont(forTextStyle: .body)
+    }
+
+    static var titleFont: UIFont {
+        boldFont(forTextStyle: .title1)
     }
 
     static var headingFont: UIFont {
@@ -64,6 +91,7 @@ enum BlockStyle {
 
     static func baseFont(for kind: NoteBlock.Kind) -> UIFont {
         switch kind {
+        case .title: titleFont
         case .heading: headingFont
         case .subheading: subheadingFont
         case .monospaced: monospacedFont
@@ -83,11 +111,23 @@ enum BlockStyle {
         return UIFont(descriptor: descriptor, size: 0)
     }
 
-    static func attributes(for kind: NoteBlock.Kind, checked: Bool = false) -> [NSAttributedString.Key: Any] {
+    static func attributes(
+        for kind: NoteBlock.Kind,
+        checked: Bool = false,
+        alignment: NoteBlock.Alignment = .leading
+    ) -> [NSAttributedString.Key: Any] {
         let style = NSMutableParagraphStyle()
         style.lineSpacing = 3
         style.paragraphSpacing = 6
+        switch alignment {
+        case .leading: style.alignment = .natural
+        case .center: style.alignment = .center
+        case .trailing: style.alignment = .right
+        case .justified: style.alignment = .justified
+        }
         switch kind {
+        case .title:
+            style.paragraphSpacingBefore = 14
         case .heading:
             style.paragraphSpacingBefore = 10
         case .subheading:
@@ -105,27 +145,56 @@ enum BlockStyle {
             style.tailIndent = -blockPadding
             style.paragraphSpacing = 2
         case .image, .table:
+            style.alignment = .natural
             style.paragraphSpacingBefore = 6
             style.paragraphSpacing = 10
         case .paragraph:
             break
         }
-        return [
+        var result: [NSAttributedString.Key: Any] = [
             .font: baseFont(for: kind),
             .paragraphStyle: style,
             .foregroundColor: checked ? UIColor.secondaryLabel : UIColor.label,
             .blockKind: kind.rawValue,
         ]
+        if alignment != .leading, !kind.isAtomic { result[.blockAlignment] = alignment.rawValue }
+        return result
     }
 
-    /// Les attributs d'un genre de bloc, avec la mise en forme du texte (gras, italique, souligné) par-dessus.
-    /// Sert aux attributs de saisie : UIKit les fusionne avec les précédents, donc un style retiré doit être écrit
-    /// explicitement à zéro et non simplement omis.
-    static func attributes(for kind: NoteBlock.Kind, inline: NoteBlock.Style, checked: Bool = false) -> [NSAttributedString.Key: Any] {
-        var result = attributes(for: kind, checked: checked)
-        result[.inlineStyle] = inline.rawValue
-        result[.font] = font(for: kind, style: inline)
-        result[.underlineStyle] = inline.contains(.underline) ? NSUnderlineStyle.single.rawValue : 0
+    /// Les attributs d'un genre de bloc, avec la mise en forme du texte par-dessus.
+    /// Sert aux attributs de saisie : UIKit les fusionne avec les précédents, donc un style ou une couleur retirés doivent
+    /// être écrits explicitement (à zéro, à la chaîne vide) et non simplement omis.
+    static func attributes(
+        for kind: NoteBlock.Kind,
+        format: InlineFormat,
+        checked: Bool = false,
+        alignment: NoteBlock.Alignment = .leading
+    ) -> [NSAttributedString.Key: Any] {
+        var result = attributes(for: kind, checked: checked, alignment: alignment)
+        result[.inlineStyle] = format.style.rawValue
+        result[.inlineColor] = format.color?.rawValue ?? ""
+        result[.blockAlignment] = alignment == .leading || kind.isAtomic ? "" : alignment.rawValue
+        result[.font] = font(for: kind, style: format.style)
+        result[.underlineStyle] = format.style.contains(.underline) ? NSUnderlineStyle.single.rawValue : 0
+        result[.strikethroughStyle] = format.style.contains(.strikethrough) ? NSUnderlineStyle.single.rawValue : 0
+        if let color = format.color { result[.foregroundColor] = uiColor(for: color) }
         return result
+    }
+
+    /// La teinte d'une couleur de texte, assombrie en mode clair pour rester lisible sur le fond blanc.
+    static func uiColor(for color: NoteBlock.TextColor) -> UIColor {
+        func adaptive(light: (CGFloat, CGFloat, CGFloat), dark: UIColor) -> UIColor {
+            UIColor { traits in
+                traits.userInterfaceStyle == .dark ? dark : UIColor(red: light.0, green: light.1, blue: light.2, alpha: 1)
+            }
+        }
+        switch color {
+        case .red: return .systemRed
+        case .orange: return adaptive(light: (0.82, 0.38, 0), dark: .systemOrange)
+        case .yellow: return adaptive(light: (0.62, 0.47, 0), dark: .systemYellow)
+        case .green: return adaptive(light: (0.10, 0.50, 0.20), dark: .systemGreen)
+        case .blue: return .systemBlue
+        case .purple: return .systemPurple
+        }
     }
 }

@@ -1,9 +1,12 @@
 import MinglezyCore
 import UIKit
 
-/// Vue de texte de l'éditeur. Peut prendre le focus dès son apparition.
+/// Vue de texte de l'éditeur. Peut prendre le focus dès son apparition, et répond aux raccourcis clavier
+/// de mise en forme (⌘B, ⌘I, ⌘U, ⇧⌘X).
 public final class BlockTextView: UITextView {
     public var focusOnAppear = false
+    /// Appelé par un raccourci clavier de mise en forme.
+    var onStyleShortcut: ((NoteBlock.Style) -> Void)?
 
     override public func didMoveToWindow() {
         super.didMoveToWindow()
@@ -13,6 +16,33 @@ public final class BlockTextView: UITextView {
             _ = self?.becomeFirstResponder()
         }
     }
+
+    /// ⌘B, ⌘I, ⌘U et ⇧⌘X, pour qui a un clavier matériel.
+    override public var keyCommands: [UIKeyCommand]? {
+        let strike = UIKeyCommand(
+            title: String(localized: "Barré", bundle: .module),
+            action: #selector(strikethroughShortcut),
+            input: "x",
+            modifierFlags: [.command, .shift]
+        )
+        strike.wantsPriorityOverSystemBehavior = true
+        func standard(_ title: String, _ input: String, _ action: Selector) -> UIKeyCommand {
+            let command = UIKeyCommand(title: title, action: action, input: input, modifierFlags: .command)
+            command.wantsPriorityOverSystemBehavior = true
+            return command
+        }
+        return (super.keyCommands ?? []) + [
+            standard(String(localized: "Gras", bundle: .module), "b", #selector(boldShortcut)),
+            standard(String(localized: "Italique", bundle: .module), "i", #selector(italicShortcut)),
+            standard(String(localized: "Souligné", bundle: .module), "u", #selector(underlineShortcut)),
+            strike,
+        ]
+    }
+
+    @objc private func boldShortcut() { onStyleShortcut?(.bold) }
+    @objc private func italicShortcut() { onStyleShortcut?(.italic) }
+    @objc private func underlineShortcut() { onStyleShortcut?(.underline) }
+    @objc private func strikethroughShortcut() { onStyleShortcut?(.strikethrough) }
 }
 
 /// Moteur de l'éditeur de notes.
@@ -22,7 +52,8 @@ public final class BlockTextView: UITextView {
 /// - le genre d'un paragraphe se déduit de son premier caractère (une puce, un numéro, une case,
 ///   une image, un tableau, ou l'attribut `blockKind` pour les intertitres, citations et blocs de texte) ;
 /// - les puces, numéros et cases sont des pièces jointes d'un caractère en début de paragraphe ;
-/// - le gras, l'italique et le souligné sont l'attribut `inlineStyle` des caractères touchés ;
+/// - le gras, l'italique, le souligné et le barré sont l'attribut `inlineStyle` des caractères touchés,
+///   la couleur est `inlineColor`, l'alignement `blockAlignment` ;
 /// - après chaque modification, seuls les paragraphes touchés sont remis en forme.
 @MainActor
 public final class BlockEditorEngine: NSObject {
@@ -43,8 +74,8 @@ public final class BlockEditorEngine: NSObject {
     var pendingFull = false
     var previousSelectionLocation = 0
     let layoutDelegate = BlockLayoutDelegate()
-    /// Le style choisi sans sélection (gras, italique, souligné), valable jusqu'à ce que le curseur bouge.
-    var typingInlineOverride: NoteBlock.Style?
+    /// La mise en forme choisie sans sélection (gras, couleur…), valable jusqu'à ce que le curseur bouge.
+    var typingInlineOverride: InlineFormat?
     var undoItem: UIBarButtonItem?
     var redoItem: UIBarButtonItem?
     let linkDetector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue)
@@ -55,6 +86,7 @@ public final class BlockEditorEngine: NSObject {
         super.init()
 
         textView.delegate = self
+        textView.onStyleShortcut = { [weak self] style in self?.toggleInline(style) }
         textView.backgroundColor = .clear
         textView.font = BlockStyle.bodyFont
         textView.adjustsFontForContentSizeCategory = true
@@ -78,143 +110,6 @@ public final class BlockEditorEngine: NSObject {
         textView.registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { [weak self] (_: BlockTextView, _) in
             self?.reloadForTraitChange()
         }
-    }
-
-    // MARK: - Contenu
-
-    /// Remplace tout le contenu de l'éditeur.
-    public func load(_ blocks: [NoteBlock]) {
-        // Une image ou un tableau est toujours suivi d'un paragraphe où continuer à écrire.
-        var blocks = blocks
-        if blocks.last?.kind.isAtomic == true { blocks.append(NoteBlock(kind: .paragraph)) }
-        withApplying {
-            let result = NSMutableAttributedString()
-            for (index, block) in blocks.enumerated() {
-                if index > 0 { result.append(NSAttributedString(string: "\n")) }
-                result.append(attributedParagraph(for: block))
-            }
-            textView.attributedText = result
-            textView.typingAttributes = BlockStyle.attributes(for: .paragraph)
-        }
-        normalize(in: nil)
-        // Le contenu chargé est le point de départ : il n'y a rien à annuler avant lui.
-        textView.undoManager?.removeAllActions()
-        updateUndoItems()
-        onEmptyChange?(textView.textStorage.length == 0)
-    }
-
-    /// Le contenu actuel sous forme de blocs.
-    public func currentBlocks() -> [NoteBlock] {
-        let storage = textView.textStorage
-        let nsString = storage.string as NSString
-        var blocks: [NoteBlock] = []
-        var location = 0
-        while true {
-            let newline = nsString.range(of: "\n", options: [], range: NSRange(location: location, length: nsString.length - location))
-            let hasNewline = newline.location != NSNotFound
-            let contentEnd = hasNewline ? newline.location : nsString.length
-            blocks.append(contentsOf: makeBlocks(forParagraph: NSRange(location: location, length: contentEnd - location)))
-            guard hasNewline else { break }
-            location = newline.location + 1
-        }
-        return uniqueLinks(in: blocks)
-    }
-
-    /// Une tâche n'est liée qu'à une seule case. Une ligne copiée et collée garderait le même lien : seule la première
-    /// le garde, les suivantes redeviennent des cases ordinaires.
-    private func uniqueLinks(in blocks: [NoteBlock]) -> [NoteBlock] {
-        var seen: Set<UUID> = []
-        return blocks.map { block in
-            guard let id = block.taskId, !seen.insert(id).inserted else { return block }
-            var copy = block
-            copy.taskId = nil
-            return copy
-        }
-    }
-
-    func makeBlocks(forParagraph content: NSRange) -> [NoteBlock] {
-        guard content.length > 0 else { return [NoteBlock(kind: .paragraph)] }
-        let storage = textView.textStorage
-        let nsString = storage.string as NSString
-        let attributes = storage.attributes(at: content.location, effectiveRange: nil)
-
-        /// Le texte du paragraphe après son premier caractère (ou depuis son début), et les mises en forme qu'il porte.
-        func textAndSpans(after prefix: Int) -> (text: String, spans: [NoteBlock.Span]) {
-            var text = ""
-            var length = 0
-            var spans: [NoteBlock.Span] = []
-            let range = NSRange(location: content.location + prefix, length: content.length - prefix)
-            storage.enumerateAttribute(.inlineStyle, in: range) { value, run, _ in
-                // Les pièces jointes qui se seraient glissées dans le texte (un collage) ne comptent pas.
-                let piece = nsString.substring(with: run).replacingOccurrences(of: "\u{FFFC}", with: "")
-                let style = NoteBlock.Style(rawValue: (value as? Int) ?? 0)
-                let pieceLength = (piece as NSString).length
-                if !style.isEmpty, pieceLength > 0 {
-                    spans.append(NoteBlock.Span(location: length, length: pieceLength, style: style))
-                }
-                text += piece
-                length += pieceLength
-            }
-            return (text, NoteBlock.cleaned(spans, textLength: length))
-        }
-
-        if let marker = attributes[.attachment] as? MarkerAttachment {
-            let (text, spans) = textAndSpans(after: 1)
-            return [NoteBlock(kind: marker.kind, text: text, isChecked: marker.isChecked, taskId: marker.taskId, spans: spans)]
-        }
-        if let table = attributes[.attachment] as? TableAttachment {
-            var result = [NoteBlock(kind: .table, cells: table.cells)]
-            // Du texte collé à un tableau ne doit jamais disparaître.
-            let rest = textAndSpans(after: 1)
-            if !rest.text.isEmpty { result.append(NoteBlock(kind: .paragraph, text: rest.text, spans: rest.spans)) }
-            return result
-        }
-        if let image = attributes[.attachment] as? ImageAttachment {
-            var result = [NoteBlock(kind: .image, attachmentId: image.attachmentId)]
-            // Du texte collé à une image ne doit jamais disparaître.
-            let rest = textAndSpans(after: 1)
-            if !rest.text.isEmpty { result.append(NoteBlock(kind: .paragraph, text: rest.text, spans: rest.spans)) }
-            return result
-        }
-        let (text, spans) = textAndSpans(after: 0)
-        return [NoteBlock(kind: blockInfo(of: content).kind, text: text, spans: spans)]
-    }
-
-    func attributedParagraph(for block: NoteBlock) -> NSAttributedString {
-        let result: NSMutableAttributedString
-        var textStart = 0
-        switch block.kind {
-        case .image:
-            let id = block.attachmentId ?? UUID()
-            let image = block.attachmentId.flatMap(imageProvider)
-            result = NSMutableAttributedString(attachment: ImageAttachment(id: id, image: image))
-        case .table:
-            result = NSMutableAttributedString(attachment: makeTableAttachment(cells: block.cells))
-        case .bullet, .numbered, .checkbox:
-            result = NSMutableAttributedString(
-                attachment: MarkerAttachment(kind: block.kind, isChecked: block.isChecked, taskId: block.taskId)
-            )
-            result.append(NSAttributedString(string: block.text))
-            textStart = 1
-        case .paragraph, .heading, .subheading, .quote, .monospaced:
-            result = NSMutableAttributedString(string: block.text)
-        }
-        let attributes = BlockStyle.attributes(for: block.kind, checked: block.isChecked)
-        result.addAttributes(attributes, range: NSRange(location: 0, length: result.length))
-        if !block.kind.isAtomic {
-            for span in NoteBlock.cleaned(block.spans, textLength: (block.text as NSString).length) {
-                result.addAttribute(.inlineStyle, value: span.style.rawValue, range: NSRange(location: textStart + span.location, length: span.length))
-            }
-        }
-        return result
-    }
-
-    func markerString(kind: NoteBlock.Kind, checked: Bool, taskId: UUID? = nil, number: Int = 1) -> NSAttributedString {
-        let result = NSMutableAttributedString(
-            attachment: MarkerAttachment(kind: kind, isChecked: checked, taskId: taskId, number: number)
-        )
-        result.addAttributes(BlockStyle.attributes(for: kind, checked: checked), range: NSRange(location: 0, length: result.length))
-        return result
     }
 
     // MARK: - Remise en forme
@@ -298,9 +193,11 @@ public final class BlockEditorEngine: NSObject {
         while location < end {
             let paragraph = nsString.paragraphRange(for: NSRange(location: location, length: 0))
             let info = blockInfo(of: paragraph)
+            let alignment = info.kind.isAtomic ? NoteBlock.Alignment.leading : alignment(of: paragraph)
             storage.removeAttribute(.strikethroughStyle, range: paragraph)
             storage.removeAttribute(.underlineStyle, range: paragraph)
-            storage.addAttributes(BlockStyle.attributes(for: info.kind, checked: info.checked), range: paragraph)
+            if alignment == .leading { storage.removeAttribute(.blockAlignment, range: paragraph) }
+            storage.addAttributes(BlockStyle.attributes(for: info.kind, checked: info.checked, alignment: alignment), range: paragraph)
 
             let terminator = paragraph.length > 0 && nsString.character(at: NSMaxRange(paragraph) - 1) == 10 ? 1 : 0
             let markerLength = info.kind.hasMarker ? 1 : 0
@@ -310,10 +207,11 @@ public final class BlockEditorEngine: NSObject {
             )
             if info.kind.isAtomic {
                 storage.removeAttribute(.inlineStyle, range: paragraph)
+                storage.removeAttribute(.inlineColor, range: paragraph)
             } else {
                 // Le saut de ligne et la puce ne portent jamais de mise en forme.
-                if terminator == 1 { storage.removeAttribute(.inlineStyle, range: NSRange(location: NSMaxRange(paragraph) - 1, length: 1)) }
-                if markerLength == 1 { storage.removeAttribute(.inlineStyle, range: NSRange(location: paragraph.location, length: 1)) }
+                if terminator == 1 { removeInlineFormat(in: NSRange(location: NSMaxRange(paragraph) - 1, length: 1)) }
+                if markerLength == 1 { removeInlineFormat(in: NSRange(location: paragraph.location, length: 1)) }
                 applyInlineStyles(in: content, kind: info.kind)
             }
 
@@ -331,18 +229,39 @@ public final class BlockEditorEngine: NSObject {
         }
     }
 
-    /// Donne aux caractères de `content` la police et le soulignement que demande leur attribut `inlineStyle`.
+    /// Donne aux caractères de `content` la police, le soulignement, le barré et la couleur que demandent leurs attributs
+    /// `inlineStyle` et `inlineColor`.
     func applyInlineStyles(in content: NSRange, kind: NoteBlock.Kind) {
         guard content.length > 0 else { return }
         let storage = textView.textStorage
-        storage.enumerateAttribute(.inlineStyle, in: content) { value, run, _ in
-            let style = NoteBlock.Style(rawValue: (value as? Int) ?? 0)
-            guard !style.isEmpty else { return }
-            storage.addAttribute(.font, value: BlockStyle.font(for: kind, style: style), range: run)
-            if style.contains(.underline) {
+        var runs: [(NSRange, InlineFormat)] = []
+        storage.enumerateAttributes(in: content) { attributes, run, _ in
+            let format = InlineFormat(attributes: attributes)
+            if !format.style.isEmpty || format.color != nil { runs.append((run, format)) }
+        }
+        for (run, format) in runs {
+            if !format.style.isEmpty {
+                storage.addAttribute(.font, value: BlockStyle.font(for: kind, style: format.style), range: run)
+            }
+            if format.style.contains(.underline) {
                 storage.addAttribute(.underlineStyle, value: NSUnderlineStyle.single.rawValue, range: run)
             }
+            if format.style.contains(.strikethrough) {
+                storage.addAttribute(.strikethroughStyle, value: NSUnderlineStyle.single.rawValue, range: run)
+            }
+            if let color = format.color {
+                storage.addAttribute(.foregroundColor, value: BlockStyle.uiColor(for: color), range: run)
+            }
         }
+    }
+
+    func removeInlineFormat(in range: NSRange) {
+        textView.textStorage.removeAttribute(.inlineStyle, range: range)
+        textView.textStorage.removeAttribute(.inlineColor, range: range)
+    }
+
+    func paragraphRange(startingAt location: Int) -> NSRange {
+        (textView.textStorage.string as NSString).paragraphRange(for: NSRange(location: location, length: 0))
     }
 
     /// Les éléments d'une liste numérotée se suivent : 1, 2, 3. Un paragraphe d'un autre genre recommence la liste.
@@ -366,7 +285,12 @@ public final class BlockEditorEngine: NSObject {
             location = NSMaxRange(paragraph)
         }
         for change in changes {
-            let marker = markerString(kind: .numbered, checked: false, number: change.number)
+            let marker = markerString(
+                kind: .numbered,
+                checked: false,
+                number: change.number,
+                alignment: alignment(of: paragraphRange(startingAt: change.range.location))
+            )
             storage.replaceCharacters(in: change.range, with: marker)
         }
     }
@@ -383,17 +307,32 @@ public final class BlockEditorEngine: NSObject {
 
     func updateTypingAttributes() {
         guard textView.markedTextRange == nil else { return }
-        let inline = currentTypingInline()
+        let format = currentTypingFormat()
         let nsString = textView.textStorage.string as NSString
         guard nsString.length > 0 else {
-            textView.typingAttributes = BlockStyle.attributes(for: .paragraph, inline: inline)
+            textView.typingAttributes = BlockStyle.attributes(for: .paragraph, format: format)
             return
         }
         let location = min(textView.selectedRange.location, nsString.length)
         let paragraph = nsString.paragraphRange(for: NSRange(location: location, length: 0))
-        guard paragraph.length > 0 else { return }
+        guard paragraph.length > 0 else {
+            // Paragraphe vide en fin de note : il garde le genre déjà choisi et prend l'alignement du paragraphe d'avant,
+            // car UIKit ne reporte pas nos attributs personnalisés d'un paragraphe au suivant.
+            guard location > 0 else { return }
+            let kind = (textView.typingAttributes[.blockKind] as? String).flatMap(NoteBlock.Kind.init(rawValue:)) ?? .paragraph
+            textView.typingAttributes = BlockStyle.attributes(
+                for: kind.isTextKind ? kind : .paragraph,
+                format: format,
+                alignment: alignment(of: paragraphRange(startingAt: location - 1))
+            )
+            return
+        }
         let kind = blockInfo(of: paragraph).kind
-        textView.typingAttributes = BlockStyle.attributes(for: kind.isAtomic ? .paragraph : kind, inline: inline)
+        textView.typingAttributes = BlockStyle.attributes(
+            for: kind.isAtomic ? .paragraph : kind,
+            format: format,
+            alignment: alignment(of: paragraph)
+        )
     }
 
     /// À appeler après une modification faite directement dans le texte, hors de la saisie.

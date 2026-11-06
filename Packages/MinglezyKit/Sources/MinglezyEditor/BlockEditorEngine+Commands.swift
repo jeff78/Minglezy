@@ -15,7 +15,7 @@ extension BlockEditorEngine {
         textView.becomeFirstResponder()
     }
 
-    /// Passe les paragraphes sélectionnés à ce genre : intertitre, sous-intertitre, puce, numéro, case à cocher,
+    /// Passe les paragraphes sélectionnés à ce genre : titre, intertitre, sous-intertitre, puce, numéro, case à cocher,
     /// citation ou bloc de texte. Si tous ont déjà ce genre, ils redeviennent des paragraphes.
     public func toggle(_ kind: NoteBlock.Kind) {
         guard kind.isTextKind || kind.hasMarker else { return }
@@ -41,6 +41,7 @@ extension BlockEditorEngine {
         var newEnd = NSMaxRange(clamped)
         for original in paragraphs {
             let start = original.location + shift
+            let alignment = alignment(of: NSRange(location: start, length: original.length))
             let hadMarker = blockInfo(of: NSRange(location: start, length: original.length)).kind.hasMarker
             if hadMarker {
                 storage.deleteCharacters(in: NSRange(location: start, length: 1))
@@ -51,7 +52,7 @@ extension BlockEditorEngine {
                 storage.addAttribute(.blockKind, value: target.rawValue, range: NSRange(location: start, length: remaining))
             }
             if targetHasMarker {
-                storage.insert(markerString(kind: target, checked: false), at: start)
+                storage.insert(markerString(kind: target, checked: false, alignment: alignment), at: start)
                 shift += 1
             }
             let delta = (targetHasMarker ? 1 : 0) - (hadMarker ? 1 : 0)
@@ -63,93 +64,173 @@ extension BlockEditorEngine {
         newLocation = min(max(0, newLocation), length)
         newEnd = min(max(newLocation, newEnd), length)
         textView.selectedRange = NSRange(location: newLocation, length: newEnd - newLocation)
-        let inline = currentTypingInline()
+        let format = currentTypingFormat()
+        let alignment = alignment(of: block)
         finishStructuralEdit(in: NSRange(location: newLocation, length: newEnd - newLocation))
         if block.length == 0 {
             // Paragraphe vide en fin de note : le genre passe par les attributs de saisie.
-            textView.typingAttributes = BlockStyle.attributes(for: target, inline: inline)
+            textView.typingAttributes = BlockStyle.attributes(for: target, format: format, alignment: alignment)
         }
     }
 
-    // MARK: - Gras, italique, souligné
+    // MARK: - Alignement
 
-    /// Met en gras, en italique ou souligne la sélection, ou la retire si tout ce qui est sélectionné l'a déjà.
+    /// Aligne les paragraphes sélectionnés. Les images et les tableaux gardent leur place.
+    public func setAlignment(_ alignment: NoteBlock.Alignment) {
+        let storage = textView.textStorage
+        let touched = selectedParagraphs()
+        guard !touched.paragraphs.isEmpty else { return }
+        recordUndoPoint()
+        for paragraph in touched.paragraphs {
+            if alignment == .leading {
+                storage.removeAttribute(.blockAlignment, range: paragraph)
+            } else {
+                storage.addAttribute(.blockAlignment, value: alignment.rawValue, range: paragraph)
+            }
+        }
+        let format = currentTypingFormat()
+        let kind = kindAtSelection()
+        finishStructuralEdit(in: touched.block)
+        if touched.block.length == 0 {
+            // Paragraphe vide en fin de note : l'alignement passe par les attributs de saisie.
+            textView.typingAttributes = BlockStyle.attributes(for: kind, format: format, alignment: alignment)
+        }
+    }
+
+    /// L'alignement du paragraphe où commence la sélection.
+    public func currentAlignment() -> NoteBlock.Alignment {
+        let nsString = textView.textStorage.string as NSString
+        let location = min(textView.selectedRange.location, nsString.length)
+        return alignment(of: nsString.paragraphRange(for: NSRange(location: location, length: 0)))
+    }
+
+    // MARK: - Gras, italique, souligné, barré, couleur
+
+    /// Met en gras, en italique, souligne ou barre la sélection, ou le retire si tout ce qui est sélectionné l'a déjà.
     /// Sans sélection, le style s'applique à ce qui sera tapé ensuite.
     public func toggleInline(_ style: NoteBlock.Style) {
         let selection = textView.selectedRange
         if selection.length == 0 {
-            var inline = currentTypingInline()
-            if inline.contains(style) { inline.remove(style) } else { inline.insert(style) }
-            typingInlineOverride = inline
-            let kind = kindAtSelection()
-            textView.typingAttributes = BlockStyle.attributes(for: kind.isAtomic ? .paragraph : kind, inline: inline)
+            var format = currentTypingFormat()
+            if format.style.contains(style) { format.style.remove(style) } else { format.style.insert(style) }
+            setTypingFormat(format)
             return
         }
         let ranges = contentRanges(in: selection)
         guard !ranges.isEmpty else { return }
-        let removing = inlineStyle(in: ranges).contains(style)
+        let removing = commonFormat(in: ranges).style.contains(style)
+        editFormats(in: ranges, selection: selection) { format in
+            if removing { format.style.remove(style) } else { format.style.insert(style) }
+        }
+    }
+
+    /// Colore la sélection, ou ce qui sera tapé ensuite. `nil` rend la couleur ordinaire.
+    public func setTextColor(_ color: NoteBlock.TextColor?) {
+        let selection = textView.selectedRange
+        if selection.length == 0 {
+            var format = currentTypingFormat()
+            format.color = color
+            setTypingFormat(format)
+            return
+        }
+        let ranges = contentRanges(in: selection)
+        guard !ranges.isEmpty else { return }
+        editFormats(in: ranges, selection: selection) { $0.color = color }
+    }
+
+    /// Le gras, l'italique, le souligné et le barré de la sélection (ceux qu'ont tous ses caractères), ou de la saisie à venir.
+    public func currentInlineStyle() -> NoteBlock.Style {
+        let selection = textView.selectedRange
+        guard selection.length > 0 else { return currentTypingFormat().style }
+        return commonFormat(in: contentRanges(in: selection)).style
+    }
+
+    /// La couleur de la sélection si tous ses caractères l'ont, ou de la saisie à venir.
+    public func currentTextColor() -> NoteBlock.TextColor? {
+        let selection = textView.selectedRange
+        guard selection.length > 0 else { return currentTypingFormat().color }
+        return commonFormat(in: contentRanges(in: selection)).color
+    }
+
+    /// La mise en forme de ce qui sera tapé : celle que l'utilisateur vient de choisir sans sélection, sinon celle du
+    /// caractère juste avant le curseur, ou du premier caractère quand le curseur est en début de paragraphe.
+    func currentTypingFormat() -> InlineFormat {
+        typingInlineOverride ?? formatAroundCaret()
+    }
+
+    private func setTypingFormat(_ format: InlineFormat) {
+        typingInlineOverride = format
+        let kind = kindAtSelection()
+        textView.typingAttributes = BlockStyle.attributes(
+            for: kind.isAtomic ? .paragraph : kind,
+            format: format,
+            alignment: currentAlignment()
+        )
+    }
+
+    private func formatAroundCaret() -> InlineFormat {
+        let storage = textView.textStorage
+        let nsString = storage.string as NSString
+        guard nsString.length > 0 else { return InlineFormat() }
+        let location = min(textView.selectedRange.location, nsString.length)
+        let paragraph = nsString.paragraphRange(for: NSRange(location: location, length: 0))
+        let markerLength = blockInfo(of: paragraph).kind.hasMarker ? 1 : 0
+        let contentStart = paragraph.location + markerLength
+        func format(at index: Int) -> InlineFormat {
+            guard index >= contentStart, index < nsString.length, nsString.character(at: index) != 10,
+                storage.attribute(.attachment, at: index, effectiveRange: nil) == nil
+            else { return InlineFormat() }
+            return InlineFormat(attributes: storage.attributes(at: index, effectiveRange: nil))
+        }
+        return location > contentStart ? format(at: location - 1) : format(at: location)
+    }
+
+    /// Ce que tous les caractères de ces plages ont en commun : le même style, la même couleur.
+    private func commonFormat(in ranges: [NSRange]) -> InlineFormat {
+        var common: InlineFormat?
+        let storage = textView.textStorage
+        for range in ranges {
+            storage.enumerateAttributes(in: range) { attributes, _, _ in
+                let format = InlineFormat(attributes: attributes)
+                guard var current = common else {
+                    common = format
+                    return
+                }
+                current.style.formIntersection(format.style)
+                if current.color != format.color { current.color = nil }
+                common = current
+            }
+        }
+        return common ?? InlineFormat()
+    }
+
+    /// Change la mise en forme de ces plages, point d'annulation compris.
+    private func editFormats(in ranges: [NSRange], selection: NSRange, _ transform: (inout InlineFormat) -> Void) {
         recordUndoPoint()
         let storage = textView.textStorage
         storage.beginEditing()
         for range in ranges {
-            var changes: [(NSRange, NoteBlock.Style)] = []
-            storage.enumerateAttribute(.inlineStyle, in: range) { value, run, _ in
-                var current = NoteBlock.Style(rawValue: (value as? Int) ?? 0)
-                if removing { current.remove(style) } else { current.insert(style) }
-                changes.append((run, current))
+            var changes: [(NSRange, InlineFormat)] = []
+            storage.enumerateAttributes(in: range) { attributes, run, _ in
+                var format = InlineFormat(attributes: attributes)
+                transform(&format)
+                changes.append((run, format))
             }
-            for (run, value) in changes {
-                if value.isEmpty {
+            for (run, format) in changes {
+                if format.style.isEmpty {
                     storage.removeAttribute(.inlineStyle, range: run)
                 } else {
-                    storage.addAttribute(.inlineStyle, value: value.rawValue, range: run)
+                    storage.addAttribute(.inlineStyle, value: format.style.rawValue, range: run)
+                }
+                if let color = format.color {
+                    storage.addAttribute(.inlineColor, value: color.rawValue, range: run)
+                } else {
+                    storage.removeAttribute(.inlineColor, range: run)
                 }
             }
         }
         storage.endEditing()
         finishStructuralEdit(in: selection)
-    }
-
-    /// Le gras, l'italique et le souligné de la sélection (ceux qu'ont tous ses caractères), ou de la saisie à venir.
-    public func currentInlineStyle() -> NoteBlock.Style {
-        let selection = textView.selectedRange
-        guard selection.length > 0 else { return currentTypingInline() }
-        return inlineStyle(in: contentRanges(in: selection))
-    }
-
-    /// La mise en forme de ce qui sera tapé : celle que l'utilisateur vient de choisir sans sélection, sinon celle du
-    /// caractère juste avant le curseur, ou du premier caractère quand le curseur est en début de paragraphe.
-    func currentTypingInline() -> NoteBlock.Style {
-        typingInlineOverride ?? inlineStyleAroundCaret()
-    }
-
-    private func inlineStyleAroundCaret() -> NoteBlock.Style {
-        let storage = textView.textStorage
-        let nsString = storage.string as NSString
-        guard nsString.length > 0 else { return [] }
-        let location = min(textView.selectedRange.location, nsString.length)
-        let paragraph = nsString.paragraphRange(for: NSRange(location: location, length: 0))
-        let markerLength = blockInfo(of: paragraph).kind.hasMarker ? 1 : 0
-        let contentStart = paragraph.location + markerLength
-        func style(at index: Int) -> NoteBlock.Style {
-            guard index >= contentStart, index < nsString.length, nsString.character(at: index) != 10,
-                storage.attribute(.attachment, at: index, effectiveRange: nil) == nil
-            else { return [] }
-            return NoteBlock.Style(rawValue: (storage.attribute(.inlineStyle, at: index, effectiveRange: nil) as? Int) ?? 0)
-        }
-        return location > contentStart ? style(at: location - 1) : style(at: location)
-    }
-
-    private func inlineStyle(in ranges: [NSRange]) -> NoteBlock.Style {
-        var common: NoteBlock.Style?
-        let storage = textView.textStorage
-        for range in ranges {
-            storage.enumerateAttribute(.inlineStyle, in: range) { value, _, _ in
-                let style = NoteBlock.Style(rawValue: (value as? Int) ?? 0)
-                common = common.map { $0.intersection(style) } ?? style
-            }
-        }
-        return common ?? []
     }
 
     /// Les morceaux de texte de la sélection : sans puce, sans saut de ligne, sans image ni tableau.
@@ -254,9 +335,14 @@ extension BlockEditorEngine {
 
     // MARK: - Tableaux
 
-    func makeTableAttachment(cells: [[String]]) -> TableAttachment {
-        let table = TableAttachment(cells: cells)
+    func makeTableAttachment(cells: [[String]], spans: [[[NoteBlock.Span]]] = []) -> TableAttachment {
+        let table = TableAttachment(cells: cells, spans: spans)
         table.onCellsChange = { [weak self] in self?.onChange?() }
+        table.onHeightChange = { [weak self] in
+            // Une cellule a gagné ou perdu une ligne : la note replace ce qui suit le tableau.
+            guard let manager = self?.textView.textLayoutManager else { return }
+            manager.invalidateLayout(for: manager.documentRange)
+        }
         table.onAction = { [weak self, weak table] action in
             guard let self, let table else { return }
             self.perform(action, on: table)
@@ -280,35 +366,42 @@ extension BlockEditorEngine {
     /// l'état d'avant reste intact dans l'historique d'annulation.
     func perform(_ action: TableAction, on table: TableAttachment) {
         guard let range = range(of: table) else { return }
-        recordUndoPoint()
         let storage = textView.textStorage
-        var cells = table.cells
         let columns = table.columnCount
-        func padded(_ row: [String]) -> [String] { row + Array(repeating: "", count: columns - row.count) }
-        cells = cells.map(padded)
 
-        switch action {
-        case .addRow(let after):
-            cells.insert(Array(repeating: "", count: columns), at: min(max(after + 1, 0), cells.count))
-        case .addColumn(let after):
-            let index = min(max(after + 1, 0), columns)
-            cells = cells.map { var row = $0; row.insert("", at: index); return row }
-        case .deleteRow(let row):
-            guard cells.count > 1, cells.indices.contains(row) else { return }
-            cells.remove(at: row)
-        case .deleteColumn(let column):
-            guard columns > 1, column >= 0, column < columns else { return }
-            cells = cells.map { var row = $0; row.remove(at: column); return row }
-        case .deleteTable:
-            let nsString = storage.string as NSString
-            let paragraph = nsString.paragraphRange(for: range)
+        if case .deleteTable = action {
+            recordUndoPoint()
+            let paragraph = (storage.string as NSString).paragraphRange(for: range)
             storage.deleteCharacters(in: paragraph)
             textView.selectedRange = NSRange(location: min(paragraph.location, storage.length), length: 0)
             finishStructuralEdit(around: paragraph.location)
             return
         }
 
-        let replacement = NSMutableAttributedString(attachment: makeTableAttachment(cells: cells))
+        // Le texte des cellules et leur mise en forme suivent le même chemin : même rangée, même colonne.
+        func transform<T>(_ grid: [[T]], blank: T) -> [[T]]? {
+            var grid = grid
+            switch action {
+            case .addRow(let after):
+                grid.insert(Array(repeating: blank, count: columns), at: min(max(after + 1, 0), grid.count))
+            case .addColumn(let after):
+                let index = min(max(after + 1, 0), columns)
+                grid = grid.map { var row = $0; row.insert(blank, at: index); return row }
+            case .deleteRow(let row):
+                guard grid.count > 1, grid.indices.contains(row) else { return nil }
+                grid.remove(at: row)
+            case .deleteColumn(let column):
+                guard columns > 1, column >= 0, column < columns else { return nil }
+                grid = grid.map { var row = $0; row.remove(at: column); return row }
+            case .deleteTable:
+                return nil
+            }
+            return grid
+        }
+        guard let cells = transform(table.cells, blank: ""), let spans = transform(table.cellSpans, blank: []) else { return }
+
+        recordUndoPoint()
+        let replacement = NSMutableAttributedString(attachment: makeTableAttachment(cells: cells, spans: spans))
         replacement.addAttributes(BlockStyle.attributes(for: .table), range: NSRange(location: 0, length: 1))
         storage.replaceCharacters(in: range, with: replacement)
         finishStructuralEdit(around: range.location)
@@ -411,6 +504,21 @@ extension BlockEditorEngine {
         lists.accessibilityLabel = String(localized: "Listes", bundle: .module)
         lists.accessibilityIdentifier = "toolbar.lists"
 
+        // Un seul bouton pour ce qu'on insère : l'image et le tableau.
+        let insert = UIBarButtonItem(
+            image: UIImage(systemName: "plus.square"),
+            menu: UIMenu(children: [
+                UIAction(title: String(localized: "Ajouter une image", bundle: .module), image: UIImage(systemName: "photo")) {
+                    [weak self] _ in self?.onRequestImage?()
+                },
+                UIAction(title: String(localized: "Tableau", bundle: .module), image: UIImage(systemName: "tablecells")) {
+                    [weak self] _ in self?.insertTable()
+                },
+            ])
+        )
+        insert.accessibilityLabel = String(localized: "Insérer", bundle: .module)
+        insert.accessibilityIdentifier = "toolbar.insert"
+
         let undo = item("arrow.uturn.backward", String(localized: "Annuler", bundle: .module), "toolbar.undo", #selector(undoTapped))
         let redo = item("arrow.uturn.forward", String(localized: "Rétablir", bundle: .module), "toolbar.redo", #selector(redoTapped))
         undoItem = undo
@@ -422,7 +530,7 @@ extension BlockEditorEngine {
             format,
             item("checklist", String(localized: "Liste à cocher", bundle: .module), "toolbar.checkbox", #selector(checkboxTapped)),
             lists,
-            item("photo", String(localized: "Ajouter une image", bundle: .module), "toolbar.image", #selector(imageTapped)),
+            insert,
             undo,
             redo,
             item(
@@ -435,46 +543,65 @@ extension BlockEditorEngine {
         return toolbar
     }
 
-    /// Le menu « Aa » : le genre du paragraphe, puis le gras, l'italique et le souligné, puis le tableau.
+    /// Le menu « Aa » : le genre du paragraphe, puis la mise en forme du texte, l'alignement et la couleur.
     /// Une coche montre ce que la sélection a déjà.
     func formatMenuItems() -> [UIMenuElement] {
         let kind = kindAtSelection()
-        let inline = currentInlineStyle()
 
         func block(_ title: String, _ symbol: String, _ target: NoteBlock.Kind) -> UIAction {
             UIAction(title: title, image: UIImage(systemName: symbol), state: kind == target ? .on : .off) { [weak self] _ in
                 if target == .paragraph { self?.setKind(.paragraph) } else { self?.toggle(target) }
             }
         }
-        func style(_ title: String, _ symbol: String, _ value: NoteBlock.Style) -> UIAction {
-            UIAction(title: title, image: UIImage(systemName: symbol), state: inline.contains(value) ? .on : .off) {
-                [weak self] _ in self?.toggleInline(value)
-            }
-        }
 
         return [
             UIMenu(options: .displayInline, children: [
-                block(String(localized: "Intertitre", bundle: .module), "textformat.size.larger", .heading),
-                block(String(localized: "Sous-intertitre", bundle: .module), "textformat.size", .subheading),
+                block(String(localized: "Titre", bundle: .module), "textformat.size.larger", .title),
+                block(String(localized: "Intertitre", bundle: .module), "textformat.size", .heading),
+                block(String(localized: "Sous-intertitre", bundle: .module), "textformat.size.smaller", .subheading),
                 block(String(localized: "Texte", bundle: .module), "textformat", .paragraph),
                 block(String(localized: "Bloc de texte", bundle: .module), "chevron.left.forwardslash.chevron.right", .monospaced),
                 block(String(localized: "Citation", bundle: .module), "text.quote", .quote),
             ]),
+            UIMenu(options: [.displayInline, .displayAsPalette], children: styleActions()),
+            UIMenu(options: [.displayInline, .displayAsPalette], children: alignmentActions()),
             UIMenu(options: .displayInline, children: [
-                style(String(localized: "Gras", bundle: .module), "bold", .bold),
-                style(String(localized: "Italique", bundle: .module), "italic", .italic),
-                style(String(localized: "Souligné", bundle: .module), "underline", .underline),
-            ]),
-            UIMenu(options: .displayInline, children: [
-                UIAction(title: String(localized: "Tableau", bundle: .module), image: UIImage(systemName: "tablecells")) {
-                    [weak self] _ in self?.insertTable()
-                }
+                FormatMenu.colorMenu(current: currentTextColor()) { [weak self] in self?.setTextColor($0) }
             ]),
         ]
     }
 
+    /// Gras, italique, souligné, barré, puis le choix de la couleur. Sert au menu « Aa » et au menu d'une sélection.
+    func inlineMenuElements() -> [UIMenuElement] {
+        FormatMenu.elements(
+            style: currentInlineStyle(),
+            color: currentTextColor(),
+            toggle: { [weak self] in self?.toggleInline($0) },
+            setColor: { [weak self] in self?.setTextColor($0) }
+        )
+    }
+
+    private func styleActions() -> [UIAction] {
+        FormatMenu.styleActions(style: currentInlineStyle()) { [weak self] in self?.toggleInline($0) }
+    }
+
+    /// Les quatre alignements, d'une seule ligne d'icônes dans le menu « Aa ».
+    private func alignmentActions() -> [UIAction] {
+        let current = currentAlignment()
+        func item(_ title: String, _ symbol: String, _ value: NoteBlock.Alignment) -> UIAction {
+            UIAction(title: title, image: UIImage(systemName: symbol), state: current == value ? .on : .off) {
+                [weak self] _ in self?.setAlignment(value)
+            }
+        }
+        return [
+            item(String(localized: "À gauche", bundle: .module), "text.alignleft", .leading),
+            item(String(localized: "Centré", bundle: .module), "text.aligncenter", .center),
+            item(String(localized: "À droite", bundle: .module), "text.alignright", .trailing),
+            item(String(localized: "Justifié", bundle: .module), "text.justify", .justified),
+        ]
+    }
+
     @objc func checkboxTapped() { toggle(.checkbox) }
-    @objc func imageTapped() { onRequestImage?() }
     @objc func undoTapped() { undo() }
     @objc func redoTapped() { redo() }
     @objc func dismissTapped() { textView.resignFirstResponder() }

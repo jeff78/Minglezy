@@ -1,6 +1,12 @@
 {
   "sourceLanguage" : "fr",
   "strings" : {
+    "À droite" : {
+
+    },
+    "À gauche" : {
+
+    },
     "Actions du tableau" : {
 
     },
@@ -13,10 +19,22 @@
     "Ajouter une ligne" : {
 
     },
+    "Alignement" : {
+
+    },
     "Annuler" : {
 
     },
+    "Barré" : {
+
+    },
+    "Bleu" : {
+
+    },
     "Bloc de texte" : {
+
+    },
+    "Centré" : {
 
     },
     "Citation" : {
@@ -25,16 +43,31 @@
     "Contenu de la note" : {
 
     },
+    "Couleur" : {
+
+    },
+    "Couleur ordinaire" : {
+
+    },
     "Fermer le clavier" : {
 
     },
     "Gras" : {
 
     },
+    "Insérer" : {
+
+    },
     "Intertitre" : {
 
     },
     "Italique" : {
+
+    },
+    "Jaune" : {
+
+    },
+    "Justifié" : {
 
     },
     "Ligne %lld, colonne %lld" : {
@@ -55,7 +88,13 @@
     "Mise en forme" : {
 
     },
+    "Orange" : {
+
+    },
     "Rétablir" : {
+
+    },
+    "Rouge" : {
 
     },
     "Souligné" : {
@@ -77,6 +116,15 @@
 
     },
     "Texte" : {
+
+    },
+    "Titre" : {
+
+    },
+    "Vert" : {
+
+    },
+    "Violet" : {
 
     }
   },

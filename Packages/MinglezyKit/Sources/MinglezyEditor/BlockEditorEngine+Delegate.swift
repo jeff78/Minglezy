@@ -71,6 +71,7 @@ extension BlockEditorEngine: UITextViewDelegate {
         let nsString = storage.string as NSString
         let paragraph = nsString.paragraphRange(for: NSRange(location: range.location, length: 0))
         var info = blockInfo(of: paragraph)
+        let alignment = alignment(of: paragraph)
         // Un dernier paragraphe vide n'a aucun caractère pour porter son genre : il est dans les attributs de saisie.
         if paragraph.length == 0, let raw = textView.typingAttributes[.blockKind] as? String,
             let kind = NoteBlock.Kind(rawValue: raw), kind.isTextKind
@@ -92,17 +93,20 @@ extension BlockEditorEngine: UITextViewDelegate {
             }
             recordUndoPoint()
             let target = NSRange(location: max(range.location, paragraph.location + 1), length: range.length)
-            let insertion = NSMutableAttributedString(string: "\n", attributes: BlockStyle.attributes(for: info.kind))
-            insertion.append(markerString(kind: info.kind, checked: false))
+            let insertion = NSMutableAttributedString(string: "\n", attributes: BlockStyle.attributes(for: info.kind, alignment: alignment))
+            insertion.append(markerString(kind: info.kind, checked: false, alignment: alignment))
             storage.replaceCharacters(in: target, with: insertion)
             textView.selectedRange = NSRange(location: target.location + insertion.length, length: 0)
             finishStructuralEdit(around: target.location)
             return true
 
-        case .heading, .subheading:
+        case .title, .heading, .subheading:
             recordUndoPoint()
             let atStart = range.location == paragraph.location && paragraph.length > 1
-            let newline = NSAttributedString(string: "\n", attributes: BlockStyle.attributes(for: atStart ? .paragraph : info.kind))
+            let newline = NSAttributedString(
+                string: "\n",
+                attributes: BlockStyle.attributes(for: atStart ? .paragraph : info.kind, alignment: alignment)
+            )
             storage.replaceCharacters(in: range, with: newline)
             let next = range.location + 1
             if !atStart, next < storage.length {
@@ -112,7 +116,11 @@ extension BlockEditorEngine: UITextViewDelegate {
             }
             textView.selectedRange = NSRange(location: next, length: 0)
             finishStructuralEdit(around: range.location)
-            textView.typingAttributes = BlockStyle.attributes(for: atStart ? info.kind : .paragraph, inline: currentTypingInline())
+            textView.typingAttributes = BlockStyle.attributes(
+                for: atStart ? info.kind : .paragraph,
+                format: currentTypingFormat(),
+                alignment: alignment
+            )
             return true
 
         case .quote, .monospaced:
@@ -121,17 +129,20 @@ extension BlockEditorEngine: UITextViewDelegate {
             recordUndoPoint()
             if paragraph.length - terminator == 0, range.length == 0 {
                 if paragraph.length > 0 {
-                    storage.addAttributes(BlockStyle.attributes(for: .paragraph), range: paragraph)
+                    storage.addAttributes(BlockStyle.attributes(for: .paragraph, alignment: alignment), range: paragraph)
                 }
                 textView.selectedRange = NSRange(location: range.location, length: 0)
                 finishStructuralEdit(around: range.location)
-                textView.typingAttributes = BlockStyle.attributes(for: .paragraph, inline: currentTypingInline())
+                textView.typingAttributes = BlockStyle.attributes(for: .paragraph, format: currentTypingFormat(), alignment: alignment)
             } else {
-                let inline = currentTypingInline()
-                storage.replaceCharacters(in: range, with: NSAttributedString(string: "\n", attributes: BlockStyle.attributes(for: info.kind)))
+                let format = currentTypingFormat()
+                storage.replaceCharacters(
+                    in: range,
+                    with: NSAttributedString(string: "\n", attributes: BlockStyle.attributes(for: info.kind, alignment: alignment))
+                )
                 textView.selectedRange = NSRange(location: range.location + 1, length: 0)
                 finishStructuralEdit(around: range.location)
-                textView.typingAttributes = BlockStyle.attributes(for: info.kind, inline: inline)
+                textView.typingAttributes = BlockStyle.attributes(for: info.kind, format: format, alignment: alignment)
             }
             return true
 
@@ -173,20 +184,10 @@ extension BlockEditorEngine: UITextViewDelegate {
         suggestedActions: [UIMenuElement]
     ) -> UIMenu? {
         guard range.length > 0, !contentRanges(in: range).isEmpty else { return nil }
-        let inline = currentInlineStyle()
-        func style(_ title: String, _ symbol: String, _ value: NoteBlock.Style) -> UIAction {
-            UIAction(title: title, image: UIImage(systemName: symbol), state: inline.contains(value) ? .on : .off) {
-                [weak self] _ in self?.toggleInline(value)
-            }
-        }
         let format = UIMenu(
             title: String(localized: "Mise en forme", bundle: .module),
             image: UIImage(systemName: "textformat"),
-            children: [
-                style(String(localized: "Gras", bundle: .module), "bold", .bold),
-                style(String(localized: "Italique", bundle: .module), "italic", .italic),
-                style(String(localized: "Souligné", bundle: .module), "underline", .underline),
-            ]
+            children: inlineMenuElements()
         )
         return UIMenu(children: [format] + suggestedActions)
     }

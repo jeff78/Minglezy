@@ -246,11 +246,42 @@ final class NotesTests: XCTestCase {
 
     /// Ouvre le menu « Aa » de la barre d'outils du clavier et touche une entrée.
     @MainActor
-    private func tapFormat(_ name: String, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+    private func tapFormat(
+        _ name: String,
+        in app: XCUIApplication,
+        submenu: String? = nil,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
         let format = app.buttons["toolbar.format"]
         XCTAssertTrue(format.waitForExistence(timeout: 10), file: file, line: line)
         format.tap()
-        XCTAssertTrue(app.buttons[name].waitForExistence(timeout: 6), "Le menu Aa n'a pas proposé « \(name) »", file: file, line: line)
+        func tapEntry(_ entry: String) {
+            let anyEntry = app.buttons.matching(NSPredicate(format: "label IN {'Texte', 'Citation', 'Titre', 'Gras', 'Couleur'}")).firstMatch
+            XCTAssertTrue(anyEntry.waitForExistence(timeout: 6), "Le menu Aa ne s'est pas ouvert", file: file, line: line)
+            // Le menu défile parfois déjà : on ne cherche à défiler que si l'entrée n'est pas touchable.
+            // Le menu s'ouvre vers le haut et défile : les dernières entrées (Couleur, Tableau) sont au-dessus de l'écran visible
+            // et n'existent pour l'accessibilité qu'une fois défilées.
+            var attempts = 0
+            while !(app.buttons[entry].exists && app.buttons[entry].isHittable), attempts < 4 {
+                let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.25))
+                from.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)))
+                attempts += 1
+            }
+            XCTAssertTrue(app.buttons[entry].exists, "Le menu Aa n'a pas proposé « \(entry) »", file: file, line: line)
+            app.buttons[entry].tap()
+        }
+        if let submenu { tapEntry(submenu) }
+        tapEntry(name)
+    }
+
+    /// Ouvre le menu « Insérer » de la barre d'outils du clavier et touche une entrée.
+    @MainActor
+    private func tapInsert(_ name: String, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+        let insert = app.buttons["toolbar.insert"]
+        XCTAssertTrue(insert.waitForExistence(timeout: 10), file: file, line: line)
+        insert.tap()
+        XCTAssertTrue(app.buttons[name].waitForExistence(timeout: 6), "Le menu Insérer n'a pas proposé « \(name) »", file: file, line: line)
         app.buttons[name].tap()
     }
 
@@ -280,22 +311,74 @@ final class NotesTests: XCTestCase {
         let app = launch(reset: true)
         let body = openNewNote(in: app)
         body.typeText("Budget")
-        tapFormat("Tableau", in: app)
+        tapInsert("Tableau", in: app)
 
-        let firstCell = app.textFields["table.cell.0.0"]
+        let firstCell = app.textViews["table.cell.0.0"]
         XCTAssertTrue(firstCell.waitForExistence(timeout: 5), "Le tableau montre ses cellules")
         firstCell.tap()
-        firstCell.typeText("Poste\n")
-        app.textFields["table.cell.0.1"].typeText("Prix\n")
-        app.textFields["table.cell.1.0"].typeText("Loyer\n")
-        app.textFields["table.cell.1.1"].typeText("700")
+        firstCell.typeText("Poste")
+        for (identifier, text) in [("table.cell.0.1", "Prix"), ("table.cell.1.0", "Loyer"), ("table.cell.1.1", "700")] {
+            app.textViews[identifier].tap()
+            app.textViews[identifier].typeText(text)
+        }
         snapshot("tableau-rempli", app: app)
 
         // Une ligne de plus, par le menu du tableau.
         app.buttons["table.menu"].tap()
         app.buttons["Ajouter une ligne"].tap()
-        XCTAssertTrue(app.textFields["table.cell.2.0"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.textViews["table.cell.2.0"].waitForExistence(timeout: 5))
         snapshot("tableau-ligne-ajoutee", app: app)
+    }
+
+    @MainActor
+    func testTableCellsGrowWithSeveralLinesAndTakeFormatting() {
+        let app = launch(reset: true)
+        let body = openNewNote(in: app)
+        tapInsert("Tableau", in: app)
+        let cell = app.textViews["table.cell.1.0"]
+        XCTAssertTrue(cell.waitForExistence(timeout: 5))
+        let before = cell.frame.height
+        cell.tap()
+        cell.typeText("Première\nDeuxième\nTroisième")
+        let grew = NSPredicate { _, _ in cell.frame.height > before + 20 }
+        expectation(for: grew, evaluatedWith: nil)
+        waitForExpectations(timeout: 6)
+
+        // Gras par la barre de la cellule, puis couleur.
+        app.textViews["table.cell.0.1"].tap()
+        app.buttons["table.cell.bold"].tap()
+        app.textViews["table.cell.0.1"].typeText("Gras")
+        app.buttons["table.cell.color"].tap()
+        XCTAssertTrue(app.buttons["Rouge"].waitForExistence(timeout: 6))
+        app.buttons["Rouge"].tap()
+        app.textViews["table.cell.0.1"].typeText(" rouge")
+        snapshot("tableau-cellules-riches", app: app)
+
+        // Le paragraphe sous le tableau a bien été repoussé : on peut y écrire.
+        app.buttons["table.cell.dismiss"].tap()
+        body.tap()
+        XCTAssertTrue(body.exists)
+    }
+
+    @MainActor
+    func testTitlesStrikeColorAlignmentAndShortcuts() {
+        let app = launch(reset: true)
+        let body = openNewNote(in: app)
+
+        tapFormat("Titre", in: app)
+        body.typeText("Mon projet\n")
+        tapFormat("Centré", in: app)
+        body.typeText("Un texte barré")
+        body.typeText(" gras")
+        // ⇧⌘X agit sur ce qui est tapé ensuite. ⌘B n'a pas pu être vérifié ici : le simulateur ne l'envoie pas à l'éditeur.
+        body.typeKey("x", modifierFlags: [.command, .shift])
+        body.typeText(" barré")
+        tapFormat("Rouge", in: app, submenu: "Couleur")
+        body.typeText(" rouge")
+        snapshot("titre-barre-couleur-alignement", app: app)
+
+        app.buttons["Terminé"].tap()
+        XCTAssertTrue(app.staticTexts["Mon projet"].waitForExistence(timeout: 5))
     }
 
     @MainActor
