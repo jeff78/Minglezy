@@ -112,6 +112,22 @@ enum SyncCodec {
         return folder
     }
 
+    // MARK: - Clés des notes verrouillées
+
+    static func fields(of lock: NoteLockRecord) -> SyncFields {
+        var fields = SyncFields()
+        fields["keys"] = .text(lock.keys)
+        addDates(&fields, created: lock.createdAt, updated: lock.updatedAt, deleted: lock.deletedAt)
+        return fields
+    }
+
+    static func noteLock(id: UUID, fields: SyncFields) -> NoteLockRecord {
+        var lock = NoteLockRecord(ring: NoteKeyRing(text: fields.text("keys")))
+        lock.id = id
+        readDates(fields, created: &lock.createdAt, updated: &lock.updatedAt, deleted: &lock.deletedAt)
+        return lock
+    }
+
     // MARK: - Pièce jointe
 
     static func fields(of attachment: Attachment) -> SyncFields {

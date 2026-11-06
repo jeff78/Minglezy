@@ -223,7 +223,9 @@ struct NoteEditorContent: View {
             SpacePickerSheet(services: services, currentSpaceId: model.spaceId) { model.setSpace($0) }
         }
         .sheet(item: $lockPrompt) { mode in
-            NoteLockPasswordSheet(mode: mode, services: services) { key in model.lock(with: key) }
+            NoteLockPasswordSheet(mode: mode, services: services) {
+                if let key = services.noteLock.key { model.lock(with: key) }
+            }
                 .presentationDetents([.medium, .large])
         }
         .alert(Text("Cette note contient des tâches", bundle: .module), isPresented: $showsLockBlocked) {

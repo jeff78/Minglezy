@@ -147,10 +147,12 @@ struct NoteLockServiceTests {
         let database = try AppDatabase.inMemory()
         let service = NoteLockService(database: database, iterations: 1_000)
         try await service.createPassword("un mot de passe")
-        let master = try #require(service.key).withUnsafeBytes { Data($0) }
-        let wrapped = try #require(try await database.reader.read { try Data.fetchOne($0, sql: "SELECT wrappedKey FROM noteLock") })
-        #expect(wrapped.range(of: master) == nil)
-        #expect(wrapped.range(of: Data("un mot de passe".utf8)) == nil)
+        let noteKey = try #require(service.key).withUnsafeBytes { Data($0) }
+        let stored = try #require(try await database.reader.read { try String.fetchOne($0, sql: "SELECT keys FROM noteLock") })
+        let entry = try #require(NoteKeyRing(text: stored).keys.first)
+        #expect(entry.wrapped.range(of: noteKey) == nil)
+        #expect(!stored.contains("un mot de passe"))
+        #expect(!stored.contains(noteKey.base64EncodedString()))
     }
 }
 
@@ -228,5 +230,171 @@ struct LockedNoteIntegrationTests {
             try NoteRepository.insertConflictCopy(of: sealed, attachments: services.attachments, in: $0)
         }
         #expect(try conflict.opened(with: key).plainText == secret)
+    }
+}
+
+@Suite("Trousseau de clés")
+struct NoteKeyRingTests {
+    private func entry(_ id: UUID = UUID(), updated: Int64 = 1, wrapped: String = "a", created: Int64 = 1) -> WrappedNoteKey {
+        WrappedNoteKey(
+            keyId: id,
+            salt: Data("sel".utf8),
+            iterations: 1_000,
+            wrapped: Data(wrapped.utf8),
+            createdAt: created,
+            updatedAt: updated
+        )
+    }
+
+    @Test("Le texte se relit à l'identique, quel que soit l'ordre des clés")
+    func textRoundTrip() {
+        let first = entry(), second = entry()
+        let ring = NoteKeyRing(keys: [first, second])
+        #expect(NoteKeyRing(text: ring.text) == NoteKeyRing(keys: ring.keys.sorted { $0.keyId.uuidString < $1.keyId.uuidString }))
+        #expect(NoteKeyRing(keys: [second, first]).text == ring.text)
+    }
+
+    @Test("Un texte illisible donne un trousseau vide")
+    func unreadable() {
+        #expect(NoteKeyRing(text: "pas du JSON").isEmpty)
+        #expect(NoteKeyRing(text: nil).isEmpty)
+    }
+
+    @Test("Fusionner garde toutes les clés")
+    func mergeKeepsEveryKey() {
+        let mine = entry(), theirs = entry()
+        let merged = NoteKeyRing.merged(NoteKeyRing(keys: [mine]), NoteKeyRing(keys: [theirs]))
+        #expect(Set(merged.keys.map(\.keyId)) == [mine.keyId, theirs.keyId])
+    }
+
+    @Test("Pour une même clé, le mot de passe changé en dernier gagne")
+    func newestPasswordWins() {
+        let id = UUID()
+        let old = entry(id, updated: 1, wrapped: "ancien")
+        let new = entry(id, updated: 2, wrapped: "nouveau")
+        #expect(NoteKeyRing.merged(NoteKeyRing(keys: [old]), NoteKeyRing(keys: [new])).keys == [new])
+        #expect(NoteKeyRing.merged(NoteKeyRing(keys: [new]), NoteKeyRing(keys: [old])).keys == [new])
+    }
+
+    @Test("La fusion donne le même résultat dans les deux sens, même à égalité")
+    func mergeIsCommutative() {
+        let id = UUID()
+        let one = NoteKeyRing(keys: [entry(id, updated: 5, wrapped: "x"), entry()])
+        let two = NoteKeyRing(keys: [entry(id, updated: 5, wrapped: "y")])
+        #expect(NoteKeyRing.merged(one, two).text == NoteKeyRing.merged(two, one).text)
+    }
+}
+
+@Suite("Changer ou réinitialiser le mot de passe")
+struct NoteLockPasswordChangeTests {
+    private func makeService() throws -> (NoteLockService, AppDatabase) {
+        let database = try AppDatabase.inMemory()
+        return (NoteLockService(database: database, iterations: 1_000), database)
+    }
+
+    private func sealedNote(with key: SymmetricKey) throws -> Note {
+        try secretNote().sealed(with: key)
+    }
+
+    @Test("Après un changement, l'ancien mot de passe ne marche plus et le nouveau ouvre les mêmes notes")
+    func changeKeepsNotesReadable() async throws {
+        let (service, database) = try makeService()
+        try await service.createPassword("premier mot de passe")
+        let note = try sealedNote(with: #require(service.key))
+
+        service.lock()
+        try await service.changePassword(current: "premier mot de passe", to: "second mot de passe")
+        #expect(!service.isUnlocked)
+        let fresh = NoteLockService(database: database, iterations: 1_000)
+        await #expect(throws: NoteLockService.Failure.wrongPassword) { try await fresh.unlock(password: "premier mot de passe") }
+        try await fresh.unlock(password: "second mot de passe")
+        #expect(fresh.key(opening: note) != nil)
+    }
+
+    @Test("Changer le mot de passe demande l'actuel, et un nouveau assez long")
+    func changeNeedsCurrent() async throws {
+        let (service, _) = try makeService()
+        try await service.createPassword("premier mot de passe")
+        await #expect(throws: NoteLockService.Failure.wrongPassword) {
+            try await service.changePassword(current: "mauvais mot de passe", to: "second mot de passe")
+        }
+        await #expect(throws: NoteLockService.Failure.tooShort) {
+            try await service.changePassword(current: "premier mot de passe", to: "court")
+        }
+        try await service.unlock(password: "premier mot de passe")
+    }
+
+    @Test("Après une réinitialisation, l'ancien mot de passe ouvre les anciennes notes et le nouveau les récentes")
+    func resetKeepsOldKey() async throws {
+        let (service, database) = try makeService()
+        try await service.createPassword("premier mot de passe")
+        let oldNote = try sealedNote(with: #require(service.key))
+        service.lock()
+
+        try await service.resetPassword(to: "second mot de passe")
+        // Une réinitialisation n'ouvre pas les notes : il faut saisir le nouveau mot de passe.
+        #expect(!service.isUnlocked)
+        try await service.unlock(password: "second mot de passe")
+        let newNote = try sealedNote(with: #require(service.key))
+        service.lock()
+
+        let withNew = NoteLockService(database: database, iterations: 1_000)
+        try await withNew.unlock(password: "second mot de passe")
+        #expect(withNew.key(opening: newNote) != nil)
+        #expect(withNew.key(opening: oldNote) == nil)
+
+        let withOld = NoteLockService(database: database, iterations: 1_000)
+        try await withOld.unlock(password: "premier mot de passe")
+        #expect(withOld.key(opening: oldNote) != nil)
+        #expect(withOld.key(opening: newNote) == nil)
+    }
+
+    @Test("Une nouvelle note se verrouille avec la clé la plus récente")
+    func newestKeyLocksNewNotes() async throws {
+        let (service, _) = try makeService()
+        try await service.createPassword("premier mot de passe")
+        let oldKey = try #require(service.key)
+        service.lock()
+        try await service.resetPassword(to: "second mot de passe")
+        try await service.unlock(password: "second mot de passe")
+        let newKey = try #require(service.key)
+        #expect(newKey != oldKey)
+        // Les deux mots de passe donnent les deux clés, et la plus récente verrouille.
+        try await service.unlock(password: "premier mot de passe")
+        #expect(service.key == newKey)
+    }
+
+    @Test("Le trousseau est mis en file pour iCloud")
+    func queuedForSync() async throws {
+        let (service, database) = try makeService()
+        try await service.createPassword("premier mot de passe")
+        let kinds = try await database.reader.read { try String.fetchAll($0, sql: "SELECT kind FROM syncPending") }
+        #expect(kinds == ["noteLock"])
+    }
+
+    @Test("Le mot de passe créé avant la migration du trousseau est repris")
+    func migrationKeepsExistingPassword() async throws {
+        let queue = try DatabaseQueue()
+        try AppDatabase.migrator.migrate(queue, upTo: "v11-mot-de-passe-des-notes")
+        let noteKey = SymmetricKey(size: .bits256)
+        let salt = Data("0123456789abcdef".utf8)
+        let wrapper = try NoteLockService.derive("ancien mot de passe", salt: salt, iterations: 1_000)
+        let wrapped = try AES.GCM.seal(
+            noteKey.withUnsafeBytes { Data($0) },
+            using: wrapper,
+            authenticating: Data("minglezy.lockkey.v1".utf8)
+        ).combined
+        try await queue.write { db in
+            try db.execute(
+                sql: "INSERT INTO noteLock (id, salt, iterations, wrappedKey, createdAt) VALUES (1, ?, 1000, ?, ?)",
+                arguments: [salt, wrapped, now]
+            )
+        }
+        let database = try AppDatabase(queue)
+        let service = NoteLockService(database: database, iterations: 1_000)
+        #expect(try await service.hasPassword())
+        try await service.unlock(password: "ancien mot de passe")
+        let note = try secretNote().sealed(with: noteKey)
+        #expect(service.key(opening: note) != nil)
     }
 }

@@ -1,4 +1,3 @@
-import CryptoKit
 import MinglezyCore
 import MinglezyUI
 import SwiftUI
@@ -12,6 +11,7 @@ struct LockedNoteView: View {
     @State private var prompt: NoteLockPasswordSheet.Mode?
     @State private var didAutoPrompt = false
     @State private var showsForeignNote = false
+    @State private var showsPasswordMissing = false
 
     var body: some View {
         VStack(spacing: 16) {
@@ -42,7 +42,7 @@ struct LockedNoteView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbarVisibility(.hidden, for: .tabBar)
         .sheet(item: $prompt) { mode in
-            NoteLockPasswordSheet(mode: mode, services: services) { key in open(with: key) }
+            NoteLockPasswordSheet(mode: mode, services: services) { open() }
                 .presentationDetents([.medium, .large])
         }
         .alert(Text("Cette note ne peut pas s'ouvrir ici", bundle: .module), isPresented: $showsForeignNote) {
@@ -53,18 +53,29 @@ struct LockedNoteView: View {
         } message: {
             Text("Elle a été verrouillée avec un autre mot de passe.", bundle: .module)
         }
+        .alert(Text("Le mot de passe n'est pas encore arrivé", bundle: .module), isPresented: $showsPasswordMissing) {
+            Button {
+            } label: {
+                Text("OK", bundle: .module)
+            }
+        } message: {
+            Text(
+                "Cette note a été verrouillée sur un autre appareil. Vérifie que la synchronisation iCloud est active, puis essaie encore.",
+                bundle: .module
+            )
+        }
         .task {
             guard !didAutoPrompt else { return }
             didAutoPrompt = true
             // Les notes sont peut-être déjà déverrouillées : on ouvre sans rien demander.
-            if let key = services.noteLock.key, open(with: key) { return }
+            if services.noteLock.key(opening: note) != nil, open() { return }
             await askPassword()
         }
     }
 
     @discardableResult
-    private func open(with key: SymmetricKey) -> Bool {
-        guard let unlocked = UnlockedNote(sealed: note, key: key) else {
+    private func open() -> Bool {
+        guard let key = services.noteLock.key(opening: note), let unlocked = UnlockedNote(sealed: note, key: key) else {
             showsForeignNote = true
             return false
         }
@@ -73,16 +84,12 @@ struct LockedNoteView: View {
     }
 
     private func askPassword() async {
-        // Une note verrouillée sans mot de passe sur cet appareil arrive par iCloud. Elle s'ouvrira avec le jalon 2 de la sixième
-        // liste, qui partage le mot de passe entre les appareils (décision D95). D'ici là, créer un mot de passe ne l'ouvrirait pas.
+        // Une note verrouillée sur un autre appareil : son mot de passe arrive par iCloud (décision D97). S'il n'est pas encore là,
+        // en créer un ici ne l'ouvrirait pas.
         if (try? await services.noteLock.hasPassword()) == true {
             prompt = .enter
         } else {
-            showsForeignNote = true
+            showsPasswordMissing = true
         }
     }
-}
-
-extension NoteLockPasswordSheet.Mode: Identifiable {
-    var id: Int { self == .create ? 0 : 1 }
 }

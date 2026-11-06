@@ -1,13 +1,15 @@
 import CryptoKit
 import Foundation
 
-/// Les cinq sortes d'éléments qui voyagent vers iCloud.
+/// Les sortes d'éléments qui voyagent vers iCloud.
 public enum SyncKind: String, Sendable, Codable, CaseIterable {
     case note
     case task
     case space
     case attachment
     case smartFolder
+    /// Les clés des notes verrouillées, chiffrées par le mot de passe (décision D97). Un seul élément.
+    case noteLock
 
     /// Le nom du type d'enregistrement CloudKit.
     public var recordType: String {
@@ -17,6 +19,7 @@ public enum SyncKind: String, Sendable, Codable, CaseIterable {
         case .space: "Space"
         case .attachment: "Attachment"
         case .smartFolder: "SmartFolder"
+        case .noteLock: "NoteLock"
         }
     }
 
@@ -33,6 +36,8 @@ public enum SyncKind: String, Sendable, Codable, CaseIterable {
         case .space: ["name"]
         case .attachment: []
         case .smartFolder: ["name", "rules"]
+        // Déjà chiffrées par le mot de passe. Le chiffrement de bout en bout de CloudKit est une seconde couche.
+        case .noteLock: ["keys"]
         }
     }
 
@@ -76,6 +81,11 @@ public enum SyncValue: Sendable, Equatable, Hashable, Codable {
         guard case .text(let text) = self, text.utf8.count > 64 else { return self }
         let hash = SHA256.hash(data: Data(text.utf8))
         return .digest(hash.map { String(format: "%02x", $0) }.joined())
+    }
+
+    /// Le texte, si la valeur en est un.
+    var textValue: String? {
+        if case .text(let value) = self { value } else { nil }
     }
 
     /// Un ordre stable pour départager deux valeurs, le même sur tous les appareils.

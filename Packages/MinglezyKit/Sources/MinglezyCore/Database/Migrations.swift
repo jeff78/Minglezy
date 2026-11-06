@@ -1,3 +1,4 @@
+import Foundation
 import GRDB
 
 extension AppDatabase {
@@ -227,6 +228,35 @@ extension AppDatabase {
                     );
                     """
             )
+        }
+
+        // Le mot de passe voyage vers iCloud (D97). La table `noteLock` de la migration précédente garde un seul mot de passe ; elle est
+        // remplacée par une ligne synchronisée qui porte toutes les clés (`NoteKeyRing`). Un mot de passe déjà créé est repris.
+        migrator.registerMigration("v12-trousseau-synchronise") { db in
+            let old = try Row.fetchOne(db, sql: "SELECT salt, iterations, wrappedKey, createdAt FROM noteLock WHERE id = 1")
+            try db.drop(table: "noteLock")
+            try db.create(table: "noteLock") { table in
+                table.syncedColumns()
+                table.column("keys", .text).notNull().defaults(to: #"{"keys":[]}"#)
+            }
+            if let old {
+                let created: Date = old["createdAt"]
+                let milliseconds = created.databaseMilliseconds
+                let entry: [String: Any] = [
+                    "keyId": UUID().uuidString,
+                    "salt": (old["salt"] as Data).base64EncodedString(),
+                    "iterations": old["iterations"] as Int,
+                    "wrapped": (old["wrappedKey"] as Data).base64EncodedString(),
+                    "createdAt": milliseconds,
+                    "updatedAt": milliseconds,
+                ]
+                let json = try JSONSerialization.data(withJSONObject: ["keys": [entry]], options: [.sortedKeys])
+                try db.execute(
+                    sql: "INSERT INTO noteLock (id, createdAt, updatedAt, deletedAt, keys) VALUES (?, ?, ?, NULL, ?)",
+                    arguments: [UUID(uuidString: "6E6F7465-4C4F-434B-8000-000000000001"), created, created, String(decoding: json, as: UTF8.self)]
+                )
+            }
+            try db.execute(sql: SyncSource(table: "noteLock", kind: "noteLock").triggersAndBackfill)
         }
 
         return migrator

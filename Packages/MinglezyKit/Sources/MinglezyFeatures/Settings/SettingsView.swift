@@ -112,6 +112,8 @@ public struct SettingsView: View {
     @State private var plus: PlusSettingsModel
     @State private var showsPaywall = false
     @State private var confirmsDeletion = false
+    @State private var hasLockPassword = false
+    @State private var lockPrompt: NoteLockPasswordSheet.Mode?
     @Environment(\.dismiss) private var dismiss
 
     public init(services: AppServices) {
@@ -124,6 +126,7 @@ public struct SettingsView: View {
         NavigationStack {
             List {
                 plusSection
+                lockSection
                 exportSection
                 syncSection
                 dataSection
@@ -142,6 +145,12 @@ public struct SettingsView: View {
             }
             .task { await sync.observe() }
             .task { await plus.observe() }
+            .task { hasLockPassword = (try? await services.noteLock.hasPassword()) ?? false }
+            .sheet(item: $lockPrompt) { mode in
+                // Trois champs et le clavier : en grand, aucun n'est caché.
+                NoteLockPasswordSheet(mode: mode, services: services) {}
+                    .presentationDetents([.large])
+            }
         }
         .plusPaywall(isPresented: $showsPaywall, services: services)
         .accessibilityIdentifier("settings")
@@ -213,6 +222,29 @@ public struct SettingsView: View {
     }
 
     // MARK: - Export
+
+    /// Le mot de passe des notes verrouillées, seulement une fois qu'il existe (décision D97).
+    @ViewBuilder
+    private var lockSection: some View {
+        if hasLockPassword {
+            Section {
+                Button {
+                    lockPrompt = .change
+                } label: {
+                    Text("Changer le mot de passe", bundle: .module)
+                }
+                .accessibilityIdentifier("settings.lock.change")
+                Button {
+                    lockPrompt = .reset
+                } label: {
+                    Text("J'ai oublié le mot de passe", bundle: .module)
+                }
+                .accessibilityIdentifier("settings.lock.reset")
+            } header: {
+                Text("Notes verrouillées", bundle: .module)
+            }
+        }
+    }
 
     private var exportSection: some View {
         Section {

@@ -1,4 +1,5 @@
 import Foundation
+import MinglezyCore
 
 /// Fusion de deux versions d'un même élément modifié sur deux appareils (brief, section 9).
 ///
@@ -34,6 +35,12 @@ enum SyncMerge {
             let theirs = remote[name]
             if mine == theirs {
                 merged[name] = mine
+                continue
+            }
+            // Les clés des notes se réunissent : aucune n'est jamais perdue, quel que soit le côté qui a bougé (D97).
+            if kind == .noteLock, name == "keys" {
+                let ring = NoteKeyRing.merged(NoteKeyRing(text: mine?.textValue), NoteKeyRing(text: theirs?.textValue))
+                merged[name] = .text(ring.text)
                 continue
             }
             // Sans ancêtre connu, rien ne prouve qu'un côté n'a pas bougé : chaque différence est un conflit.

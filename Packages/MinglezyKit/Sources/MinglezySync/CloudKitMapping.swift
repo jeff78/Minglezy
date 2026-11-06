@@ -33,6 +33,10 @@ enum CloudKitMapping {
             "name": .text, "rules": .text, "sortOrder": .real,
             "createdAt": .date, "updatedAt": .date, "deletedAt": .date,
         ],
+        .noteLock: [
+            "keys": .text,
+            "createdAt": .date, "updatedAt": .date, "deletedAt": .date,
+        ],
         .attachment: [
             "noteId": .id, "mimeType": .text, "width": .integer, "height": .integer, "localFileName": .text,
             "createdAt": .date, "updatedAt": .date, "deletedAt": .date,

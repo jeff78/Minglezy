@@ -119,7 +119,7 @@ final class FakeDevice: @unchecked Sendable {
         database = try AppDatabase.inMemory()
         attachments = AttachmentStore(directory: directory)
         store = SyncStore(database: database, attachments: attachments, reminders: reminders)
-        services = AppServices(database: database, attachments: attachments, reminders: reminders)
+        services = AppServices(database: database, attachments: attachments, reminders: reminders, lockIterations: 1_000)
     }
 
     /// Un tour d'envoi puis de réception. Plusieurs tours sont parfois nécessaires après un conflit.

@@ -50,6 +50,12 @@
     "Ce mot de passe protège toutes tes notes verrouillées." : {
 
     },
+    "Ce mot de passe sert pour les notes que tu verrouilleras à partir de maintenant." : {
+
+    },
+    "Cette note a été verrouillée sur un autre appareil. Vérifie que la synchronisation iCloud est active, puis essaie encore." : {
+
+    },
     "Cette note contient des tâches" : {
 
     },
@@ -57,6 +63,12 @@
 
     },
     "Cette note ne peut pas s'ouvrir ici" : {
+
+    },
+    "Changer" : {
+
+    },
+    "Changer le mot de passe" : {
 
     },
     "Confirme le mot de passe" : {
@@ -71,7 +83,13 @@
     "Elle a été verrouillée avec un autre mot de passe." : {
 
     },
+    "J'ai oublié le mot de passe" : {
+
+    },
     "Le mot de passe n'a pas pu être vérifié. Essaie encore." : {
+
+    },
+    "Le mot de passe n'est pas encore arrivé" : {
 
     },
     "Le titre d'une note verrouillée reste visible. Ne mets rien de sensible dedans." : {
@@ -80,7 +98,16 @@
     "Les deux mots de passe sont différents." : {
 
     },
+    "Les notes verrouillées avec l'ancien mot de passe resteront fermées. Tu pourras les ouvrir si tu le retrouves." : {
+
+    },
     "Mot de passe" : {
+
+    },
+    "Notes verrouillées" : {
+
+    },
+    "Nouveau mot de passe" : {
 
     },
     "Ouvrir" : {
