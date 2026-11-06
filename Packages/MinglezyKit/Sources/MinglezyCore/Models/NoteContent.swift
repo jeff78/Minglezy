@@ -25,9 +25,15 @@ public enum NoteContent {
         return result
     }
 
-    /// Texte brut utilisé par la recherche et l'export. Les images sont ignorées.
+    /// Texte brut utilisé par la recherche et l'export. Les images sont ignorées, et chaque ligne d'un tableau
+    /// devient une ligne de texte dont les cellules sont séparées par une espace.
     public static func plainText(of blocks: [NoteBlock]) -> String {
-        blocks.filter { $0.kind != .image }.map(\.text).joined(separator: "\n")
+        blocks.filter { $0.kind != .image }.map { plainLine(of: $0) }.joined(separator: "\n")
+    }
+
+    private static func plainLine(of block: NoteBlock) -> String {
+        guard block.kind == .table else { return block.text }
+        return block.cells.map { $0.filter { !$0.isEmpty }.joined(separator: " ") }.joined(separator: "\n")
     }
 }
 

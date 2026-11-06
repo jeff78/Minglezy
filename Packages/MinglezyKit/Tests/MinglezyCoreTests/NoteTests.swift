@@ -21,7 +21,7 @@ struct NoteContentTests {
 
     @Test("Un genre inconnu devient un paragraphe")
     func unknownKind() {
-        let blocks = NoteContent.decode(#"[{"kind":"table","text":"Données"}]"#)
+        let blocks = NoteContent.decode(#"[{"kind":"hologramme","text":"Données"}]"#)
         #expect(blocks == [NoteBlock(kind: .paragraph, text: "Données")])
     }
 
