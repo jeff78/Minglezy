@@ -23,6 +23,12 @@ final class DrawingCanvasModel: NSObject, PKCanvasViewDelegate {
     /// Vrai quand le dessin a changé depuis le dernier enregistrement.
     @ObservationIgnored private(set) var hasUnsavedChanges = false
     @ObservationIgnored var onChange: (() -> Void)?
+    /// La forme que le dernier trait redressé est devenu, pour les tests et pour VoiceOver.
+    @ObservationIgnored private(set) var lastSnappedShape: ShapeRecognizer.Recognized.Kind?
+
+    /// Observe si le doigt reste posé à la fin d'un trait.
+    @ObservationIgnored let holdTracker = StrokeHoldTracker()
+    @ObservationIgnored private var strokeCount = 0
 
     /// La marge de toile gardée libre autour du tracé, pour qu'on puisse toujours continuer à dessiner.
     private static let spareCanvas: CGFloat = 600
@@ -40,6 +46,9 @@ final class DrawingCanvasModel: NSObject, PKCanvasViewDelegate {
         canvasView.minimumZoomScale = 1
         canvasView.maximumZoomScale = 4
         canvasView.tool = PKInkingTool(.pen, color: .black, width: 4)
+        canvasView.accessibilityIdentifier = "drawing.canvas"
+        canvasView.addGestureRecognizer(holdTracker)
+        strokeCount = canvasView.drawing.strokes.count
         toolPicker.addObserver(canvasView)
         refreshHistory()
     }
@@ -101,9 +110,76 @@ final class DrawingCanvasModel: NSObject, PKCanvasViewDelegate {
         if canRedo != (manager?.canRedo ?? false) { canRedo = manager?.canRedo ?? false }
     }
 
+    // MARK: - Redresser une forme (décision D88)
+
+    /// La fin du trait et son enregistrement dans le dessin n'arrivent pas dans un ordre garanti : on laisse passer un instant.
+    private func scheduleSnapCheck() {
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(150))
+            self?.snapLastStrokeIfHeld()
+        }
+    }
+
+    /// Si le dernier trait s'est terminé doigt immobile et ressemble à une forme, il est remplacé par la forme propre.
+    /// « Annuler » rend le trait tel qu'il a été tracé.
+    func snapLastStrokeIfHeld(now: TimeInterval = ProcessInfo.processInfo.systemUptime) {
+        guard holdTracker.lastEndedHeld, now - holdTracker.lastEndTime < 1,
+            canvasView.tool is PKInkingTool,
+            canvasView.drawing.strokes.count == strokeCount,
+            var stroke = canvasView.drawing.strokes.last
+        else { return }
+        holdTracker.consume()
+
+        let drawn = stroke.path.interpolatedPoints(by: .distance(3)).map { $0.location.applying(stroke.transform) }
+        guard let recognized = ShapeRecognizer.recognize(drawn) else { return }
+
+        let points = Array(stroke.path)
+        let sizes = points.map(\.size)
+        let size = sizes.isEmpty ? CGSize(width: 4, height: 4) : CGSize(
+            width: sizes.map(\.width).reduce(0, +) / CGFloat(sizes.count),
+            height: sizes.map(\.height).reduce(0, +) / CGFloat(sizes.count)
+        )
+        let outline = ShapeRecognizer.resampled(recognized.outline, spacing: 3)
+        let controlPoints = outline.enumerated().map { index, location in
+            PKStrokePoint(
+                location: location,
+                timeOffset: Double(index) * 0.004,
+                size: size,
+                opacity: 1,
+                force: 1,
+                azimuth: 0,
+                altitude: .pi / 2
+            )
+        }
+        stroke = PKStroke(ink: stroke.ink, path: PKStrokePath(controlPoints: controlPoints, creationDate: .now))
+
+        var updated = canvasView.drawing
+        updated.strokes[updated.strokes.count - 1] = stroke
+        replaceDrawing(with: updated)
+        lastSnappedShape = recognized.kind
+        canvasView.accessibilityValue = recognized.kind.accessibilityName
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+    }
+
+    /// Remplace le dessin en gardant l'historique : « Annuler » rend l'ancien dessin, « Rétablir » le nouveau.
+    private func replaceDrawing(with drawing: PKDrawing) {
+        let previous = canvasView.drawing
+        canvasView.undoManager?.registerUndo(withTarget: self) { model in
+            MainActor.assumeIsolated { model.replaceDrawing(with: previous) }
+        }
+        canvasView.drawing = drawing
+        // Poser un dessin à la main ne prévient pas le délégué : on le fait pour l'enregistrement et l'historique.
+        canvasViewDrawingDidChange(canvasView)
+    }
+
     // MARK: - PKCanvasViewDelegate
 
     func canvasViewDrawingDidChange(_ canvasView: PKCanvasView) {
+        // Un trait de plus : s'il s'est terminé doigt posé, on le redresse. Remplacer un trait ne change pas leur nombre.
+        let count = canvasView.drawing.strokes.count
+        let strokeWasAdded = count == strokeCount + 1
+        strokeCount = count
+        if strokeWasAdded { scheduleSnapCheck() }
         hasUnsavedChanges = true
         fit(to: canvasView.bounds.size)
         refreshHistory()

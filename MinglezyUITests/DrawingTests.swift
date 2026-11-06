@@ -95,6 +95,50 @@ final class DrawingTests: XCTestCase {
     }
 
     @MainActor
+    private func openNewDrawing() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-reset-data"]
+        app.launch()
+        XCTAssertTrue(app.buttons["Nouvelle note"].waitForExistence(timeout: 20))
+        app.buttons["Nouvelle note"].tap()
+        XCTAssertTrue(app.textViews["note.body"].waitForExistence(timeout: 10))
+        app.buttons["note.menu.attach"].tap()
+        app.buttons["Dessiner"].tap()
+        XCTAssertTrue(app.buttons["drawing.done"].waitForExistence(timeout: 10))
+        return app
+    }
+
+    /// Garder le doigt posé à la fin du trait redresse la forme (décision D88). La toile annonce la forme reconnue.
+    @MainActor
+    func testHoldingTheFingerAtTheEndOfAStrokeStraightensIt() {
+        let app = openNewDrawing()
+        let canvas = app.descendants(matching: .any)["drawing.canvas"]
+        XCTAssertTrue(canvas.waitForExistence(timeout: 5))
+        let window = app.windows.firstMatch
+        let start = window.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.3))
+        let end = window.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.45))
+        start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 1.2)
+
+        let straightened = NSPredicate(format: "value == %@", "ligne")
+        wait(for: [XCTNSPredicateExpectation(predicate: straightened, object: canvas)], timeout: 10)
+        snapshot("dessin-redresse", app)
+    }
+
+    @MainActor
+    func testAStrokeWithoutPausingIsLeftAlone() {
+        let app = openNewDrawing()
+        let canvas = app.descendants(matching: .any)["drawing.canvas"]
+        XCTAssertTrue(canvas.waitForExistence(timeout: 5))
+        let window = app.windows.firstMatch
+        let start = window.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.3))
+        start.press(forDuration: 0.1, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.45)))
+        XCTAssertTrue(app.buttons["drawing.undo"].isEnabled || app.buttons["drawing.undo"].waitForExistence(timeout: 5))
+        // Assez longtemps pour qu'un redressement aurait eu lieu.
+        sleep(2)
+        XCTAssertNotEqual(canvas.value as? String, "ligne", "Un trait sans pause ne doit pas être redressé")
+    }
+
+    @MainActor
     func testClosingWithoutDrawingAddsNothing() {
         let app = XCUIApplication()
         app.launchArguments = ["-reset-data"]
