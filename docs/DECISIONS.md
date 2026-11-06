@@ -344,7 +344,7 @@ Règles découvertes pendant l'essai, toutes couvertes par des tests :
 
 - Réglages, « Exporter mes notes et mes tâches » : un `ShareLink` propose un fichier ZIP dans la feuille de partage iOS. L'archive est construite **à ce moment-là** (`Transferable` avec `FileRepresentation`), sur l'appareil, sans réseau.
 - Contenu : `Notes/` reprend l'arborescence des dossiers et des projets (deux niveaux, D19) avec un fichier `.md` par note, `Images/` garde les images, `Taches.md` et `Taches.csv` contiennent toutes les tâches. Les éléments à la corbeille et les notes vides n'y figurent pas.
-- Une note en Markdown : métadonnées en tête (création, modification, favori) puis titre, intertitres `##`, puces `-`, cases `- [ ]` et `- [x]`, images `![](../Images/…)` avec le bon nombre de `../`. Un texte qui commence comme du Markdown (« - », « # », « 1. ») est protégé par une barre oblique inverse. Une image dont le fichier manque est omise sans casser la note.
+- Une note en Markdown : métadonnées en tête (création, modification, favori) puis titre, intertitres `##`, puces `-`, cases `- [ ]` et `- [x]`, images `![](../Images/…)` avec le bon nombre de `../`. Un texte qui commence comme du Markdown (« - », « # », « 1. ») est protégé par une barre oblique inverse. Une image dont le fichier manque est omise sans casser la note. Sous-intertitres, listes numérotées, citations, blocs de texte, styles et tableaux : voir D73 à D75.
 - Noms de fichiers : caractères interdits remplacés, points en tête retirés, 80 caractères au plus, doublons numérotés sans tenir compte de la casse (« Idée », « Idée 2 »). Une note dans un espace disparu va à la racine de `Notes/`.
 - CSV selon la RFC 4180, en UTF-8 avec marque d'ordre des octets pour qu'Excel lise les accents. Dates en ISO 8601 en heure locale. Une échéance est un début de jour local : elle est écrite avec le calendrier local, pas en UTC, sinon elle glisserait d'un jour.
 - **Écrivain ZIP maison** (`ZipWriter`, environ 150 lignes, aucune dépendance) : deflate par le framework Compression, stocké tel quel quand la compression ne gagne rien (JPEG), noms déclarés en UTF-8. Vérifié par un lecteur indépendant dans les tests, **et par `unzip -t` sur le Mac** (accents des noms compris).
@@ -689,8 +689,46 @@ Jamais lus par un utilisateur : `-reset-data` (base vide, sans iCloud, sans bien
 - **Pas de ligne du tout** quand il n'y a aucun dossier à choisir (D59).
 - **Pas fait :** le filtre sur l'onglet Notes.
 
+## Fonctions d'Apple Notes : première liste
+
+*À valider par Jeff. Demande du 5 novembre 2026 : création et rédaction de notes. Les trois jalons ont été faits d'affilée à sa demande, sans validation entre chaque.*
+
+### D73. Sous-intertitre, liste numérotée, citation, bloc de texte
+
+- **Quatre genres de bloc de plus :** `subheading`, `numbered`, `quote`, `monospaced`. Le titre de la note reste son propre champ, `heading` reste l'intertitre.
+- **Le numéro n'est pas enregistré.** Il se déduit de la place dans la liste (1, 2, 3) et se recalcule après chaque modification. Un paragraphe d'un autre genre recommence la liste.
+- **Entrée** continue une liste numérotée, une citation ou un bloc de texte. Sur une ligne vide, elle en sort. Un sous-intertitre suit la règle de l'intertitre : la ligne d'après est un paragraphe.
+- **Dessin :** la barre de la citation et le fond du bloc de texte sont dessinés par un fragment de mise en page TextKit 2 (`BlockDecorationFragment`), sans pièce jointe ni vue en plus.
+- **Anciennes versions de l'app :** un genre inconnu est lu comme un paragraphe (comportement existant, testé). Une note modifiée sur un appareil qui n'a pas cette version perdrait donc la mise en forme de ces blocs si elle y était réenregistrée.
+
+### D74. Gras, italique, souligné
+
+- **Dans le modèle :** chaque bloc de texte porte des plages (`spans`) : position et longueur en unités UTF-16, et un style (gras 1, italique 2, souligné 4). Les plages sont triées, sans trou ni chevauchement, et recoupées au texte à chaque lecture. Rien n'est écrit pour un bloc sans style.
+- **Dans l'éditeur :** l'attribut `inlineStyle` de chaque caractère fait foi. La police et le soulignement se recalculent à partir de lui à chaque remise en forme, donc le style survit à un changement de genre de bloc.
+- **Sans sélection,** le bouton choisit le style de la suite de la frappe. Sinon, le style de ce qu'on tape est celui du caractère avant le curseur, ou du premier caractère au début d'un paragraphe.
+- **Où le trouver :** menu « Aa » de la barre du clavier, et menu d'édition qui s'ouvre sur un texte sélectionné.
+- **Export Markdown :** `**gras**`, `*italique*`, `<u>souligné</u>`. Les espaces au bord d'une plage restent hors des marques. Un paragraphe qui commence comme du Markdown garde sa barre oblique inverse devant le style.
+- **Pas fait :** raccourcis clavier ⌘B, ⌘I, ⌘U, barré, couleurs, tailles.
+
+### D75. Tableaux
+
+- **Un bloc `table`** avec ses `cells` (lignes de textes), dans son propre paragraphe, comme une image. On ne tape pas dedans, un retour arrière au début du paragraphe suivant le supprime, et un dernier tableau est toujours suivi d'un paragraphe.
+- **Affichage :** une vue de grille (`NSTextAttachmentViewProvider`) de cellules à une ligne. Un menu « … » au-dessus ajoute ou retire une ligne ou une colonne (autour de la cellule active) ou supprime le tableau. Entrée passe à la cellule suivante. Une grille plus large que l'écran défile de côté.
+- **Export Markdown :** tableau à barres, la première ligne en en-tête. Le texte brut (recherche) contient les cellules.
+- **Pas fait :** cellules sur plusieurs lignes, gras ou liens dans une cellule, redimensionner les colonnes, trier.
+- **À savoir :** modifier le texte d'une cellule se fait sur place et n'a pas son propre point d'annulation, contrairement à ajouter ou retirer une ligne ou une colonne.
+
+### D76. Annuler et rétablir, épingler, dupliquer
+
+- **Annuler et rétablir :** deux boutons dans la barre du clavier, actifs selon l'historique. UIKit ne retient que la frappe. Chaque autre modification (genre de bloc, style, case cochée, tableau, image) garde d'abord un **instantané** de tout le texte, que « Annuler » rétablit. L'ancien comportement vidait l'historique après chacune de ces modifications. Charger une note le vide.
+- **Épingler :** c'est le favori existant, renommé pour les notes (« Épingler », « Désépingler », section « Épinglées », icône épingle). Aucune propriété ni migration de plus. Les tâches gardent « favori ».
+- **Dupliquer :** dans le menu de la note, le menu contextuel de la liste. La copie garde le dossier, le contenu et ses images (dupliquées), s'appelle « *titre* (copie) », n'est pas épinglée, et ses cases ne sont pas liées aux tâches de l'original (une tâche n'a qu'une case).
+- **Barre du clavier :** sept boutons (Aa, cases, listes, image, annuler, rétablir, fermer le clavier). Au-delà, iOS 26 range les derniers dans un menu « … » : constaté sur capture avec huit. Le tableau et le style des blocs sont donc dans le menu « Aa ».
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.
+- Une `UIToolbar` en accessoire de clavier range sous « … » tout ce qui dépasse sept boutons, sans avertir. Un menu `UIMenu` trop long sort de l'écran : ses derniers éléments existent mais restent hors de portée.
+- UIKit ne reprend pas un attribut personnalisé de `typingAttributes` de façon fiable : le style de saisie se déduit du texte autour du curseur.
 - Un appel à `UNUserNotificationCenter` peut bloquer : jamais sur le chemin d'une écriture en base ou d'une synchronisation (D39).
 - Une vue SwiftUI qui n'affiche rien n'exécute jamais son `.task`. Un écran qui attend son premier chargement avant d'afficher quoi que ce soit restait donc blanc pour toujours, on l'a vu sur l'onglet Tâches. Les écrans gardent toujours un contenu, même transparent, pendant le chargement.
