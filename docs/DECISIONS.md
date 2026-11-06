@@ -841,7 +841,7 @@ Jamais lus par un utilisateur : `-reset-data` (base vide, sans iCloud, sans bien
 
 ## Fonctions d'Apple Notes : quatrième liste
 
-*À valider par Jeff. Demande du 6 novembre 2026 : « Écriture manuscrite et dessin ». Trois jalons : 1) le dessin (fait, D86), 2) annoter un PDF (fait, D87), 3) convertir l'écriture manuscrite en texte. Le jalon 3 attend ta validation.*
+*À valider par Jeff. Demande du 6 novembre 2026 : « Écriture manuscrite et dessin ». Trois jalons : 1) le dessin (fait, D86), 2) annoter un PDF (fait, D87), 3) convertir l'écriture manuscrite en texte (abandonné, D90).*
 
 ### D86. Dessiner et écrire à la main dans une note (jalon 1)
 
@@ -902,6 +902,16 @@ Jamais lus par un utilisateur : `-reset-data` (base vide, sans iCloud, sans bien
 - **Pourquoi dans le bloc.** La hauteur d'une carte doit être connue tout de suite, quand la note s'affiche, sans lire ni décoder le fichier du dessin. La taille est écrite à la fermeture de l'éditeur de dessin (`DrawingRenderer.size(of:)`), et à la création du dessin. **Un dessin d'avant D89, sans taille, garde l'ancienne forme presque carrée** (jusqu'à 280 points) jusqu'à sa prochaine retouche. Un dessin vidé perd sa taille et reprend cette forme.
 - **Copie d'une note :** les blocs sont copiés tels quels, avec leur taille.
 - **Pas fait :** colonnes `width` et `height` de la pièce jointe (elles existent dans la base, mais seule la note les lit ici, il n'y a pas de besoin d'une seconde source de vérité).
+
+### D90. Convertir l'écriture à la main en texte : abandonné (jalon 3)
+
+*Décision de Jeff le 6 novembre 2026, après l'avoir essayé sur son iPhone : les résultats ne sont pas fiables. Rien de ce jalon n'a été gardé, le code a été retiré avant d'être commité.*
+
+- **Ce qui avait été essayé :** un bouton dans l'éditeur de dessin qui rendait le dessin en image sur papier blanc, le faisait lire par Vision (`VNRecognizeTextRequest`, français puis anglais) et proposait le texte, modifiable, à insérer sous le dessin.
+- **Pourquoi c'est abandonné.** Vision est fait pour le texte imprimé. Il ne lit pas de façon fiable l'écriture à la main, surtout des lettres liées ou tracées au doigt avec un trait épais. Sur l'iPhone de Jeff, deux grosses lettres liées n'ont rien donné. Sur simulateur, avec des lettres de police propres, un mot de plusieurs lettres était lu, mais du texte qui remplit toute l'image ne l'était pas (« Je » et « Ae » à grande taille, « Sonjour » pour « Bonjour »), et les résultats variaient d'une taille d'image à l'autre. Quatre lectures avec un vote n'ont corrigé que mes lettres de test, pas de l'écriture à la main.
+- **Il n'y a pas de meilleure voie publique.** PencilKit n'a pas d'API de lecture de l'écriture, et celle de Notes n'est pas appelable par une app. Scribble (écrire au stylet directement dans une zone de texte) est fourni par le système, sans rien à faire, mais ne marche qu'avec un Apple Pencil, donc pas sur iPhone.
+- **Si l'on y revient :** il faudra un moteur de lecture de l'écriture, ou une approche différente (taper à côté du dessin, copier l'image), et un jeu d'essais d'écritures réelles, pas de lettres de police.
+- **Ce qui reste :** le texte d'un dessin n'est pas cherchable, et le jalon 3 de la liste « Écriture manuscrite et dessin » n'est pas fait.
 
 ## Leçons d'interface à retenir
 
