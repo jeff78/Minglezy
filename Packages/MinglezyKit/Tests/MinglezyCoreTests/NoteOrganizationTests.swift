@@ -56,6 +56,41 @@ struct NoteTagsTests {
     }
 }
 
+@Suite("Beaucoup d'étiquettes")
+struct VisibleTagsTests {
+    private func counts(_ number: Int) -> [TagCount] {
+        (1 ... number).map { TagCount(tag: "tag\($0)", count: 100 - $0) }
+    }
+
+    @Test("Jusqu'au seuil, toutes les étiquettes sont montrées")
+    func belowThreshold() {
+        let all = counts(12)
+        let result = TagCount.visible(from: all)
+        #expect(result.shown == all)
+        #expect(result.hidden == 0)
+    }
+
+    @Test("Au-delà, les plus utilisées, et le reste est compté")
+    func aboveThreshold() {
+        let result = TagCount.visible(from: counts(50))
+        #expect(result.shown.map(\.tag) == (1 ... 8).map { "tag\($0)" })
+        #expect(result.hidden == 42)
+    }
+
+    @Test("Une étiquette choisie reste visible même si elle est peu utilisée")
+    func selectedStaysVisible() {
+        let result = TagCount.visible(from: counts(50), selected: ["tag40", "tag2", "inconnue"])
+        #expect(result.shown.map(\.tag) == (1 ... 8).map { "tag\($0)" } + ["tag40"])
+        #expect(result.hidden == 41)
+    }
+
+    @Test("Le seuil et la limite se règlent")
+    func custom() {
+        let result = TagCount.visible(from: counts(5), limit: 2, threshold: 3)
+        #expect(result.shown.count == 2 && result.hidden == 3)
+    }
+}
+
 @Suite("Filtres de notes")
 struct NoteFilterTests {
     private let work: Space

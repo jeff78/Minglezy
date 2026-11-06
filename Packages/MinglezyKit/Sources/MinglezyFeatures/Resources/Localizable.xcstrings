@@ -19,10 +19,28 @@
     "+%lld" : {
 
     },
+    "7 derniers jours" : {
+
+    },
+    "12 derniers mois" : {
+
+    },
+    "30 derniers jours" : {
+
+    },
+    "À tout moment" : {
+
+    },
     "À venir" : {
 
     },
     "Achats restaurés" : {
+
+    },
+    "Actions" : {
+
+    },
+    "Afficher en" : {
 
     },
     "Afficher la liste" : {
@@ -64,6 +82,9 @@
     "Appuie sur le bouton plus pour écrire ta première note." : {
 
     },
+    "Au moins une étiquette" : {
+
+    },
     "Aucun" : {
 
     },
@@ -82,6 +103,9 @@
     "Aucune note" : {
 
     },
+    "Aucune note ne correspond" : {
+
+    },
     "Aucune tâche" : {
 
     },
@@ -94,6 +118,15 @@
     "Aujourd'hui" : {
 
     },
+    "Avec des cases à cocher" : {
+
+    },
+    "Avec des images" : {
+
+    },
+    "Avec des tableaux" : {
+
+    },
     "Basse" : {
 
     },
@@ -101,6 +134,9 @@
 
     },
     "Ce dossier est vide" : {
+
+    },
+    "Ce dossier montre les notes qui répondent aux critères choisis, sans rien déplacer." : {
 
     },
     "Ce dossier n'existe plus." : {
@@ -116,6 +152,9 @@
 
     },
     "Cette note ne contient pas d'action à faire. Tu peux toujours créer une tâche à la main." : {
+
+    },
+    "Change les critères pour en voir plus." : {
 
     },
     "Chaque année" : {
@@ -136,6 +175,9 @@
     "Chercher un dossier" : {
 
     },
+    "Chercher une étiquette" : {
+
+    },
     "Chercher une note" : {
 
     },
@@ -154,10 +196,13 @@
     "Commencer" : {
 
     },
-    "Corbeille" : {
+    "Contenu" : {
 
     },
     "Crée un dossier dans l'onglet Dossiers pour y ranger tes notes et tes tâches." : {
+
+    },
+    "Créées" : {
 
     },
     "Créer" : {
@@ -182,6 +227,21 @@
 
     },
     "Date" : {
+
+    },
+    "Date de création" : {
+
+    },
+    "Date de modification" : {
+
+    },
+    "Dates" : {
+
+    },
+    "De A à Z" : {
+
+    },
+    "De Z à A" : {
 
     },
     "Décoche ce que tu ne veux pas garder. Ta note reste telle quelle." : {
@@ -220,7 +280,22 @@
     "Dossier" : {
 
     },
+    "Dossier intelligent" : {
+
+    },
+    "Dossier supprimé" : {
+
+    },
     "Dossiers" : {
+
+    },
+    "Dossiers intelligents" : {
+
+    },
+    "Du plus ancien" : {
+
+    },
+    "Du plus récent" : {
 
     },
     "Dupliquer" : {
@@ -229,16 +304,34 @@
     "Échéance" : {
 
     },
+    "Aucune étiquette pour l'instant. Pour en créer une, écris un mot précédé d'un dièse dans une note, comme #voyage." : {
+
+    },
     "Écris tout de suite, Minglezy t'aide à tout ranger sans complication." : {
 
     },
     "Écris une note pour pouvoir la lier à une tâche." : {
 
     },
+    "Effacer" : {
+
+    },
+    "Effacer les critères" : {
+
+    },
     "Elle est peut-être trop longue. Essaie sur un passage plus court, ou réessaie dans un instant." : {
 
     },
     "En retard" : {
+
+    },
+    "Enregistrer" : {
+
+    },
+    "Enregistrer comme dossier intelligent" : {
+
+    },
+    "Épinglé" : {
 
     },
     "Épinglée" : {
@@ -248,6 +341,12 @@
 
     },
     "Épingler" : {
+
+    },
+    "Épinglés" : {
+
+    },
+    "Étiquettes" : {
 
     },
     "Études" : {
@@ -265,7 +364,13 @@
     "Fermer" : {
 
     },
+    "Filtrer" : {
+
+    },
     "Filtrer par dossier" : {
+
+    },
+    "Galerie" : {
 
     },
     "Gérer l'abonnement" : {
@@ -298,9 +403,6 @@
     "L'IA n'est pas disponible" : {
 
     },
-    "La corbeille est vide" : {
-
-    },
     "La suppression n'a pas pu avoir lieu" : {
 
     },
@@ -322,7 +424,13 @@
     "Les notes et les tâches qu'il contient ne sont pas supprimées." : {
 
     },
+    "Les notes ont" : {
+
+    },
     "Les notifications sont désactivées" : {
+
+    },
+    "Les plus utilisées" : {
 
     },
     "Les tâches que tu crées apparaîtront ici avec leur échéance." : {
@@ -361,7 +469,13 @@
     "Minglezy reste gratuit. Plus ajoute des fonctions en plus, sans rien retirer. Si ton abonnement s'arrête, tu gardes tout ce que tu as créé et tu peux toujours le lire et l'exporter." : {
 
     },
+    "Modifiées" : {
+
+    },
     "Modifier" : {
+
+    },
+    "Modifier les critères" : {
 
     },
     "Mois précédent" : {
@@ -391,6 +505,9 @@
     "Nouveau dossier" : {
 
     },
+    "Nouveau dossier intelligent" : {
+
+    },
     "Nouvelle note" : {
 
     },
@@ -398,6 +515,12 @@
 
     },
     "OK" : {
+
+    },
+    "Options" : {
+
+    },
+    "Ordre" : {
 
     },
     "Ouvrir les réglages" : {
@@ -442,6 +565,9 @@
     "Range tes notes et tes tâches dans des dossiers." : {
 
     },
+    "Rangement" : {
+
+    },
     "Ranger" : {
 
     },
@@ -457,13 +583,16 @@
     "Rappel programmé" : {
 
     },
-    "Récentes" : {
-
-    },
     "Recherche" : {
 
     },
     "Réglages" : {
+
+    },
+    "Renommer" : {
+
+    },
+    "Renommer le dossier intelligent" : {
 
     },
     "Répéter" : {
@@ -490,6 +619,9 @@
     "Rien de prêt, tu commences avec une page blanche." : {
 
     },
+    "Rien n'a été supprimé récemment" : {
+
+    },
     "Rouvrir" : {
 
     },
@@ -514,7 +646,19 @@
     "Se répète" : {
 
     },
+    "Sélectionner" : {
+
+    },
+    "Supprimées récemment" : {
+
+    },
     "Supprimer" : {
+
+    },
+    "Supprimer ce dossier intelligent ?" : {
+
+    },
+    "Supprimer cette note pour de bon ?" : {
 
     },
     "Supprimer de iCloud" : {
@@ -526,7 +670,16 @@
     "Supprimer la tâche" : {
 
     },
+    "Supprimer le dossier intelligent" : {
+
+    },
     "Supprimer mes données iCloud" : {
+
+    },
+    "Supprimer pour de bon" : {
+
+    },
+    "Supprimer pour de bon ?" : {
 
     },
     "Supprimer tes données iCloud ?" : {
@@ -577,6 +730,9 @@
     "Tes données iCloud ont été supprimées depuis un autre appareil. La synchronisation s'est arrêtée et tes notes restent sur cet iPhone." : {
 
     },
+    "Tes notes ne sont pas touchées." : {
+
+    },
     "Tes notes restent sur cet iPhone. Elles ne sont plus envoyées ni retrouvées sur tes autres appareils." : {
 
     },
@@ -592,6 +748,9 @@
     "Ton stockage iCloud est plein. Libère de la place dans les réglages iCloud pour reprendre la synchronisation. Tes notes restent sur cet iPhone." : {
 
     },
+    "Tous les dossiers" : {
+
+    },
     "Tout commence ici" : {
 
     },
@@ -601,7 +760,19 @@
     "Tout est à jour. Dernière synchronisation %@." : {
 
     },
+    "Tout sélectionner" : {
+
+    },
+    "Tout supprimer" : {
+
+    },
     "Toutes" : {
+
+    },
+    "Toutes les étiquettes" : {
+
+    },
+    "Toutes les étiquettes (%lld)" : {
 
     },
     "Transformer" : {
@@ -620,6 +791,18 @@
 
     },
     "Travail" : {
+
+    },
+    "Trier" : {
+
+    },
+    "Trier par" : {
+
+    },
+    "Tu ne pourras plus la récupérer." : {
+
+    },
+    "Tu ne pourras plus les récupérer." : {
 
     },
     "Un fichier ZIP avec tes notes en Markdown, tes images et tes tâches en Markdown et en CSV. Tu peux le garder ou l'ouvrir dans une autre app, tes données t'appartiennent." : {

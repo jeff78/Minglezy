@@ -55,6 +55,17 @@ public enum DemoData {
         }
     }
 
+    /// Une cinquantaine d'étiquettes, pour essayer la liste complète quand il y en a beaucoup (`-many-tags`) : « #étiquette01 »
+    /// à « #étiquette50 », la première dans cinquante notes et la dernière dans une seule.
+    public static func installManyTags(into services: AppServices, now: Date = .now) async throws {
+        for number in 1...50 {
+            var note = Note(title: "Note étiquetée \(number)", now: now.addingTimeInterval(Double(-number) * 60))
+            let tags = (1...number).map { "#étiquette" + ($0 < 10 ? "0" : "") + String($0) }
+            note.setBlocks([NoteBlock(text: tags.joined(separator: " "))])
+            try await services.notes.save(note)
+        }
+    }
+
     private static func notes(in spaces: Spaces, now: Date) -> [Note] {
         weekendAndWorkNotes(in: spaces, now: now) + tripAndStudyNotes(in: spaces, now: now)
     }

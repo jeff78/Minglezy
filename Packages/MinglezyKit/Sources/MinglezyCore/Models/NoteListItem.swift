@@ -97,6 +97,23 @@ public struct TagCount: Sendable, Equatable, Hashable, Identifiable {
     public let count: Int
     public var id: String { tag }
 
+    /// Les étiquettes à montrer en pastilles quand il y en a beaucoup (décision D82). Jusqu'à `threshold` étiquettes, toutes.
+    /// Au-delà, les `limit` plus utilisées, plus celles déjà choisies, pour qu'un choix ne disparaisse jamais de l'écran.
+    /// `hidden` est le nombre d'étiquettes qu'il reste à aller chercher dans la liste complète.
+    public static func visible(
+        from counts: [TagCount],
+        selected: [String] = [],
+        limit: Int = 8,
+        threshold: Int = 12
+    ) -> (shown: [TagCount], hidden: Int) {
+        guard counts.count > threshold else { return (counts, 0) }
+        var shown = Array(counts.prefix(limit))
+        for tag in selected where !shown.contains(where: { $0.tag == tag }) {
+            if let entry = counts.first(where: { $0.tag == tag }) { shown.append(entry) }
+        }
+        return (shown, counts.count - shown.count)
+    }
+
     public static func counts(in items: [NoteListItem]) -> [TagCount] {
         var counts: [String: Int] = [:]
         for item in items { for tag in item.tags { counts[tag, default: 0] += 1 } }

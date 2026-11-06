@@ -222,4 +222,53 @@ final class OrganizationTests: XCTestCase {
         app.buttons["Désépingler"].tap()
         XCTAssertFalse(app.staticTexts["Épinglés"].waitForExistence(timeout: 3))
     }
+
+    @MainActor
+    func testManyTagsCollapseIntoACompleteListWithSearch() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-reset-data", "-many-tags"]
+        app.launch()
+        app.tabBars.buttons["Dossiers"].tap()
+
+        // Les plus utilisées en pastilles, le reste derrière « Toutes les étiquettes ».
+        XCTAssertTrue(app.buttons["tags.all"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.buttons["tag.open.étiquette01"].exists, "La plus utilisée est en pastille")
+        XCTAssertFalse(app.buttons["tag.open.étiquette50"].exists, "La moins utilisée n'y est pas")
+        snapshot("etiquettes-nombreuses", app)
+
+        app.buttons["tags.all"].tap()
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText("etiquette50")
+        XCTAssertTrue(app.buttons["tag.row.étiquette50"].waitForExistence(timeout: 5), "La recherche ignore les accents")
+        XCTAssertFalse(app.buttons["tag.row.étiquette01"].exists)
+        snapshot("etiquettes-recherche", app)
+        app.buttons["tag.row.étiquette50"].tap()
+        XCTAssertTrue(app.staticTexts["Note étiquetée 50"].waitForExistence(timeout: 5), "Les notes de l'étiquette s'ouvrent")
+    }
+
+    @MainActor
+    func testPickSeveralTagsFromTheCompleteListInTheFilter() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-reset-data", "-many-tags"]
+        app.launch()
+        XCTAssertTrue(app.buttons["notes.filter"].waitForExistence(timeout: 15))
+        app.buttons["notes.filter"].tap()
+        let all = app.buttons["filter.allTags"]
+        for _ in 0..<3 where !all.exists { app.swipeUp() }
+        XCTAssertTrue(all.exists, "Le filtre renvoie à la liste complète")
+        XCTAssertFalse(app.buttons["tag.chip.étiquette50"].exists)
+        all.tap()
+        // Sans la recherche : on fait défiler jusqu'à l'étiquette, peu utilisée donc en bas de la liste.
+        let row = app.buttons["tag.row.étiquette49"]
+        for _ in 0..<6 where !row.isHittable { app.swipeUp() }
+        row.tap()
+        snapshot("etiquettes-choix", app)
+        app.navigationBars["Étiquettes"].buttons.firstMatch.tap()
+        // Le choix reste visible dans le filtre, même s'il est peu utilisé.
+        XCTAssertTrue(app.buttons["tag.chip.étiquette49"].waitForExistence(timeout: 5))
+        app.buttons["filter.done"].tap()
+        XCTAssertTrue(app.otherElements["filter.summary"].waitForExistence(timeout: 5))
+    }
 }

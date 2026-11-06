@@ -10,6 +10,7 @@ public struct SpacesView: View {
     @State private var editing: SpaceEditing?
     @State private var showsSmartFolderCreation = false
     @State private var openedTag: TagRoute?
+    @State private var showsAllTags = false
     @State private var showsSettings = false
 
     public init(services: AppServices) {
@@ -100,6 +101,9 @@ public struct SpacesView: View {
         .navigationDestination(for: SmartFolderRoute.self) { route in
             NoteCollectionView(services: services, mode: .smartFolder(route.id))
         }
+        .navigationDestination(isPresented: $showsAllTags) {
+            TagListView(tags: library.tags) { openedTag = TagRoute(tag: $0) }
+        }
         .navigationDestination(item: $openedTag) { route in
             NoteCollectionView(services: services, mode: .tag(route.tag))
         }
@@ -132,8 +136,9 @@ public struct SpacesView: View {
     private var tagsSection: some View {
         if !library.tags.isEmpty {
             Section {
+                let visible = TagCount.visible(from: library.tags)
                 FlowLayout(spacing: 8) {
-                    ForEach(library.tags) { entry in
+                    ForEach(visible.shown) { entry in
                         Button {
                             openedTag = TagRoute(tag: entry.tag)
                         } label: {
@@ -148,6 +153,21 @@ public struct SpacesView: View {
                     }
                 }
                 .padding(.vertical, 4)
+                if visible.hidden > 0 {
+                    Button {
+                        showsAllTags = true
+                    } label: {
+                        HStack {
+                            Text("Toutes les étiquettes (\(library.tags.count))", bundle: .module)
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(.tertiary)
+                        }
+                    }
+                    .foregroundStyle(.primary)
+                    .accessibilityIdentifier("tags.all")
+                }
             } header: {
                 Text("Étiquettes", bundle: .module)
             }

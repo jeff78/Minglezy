@@ -787,6 +787,16 @@ Jamais lus par un utilisateur : `-reset-data` (base vide, sans iCloud, sans bien
 - **Un dossier supprimé** qui servait de critère ne contient plus aucune note, et le filtre le montre comme « Dossier supprimé » pour qu'on puisse le retirer.
 - **Pas fait :** critères de texte, de partage, de notes verrouillées ou rapides (Apple en a, pas nous), « au moins un critère parmi plusieurs » hors des étiquettes, ranger les dossiers intelligents dans des dossiers, les épingler.
 
+### D82. Beaucoup d'étiquettes
+
+*À valider par Jeff. Demande du 6 novembre 2026 : « que faire s'il y a une cinquantaine d'étiquettes ? »*
+
+- **Seuil :** jusqu'à 12 étiquettes, toutes sont montrées en pastilles, comme avant. Au-delà, on montre les **8 plus utilisées** et une ligne « Toutes les étiquettes (N) ». La règle est dans le cœur (`TagCount.visible`), testée.
+- **Liste complète** (`TagListView`) : toutes les étiquettes avec le nombre de notes de chacune, une barre de recherche (sans tenir compte des accents ni de la casse, le dièse tapé est ignoré), et un tri « les plus utilisées » ou « de A à Z ». Dans l'onglet Dossiers, un toucher ouvre les notes de l'étiquette. Dans le filtre, on y coche **plusieurs** étiquettes.
+- **Le filtre** montre les 8 plus utilisées **et celles déjà choisies**, pour qu'un choix ne disparaisse jamais de l'écran, même peu utilisé.
+- **Pas fait :** renommer ou fusionner des étiquettes, des étiquettes en sous-niveaux (`#projet/alpha`).
+- **Argument de test `-many-tags`** (Debug seulement, comme D47) : cinquante notes, avec de une à cinquante étiquettes, pour essayer cet écran.
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.

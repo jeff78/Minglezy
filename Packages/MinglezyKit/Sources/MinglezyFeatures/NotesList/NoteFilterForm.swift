@@ -9,24 +9,35 @@ struct NoteFilterForm: View {
     let tags: [TagCount]
     let tree: SpaceTree
 
-    /// Les étiquettes qui existent, plus celles déjà choisies qui n'existent plus (pour pouvoir les retirer).
-    private var tagChoices: [String] {
+    /// Les étiquettes à montrer : les plus utilisées (toutes s'il y en a peu), celles déjà choisies, et celles choisies
+    /// qui n'existent plus (pour pouvoir les retirer). Les autres sont dans la liste complète.
+    private var visibleTags: (choices: [String], hidden: Int) {
+        let visible = TagCount.visible(from: tags, selected: filter.tags)
         let known = tags.map(\.tag)
-        return known + filter.tags.filter { !known.contains($0) }
+        return (visible.shown.map(\.tag) + filter.tags.filter { !known.contains($0) }, visible.hidden)
     }
 
     var body: some View {
         Section {
-            if tagChoices.isEmpty {
-                Text("Écris #idée dans une note pour créer une étiquette.", bundle: .module)
+            let visible = visibleTags
+            if visible.choices.isEmpty {
+                Text("Aucune étiquette pour l'instant. Pour en créer une, écris un mot précédé d'un dièse dans une note, comme #voyage.", bundle: .module)
                     .foregroundStyle(.readableSecondary)
             } else {
                 FlowLayout(spacing: 8) {
-                    ForEach(tagChoices, id: \.self) { tag in
+                    ForEach(visible.choices, id: \.self) { tag in
                         TagChip(tag: tag, isSelected: filter.tags.contains(tag)) { toggle(tag) }
                     }
                 }
                 .padding(.vertical, 4)
+            }
+            if visible.hidden > 0 {
+                NavigationLink {
+                    TagListView(tags: tags, selection: $filter.tags)
+                } label: {
+                    Text("Toutes les étiquettes (\(tags.count))", bundle: .module)
+                }
+                .accessibilityIdentifier("filter.allTags")
             }
             if filter.tags.count > 1 {
                 Picker(selection: $filter.tagMatch) {

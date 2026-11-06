@@ -45,6 +45,12 @@ struct RootView: View {
             }
         }
         .task {
+            // Une cinquantaine d'étiquettes, pour essayer la liste complète (D82), jamais chez un utilisateur.
+            if TestLaunch.contains("-many-tags") {
+                try? await DemoData.installManyTags(into: services)
+            }
+        }
+        .task {
             // La synchronisation tourne en arrière-plan : l'app n'attend jamais iCloud pour s'afficher.
             await services.sync.start()
         }
