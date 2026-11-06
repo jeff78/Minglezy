@@ -37,6 +37,11 @@ public final class EditorController {
         engine?.insertImage(id: id, image: image)
     }
 
+    /// Insère un tableau vide à la suite du paragraphe où se trouve le curseur.
+    public func insertTable() {
+        engine?.insertTable()
+    }
+
     /// Lie la case où se trouve le curseur à une tâche. Renvoie `false` si le curseur n'est pas dans une case.
     @discardableResult
     public func linkCheckboxAtCaret(to taskId: UUID) -> Bool {

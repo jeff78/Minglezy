@@ -141,7 +141,7 @@ final class NotesTests: XCTestCase {
         let app = launch(reset: true)
         let body = openNewNote(in: app)
 
-        app.buttons["Intertitre"].tap()
+        tapFormat("Intertitre", in: app)
         body.typeText("Courses\n")
         body.typeText("Pour samedi soir\n")
         app.buttons["Liste à cocher"].tap()
@@ -240,5 +240,98 @@ final class NotesTests: XCTestCase {
         XCTAssertTrue(reopened.waitForExistence(timeout: 10))
         XCTAssertTrue(waitForLabel(of: reopened, toContain: "1 tâche"), "La note retrouve sa tâche ouverte")
         snapshot("lien-case-rouverte", app: app)
+    }
+
+    // MARK: - Mise en forme, tableaux, duplication (décisions D73 à D75)
+
+    /// Ouvre le menu « Aa » de la barre d'outils du clavier et touche une entrée.
+    @MainActor
+    private func tapFormat(_ name: String, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+        let format = app.buttons["toolbar.format"]
+        XCTAssertTrue(format.waitForExistence(timeout: 10), file: file, line: line)
+        format.tap()
+        XCTAssertTrue(app.buttons[name].waitForExistence(timeout: 6), "Le menu Aa n'a pas proposé « \(name) »", file: file, line: line)
+        app.buttons[name].tap()
+    }
+
+    @MainActor
+    func testFormatMenuTurnsLinesIntoRichBlocks() {
+        let app = launch(reset: true)
+        let body = openNewNote(in: app)
+
+        tapFormat("Sous-intertitre", in: app)
+        body.typeText("Détails\n")
+        app.buttons["toolbar.lists"].tap()
+        app.buttons["Liste numérotée"].tap()
+        body.typeText("Premier\nDeuxième\n\n")
+        tapFormat("Citation", in: app)
+        body.typeText("Une belle phrase\n\n")
+        tapFormat("Bloc de texte", in: app)
+        body.typeText("let a = 1")
+        snapshot("blocs-riches", app: app)
+
+        app.buttons["Terminé"].tap()
+        // L'aperçu de la liste montre le début de la première ligne.
+        XCTAssertTrue(app.staticTexts["Détails"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testTableCanBeInsertedAndFilled() {
+        let app = launch(reset: true)
+        let body = openNewNote(in: app)
+        body.typeText("Budget")
+        tapFormat("Tableau", in: app)
+
+        let firstCell = app.textFields["table.cell.0.0"]
+        XCTAssertTrue(firstCell.waitForExistence(timeout: 5), "Le tableau montre ses cellules")
+        firstCell.tap()
+        firstCell.typeText("Poste\n")
+        app.textFields["table.cell.0.1"].typeText("Prix\n")
+        app.textFields["table.cell.1.0"].typeText("Loyer\n")
+        app.textFields["table.cell.1.1"].typeText("700")
+        snapshot("tableau-rempli", app: app)
+
+        // Une ligne de plus, par le menu du tableau.
+        app.buttons["table.menu"].tap()
+        app.buttons["Ajouter une ligne"].tap()
+        XCTAssertTrue(app.textFields["table.cell.2.0"].waitForExistence(timeout: 5))
+        snapshot("tableau-ligne-ajoutee", app: app)
+    }
+
+    @MainActor
+    func testUndoAndRedoButtonsFollowFormatting() {
+        let app = launch(reset: true)
+        let body = openNewNote(in: app)
+        body.typeText("Texte")
+        tapFormat("Citation", in: app)
+        XCTAssertTrue(app.buttons["toolbar.undo"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["toolbar.undo"].isEnabled, "Annuler est disponible après un changement de genre")
+        app.buttons["toolbar.undo"].tap()
+        XCTAssertTrue(app.buttons["toolbar.redo"].isEnabled, "Rétablir l'est après avoir annulé")
+        snapshot("annuler-retablir", app: app)
+    }
+
+    @MainActor
+    func testDuplicateNoteFromTheMenu() {
+        let app = launch(reset: true)
+        let body = openNewNote(in: app)
+        body.typeText("Recette de crêpes")
+        tapMenuItem("Dupliquer", in: app)
+        app.buttons["Terminé"].tap()
+
+        XCTAssertTrue(app.staticTexts["Recette de crêpes"].waitForExistence(timeout: 5))
+        let copies = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Recette de crêpes"))
+        XCTAssertTrue(waitForCount(of: copies, toBe: 2), "La liste montre la note et sa copie")
+        snapshot("note-dupliquee", app: app)
+    }
+
+    @MainActor
+    private func waitForCount(of query: XCUIElementQuery, toBe count: Int, timeout: TimeInterval = 8) -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            if query.count == count { return true }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.25))
+        }
+        return query.count == count
     }
 }

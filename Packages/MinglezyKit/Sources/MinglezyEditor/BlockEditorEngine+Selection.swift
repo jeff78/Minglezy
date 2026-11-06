@@ -55,6 +55,7 @@ extension BlockEditorEngine {
             let marker = storage.attribute(.attachment, at: paragraph.location, effectiveRange: nil) as? MarkerAttachment,
             marker.kind == .checkbox
         else { return false }
+        recordUndoPoint()
         storage.replaceCharacters(
             in: NSRange(location: paragraph.location, length: 1),
             with: markerString(kind: .checkbox, checked: marker.isChecked, taskId: taskId)

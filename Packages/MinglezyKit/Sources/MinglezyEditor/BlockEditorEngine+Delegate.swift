@@ -13,8 +13,8 @@ extension BlockEditorEngine: UITextViewDelegate {
 
         if textView.markedTextRange == nil {
             if text == "\n", handleReturn(in: safe) { return false }
-            if text.isEmpty, safe.length == 1, handleDeleteAfterImage(in: safe) { return false }
-            if !text.isEmpty, text != "\n", safe.length == 0, isInImageParagraph(at: safe.location) { return false }
+            if text.isEmpty, safe.length == 1, handleDeleteAfterAtomicBlock(in: safe) { return false }
+            if !text.isEmpty, text != "\n", safe.length == 0, isInAtomicParagraph(at: safe.location) { return false }
         }
 
         let edit = NSRange(location: safe.location, length: (text as NSString).length)
@@ -32,12 +32,16 @@ extension BlockEditorEngine: UITextViewDelegate {
         }
         onEmptyChange?(textView.textStorage.length == 0)
         reportCaretContext()
+        updateUndoItems()
         onChange?()
     }
 
     public func textViewDidChangeSelection(_ textView: UITextView) {
         guard !isApplying else { return }
         let selection = textView.selectedRange
+        // Le curseur a bougé : le style choisi pour la suite ne vaut plus, on reprend celui du texte autour.
+        typingInlineOverride = nil
+        updateTypingAttributes()
         reportCaretContext()
         defer { previousSelectionLocation = textView.selectedRange.location }
         guard selection.length == 0 else { return }
@@ -66,19 +70,27 @@ extension BlockEditorEngine: UITextViewDelegate {
         let storage = textView.textStorage
         let nsString = storage.string as NSString
         let paragraph = nsString.paragraphRange(for: NSRange(location: range.location, length: 0))
-        let info = blockInfo(of: paragraph)
+        var info = blockInfo(of: paragraph)
+        // Un dernier paragraphe vide n'a aucun caractère pour porter son genre : il est dans les attributs de saisie.
+        if paragraph.length == 0, let raw = textView.typingAttributes[.blockKind] as? String,
+            let kind = NoteBlock.Kind(rawValue: raw), kind.isTextKind
+        {
+            info.kind = kind
+        }
 
         switch info.kind {
-        case .bullet, .checkbox:
+        case .bullet, .numbered, .checkbox:
             let terminator = paragraph.length > 0 && nsString.character(at: NSMaxRange(paragraph) - 1) == 10 ? 1 : 0
             let contentLength = paragraph.length - 1 - terminator
             if contentLength == 0, range.length == 0 {
                 // Entrée sur un élément vide : on sort de la liste.
+                recordUndoPoint()
                 storage.replaceCharacters(in: NSRange(location: paragraph.location, length: 1), with: "")
                 textView.selectedRange = NSRange(location: paragraph.location, length: 0)
                 finishStructuralEdit(around: paragraph.location)
                 return true
             }
+            recordUndoPoint()
             let target = NSRange(location: max(range.location, paragraph.location + 1), length: range.length)
             let insertion = NSMutableAttributedString(string: "\n", attributes: BlockStyle.attributes(for: info.kind))
             insertion.append(markerString(kind: info.kind, checked: false))
@@ -87,9 +99,10 @@ extension BlockEditorEngine: UITextViewDelegate {
             finishStructuralEdit(around: target.location)
             return true
 
-        case .heading:
+        case .heading, .subheading:
+            recordUndoPoint()
             let atStart = range.location == paragraph.location && paragraph.length > 1
-            let newline = NSAttributedString(string: "\n", attributes: BlockStyle.attributes(for: atStart ? .paragraph : .heading))
+            let newline = NSAttributedString(string: "\n", attributes: BlockStyle.attributes(for: atStart ? .paragraph : info.kind))
             storage.replaceCharacters(in: range, with: newline)
             let next = range.location + 1
             if !atStart, next < storage.length {
@@ -99,33 +112,147 @@ extension BlockEditorEngine: UITextViewDelegate {
             }
             textView.selectedRange = NSRange(location: next, length: 0)
             finishStructuralEdit(around: range.location)
-            textView.typingAttributes = BlockStyle.attributes(for: atStart ? .heading : .paragraph)
+            textView.typingAttributes = BlockStyle.attributes(for: atStart ? info.kind : .paragraph, inline: currentTypingInline())
             return true
 
-        case .paragraph, .image:
+        case .quote, .monospaced:
+            // Entrée continue la citation ou le bloc, sauf sur une ligne vide : on en sort.
+            let terminator = paragraph.length > 0 && nsString.character(at: NSMaxRange(paragraph) - 1) == 10 ? 1 : 0
+            recordUndoPoint()
+            if paragraph.length - terminator == 0, range.length == 0 {
+                if paragraph.length > 0 {
+                    storage.addAttributes(BlockStyle.attributes(for: .paragraph), range: paragraph)
+                }
+                textView.selectedRange = NSRange(location: range.location, length: 0)
+                finishStructuralEdit(around: range.location)
+                textView.typingAttributes = BlockStyle.attributes(for: .paragraph, inline: currentTypingInline())
+            } else {
+                let inline = currentTypingInline()
+                storage.replaceCharacters(in: range, with: NSAttributedString(string: "\n", attributes: BlockStyle.attributes(for: info.kind)))
+                textView.selectedRange = NSRange(location: range.location + 1, length: 0)
+                finishStructuralEdit(around: range.location)
+                textView.typingAttributes = BlockStyle.attributes(for: info.kind, inline: inline)
+            }
+            return true
+
+        case .paragraph, .image, .table:
             return false
         }
     }
 
-    /// Retour arrière au début du paragraphe qui suit une image : l'image est supprimée.
-    func handleDeleteAfterImage(in range: NSRange) -> Bool {
+    /// Retour arrière au début du paragraphe qui suit une image ou un tableau : le bloc est supprimé.
+    /// « Annuler » le rend.
+    func handleDeleteAfterAtomicBlock(in range: NSRange) -> Bool {
         let storage = textView.textStorage
         let nsString = storage.string as NSString
         guard range.location > 0, range.location < nsString.length, nsString.character(at: range.location) == 10,
-            storage.attribute(.attachment, at: range.location - 1, effectiveRange: nil) is ImageAttachment
+            let attachment = storage.attribute(.attachment, at: range.location - 1, effectiveRange: nil),
+            attachment is ImageAttachment || attachment is TableAttachment
         else { return false }
+        recordUndoPoint()
         storage.replaceCharacters(in: NSRange(location: range.location - 1, length: 2), with: "")
         textView.selectedRange = NSRange(location: range.location - 1, length: 0)
         finishStructuralEdit(around: range.location - 1)
         return true
     }
 
-    func isInImageParagraph(at location: Int) -> Bool {
+    func isInAtomicParagraph(at location: Int) -> Bool {
         let storage = textView.textStorage
         guard storage.length > 0 else { return false }
         let nsString = storage.string as NSString
         let paragraph = nsString.paragraphRange(for: NSRange(location: min(location, nsString.length), length: 0))
-        return blockInfo(of: paragraph).kind == .image
+        return blockInfo(of: paragraph).kind.isAtomic
+    }
+
+    // MARK: Menu d'édition
+
+    /// Ajoute gras, italique et souligné au menu qui s'ouvre sur un texte sélectionné.
+    public func textView(
+        _ textView: UITextView,
+        editMenuForTextIn range: NSRange,
+        suggestedActions: [UIMenuElement]
+    ) -> UIMenu? {
+        guard range.length > 0, !contentRanges(in: range).isEmpty else { return nil }
+        let inline = currentInlineStyle()
+        func style(_ title: String, _ symbol: String, _ value: NoteBlock.Style) -> UIAction {
+            UIAction(title: title, image: UIImage(systemName: symbol), state: inline.contains(value) ? .on : .off) {
+                [weak self] _ in self?.toggleInline(value)
+            }
+        }
+        let format = UIMenu(
+            title: String(localized: "Mise en forme", bundle: .module),
+            image: UIImage(systemName: "textformat"),
+            children: [
+                style(String(localized: "Gras", bundle: .module), "bold", .bold),
+                style(String(localized: "Italique", bundle: .module), "italic", .italic),
+                style(String(localized: "Souligné", bundle: .module), "underline", .underline),
+            ]
+        )
+        return UIMenu(children: [format] + suggestedActions)
+    }
+}
+
+// MARK: - Mise en page des citations et des blocs de texte
+
+/// Une barre à gauche d'une citation, un fond arrondi derrière un bloc de texte : les deux se dessinent
+/// dans le fragment de mise en page du paragraphe, que TextKit 2 laisse remplacer.
+/// Séparé du moteur : TextKit appelle ce délégué sans acteur, et il n'a besoin d'aucun état.
+final class BlockLayoutDelegate: NSObject, NSTextLayoutManagerDelegate {
+    func textLayoutManager(
+        _ textLayoutManager: NSTextLayoutManager,
+        textLayoutFragmentFor location: any NSTextLocation,
+        in textElement: NSTextElement
+    ) -> NSTextLayoutFragment {
+        let fragment = NSTextLayoutFragment(textElement: textElement, range: textElement.elementRange)
+        guard let paragraph = textElement as? NSTextParagraph,
+            paragraph.attributedString.length > 0,
+            let raw = paragraph.attributedString.attribute(.blockKind, at: 0, effectiveRange: nil) as? String,
+            let kind = NoteBlock.Kind(rawValue: raw)
+        else { return fragment }
+        switch kind {
+        case .quote: return BlockDecorationFragment(textElement: textElement, range: textElement.elementRange, kind: .quote)
+        case .monospaced: return BlockDecorationFragment(textElement: textElement, range: textElement.elementRange, kind: .monospaced)
+        default: return fragment
+        }
+    }
+}
+
+final class BlockDecorationFragment: NSTextLayoutFragment {
+    private let kind: NoteBlock.Kind
+
+    init(textElement: NSTextElement, range: NSTextRange?, kind: NoteBlock.Kind) {
+        self.kind = kind
+        super.init(textElement: textElement, range: range)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) n'est pas utilisé")
+    }
+
+    /// Le dessin déborde un peu du paragraphe, pour que les blocs voisins se touchent sans trou.
+    override var renderingSurfaceBounds: CGRect {
+        super.renderingSurfaceBounds.union(CGRect(origin: .zero, size: layoutFragmentFrame.size).insetBy(dx: -4, dy: -4))
+    }
+
+    override func draw(at point: CGPoint, in context: CGContext) {
+        let frame = layoutFragmentFrame
+        context.saveGState()
+        switch kind {
+        case .quote:
+            context.setFillColor(UIColor.tertiaryLabel.cgColor)
+            context.addPath(UIBezierPath(roundedRect: CGRect(x: point.x, y: point.y, width: 3, height: frame.height), cornerRadius: 1.5).cgPath)
+            context.fillPath()
+        case .monospaced:
+            context.setFillColor(UIColor.secondarySystemFill.cgColor)
+            // Le fond prend toute la largeur du texte, pas seulement celle de la ligne.
+            let width = textLayoutManager?.textContainer?.size.width ?? frame.width
+            context.addPath(UIBezierPath(roundedRect: CGRect(x: point.x, y: point.y, width: width, height: frame.height), cornerRadius: 6).cgPath)
+            context.fillPath()
+        default:
+            break
+        }
+        context.restoreGState()
+        super.draw(at: point, in: context)
     }
 }
 

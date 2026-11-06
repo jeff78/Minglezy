@@ -1,7 +1,25 @@
 {
   "sourceLanguage" : "fr",
   "strings" : {
+    "Actions du tableau" : {
+
+    },
+    "Ajouter une colonne" : {
+
+    },
     "Ajouter une image" : {
+
+    },
+    "Ajouter une ligne" : {
+
+    },
+    "Annuler" : {
+
+    },
+    "Bloc de texte" : {
+
+    },
+    "Citation" : {
 
     },
     "Contenu de la note" : {
@@ -10,13 +28,55 @@
     "Fermer le clavier" : {
 
     },
+    "Gras" : {
+
+    },
     "Intertitre" : {
+
+    },
+    "Italique" : {
+
+    },
+    "Ligne %lld, colonne %lld" : {
 
     },
     "Liste à cocher" : {
 
     },
     "Liste à puces" : {
+
+    },
+    "Liste numérotée" : {
+
+    },
+    "Listes" : {
+
+    },
+    "Mise en forme" : {
+
+    },
+    "Rétablir" : {
+
+    },
+    "Souligné" : {
+
+    },
+    "Sous-intertitre" : {
+
+    },
+    "Supprimer la colonne" : {
+
+    },
+    "Supprimer la ligne" : {
+
+    },
+    "Supprimer le tableau" : {
+
+    },
+    "Tableau" : {
+
+    },
+    "Texte" : {
 
     }
   },
