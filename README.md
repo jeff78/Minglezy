@@ -55,9 +55,9 @@ Les tests d'interface lancent l'app avec `-reset-data`, qui repart d'une base vi
 | `MinglezyFeaturesTests` | Enregistrement automatique de l'éditeur de notes (rien n'est perdu à la fermeture, pas de fausse copie en conflit) |
 | `MinglezyAITests` | Extraction de tâches (utilise le vrai modèle si Apple Intelligence est disponible sur le Mac) |
 | `MinglezyStoreTests` | Abonnement Minglezy Plus avec `StoreKit/Minglezy.storekit`, sans compte sandbox |
-| `MinglezyUITests` | Parcours de bout en bout, audits d'accessibilité, captures de la fiche App Store |
+| `MinglezyUITests` | Parcours de bout en bout, pièces jointes, audits d'accessibilité, captures de la fiche App Store |
 
-Arguments de lancement réservés aux tests : `-reset-data`, `-first-launch`, `-demo-data`, `-fake-plus`, `-fake-plus-off`, `-fake-ai`, `-fake-ai-off` (décision D41). Ils ne sont lus que dans la configuration Debug : l'app publiée (Release) les ignore tous (décision D47).
+Arguments de lancement réservés aux tests : `-reset-data`, `-first-launch`, `-demo-data`, `-fake-plus`, `-fake-plus-off`, `-fake-ai`, `-fake-ai-off`, `-demo-attachments` (décisions D41 et D84). Ils ne sont lus que dans la configuration Debug : l'app publiée (Release) les ignore tous (décision D47).
 
 Les captures de la fiche App Store se produisent avec `ScreenshotTests` (voir [docs/APPSTORE.md](docs/APPSTORE.md)).
 
