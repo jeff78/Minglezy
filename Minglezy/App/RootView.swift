@@ -49,6 +49,10 @@ struct RootView: View {
             if TestLaunch.contains("-many-tags") {
                 try? await DemoData.installManyTags(into: services)
             }
+            // Une note avec chaque sorte de pièce jointe, pour la voir à l'écran (D84), jamais chez un utilisateur.
+            if TestLaunch.contains("-demo-attachments") {
+                try? await DemoData.installAttachments(into: services)
+            }
         }
         .task {
             // La synchronisation tourne en arrière-plan : l'app n'attend jamais iCloud pour s'afficher.
@@ -93,6 +97,23 @@ struct RootView: View {
         }
         .environment(suggestions)
         .environment(tasksContext)
+        .onOpenURL { url in
+            Task { await openDocument(url) }
+        }
+    }
+
+    /// Un document envoyé par une autre app devient une note qui le contient (décision D84).
+    private func openDocument(_ url: URL) async {
+        guard url.isFileURL, !showsOnboarding else { return }
+        let isScoped = url.startAccessingSecurityScopedResource()
+        defer { if isScoped { url.stopAccessingSecurityScopedResource() } }
+        guard let note = try? await services.notes.createNote(importing: url) else { return }
+        // La copie que le système a déposée chez nous ne sert plus à rien. Un fichier ailleurs n'est jamais effacé.
+        if url.path(percentEncoded: false).contains("-Inbox/") || url.path(percentEncoded: false).hasPrefix(NSTemporaryDirectory()) {
+            try? FileManager.default.removeItem(at: url)
+        }
+        selectedTab = .notes
+        creation = .note(note)
     }
 
     /// Après la bienvenue, l'utilisateur arrive directement dans une note vide, clavier ouvert.

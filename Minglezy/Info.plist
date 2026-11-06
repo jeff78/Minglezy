@@ -6,6 +6,26 @@
 	<string>fr</string>
 	<key>CFBundleDisplayName</key>
 	<string>Minglezy</string>
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Document</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>com.adobe.pdf</string>
+				<string>public.image</string>
+				<string>public.movie</string>
+				<string>public.audio</string>
+				<string>public.text</string>
+				<string>public.data</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -22,8 +42,14 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<false/>
 	<key>NSCameraUsageDescription</key>
-	<string>Minglezy utilise l'appareil photo pour ajouter une photo à tes notes.</string>
+	<string>Minglezy utilise l'appareil photo pour ajouter une photo, une vidéo ou du texte à tes notes.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Minglezy utilise ta position seulement quand tu ajoutes l'endroit où tu es à une note.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Minglezy utilise le micro pour enregistrer un son ou le son d'une vidéo dans tes notes.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

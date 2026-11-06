@@ -1,9 +1,16 @@
 import SwiftUI
 import UIKit
+import UniformTypeIdentifiers
 
-/// L'appareil photo du système. Renvoie la photo prise sous forme de données JPEG.
+/// Ce que l'appareil photo a pris : une photo en JPEG, ou une vidéo dans un fichier temporaire qu'il faut déplacer.
+enum CameraCapture {
+    case photo(Data)
+    case video(URL)
+}
+
+/// L'appareil photo du système, pour une photo ou une vidéo.
 struct CameraPicker: UIViewControllerRepresentable {
-    let onCapture: (Data) -> Void
+    let onCapture: (CameraCapture) -> Void
     @Environment(\.dismiss) private var dismiss
 
     /// Faux sur le simulateur et sur les appareils sans appareil photo.
@@ -18,6 +25,8 @@ struct CameraPicker: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> UIImagePickerController {
         let picker = UIImagePickerController()
         picker.sourceType = .camera
+        let available = UIImagePickerController.availableMediaTypes(for: .camera) ?? []
+        picker.mediaTypes = [UTType.image.identifier, UTType.movie.identifier].filter(available.contains)
         picker.delegate = context.coordinator
         return picker
     }
@@ -26,10 +35,10 @@ struct CameraPicker: UIViewControllerRepresentable {
 
     @MainActor
     final class Coordinator: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
-        private let onCapture: (Data) -> Void
+        private let onCapture: (CameraCapture) -> Void
         private let dismiss: () -> Void
 
-        init(onCapture: @escaping (Data) -> Void, dismiss: @escaping () -> Void) {
+        init(onCapture: @escaping (CameraCapture) -> Void, dismiss: @escaping () -> Void) {
             self.onCapture = onCapture
             self.dismiss = dismiss
         }
@@ -38,8 +47,12 @@ struct CameraPicker: UIViewControllerRepresentable {
             _ picker: UIImagePickerController,
             didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]
         ) {
-            if let image = info[.originalImage] as? UIImage, let data = image.jpegData(compressionQuality: 0.9) {
-                onCapture(data)
+            if let url = info[.mediaURL] as? URL {
+                // Le fichier appartient au sélecteur, qui le supprime en se fermant : on le copie d'abord.
+                let copy = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).\(url.pathExtension)")
+                if (try? FileManager.default.copyItem(at: url, to: copy)) != nil { onCapture(.video(copy)) }
+            } else if let image = info[.originalImage] as? UIImage, let data = image.jpegData(compressionQuality: 0.9) {
+                onCapture(.photo(data))
             }
             dismiss()
         }

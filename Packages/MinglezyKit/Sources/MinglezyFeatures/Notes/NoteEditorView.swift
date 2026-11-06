@@ -2,15 +2,27 @@ import MinglezyCore
 import MinglezyEditor
 import MinglezyUI
 import PhotosUI
+import QuickLook
 import SwiftUI
 import UIKit
+import UniformTypeIdentifiers
 
 /// Écran d'édition d'une note : un titre, puis le contenu riche.
 public struct NoteEditorView: View {
     @State var model: NoteEditorModel
-    @State private var showPhotoPicker = false
-    @State private var showCamera = false
-    @State var photoItem: PhotosPickerItem?
+    @State var showPhotoPicker = false
+    @State var showCamera = false
+    @State var photoItems: [PhotosPickerItem] = []
+    @State var showsFileImporter = false
+    @State var importerTypes: [UTType] = [.item]
+    @State var showsRecorder = false
+    @State var showsPlacePicker = false
+    @State var showsLinkPrompt = false
+    @State var linkText = ""
+    @State var showsInvalidLink = false
+    @State var isAddingLink = false
+    @State var previewURL: URL?
+    @State var showsAttachmentError = false
     @State var convertedTask: TaskItem?
     /// Vrai quand la tâche en cours de création vient d'une ligne : une fois enregistrée, la ligne y est liée.
     @State var convertsALine = false
@@ -23,6 +35,7 @@ public struct NoteEditorView: View {
     @State var showsScanner = false
     @State private var duplicates = 0
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) var openURL
     @Environment(\.scenePhase) private var scenePhase
     @Environment(SuggestionCenter.self) private var suggestionCenter: SuggestionCenter?
 
@@ -65,7 +78,12 @@ public struct NoteEditorView: View {
             spaceButton
 
             ZStack(alignment: .topLeading) {
-                BlockEditor(blocks: model.blocks, controller: model.controller, autofocus: autofocus) { id in
+                BlockEditor(
+                    blocks: model.blocks,
+                    controller: model.controller,
+                    autofocus: autofocus,
+                    media: AttachmentCards.media(store: services.attachments)
+                ) { id in
                     services.attachments.data(for: id).flatMap(UIImage.init(data:))
                 }
                 if model.controller.isEmpty {
@@ -82,6 +100,9 @@ public struct NoteEditorView: View {
         .sensoryFeedback(.success, trigger: duplicates)
         .toolbarVisibility(.hidden, for: .tabBar)
         .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                attachmentMenu
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     Button {
@@ -151,17 +172,6 @@ public struct NoteEditorView: View {
                             }
                         }
                     }
-                    if CameraPicker.isAvailable {
-                        Button {
-                            showCamera = true
-                        } label: {
-                            Label {
-                                Text("Prendre une photo", bundle: .module)
-                            } icon: {
-                                Image(systemName: "camera")
-                            }
-                        }
-                    }
                     // Fonctions Minglezy Plus : un toucher sans abonnement ouvre l'écran d'abonnement.
                     Button {
                         extractTasks()
@@ -173,17 +183,6 @@ public struct NoteEditorView: View {
                         }
                     }
                     .accessibilityIdentifier("note.menu.extract")
-                    if DocumentScanner.isAvailable {
-                        Button {
-                            scanDocument()
-                        } label: {
-                            Label {
-                                Text("Scanner un document", bundle: .module)
-                            } icon: {
-                                Image(systemName: "doc.viewfinder")
-                            }
-                        }
-                    }
                     Button(role: .destructive) {
                         Task {
                             await model.delete()
@@ -208,7 +207,51 @@ public struct NoteEditorView: View {
         .task(id: model.spaceId) {
             space = await services.liveSpace(id: model.spaceId)
         }
-        .photosPicker(isPresented: $showPhotoPicker, selection: $photoItem, matching: .images)
+        .photosPicker(
+            isPresented: $showPhotoPicker,
+            selection: $photoItems,
+            maxSelectionCount: 20,
+            matching: .any(of: [.images, .videos])
+        )
+        .fileImporter(isPresented: $showsFileImporter, allowedContentTypes: importerTypes, allowsMultipleSelection: true) { result in
+            Task { await importFiles(result) }
+        }
+        .quickLookPreview($previewURL)
+        .sheet(isPresented: $showsRecorder) {
+            AudioRecorderSheet { url, name in
+                Task { await insertFile(at: url, name: name, move: true) }
+            }
+        }
+        .sheet(isPresented: $showsPlacePicker) {
+            PlacePickerSheet { block in model.controller.insertAttachment(block) }
+        }
+        .alert(Text("Ajouter un lien", bundle: .module), isPresented: $showsLinkPrompt) {
+            TextField(text: $linkText, prompt: Text("Adresse du site", bundle: .module)) { EmptyView() }
+                .keyboardType(.URL)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+            Button { addLink() } label: { Text("Ajouter", bundle: .module) }
+            Button(role: .cancel) {} label: { Text("Annuler", bundle: .module) }
+        } message: {
+            Text("Colle ou tape l'adresse du site.", bundle: .module)
+        }
+        .alert(Text("Cette adresse n'est pas valide", bundle: .module), isPresented: $showsInvalidLink) {
+            Button {} label: { Text("OK", bundle: .module) }
+        } message: {
+            Text("Vérifie l'adresse et essaie encore.", bundle: .module)
+        }
+        .alert(Text("Impossible d'ajouter ce fichier", bundle: .module), isPresented: $showsAttachmentError) {
+            Button {} label: { Text("OK", bundle: .module) }
+        } message: {
+            Text("Le fichier n'a pas pu être lu.", bundle: .module)
+        }
+        .overlay {
+            if isAddingLink {
+                ProgressView()
+                    .padding(20)
+                    .background(.regularMaterial, in: .rect(cornerRadius: 14))
+            }
+        }
         .sheet(item: $convertedTask) { task in
             TaskEditorScreen(task: task, services: services, isNew: true) { saved in
                 // La ligne devient la case de la tâche : cocher l'une termine l'autre (décision D58).
@@ -235,8 +278,8 @@ public struct NoteEditorView: View {
             .ignoresSafeArea()
         }
         .fullScreenCover(isPresented: $showCamera) {
-            CameraPicker { data in
-                Task { await insertPhoto(data: data) }
+            CameraPicker { capture in
+                Task { await addCapture(capture) }
             }
             .ignoresSafeArea()
         }
@@ -246,12 +289,13 @@ public struct NoteEditorView: View {
             // Sans appareil photo, comme sur le simulateur, on propose la photothèque.
             if CameraPicker.isAvailable { showCamera = true } else { showPhotoPicker = true }
         }
-        .onChange(of: photoItem) { _, item in
-            guard let item else { return }
-            Task { await addPhoto(item) }
+        .onChange(of: photoItems) { _, items in
+            guard !items.isEmpty else { return }
+            Task { await addPhotos(items) }
         }
         .onAppear {
             model.controller.onRequestImage = { showPhotoPicker = true }
+            model.controller.onOpenAttachment = { openAttachment($0) }
             // Cocher une case liée termine la tâche, ou la rouvre.
             model.controller.onLinkedCheckboxToggled = { [tasks = services.tasks] taskId, done in
                 Task { try? await tasks.setDone(done, id: taskId) }

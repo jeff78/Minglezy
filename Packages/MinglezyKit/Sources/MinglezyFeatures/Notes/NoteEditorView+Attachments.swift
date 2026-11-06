@@ -1,0 +1,262 @@
+import LinkPresentation
+import MinglezyCore
+import PhotosUI
+import SwiftUI
+import UIKit
+import UniformTypeIdentifiers
+
+/// Ajouter des photos, des vidéos, des fichiers, des sons, des liens et des lieux à une note, et les rouvrir (décision D84).
+extension NoteEditorView {
+    /// Le trombone : tout ce qu'on peut joindre à la note.
+    var attachmentMenu: some View {
+        Menu {
+            Section {
+                Button {
+                    showPhotoPicker = true
+                } label: {
+                    Label {
+                        Text("Photothèque", bundle: .module)
+                    } icon: {
+                        Image(systemName: "photo.on.rectangle")
+                    }
+                }
+                .accessibilityIdentifier("note.attach.library")
+                if CameraPicker.isAvailable {
+                    Button {
+                        showCamera = true
+                    } label: {
+                        Label {
+                            Text("Prendre une photo ou une vidéo", bundle: .module)
+                        } icon: {
+                            Image(systemName: "camera")
+                        }
+                    }
+                    .accessibilityIdentifier("note.attach.camera")
+                }
+                if DocumentScanner.isAvailable {
+                    Button {
+                        showsScanner = true
+                    } label: {
+                        Label {
+                            Text("Scanner un document", bundle: .module)
+                        } icon: {
+                            Image(systemName: "doc.viewfinder")
+                        }
+                    }
+                    .accessibilityIdentifier("note.attach.scan")
+                }
+                if CameraPicker.isAvailable {
+                    Button {
+                        scanText()
+                    } label: {
+                        Label {
+                            Text("Scanner du texte", bundle: .module)
+                        } icon: {
+                            Image(systemName: "text.viewfinder")
+                        }
+                    }
+                    .accessibilityIdentifier("note.attach.text")
+                }
+            }
+            Section {
+                Button {
+                    importerTypes = [.item]
+                    showsFileImporter = true
+                } label: {
+                    Label {
+                        Text("Joindre un fichier", bundle: .module)
+                    } icon: {
+                        Image(systemName: "paperclip")
+                    }
+                }
+                .accessibilityIdentifier("note.attach.file")
+                Button {
+                    importerTypes = [.pdf]
+                    showsFileImporter = true
+                } label: {
+                    Label {
+                        Text("Insérer un PDF", bundle: .module)
+                    } icon: {
+                        Image(systemName: "doc.richtext")
+                    }
+                }
+                .accessibilityIdentifier("note.attach.pdf")
+            }
+            Section {
+                Button {
+                    showsRecorder = true
+                } label: {
+                    Label {
+                        Text("Enregistrer un son", bundle: .module)
+                    } icon: {
+                        Image(systemName: "mic")
+                    }
+                }
+                .accessibilityIdentifier("note.attach.audio")
+                Button {
+                    linkText = ""
+                    showsLinkPrompt = true
+                } label: {
+                    Label {
+                        Text("Ajouter un lien", bundle: .module)
+                    } icon: {
+                        Image(systemName: "link")
+                    }
+                }
+                .accessibilityIdentifier("note.attach.link")
+                Button {
+                    showsPlacePicker = true
+                } label: {
+                    Label {
+                        Text("Ajouter un lieu", bundle: .module)
+                    } icon: {
+                        Image(systemName: "mappin.and.ellipse")
+                    }
+                }
+                .accessibilityIdentifier("note.attach.place")
+            }
+        } label: {
+            Image(systemName: "paperclip")
+        }
+        .accessibilityLabel(Text("Ajouter à la note", bundle: .module))
+        .accessibilityIdentifier("note.menu.attach")
+    }
+
+    // MARK: - Ajouter
+
+    /// Les photos et vidéos choisies dans la photothèque, dans l'ordre où elles ont été choisies.
+    func addPhotos(_ items: [PhotosPickerItem]) async {
+        defer { photoItems = [] }
+        for item in items {
+            if item.supportedContentTypes.contains(where: { $0.conforms(to: .movie) }) {
+                guard let movie = try? await item.loadTransferable(type: MovieFile.self) else {
+                    showsAttachmentError = true
+                    continue
+                }
+                await insertFile(at: movie.url, name: Self.stamped(String(localized: "Vidéo du %@", bundle: .module)), move: true)
+            } else if let data = try? await item.loadTransferable(type: Data.self) {
+                await insertPhoto(data: data)
+            } else {
+                showsAttachmentError = true
+            }
+        }
+    }
+
+    func addCapture(_ capture: CameraCapture) async {
+        switch capture {
+        case .photo(let data):
+            await insertPhoto(data: data)
+        case .video(let url):
+            await insertFile(at: url, name: Self.stamped(String(localized: "Vidéo du %@", bundle: .module)), move: true)
+        }
+    }
+
+    func insertPhoto(data: Data) async {
+        guard let id = await model.addImage(data),
+            let stored = services.attachments.data(for: id),
+            let image = UIImage(data: stored)
+        else {
+            showsAttachmentError = true
+            return
+        }
+        model.controller.insertImage(id: id, image: image)
+    }
+
+    /// Les fichiers choisis dans l'app Fichiers, qui montre aussi ceux des autres apps (iCloud Drive et autres).
+    func importFiles(_ result: Result<[URL], any Error>) async {
+        guard case .success(let urls) = result else { return }
+        for url in urls {
+            // Un fichier choisi hors de l'app n'est lisible que le temps d'une autorisation du système.
+            let isScoped = url.startAccessingSecurityScopedResource()
+            defer { if isScoped { url.stopAccessingSecurityScopedResource() } }
+            await insertFile(at: url, name: url.lastPathComponent, move: false)
+        }
+    }
+
+    /// Range un fichier dans la note et l'y montre selon sa nature : image, vidéo, son ou fichier.
+    func insertFile(at url: URL, name: String?, move: Bool) async {
+        guard let imported = await model.addAttachment(fileAt: url, name: name, move: move) else {
+            showsAttachmentError = true
+            return
+        }
+        if imported.kind == .image {
+            guard let data = services.attachments.data(for: imported.id), let image = UIImage(data: data) else { return }
+            model.controller.insertImage(id: imported.id, image: image)
+        } else {
+            model.controller.insertAttachment(imported.block)
+        }
+    }
+
+    /// Ajoute le lien tapé. Son titre est demandé au site, quatre secondes au plus : sans réponse, l'adresse en tient lieu.
+    func addLink() {
+        guard let url = LinkAddress.url(from: linkText) else {
+            showsInvalidLink = true
+            return
+        }
+        Task {
+            isAddingLink = true
+            defer { isAddingLink = false }
+            let title = await LinkTitle.fetch(for: url)
+            let block = NoteBlock(kind: .link, text: title ?? LinkAddress.displayHost(of: url), url: url.absoluteString)
+            model.controller.insertAttachment(block)
+        }
+    }
+
+    /// Lit du texte avec l'appareil photo et l'insère au curseur. Le clavier doit être ouvert pour le recevoir.
+    func scanText() {
+        Task {
+            // Le temps que le menu se referme et rende la main à la note.
+            try? await Task.sleep(for: .milliseconds(350))
+            model.controller.scanText()
+        }
+    }
+
+    // MARK: - Ouvrir
+
+    func openAttachment(_ block: NoteBlock) {
+        switch block.kind {
+        case .image, .video, .file:
+            guard let id = block.attachmentId, services.attachments.fileExists(id: id) else { return }
+            previewURL = services.attachments.fileURL(for: id)
+        case .link:
+            if let url = block.linkURL { openURL(url) }
+        case .place:
+            if let url = block.mapsURL { openURL(url) }
+        default:
+            break
+        }
+    }
+
+    /// « Vidéo du 6 nov. 2026 à 14:03 ».
+    static func stamped(_ format: String) -> String {
+        String(format: format, Date.now.formatted(date: .abbreviated, time: .shortened))
+    }
+}
+
+/// Le titre d'une page web, demandé au site par le système.
+enum LinkTitle {
+    @concurrent
+    static func fetch(for url: URL) async -> String? {
+        let provider = LPMetadataProvider()
+        provider.timeout = 4
+        guard let metadata = try? await provider.startFetchingMetadata(for: url) else { return nil }
+        let title = metadata.title?.trimmingCharacters(in: .whitespacesAndNewlines)
+        return title?.isEmpty == false ? title : nil
+    }
+}
+
+/// Une vidéo choisie dans la photothèque, copiée dans un fichier temporaire que l'app déplace ensuite.
+struct MovieFile: Transferable {
+    let url: URL
+
+    static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(contentType: .movie) { movie in
+            SentTransferredFile(movie.url)
+        } importing: { received in
+            let copy = FileManager.default.temporaryDirectory
+                .appending(path: "\(UUID().uuidString).\(received.file.pathExtension)")
+            try FileManager.default.copyItem(at: received.file, to: copy)
+            return MovieFile(url: copy)
+        }
+    }
+}

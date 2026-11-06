@@ -190,3 +190,10 @@ final class NoteEditorModel {
         try? await notes.addImage(data, noteId: note.id)
     }
 }
+
+extension NoteEditorModel {
+    /// Range un fichier dans les pièces jointes de la note. `nil` si le fichier n'a pas pu être lu.
+    func addAttachment(fileAt url: URL, name: String?, move: Bool) async -> ImportedAttachment? {
+        try? await notes.addAttachment(fileAt: url, name: name, noteId: noteId, move: move)
+    }
+}

@@ -69,7 +69,23 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         UIBackgroundModes:
           - remote-notification
-        NSCameraUsageDescription: Minglezy utilise l'appareil photo pour ajouter une photo à tes notes.
+        NSCameraUsageDescription: Minglezy utilise l'appareil photo pour ajouter une photo, une vidéo ou du texte à tes notes.
+        NSMicrophoneUsageDescription: Minglezy utilise le micro pour enregistrer un son ou le son d'une vidéo dans tes notes.
+        NSLocationWhenInUseUsageDescription: Minglezy utilise ta position seulement quand tu ajoutes l'endroit où tu es à une note.
+        # Les autres apps peuvent proposer Minglezy pour ouvrir un document (feuille de partage, « Ouvrir dans »).
+        # Le fichier est copié dans une nouvelle note, jamais ouvert sur place.
+        LSSupportsOpeningDocumentsInPlace: false
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Document
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes:
+              - com.adobe.pdf
+              - public.image
+              - public.movie
+              - public.audio
+              - public.text
+              - public.data
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.minglezy.app
