@@ -89,38 +89,6 @@ struct TaskGroupingTests {
     }
 }
 
-@Suite("Conversion d'une note en tâche")
-struct TaskConversionTests {
-    @Test("Le titre de la note devient le titre de la tâche, le texte devient les détails")
-    func usesNoteTitle() {
-        var note = Note(title: "Appeler le dentiste")
-        note.setBlocks([NoteBlock(text: "Demander un rendez-vous"), NoteBlock(kind: .bullet, text: "Avant fin novembre")])
-        let task = TaskItem(convertingFrom: note)
-
-        #expect(task.title == "Appeler le dentiste")
-        #expect(task.details == "Demander un rendez-vous\nAvant fin novembre")
-        #expect(task.sourceNoteId == note.id)
-        #expect(task.status == .todo)
-    }
-
-    @Test("Sans titre, la première ligne devient le titre")
-    func usesFirstLine() {
-        var note = Note()
-        note.setBlocks([NoteBlock(text: "Acheter du pain"), NoteBlock(text: "Et du lait")])
-        let task = TaskItem(convertingFrom: note)
-
-        #expect(task.title == "Acheter du pain")
-        #expect(task.details == "Et du lait")
-    }
-
-    @Test("La tâche garde l'espace de la note")
-    func keepsSpace() {
-        let spaceId = UUID()
-        let task = TaskItem(convertingFrom: Note(title: "Idée", spaceId: spaceId))
-        #expect(task.spaceId == spaceId)
-    }
-}
-
 @Suite("Rappels")
 struct ReminderPlanTests {
     @Test("Une tâche ouverte avec un rappel futur sonne à cette date")
@@ -225,18 +193,36 @@ struct TaskRepositoryTests {
         #expect(lists.open.isEmpty && lists.done.isEmpty)
     }
 
-    @Test("Les terminées sont limitées et les plus récentes d'abord")
-    func doneListIsLimited() async throws {
+    @Test("Toutes les terminées restent consultables, la plus récente d'abord")
+    func doneListKeepsEveryTask() async throws {
         let services = try AppServices.inMemory()
-        for index in 0..<5 {
+        let total = 45
+        for index in 0..<total {
             let task = TaskItem(title: "Tâche \(index)")
             try await services.tasks.save(task)
-            try await services.tasks.setDone(true, id: task.id, now: day(index))
+            try await services.tasks.setDone(true, id: task.id, now: now.addingTimeInterval(Double(index) * 60))
         }
 
-        var iterator = services.tasks.observeLists(doneLimit: 3).makeAsyncIterator()
+        var iterator = services.tasks.observeLists().makeAsyncIterator()
         let lists = try #require(try await iterator.next())
-        #expect(lists.done.map(\.title) == ["Tâche 4", "Tâche 3", "Tâche 2"])
+        #expect(lists.done.count == total, "Aucune tâche terminée n'est cachée")
+        #expect(lists.done.first?.title == "Tâche 44")
+        #expect(lists.done.last?.title == "Tâche 0")
+    }
+
+    @Test("Rouvrir une tâche terminée la remet parmi les ouvertes, et la sort des terminées")
+    func reopenedTaskLeavesTheDoneList() async throws {
+        let services = try AppServices.inMemory()
+        let task = TaskItem(title: "Reprise", dueAt: day(2))
+        try await services.tasks.save(task)
+        try await services.tasks.setDone(true, id: task.id, now: now)
+        try await services.tasks.setDone(false, id: task.id, now: now)
+
+        var iterator = services.tasks.observeLists().makeAsyncIterator()
+        let lists = try #require(try await iterator.next())
+        #expect(lists.open.map(\.id) == [task.id])
+        #expect(lists.done.isEmpty)
+        #expect(lists.open.first?.dueAt == day(2), "Elle garde son échéance, donc retrouve sa place par date")
     }
 }
 

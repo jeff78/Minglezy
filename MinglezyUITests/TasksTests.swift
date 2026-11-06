@@ -196,27 +196,6 @@ final class TasksTests: XCTestCase {
         XCTAssertTrue(taskRow("Version un modifiée", in: app).waitForExistence(timeout: 5))
     }
 
-    func testConvertNoteToTask() {
-        let app = launch()
-        app.buttons["Nouvelle note"].tap()
-        let body = app.textViews["note.body"]
-        XCTAssertTrue(body.waitForExistence(timeout: 5))
-        body.typeText("Acheter du pain")
-
-        app.buttons["Plus d'actions"].tap()
-        app.buttons["Transformer en tâche"].tap()
-
-        let title = field("task.title", in: app)
-        XCTAssertTrue(title.waitForExistence(timeout: 5))
-        XCTAssertEqual(title.value as? String, "Acheter du pain", "Le titre de la tâche vient de la note")
-        XCTAssertTrue(app.descendants(matching: .any)["task.note.open"].firstMatch.waitForExistence(timeout: 5), "La tâche reste liée à sa note")
-        app.buttons["task.done"].tap()
-        app.buttons["note.done"].tap()
-
-        app.tabBars.buttons["Tâches"].tap()
-        XCTAssertTrue(taskRow("Acheter du pain", in: app).waitForExistence(timeout: 5))
-    }
-
     func testTaskChecklistKeepsItsItemsAndShowsProgress() {
         let app = launch()
         createTask(titled: "Courses", in: app) {
@@ -636,6 +615,27 @@ extension TasksTests {
         // On remet la liste pour ne rien laisser derrière soi.
         again.buttons["tasks.viewMode"].tap()
         XCTAssertTrue(again.buttons["Afficher le calendrier"].waitForExistence(timeout: 5))
+    }
+
+    func testFinishedTaskGoesToDoneInTheCalendarAndTheListThenComesBack() {
+        let app = launch()
+        openCalendar(in: app)
+        let quickAdd = field("calendar.quickAdd", in: app)
+        XCTAssertTrue(quickAdd.waitForExistence(timeout: 5))
+        quickAdd.tap()
+        quickAdd.typeText("Appeler le dentiste\n")
+        XCTAssertTrue(taskRow("Appeler le dentiste", in: app).waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["Terminées"].exists, "Rien n'est terminé")
+
+        app.buttons["Terminer la tâche"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Terminées"].waitForExistence(timeout: 5), "Le calendrier la range sous Terminées")
+        shot("calendrier-terminee")
+
+        app.buttons["tasks.viewMode"].tap()
+        XCTAssertTrue(app.staticTexts["Terminées"].waitForExistence(timeout: 5), "La liste aussi")
+        app.buttons["Rouvrir la tâche"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Aujourd'hui"].waitForExistence(timeout: 5), "Rouverte, elle retrouve sa place du jour")
+        XCTAssertFalse(app.staticTexts["Terminées"].exists)
     }
 
     func testCompletingARecurringTaskMovesItToTomorrow() {

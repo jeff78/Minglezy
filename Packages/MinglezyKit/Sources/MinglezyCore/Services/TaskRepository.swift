@@ -160,9 +160,9 @@ public final class TaskRepository: Sendable {
             .values(in: database.reader)
     }
 
-    /// Les tâches ouvertes et les plus récemment terminées. La liste se met à jour
-    /// à chaque changement de la base.
-    public func observeLists(doneLimit: Int = 30) -> AsyncValueObservation<TaskLists> {
+    /// Les tâches ouvertes, puis toutes les terminées, la plus récemment terminée d'abord : une tâche terminée reste
+    /// accessible tant qu'elle n'est pas supprimée (D100). La liste se met à jour à chaque changement de la base.
+    public func observeLists() -> AsyncValueObservation<TaskLists> {
         ValueObservation
             .tracking { db in
                 let alive = TaskItem.filter(Column("deletedAt") == nil)
@@ -174,7 +174,6 @@ public final class TaskRepository: Sendable {
                     try alive
                     .filter(Column("status") == TaskItem.Status.done.rawValue)
                     .order(Column("completedAt").desc)
-                    .limit(doneLimit)
                     .fetchAll(db)
                 return TaskLists(open: open, done: done)
             }

@@ -74,6 +74,8 @@ struct TaskCalendarView: View {
     var body: some View {
         let days = TaskCalendar.gridDays(containing: selectedDay, calendar: calendar)
         let tasks = model.tasksByDay[selectedDay] ?? []
+        let openTasks = tasks.filter { $0.status == .todo }
+        let doneTasks = tasks.filter { $0.status == .done }
         List {
             filterRow
             Section {
@@ -94,7 +96,7 @@ struct TaskCalendarView: View {
                     Text("Aucune tâche ce jour-là.", bundle: .module)
                         .foregroundStyle(.readableSecondary)
                 }
-                ForEach(tasks) { task in row(for: task) }
+                ForEach(openTasks) { task in row(for: task) }
                 QuickAddTaskRow(spaceId: filter.spaceId, dueAt: selectedDay, identifier: "calendar.quickAdd", services: services)
             } header: {
                 // La même taille que le mois au-dessus : c'est le même genre d'information.
@@ -102,6 +104,16 @@ struct TaskCalendarView: View {
                     .font(Self.dateFont)
                     .foregroundStyle(.primary)
                     .textCase(nil)
+            }
+
+            // Comme dans la liste et dans les dossiers : une tâche terminée passe sous « Terminées », barrée, et revient
+            // parmi les autres dès qu'on la rouvre (D100).
+            if !doneTasks.isEmpty {
+                Section {
+                    ForEach(doneTasks) { task in row(for: task) }
+                } header: {
+                    Text("Terminées", bundle: .module)
+                }
             }
         }
         .contentMargins(.bottom, 80, for: .scrollContent)

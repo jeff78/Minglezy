@@ -150,8 +150,8 @@ public final class SpaceRepository: Sendable {
             .values(in: database.reader)
     }
 
-    /// Le contenu d'un espace. Les tâches ouvertes d'abord, les notes ensuite.
-    public func observeContents(of id: UUID, doneLimit: Int = 30) -> AsyncValueObservation<SpaceContents> {
+    /// Le contenu d'un espace. Les tâches ouvertes d'abord, les notes ensuite, puis toutes les tâches terminées (D100).
+    public func observeContents(of id: UUID) -> AsyncValueObservation<SpaceContents> {
         ValueObservation
             .tracking { db in
                 let tree = SpaceTree(spaces: try Space.fetchAll(db))
@@ -165,7 +165,6 @@ public final class SpaceRepository: Sendable {
                     try aliveTasks
                     .filter(Column("status") == TaskItem.Status.done.rawValue)
                     .order(Column("completedAt").desc)
-                    .limit(doneLimit)
                     .fetchAll(db)
                 let notes =
                     try Note

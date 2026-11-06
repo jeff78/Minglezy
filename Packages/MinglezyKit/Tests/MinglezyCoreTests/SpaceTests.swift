@@ -142,6 +142,23 @@ struct SpaceRepositoryTests {
         #expect(contents.taskCounts[folder.id] == 1, "Seules les tâches ouvertes sont comptées")
     }
 
+    @Test("Un dossier montre toutes ses tâches terminées, pas seulement les dernières")
+    func contentsKeepEveryDoneTask() async throws {
+        let services = try AppServices.inMemory()
+        let folder = Space(name: "Dossier", now: now)
+        try await services.spaces.save(folder)
+        for index in 0..<40 {
+            let task = TaskItem(title: "Finie \(index)", spaceId: folder.id, now: now)
+            try await services.tasks.save(task)
+            try await services.tasks.setDone(true, id: task.id, now: now.addingTimeInterval(Double(index)))
+        }
+
+        var iterator = services.spaces.observeContents(of: folder.id).makeAsyncIterator()
+        let contents = try #require(try await iterator.next())
+        #expect(contents.doneTasks.count == 40)
+        #expect(contents.doneTasks.first?.title == "Finie 39")
+    }
+
     @Test("Supprimer un espace ne touche pas à son contenu, qui revient avec lui")
     func trashKeepsContents() async throws {
         let services = try AppServices.inMemory()
