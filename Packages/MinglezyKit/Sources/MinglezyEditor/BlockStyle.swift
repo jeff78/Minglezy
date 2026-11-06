@@ -141,7 +141,7 @@ enum BlockStyle {
             style.headIndent = blockPadding
             style.tailIndent = -blockPadding
             style.paragraphSpacing = 2
-        case .image, .table, .video, .audio, .file, .link, .place:
+        case .image, .table, .video, .audio, .file, .link, .place, .drawing:
             style.alignment = .natural
             style.paragraphSpacingBefore = 6
             style.paragraphSpacing = 10

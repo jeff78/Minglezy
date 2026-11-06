@@ -17,7 +17,7 @@ public final class EditorController {
     @ObservationIgnored public var onChange: (() -> Void)?
     /// Appelé quand l'utilisateur appuie sur le bouton image du clavier.
     @ObservationIgnored public var onRequestImage: (() -> Void)?
-    /// Appelé quand l'utilisateur touche une image, une vidéo, un fichier, un lien ou un lieu pour l'ouvrir.
+    /// Appelé quand l'utilisateur touche une image, une vidéo, un fichier, un lien, un lieu ou un dessin pour l'ouvrir.
     @ObservationIgnored public var onOpenAttachment: ((NoteBlock) -> Void)?
     /// Appelé quand l'utilisateur coche ou décoche une case liée à une tâche : l'identifiant de la tâche et le nouvel état.
     @ObservationIgnored public var onLinkedCheckboxToggled: ((UUID, Bool) -> Void)?
@@ -39,9 +39,14 @@ public final class EditorController {
         engine?.insertImage(id: id, image: image)
     }
 
-    /// Insère une vidéo, un son, un fichier, un lien ou un lieu à la suite du paragraphe où se trouve le curseur.
+    /// Insère une vidéo, un son, un fichier, un lien, un lieu ou un dessin à la suite du paragraphe où se trouve le curseur.
     public func insertAttachment(_ block: NoteBlock) {
         engine?.insertAttachment(block)
+    }
+
+    /// Refait l'affichage des cartes d'une pièce jointe dont le fichier a changé, par exemple un dessin qu'on vient de reprendre.
+    public func reloadAttachment(id: UUID) {
+        engine?.reloadAttachments(id: id)
     }
 
     /// Ouvre la lecture de texte par l'appareil photo : le texte repéré est inséré au curseur, comme une frappe.

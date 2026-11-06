@@ -56,7 +56,7 @@ enum ExportPaths {
 ///
 /// ```
 /// Notes/            une sous-arborescence par dossier, un fichier .md par note
-/// Images/           les images des notes
+/// Images/           les images des notes et leurs dessins (en PNG)
 /// Fichiers/         les vidéos, sons et fichiers joints aux notes
 /// Taches.md
 /// Taches.csv
@@ -110,6 +110,8 @@ public final class ExportService: Sendable {
         // Les fichiers joints gardent leur nom, rendu unique sans tenir compte de la casse.
         var filePaths: [UUID: String] = [:]
         var takenFileNames: Set<String> = []
+        // Les dessins déjà rendus en PNG de la note en cours, écrits dans l'archive juste après son texte.
+        var drawingImages: [UUID: Data] = [:]
 
         for note in notes {
             let folder = layout.folderPath(for: note.spaceId)
@@ -125,6 +127,13 @@ public final class ExportService: Sendable {
             let blocks = note.blockList
             for block in blocks where block.kind.hasAttachmentFile && block.kind != .image {
                 guard let id = block.attachmentId, filePaths[id] == nil, attachments.fileExists(id: id) else { continue }
+                if block.kind == .drawing {
+                    // Un dessin sort en image PNG, sur papier blanc : le fichier PencilKit ne sert à personne hors de l'app.
+                    guard let png = attachments.data(for: id).flatMap(DrawingRenderer.pngData(from:)) else { continue }
+                    filePaths[id] = "Images/\(id.uuidString).png"
+                    drawingImages[id] = png
+                    continue
+                }
                 let fileExtension = attachments.fileExtension(for: id)
                 let name = ExportPaths.unique(
                     ExportPaths.clean(Self.stem(of: block.text, fileExtension: fileExtension), fallback: "Fichier"),
@@ -147,6 +156,10 @@ public final class ExportService: Sendable {
                 guard let id = block.attachmentId, writtenImages.insert(id).inserted, attachments.fileExists(id: id) else { continue }
                 if block.kind == .image {
                     try zip.add(path: "Images/\(attachments.fileName(for: id))", fileAt: attachments.fileURL(for: id))
+                    summary.images += 1
+                } else if block.kind == .drawing {
+                    guard let png = drawingImages.removeValue(forKey: id), let path = filePaths[id] else { continue }
+                    try zip.add(path: path, data: png)
                     summary.images += 1
                 } else if let path = filePaths[id] {
                     try zip.add(path: path, fileAt: attachments.fileURL(for: id))

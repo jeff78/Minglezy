@@ -84,6 +84,16 @@ extension NoteEditorView {
             }
             Section {
                 Button {
+                    drawingSession = DrawingSession(attachmentId: nil, data: nil)
+                } label: {
+                    Label {
+                        Text("Dessiner", bundle: .module)
+                    } icon: {
+                        Image(systemName: "scribble.variable")
+                    }
+                }
+                .accessibilityIdentifier("note.attach.drawing")
+                Button {
                     showsRecorder = true
                 } label: {
                     Label {
@@ -211,6 +221,26 @@ extension NoteEditorView {
         }
     }
 
+    // MARK: - Dessins
+
+    /// Enregistre le dessin que l'éditeur de dessin vient de produire. Un nouveau dessin entre dans la note à la suite du paragraphe
+    /// où se trouve le curseur, un dessin repris garde sa place et son identifiant. Renvoie l'identifiant du dessin gardé.
+    func saveDrawing(id: UUID?, data: Data) async -> UUID? {
+        if let id {
+            guard (try? await services.notes.updateDrawing(data, id: id)) != nil else { return nil }
+            return id
+        }
+        guard let newId = try? await services.notes.addDrawing(data, noteId: model.noteId) else { return nil }
+        model.controller.insertAttachment(NoteBlock(kind: .drawing, attachmentId: newId))
+        return newId
+    }
+
+    /// À la fermeture de l'éditeur de dessin : la carte montre le dessin tel qu'il est maintenant, et la note remonte dans les listes.
+    func drawingClosed(id: UUID) {
+        model.controller.reloadAttachment(id: id)
+        model.markDirty()
+    }
+
     // MARK: - Ouvrir
 
     func openAttachment(_ block: NoteBlock) {
@@ -218,6 +248,9 @@ extension NoteEditorView {
         case .image, .video, .file:
             guard let id = block.attachmentId, services.attachments.fileExists(id: id) else { return }
             previewURL = services.attachments.fileURL(for: id)
+        case .drawing:
+            guard let id = block.attachmentId, let data = services.attachments.data(for: id) else { return }
+            drawingSession = DrawingSession(attachmentId: id, data: data)
         case .link:
             if let url = block.linkURL { openURL(url) }
         case .place:

@@ -55,6 +55,36 @@ extension NoteRepository {
     }
 }
 
+/// Les dessins (décision D86).
+extension NoteRepository {
+    /// Range un nouveau dessin dans les pièces jointes de la note et renvoie son identifiant.
+    @concurrent
+    public func addDrawing(_ data: Data, noteId: UUID) async throws -> UUID {
+        let id = UUID()
+        try attachments.write(data, id: id, fileExtension: DrawingRenderer.fileExtension)
+        let record = Attachment(
+            id: id,
+            noteId: noteId,
+            localFileName: attachments.fileName(for: id),
+            mimeType: DrawingRenderer.mimeType
+        )
+        try await database.writer.write { db in
+            try record.insert(db)
+        }
+        return id
+    }
+
+    /// Remplace le contenu d'un dessin déjà dans la note : même identifiant, même bloc. La date de la pièce jointe change,
+    /// ce qui l'envoie de nouveau vers iCloud.
+    @concurrent
+    public func updateDrawing(_ data: Data, id: UUID, now: Date = .now) async throws {
+        try attachments.write(data, id: id, fileExtension: DrawingRenderer.fileExtension)
+        try await database.writer.write { db in
+            _ = try Attachment.filter(key: id).updateAll(db, Column("updatedAt").set(to: now))
+        }
+    }
+}
+
 /// Une pièce jointe qui vient d'être rangée : son identifiant, le genre de bloc qui la montre et son nom.
 public struct ImportedAttachment: Sendable, Equatable {
     public let id: UUID

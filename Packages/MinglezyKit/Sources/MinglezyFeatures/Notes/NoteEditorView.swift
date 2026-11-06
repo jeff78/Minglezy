@@ -33,6 +33,7 @@ public struct NoteEditorView: View {
     @State var showsPaywall = false
     @State var extractionNote: Note?
     @State var showsScanner = false
+    @State var drawingSession: DrawingSession?
     @State private var duplicates = 0
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) var openURL
@@ -276,6 +277,11 @@ public struct NoteEditorView: View {
                 showsScanner = false
             }
             .ignoresSafeArea()
+        }
+        .fullScreenCover(item: $drawingSession) { session in
+            DrawingEditorView(session: session, save: saveDrawing) { id in
+                if let id { drawingClosed(id: id) }
+            }
         }
         .fullScreenCover(isPresented: $showCamera) {
             CameraPicker { capture in

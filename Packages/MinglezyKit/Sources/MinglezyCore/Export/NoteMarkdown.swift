@@ -88,7 +88,7 @@ public enum NoteMarkdown {
             case .subheading:
                 flushGroups()
                 sections.append("### " + styled(block))
-            case .image, .video, .audio, .file, .link, .place:
+            case .image, .video, .audio, .file, .link, .place, .drawing:
                 flushGroups()
                 if let line = attachmentMarkdown(block, imagePath: imagePath, filePath: filePath) { sections.append(line) }
             case .table:
@@ -110,6 +110,8 @@ public enum NoteMarkdown {
         switch block.kind {
         case .image:
             return block.attachmentId.flatMap(imagePath).map { "![](\($0))" }
+        case .drawing:
+            return block.attachmentId.flatMap(filePath).map { "![](\($0))" }
         case .video, .audio, .file:
             guard let path = block.attachmentId.flatMap(filePath) else { return nil }
             return "[\(linkText(block.text.isEmpty ? path : block.text))](\(destination(path)))"

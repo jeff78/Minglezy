@@ -1,7 +1,7 @@
 import Foundation
 
 /// Un bloc du contenu d'une note : un paragraphe, un titre, un sous-titre, un titre secondaire, une liste, une citation, un bloc de texte,
-/// une image, un tableau, ou une pièce jointe (vidéo, son, fichier, lien, lieu). Une note est une liste ordonnée de blocs,
+/// une image, un tableau, un dessin, ou une pièce jointe (vidéo, son, fichier, lien, lieu). Une note est une liste ordonnée de blocs,
 /// stockée en JSON dans la colonne `note.blocks`.
 public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
     public enum Kind: String, Codable, Sendable {
@@ -31,11 +31,13 @@ public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
         case link
         /// Un lieu : le texte est son nom, `latitude` et `longitude` sa position.
         case place
+        /// Un dessin ou une écriture à la main, dont le fichier est une pièce jointe (décision D86).
+        case drawing
 
         /// Les genres qui occupent un paragraphe à eux seuls, sans texte à écrire dedans.
         public var isAtomic: Bool {
             switch self {
-            case .image, .table, .video, .audio, .file, .link, .place: true
+            case .image, .table, .video, .audio, .file, .link, .place, .drawing: true
             default: false
             }
         }
@@ -43,7 +45,7 @@ public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
         /// Les genres dont le contenu est un fichier rangé dans le magasin des pièces jointes (`attachmentId`).
         public var hasAttachmentFile: Bool {
             switch self {
-            case .image, .video, .audio, .file: true
+            case .image, .video, .audio, .file, .drawing: true
             default: false
             }
         }

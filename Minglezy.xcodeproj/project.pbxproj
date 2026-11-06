@@ -30,6 +30,7 @@
 		B4FDE2B1F45F5C2E9F539646 /* SearchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E87FA4AC24240CA13F2033AA /* SearchTests.swift */; };
 		CBC86F91668586B2C8CB0A4D /* EntitlementServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1589B565CFE3F178A06C29EF /* EntitlementServiceTests.swift */; };
 		DC486BE72141835A9ADD3AC6 /* TasksTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49F411B28C824F07BE3BCC24 /* TasksTests.swift */; };
+		DDFF548C6B5F0C5033AFA776 /* DrawingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9D54A4FDC304910095C6F58 /* DrawingTests.swift */; };
 		DFB49E5DDBE04836DC5D4F87 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5A11020FFEED568DFEBC987A /* Assets.xcassets */; };
 		EB8FDA9C19B94CE53C723607 /* LaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F5F6B6CD976D1E79751C357 /* LaunchTests.swift */; };
 		FA522444754C61C9A1391504 /* OrganizationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 532CC264604B25BE691DA9B5 /* OrganizationTests.swift */; };
@@ -69,6 +70,7 @@
 		899C0AF8A8A5183831CD2DB3 /* OnboardingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingTests.swift; sourceTree = "<group>"; };
 		97AAEF4E4BF27B92E962898E /* NotesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesTests.swift; sourceTree = "<group>"; };
 		B943D3D58414E6B8D5EC8835 /* ScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotTests.swift; sourceTree = "<group>"; };
+		B9D54A4FDC304910095C6F58 /* DrawingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawingTests.swift; sourceTree = "<group>"; };
 		CB88B01AD5E2581D1A2704AD /* MinglezyUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MinglezyUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		CF8635780869360BA7946C19 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		D599323B21D05D4D9B3FB86B /* Minglezy.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Minglezy.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -112,6 +114,7 @@
 			children = (
 				2835A35FF6CDF4D97BB0C0E2 /* AccessibilityTests.swift */,
 				4AC4F523D192123181EDD044 /* AttachmentsTests.swift */,
+				B9D54A4FDC304910095C6F58 /* DrawingTests.swift */,
 				7F5F6B6CD976D1E79751C357 /* LaunchTests.swift */,
 				97AAEF4E4BF27B92E962898E /* NotesTests.swift */,
 				899C0AF8A8A5183831CD2DB3 /* OnboardingTests.swift */,
@@ -367,6 +370,7 @@
 			files = (
 				301E0924FB086566D6604B23 /* AccessibilityTests.swift in Sources */,
 				09038FBE7AE3ED0B68C787E6 /* AttachmentsTests.swift in Sources */,
+				DDFF548C6B5F0C5033AFA776 /* DrawingTests.swift in Sources */,
 				EB8FDA9C19B94CE53C723607 /* LaunchTests.swift in Sources */,
 				52EA163D099A3D75049DCEE1 /* NotesTests.swift in Sources */,
 				751FEAD25B3A95B25C1A3F03 /* OnboardingTests.swift in Sources */,

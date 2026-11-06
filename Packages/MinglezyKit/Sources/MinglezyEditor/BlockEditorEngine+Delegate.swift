@@ -146,7 +146,7 @@ extension BlockEditorEngine: UITextViewDelegate {
             }
             return true
 
-        case .paragraph, .image, .table, .video, .audio, .file, .link, .place:
+        case .paragraph, .image, .table, .video, .audio, .file, .link, .place, .drawing:
             return false
         }
     }

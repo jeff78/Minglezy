@@ -186,6 +186,59 @@ struct AttachmentCardTests {
         #expect(CardMetrics.previewHeight(width: 2_000) == 220)
     }
 
+    @Test("Un dessin a une grande carte, plus haute qu'une vidéo")
+    func drawingMetrics() {
+        #expect(CardMetrics.isWide(.drawing))
+        #expect(CardMetrics.height(kind: .drawing, width: 320) > CardMetrics.height(kind: .video, width: 320))
+        #expect(CardMetrics.previewHeight(kind: .drawing, width: 2_000) == 280)
+        #expect(CardMetrics.previewHeight(kind: .video, width: 2_000) == 220)
+    }
+
+    @Test("Un dessin est relu à l'identique, dans son propre paragraphe")
+    func drawingRoundTrip() {
+        let drawing = NoteBlock(kind: .drawing, attachmentId: UUID())
+        let blocks = [NoteBlock(text: "Avant"), drawing, NoteBlock(text: "Après")]
+        let engine = makeEngine(blocks)
+        #expect(engine.currentBlocks() == blocks)
+        #expect(cards(in: engine).count == 1)
+    }
+
+    @Test("Insérer un dessin le place après le paragraphe du curseur")
+    func insertDrawing() {
+        let engine = makeEngine([NoteBlock(text: "Un"), NoteBlock(text: "Deux")])
+        engine.textView.selectedRange = NSRange(location: 1, length: 0)
+        let drawing = NoteBlock(kind: .drawing, attachmentId: UUID())
+
+        engine.insertAttachment(drawing)
+
+        #expect(engine.currentBlocks() == [NoteBlock(text: "Un"), drawing, NoteBlock(text: "Deux")])
+    }
+
+    @Test("Recharger un dessin repris refait sa carte sans toucher à la note ni à l'historique")
+    func reloadDrawing() throws {
+        let id = UUID()
+        let blocks = [NoteBlock(text: "Avant"), NoteBlock(kind: .drawing, attachmentId: id), NoteBlock(kind: .link, text: "A", url: "https://a.fr")]
+        let engine = makeEngine(blocks)
+        var changes = 0
+        engine.onChange = { changes += 1 }
+        let before = try #require(cards(in: engine).first { $0.block.attachmentId == id })
+        let otherBefore = try #require(cards(in: engine).first { $0.block.kind == .link })
+        let undoCount = engine.textView.undoManager?.canUndo
+
+        engine.reloadAttachments(id: id)
+
+        let after = try #require(cards(in: engine).first { $0.block.attachmentId == id })
+        #expect(after !== before)
+        #expect(after.block == before.block)
+        #expect(try #require(cards(in: engine).first { $0.block.kind == .link }) === otherBefore)
+        #expect(engine.currentBlocks().prefix(3).map(\.kind) == [.paragraph, .drawing, .link])
+        #expect(changes == 0)
+        #expect(engine.textView.undoManager?.canUndo == undoCount)
+        // Un identifiant qui n'est pas dans la note ne change rien.
+        engine.reloadAttachments(id: UUID())
+        #expect(cards(in: engine).count == 2)
+    }
+
     @Test("Le temps d'un son se lit dans son fichier")
     func audioDuration() throws {
         var wav = Data("RIFF".utf8)

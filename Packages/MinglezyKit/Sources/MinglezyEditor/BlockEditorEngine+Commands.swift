@@ -291,7 +291,7 @@ extension BlockEditorEngine {
         insertAtomicBlock(ImageAttachment(id: id, image: image), kind: .image)
     }
 
-    /// Insère une vidéo, un son, un fichier, un lien ou un lieu dans son propre paragraphe, à la suite du paragraphe courant.
+    /// Insère une vidéo, un son, un fichier, un lien, un lieu ou un dessin dans son propre paragraphe, à la suite du paragraphe courant.
     public func insertAttachment(_ block: NoteBlock) {
         guard block.kind.isAtomic, block.kind != .image, block.kind != .table else { return }
         insertAtomicBlock(makeCardAttachment(for: block), kind: block.kind)
@@ -302,6 +302,22 @@ extension BlockEditorEngine {
         card.onOpen = { [weak self] block in self?.onOpenAttachment?(block) }
         card.onDelete = { [weak self] card in self?.remove(card) }
         return card
+    }
+
+    /// Refait les cartes dont le fichier vient de changer, par exemple un dessin repris. Le contenu de la note ne change pas :
+    /// rien n'est enregistré, rien n'entre dans l'historique d'annulation.
+    func reloadAttachments(id: UUID) {
+        let storage = textView.textStorage
+        var found: [(range: NSRange, block: NoteBlock)] = []
+        storage.enumerateAttribute(.attachment, in: NSRange(location: 0, length: storage.length)) { value, range, _ in
+            if let card = value as? CardAttachment, card.block.attachmentId == id { found.append((range, card.block)) }
+        }
+        guard !found.isEmpty else { return }
+        storage.beginEditing()
+        for item in found {
+            storage.addAttribute(.attachment, value: makeCardAttachment(for: item.block), range: item.range)
+        }
+        storage.endEditing()
     }
 
     /// Retire la pièce jointe et son paragraphe. « Annuler » la rend.

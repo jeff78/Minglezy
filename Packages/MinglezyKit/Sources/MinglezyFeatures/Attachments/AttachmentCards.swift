@@ -30,6 +30,20 @@ enum AttachmentCards {
                 subtitle: String(localized: "Ouvrir dans Plans", bundle: .module),
                 symbol: "mappin.and.ellipse"
             )
+        case .drawing:
+            guard let id = block.attachmentId, store.fileExists(id: id) else {
+                return AttachmentCardContent(
+                    title: String(localized: "Dessin", bundle: .module),
+                    subtitle: String(localized: "Ce dessin n'est pas sur cet iPhone", bundle: .module),
+                    symbol: "scribble",
+                    isUnavailable: true
+                )
+            }
+            return AttachmentCardContent(
+                title: String(localized: "Dessin", bundle: .module),
+                subtitle: String(localized: "Touche pour modifier", bundle: .module),
+                symbol: "scribble"
+            )
         case .video, .audio, .file:
             return fileContent(for: block, store: store)
         default:
@@ -91,6 +105,11 @@ enum AttachmentThumbnails {
         case .video, .file:
             guard let id = block.attachmentId, store.fileExists(id: id) else { return nil }
             key = id.uuidString
+        case .drawing:
+            // Un dessin repris garde son identifiant : la date de son fichier dit si l'aperçu gardé est encore le bon.
+            guard let id = block.attachmentId, store.fileExists(id: id) else { return nil }
+            let modified = (try? store.fileURL(for: id).resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
+            key = "\(id.uuidString) \(modified?.timeIntervalSince1970 ?? 0)"
         case .place:
             guard let latitude = block.latitude, let longitude = block.longitude else { return nil }
             key = "place \(latitude) \(longitude)"
@@ -105,6 +124,8 @@ enum AttachmentThumbnails {
             image = await videoFrame(at: store.fileURL(for: block.attachmentId ?? UUID()))
         case .file:
             image = await fileThumbnail(at: store.fileURL(for: block.attachmentId ?? UUID()))
+        case .drawing:
+            image = await drawingImage(at: store.fileURL(for: block.attachmentId ?? UUID()))
         default:
             image = await mapSnapshot(latitude: block.latitude ?? 0, longitude: block.longitude ?? 0)
         }
@@ -123,6 +144,13 @@ enum AttachmentThumbnails {
         let time = CMTime(seconds: duration.isFinite ? min(0.5, duration / 2) : 0, preferredTimescale: 600)
         guard let result = try? await generator.image(at: time) else { return nil }
         return UIImage(cgImage: result.image)
+    }
+
+    /// Le dessin sur son papier blanc, `nil` s'il est vide.
+    @concurrent
+    private static func drawingImage(at url: URL) async -> UIImage? {
+        guard let data = try? Data(contentsOf: url) else { return nil }
+        return DrawingRenderer.image(from: data, scale: 2, maxPixelSize: 1200)
     }
 
     /// L'aperçu d'un fichier : la première page d'un PDF, sinon ce que le système sait en faire, à défaut son icône.

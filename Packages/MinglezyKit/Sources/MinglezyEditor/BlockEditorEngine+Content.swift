@@ -145,7 +145,7 @@ extension BlockEditorEngine {
             result = NSMutableAttributedString(attachment: ImageAttachment(id: id, image: image))
         case .table:
             result = NSMutableAttributedString(attachment: makeTableAttachment(cells: block.cells, spans: block.cellSpans))
-        case .video, .audio, .file, .link, .place:
+        case .video, .audio, .file, .link, .place, .drawing:
             result = NSMutableAttributedString(attachment: makeCardAttachment(for: block))
         case .bullet, .numbered, .checkbox:
             result = NSMutableAttributedString(

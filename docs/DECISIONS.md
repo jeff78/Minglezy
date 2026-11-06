@@ -839,6 +839,32 @@ Jamais lus par un utilisateur : `-reset-data` (base vide, sans iCloud, sans bien
 - **Essai 2, écarté :** un scanner maison (AVFoundation et Vision) à obturateur manuel par défaut, avec une prise automatique facultative et un cadre sur le document en direct. Jeff a préféré le scanner d'Apple. Le code a été supprimé, il reste dans l'historique de la conversation seulement.
 - **À savoir :** le scanner d'Apple démarre en prise automatique et l'app ne peut pas imposer le mode manuel. L'utilisateur le règle lui-même avec le bouton de l'obturateur du scanner.
 
+## Fonctions d'Apple Notes : quatrième liste
+
+*À valider par Jeff. Demande du 6 novembre 2026 : « Écriture manuscrite et dessin ». Trois jalons : 1) le dessin (fait), 2) annoter un PDF ou une image, 3) convertir l'écriture manuscrite en texte. Le jalon 1 est fini, les deux autres attendent ta validation.*
+
+### D86. Dessiner et écrire à la main dans une note (jalon 1)
+
+- **Un genre de bloc `drawing`**, dans son propre paragraphe comme une image ou un tableau (`isAtomic`, `hasAttachmentFile`). Il ne porte que l'`attachmentId` du dessin. Gratuit (D83).
+- **Enregistré en vectoriel.** Le fichier est `identifiant.drawing`, le `PKDrawing` de PencilKit tel quel, rangé dans le magasin des pièces jointes (`DrawingRenderer.fileExtension`, type `application/vnd.minglezy.drawing`). Un dessin reste donc modifiable, trait par trait. Il voyage vers iCloud comme les autres pièces jointes (D83), sans rien changer à la synchronisation.
+- **Reprendre un dessin garde son identifiant.** `NoteRepository.updateDrawing` réécrit le fichier et change la date de la pièce jointe, ce qui la renvoie vers iCloud. Pas de nouveau fichier à chaque retouche. Contrepartie : l'annulation de la note ne défait pas une retouche de dessin (l'éditeur de dessin a la sienne). L'aperçu gardé en mémoire est valable tant que la date du fichier ne change pas.
+- **Papier blanc en tout temps.** Le dessin est toujours rendu et édité en style clair, même en mode sombre (`overrideUserInterfaceStyle = .light`) : l'encre « noire » de PencilKit devient blanche en mode sombre, ce qui donnerait un dessin différent sur la carte, à l'écran et à l'export. **Choix de Claude, à confirmer** : Apple Notes, lui, inverse les couleurs en mode sombre.
+- **L'éditeur de dessin** (`DrawingEditorView`) s'ouvre en plein écran depuis le trombone (« Dessiner ») ou en touchant la carte d'un dessin. **Choix de Claude, à confirmer :** Apple Notes dessine directement dans la note, ici le dessin a sa propre page, comme un tableau a sa grille. C'est le plus sûr avec un éditeur de texte TextKit, où une toile qui défile dans le texte se bat avec le défilement de la note.
+  - Les outils sont la palette d'Apple (`PKToolPicker`) : stylo, feutre, crayon, gomme, lasso, **règle**, couleurs. Sur iPhone elle est repliée en un bouton crayon en bas à gauche, qu'on touche pour la déplier.
+  - **Doigt ou Apple Pencil :** un bouton en haut choisit « Dessiner avec le doigt » (par défaut) ou « Apple Pencil seulement », auquel cas le doigt fait défiler la toile. Retenu d'un lancement à l'autre (`drawingAllowsFinger`).
+  - Annuler et rétablir en haut à gauche. La toile est zoomable (1 à 4 fois) et s'agrandit quand le tracé approche du bord.
+  - **Enregistrement :** 1,5 seconde après le dernier trait, à « Terminé » et quand l'app passe en arrière-plan. Un nouveau dessin sans trait n'entre pas dans la note. Le glissement vers le bas ne ferme pas l'éditeur (`interactiveDismissDisabled`), pour ne pas perdre un dessin par geste malheureux.
+  - À la fermeture, la carte est refaite (`EditorController.reloadAttachment`, sans passer par l'historique d'annulation) et la note remonte dans les listes (`markDirty`).
+- **La carte** a un grand aperçu presque carré (jusqu'à 280 points), le dessin rogné autour du tracé avec une marge sur papier blanc, et « Touche pour modifier ». Appui long : Ouvrir, Supprimer. Retour arrière au début du paragraphe suivant la supprime aussi. Un dessin vide n'a pas d'aperçu, seulement son symbole.
+- **Export (D36).** Un dessin sort en **PNG sur fond blanc** dans `Images/`, lié en `![](…)` depuis la note, jamais en fichier `.drawing`. Un dessin vide ou illisible n'est ni écrit ni lié. Il compte dans `images` du résumé.
+- **Recherche.** Rien : un dessin n'a pas de texte (voir le jalon 3).
+- **Copie d'une note** (duplication, copie en conflit) : le dessin est copié sous un nouvel identifiant, comme les autres pièces jointes. La purge de la corbeille efface son fichier.
+- **Anciennes versions de l'app :** un genre inconnu est lu comme un paragraphe vide (comportement existant, testé), donc le dessin n'y apparaît pas, et il disparaîtrait de la note si elle y était réenregistrée.
+- **Fonctions de la liste couvertes :** écrire à la main, dessiner avec le doigt, dessiner avec Apple Pencil, différents pinceaux, différentes couleurs, tracer des lignes droites avec une règle. **Pas encore :** annoter un PDF (jalon 2), convertir l'écriture en texte (jalon 3). **Les formes** : PencilKit sait redresser un trait tenu en fin de geste, mais ce n'est pas vérifié ici (voir plus bas).
+- **Écrire à la main dans le texte d'une note** (Scribble, avec Apple Pencil) est fourni par le système dans toute zone de texte. L'éditeur ne le désactive pas, mais **il n'a pas été essayé**.
+- **Non vérifié, car cela demande un iPhone ou un iPad avec Apple Pencil :** la pression et l'inclinaison, la règle, le redressement des formes, le bouton « Apple Pencil seulement », Scribble, le dépliage de la palette (le simulateur la montre repliée). Vérifié sur simulateur : le menu, la carte d'un dessin, l'ouverture de l'éditeur, un trait tracé au doigt qui entre dans la note, la fermeture sans trait, l'export en PNG, la copie, la purge.
+- **Argument de test `-demo-attachments`** (D84) : la note d'exemple porte maintenant un dessin (une maison sous un soleil, en stylo, feutre et crayon).
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.

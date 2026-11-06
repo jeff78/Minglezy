@@ -2,6 +2,8 @@ import AVFoundation
 import CoreGraphics
 import CoreText
 import Foundation
+import PencilKit
+import UIKit
 
 extension DemoData {
     /// Une note qui montre chaque sorte de pièce jointe (`-demo-attachments`) : un PDF de deux pages, un son de trois secondes,
@@ -36,12 +38,48 @@ extension DemoData {
         }
         blocks.append(NoteBlock(kind: .link, text: "Apple", url: "https://www.apple.com/fr/"))
         blocks.append(NoteBlock(kind: .place, text: "Tour Eiffel, Paris", latitude: 48.8584, longitude: 2.2945))
+        let drawingId = try await services.notes.addDrawing(sampleDrawing().dataRepresentation(), noteId: note.id)
+        blocks.append(NoteBlock(kind: .drawing, attachmentId: drawingId))
         blocks.append(NoteBlock(kind: .paragraph, text: "Fin de la note."))
         note.setBlocks(blocks)
         try await services.notes.save(note)
     }
 
     // MARK: - Fichiers d'exemple
+
+    /// Un dessin d'exemple : une maison sous un soleil, avec trois outils différents.
+    static func sampleDrawing() -> PKDrawing {
+        func stroke(_ points: [CGPoint], ink: PKInk, width: CGFloat) -> PKStroke {
+            let controlPoints = points.enumerated().map { index, location in
+                PKStrokePoint(
+                    location: location,
+                    timeOffset: Double(index) * 0.02,
+                    size: CGSize(width: width, height: width),
+                    opacity: 1,
+                    force: 1,
+                    azimuth: 0,
+                    altitude: .pi / 2
+                )
+            }
+            return PKStroke(ink: ink, path: PKStrokePath(controlPoints: controlPoints, creationDate: .now))
+        }
+        func circle(center: CGPoint, radius: CGFloat) -> [CGPoint] {
+            (0...24).map { step in
+                let angle = Double(step) / 24 * 2 * .pi
+                return CGPoint(x: center.x + radius * cos(angle), y: center.y + radius * sin(angle))
+            }
+        }
+        let pen = PKInk(.pen, color: UIColor(red: 0.12, green: 0.36, blue: 0.7, alpha: 1))
+        let marker = PKInk(.marker, color: UIColor(red: 1, green: 0.6, blue: 0, alpha: 1))
+        let pencil = PKInk(.pencil, color: UIColor(red: 0.8, green: 0.2, blue: 0.2, alpha: 1))
+        return PKDrawing(strokes: [
+            stroke(circle(center: CGPoint(x: 300, y: 60), radius: 28), ink: marker, width: 14),
+            stroke([CGPoint(x: 80, y: 140), CGPoint(x: 80, y: 240), CGPoint(x: 220, y: 240), CGPoint(x: 220, y: 140)], ink: pen, width: 5),
+            stroke([CGPoint(x: 60, y: 150), CGPoint(x: 150, y: 80), CGPoint(x: 240, y: 150)], ink: pen, width: 5),
+            stroke([CGPoint(x: 135, y: 240), CGPoint(x: 135, y: 190), CGPoint(x: 165, y: 190), CGPoint(x: 165, y: 240)], ink: pencil, width: 4),
+            stroke([CGPoint(x: 20, y: 250), CGPoint(x: 340, y: 250)], ink: pen, width: 3),
+        ])
+    }
 
     /// Un PDF de deux pages avec un titre, pour essayer l'aperçu et le nombre de pages.
     static func samplePDF() -> Data {

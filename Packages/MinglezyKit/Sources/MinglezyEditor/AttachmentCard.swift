@@ -45,7 +45,7 @@ public struct EditorMedia: @unchecked Sendable {
     )
 }
 
-/// Une vidéo, un son, un fichier, un lien ou un lieu, inséré comme un caractère seul dans son propre paragraphe.
+/// Une vidéo, un son, un fichier, un lien, un lieu ou un dessin, inséré comme un caractère seul dans son propre paragraphe.
 final class CardAttachment: NSTextAttachment {
     let block: NoteBlock
     let content: AttachmentCardContent
@@ -80,7 +80,7 @@ final class CardAttachment: NSTextAttachment {
     }
 }
 
-/// Les mesures des cartes. Une vidéo et un lieu montrent un grand aperçu, le reste tient sur une ligne.
+/// Les mesures des cartes. Une vidéo, un lieu et un dessin montrent un grand aperçu, le reste tient sur une ligne.
 @MainActor
 enum CardMetrics {
     static let inset: CGFloat = 12
@@ -89,7 +89,7 @@ enum CardMetrics {
     static var subtitleFont: UIFont { .preferredFont(forTextStyle: .footnote) }
 
     static func isWide(_ kind: NoteBlock.Kind) -> Bool {
-        kind == .video || kind == .place
+        kind == .video || kind == .place || kind == .drawing
     }
 
     static var textHeight: CGFloat {
@@ -104,8 +104,13 @@ enum CardMetrics {
         min(220, (width * 9 / 16).rounded())
     }
 
+    /// Un dessin a besoin de plus de hauteur qu'une vidéo : il est presque carré.
+    static func previewHeight(kind: NoteBlock.Kind, width: CGFloat) -> CGFloat {
+        kind == .drawing ? min(280, (width * 3 / 4).rounded()) : previewHeight(width: width)
+    }
+
     static func height(kind: NoteBlock.Kind, width: CGFloat) -> CGFloat {
-        isWide(kind) ? previewHeight(width: width) + textHeight + inset * 2 : compactHeight
+        isWide(kind) ? previewHeight(kind: kind, width: width) + textHeight + inset * 2 : compactHeight
     }
 }
 

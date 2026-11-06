@@ -37,9 +37,10 @@ final class CardView: UIView, UIContextMenuInteractionDelegate {
 
     private func setUpSubviews() {
         let content = attachment.content
-        previewView.contentMode = .scaleAspectFill
+        // Un dessin se voit en entier, sur son papier blanc (décision D86). Le reste remplit l'aperçu.
+        previewView.contentMode = kind == .drawing ? .scaleAspectFit : .scaleAspectFill
         previewView.clipsToBounds = true
-        previewView.backgroundColor = .tertiarySystemFill
+        previewView.backgroundColor = kind == .drawing ? .white : .tertiarySystemFill
         previewView.isHidden = !isWide
 
         symbolView.contentMode = .center
@@ -70,7 +71,7 @@ final class CardView: UIView, UIContextMenuInteractionDelegate {
         for view in [previewView, symbolView, badgeView, titleLabel, subtitleLabel, progressView] { addSubview(view) }
         apply(content)
 
-        if isWide, !content.isUnavailable {
+        if isWide, kind != .drawing, !content.isUnavailable {
             badgeView.isHidden = false
             badgeView.image = UIImage(systemName: kind == .video ? "play.circle.fill" : "mappin.circle.fill")
         }
@@ -218,7 +219,7 @@ final class CardView: UIView, UIContextMenuInteractionDelegate {
         let inset = CardMetrics.inset
         let width = bounds.width
         if isWide {
-            let preview = CardMetrics.previewHeight(width: width)
+            let preview = CardMetrics.previewHeight(kind: kind, width: width)
             previewView.frame = CGRect(x: 0, y: 0, width: width, height: preview)
             symbolView.frame = previewView.frame
             badgeView.frame = previewView.frame

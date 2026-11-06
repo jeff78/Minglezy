@@ -921,6 +921,36 @@
     },
     "Voir la tâche liée" : {
 
+    },
+    "Dessiner" : {
+
+    },
+    "Dessin" : {
+
+    },
+    "Touche pour modifier" : {
+
+    },
+    "Ce dessin n'est pas sur cet iPhone" : {
+
+    },
+    "Dessiner avec le doigt" : {
+
+    },
+    "Apple Pencil seulement" : {
+
+    },
+    "Dessiner avec" : {
+
+    },
+    "Dessiner avec le doigt ou le stylet" : {
+
+    },
+    "Le dessin n'a pas pu être gardé" : {
+
+    },
+    "Essaie encore dans un instant." : {
+
     }
   },
   "version" : "1.0"
