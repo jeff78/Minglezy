@@ -82,7 +82,7 @@ struct TaskRow: View {
                             .accessibilityLabel(Text("Favori", bundle: .module))
                     }
                     if !isDone {
-                        priorityBadge
+                        priorityFlag
                     }
                     if task.recurrence != nil, !isDone {
                         Image(systemName: "repeat")
@@ -101,25 +101,22 @@ struct TaskRow: View {
         }
     }
 
-    /// Un drapeau par priorité : rouge pour haute, orange pour moyenne, bleu pour basse, aucun sans priorité.
+    /// Un drapeau par priorité, sans libellé : rouge pour haute, orange pour moyenne, bleu pour basse, aucun sans priorité.
+    /// Le nom de la priorité reste dit par VoiceOver (D100).
     @ViewBuilder
-    private var priorityBadge: some View {
+    private var priorityFlag: some View {
         switch task.priority {
-        case .high: flag(Text("Haute", bundle: .module), color: .red, spoken: Text("Priorité haute", bundle: .module))
-        case .medium: flag(Text("Moyenne", bundle: .module), color: .orange, spoken: Text("Priorité moyenne", bundle: .module))
-        case .low: flag(Text("Basse", bundle: .module), color: .blue, spoken: Text("Priorité basse", bundle: .module))
+        case .high: flag(color: .red, spoken: Text("Priorité haute", bundle: .module))
+        case .medium: flag(color: .orange, spoken: Text("Priorité moyenne", bundle: .module))
+        case .low: flag(color: .blue, spoken: Text("Priorité basse", bundle: .module))
         case .unset: EmptyView()
         }
     }
 
-    private func flag(_ name: Text, color: Color, spoken: Text) -> some View {
-        Label {
-            name
-        } icon: {
-            Image(systemName: "flag.fill")
-        }
-        .font(.caption.weight(.semibold))
-        .foregroundStyle(color)
-        .accessibilityLabel(spoken)
+    private func flag(color: Color, spoken: Text) -> some View {
+        Image(systemName: "flag.fill")
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(color)
+            .accessibilityLabel(spoken)
     }
 }

@@ -3,7 +3,8 @@ import GRDB
 
 /// Une tâche. Nommée `TaskItem` pour ne pas masquer `Task` de Swift Concurrency.
 public struct TaskItem: Codable, Sendable, Identifiable, Equatable, Hashable {
-    /// Une tâche n'a pas forcément de priorité : `unset` est le choix par défaut, sans drapeau.
+    /// Une tâche n'a pas forcément de priorité : `unset` est le choix par défaut. Le niveau sert à ordonner les tâches et se montre par un
+    /// drapeau coloré, sans libellé (D100).
     /// Les valeurs enregistrées sont 0 (aucune) puis 1 à 3, comme au brief.
     public enum Priority: Int, Codable, Sendable, CaseIterable, Comparable {
         case unset = 0
