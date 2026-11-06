@@ -3,19 +3,24 @@ import SwiftUI
 
 /// Une note ou une tâche qu'on veut ranger dans un espace.
 enum MoveTarget: Identifiable {
-    case note(Note)
+    case note(id: UUID, spaceId: UUID?)
+    /// Plusieurs notes choisies d'un coup dans une liste (décision D80).
+    case notes([UUID])
     case task(TaskItem)
 
     var id: UUID {
         switch self {
-        case .note(let note): note.id
+        case .note(let id, _): id
+        case .notes(let ids): ids.first ?? UUID()
         case .task(let task): task.id
         }
     }
 
+    /// Le dossier actuel, quand il est connu et commun : sert à cocher son choix dans la feuille.
     var spaceId: UUID? {
         switch self {
-        case .note(let note): note.spaceId
+        case .note(_, let spaceId): spaceId
+        case .notes: nil
         case .task(let task): task.spaceId
         }
     }
@@ -33,7 +38,8 @@ private struct MoveSheetModifier: ViewModifier {
                 SpacePickerSheet(services: services, currentSpaceId: item.spaceId) { spaceId in
                     Task {
                         switch item {
-                        case .note(let note): try? await services.notes.move(id: note.id, to: spaceId)
+                        case .note(let id, _): try? await services.notes.move(id: id, to: spaceId)
+                        case .notes(let ids): try? await services.notes.move(ids: ids, to: spaceId)
                         case .task(let task): try? await services.tasks.move(id: task.id, to: spaceId)
                         }
                         moves += 1
@@ -51,7 +57,20 @@ extension View {
 
     /// Balayages et menu contextuel d'une note : un balayage complet vers la droite propose de la ranger.
     func noteActions(_ note: Note, services: AppServices, moving: Binding<MoveTarget?>) -> some View {
-        modifier(NoteActionsModifier(note: note, services: services, moving: moving))
+        modifier(NoteActionsModifier(
+            subject: NoteActionSubject(id: note.id, spaceId: note.spaceId, isFavorite: note.isFavorite),
+            services: services,
+            moving: moving
+        ))
+    }
+
+    /// La même chose pour une note vue dans une liste (`NoteListItem`).
+    func noteActions(_ item: NoteListItem, services: AppServices, moving: Binding<MoveTarget?>) -> some View {
+        modifier(NoteActionsModifier(
+            subject: NoteActionSubject(id: item.id, spaceId: item.spaceId, isFavorite: item.isFavorite),
+            services: services,
+            moving: moving
+        ))
     }
 
     /// Balayages et menu contextuel d'une tâche.
@@ -100,8 +119,15 @@ private var deleteLabel: some View {
     }
 }
 
+/// Ce qu'il faut savoir d'une note pour agir dessus, qu'on l'ait en entier ou en liste.
+struct NoteActionSubject {
+    let id: UUID
+    let spaceId: UUID?
+    let isFavorite: Bool
+}
+
 private struct NoteActionsModifier: ViewModifier {
-    let note: Note
+    let subject: NoteActionSubject
     let services: AppServices
     @Binding var moving: MoveTarget?
 
@@ -109,43 +135,43 @@ private struct NoteActionsModifier: ViewModifier {
         content
             .swipeActions(edge: .trailing) {
                 Button(role: .destructive) {
-                    Task { try? await services.notes.trash(id: note.id) }
+                    Task { try? await services.notes.trash(id: subject.id) }
                 } label: {
                     deleteLabel
                 }
             }
             .swipeActions(edge: .leading, allowsFullSwipe: true) {
                 Button {
-                    moving = .note(note)
+                    moving = .note(id: subject.id, spaceId: subject.spaceId)
                 } label: {
                     moveLabel
                 }
                 .tint(.indigo)
                 Button {
-                    Task { try? await services.notes.setFavorite(!note.isFavorite, id: note.id) }
+                    Task { try? await services.notes.setFavorite(!subject.isFavorite, id: subject.id) }
                 } label: {
-                    pinLabel(note.isFavorite)
+                    pinLabel(subject.isFavorite)
                 }
                 .tint(.orange)
             }
             .contextMenu {
                 Button {
-                    moving = .note(note)
+                    moving = .note(id: subject.id, spaceId: subject.spaceId)
                 } label: {
                     moveLabel
                 }
                 Button {
-                    Task { try? await services.notes.setFavorite(!note.isFavorite, id: note.id) }
+                    Task { try? await services.notes.setFavorite(!subject.isFavorite, id: subject.id) }
                 } label: {
-                    pinLabel(note.isFavorite)
+                    pinLabel(subject.isFavorite)
                 }
                 Button {
-                    Task { try? await services.notes.duplicate(id: note.id) }
+                    Task { try? await services.notes.duplicate(id: subject.id) }
                 } label: {
                     duplicateLabel
                 }
                 Button(role: .destructive) {
-                    Task { try? await services.notes.trash(id: note.id) }
+                    Task { try? await services.notes.trash(id: subject.id) }
                 } label: {
                     deleteLabel
                 }

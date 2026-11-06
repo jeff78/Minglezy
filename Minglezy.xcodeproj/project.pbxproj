@@ -31,6 +31,7 @@
 		DC486BE72141835A9ADD3AC6 /* TasksTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49F411B28C824F07BE3BCC24 /* TasksTests.swift */; };
 		DFB49E5DDBE04836DC5D4F87 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5A11020FFEED568DFEBC987A /* Assets.xcassets */; };
 		EB8FDA9C19B94CE53C723607 /* LaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F5F6B6CD976D1E79751C357 /* LaunchTests.swift */; };
+		FA522444754C61C9A1391504 /* OrganizationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 532CC264604B25BE691DA9B5 /* OrganizationTests.swift */; };
 		FE475F065BD5BF5C7AA6CD80 /* MinglezyStore in Frameworks */ = {isa = PBXBuildFile; productRef = 45A4053AD75BD0A72D70E2E6 /* MinglezyStore */; };
 /* End PBXBuildFile section */
 
@@ -57,9 +58,10 @@
 		2835A35FF6CDF4D97BB0C0E2 /* AccessibilityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessibilityTests.swift; sourceTree = "<group>"; };
 		4546CB9E940C13BE4EF1CFED /* PlusTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlusTests.swift; sourceTree = "<group>"; };
 		49F411B28C824F07BE3BCC24 /* TasksTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TasksTests.swift; sourceTree = "<group>"; };
+		532CC264604B25BE691DA9B5 /* OrganizationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrganizationTests.swift; sourceTree = "<group>"; };
 		59CF7F884ACECD35D4F89B7F /* Minglezy.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Minglezy.entitlements; sourceTree = "<group>"; };
 		5A11020FFEED568DFEBC987A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		7EF3A940BAD80FA2C9843E22 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		7EF3A940BAD80FA2C9843E22 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		7F5F6B6CD976D1E79751C357 /* LaunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchTests.swift; sourceTree = "<group>"; };
 		871008DC28ABCFE5C7AAE224 /* SpacesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpacesTests.swift; sourceTree = "<group>"; };
 		899C0AF8A8A5183831CD2DB3 /* OnboardingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingTests.swift; sourceTree = "<group>"; };
@@ -67,13 +69,13 @@
 		B943D3D58414E6B8D5EC8835 /* ScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotTests.swift; sourceTree = "<group>"; };
 		CB88B01AD5E2581D1A2704AD /* MinglezyUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MinglezyUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		CF8635780869360BA7946C19 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
-		D599323B21D05D4D9B3FB86B /* Minglezy.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Minglezy.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D599323B21D05D4D9B3FB86B /* Minglezy.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Minglezy.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D655B1E732DB07C8B0A7F0EE /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		D7A46AD72A613008CF33505B /* MinglezyStoreTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MinglezyStoreTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		DFE7B3E769FE854B8C11F608 /* SettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsTests.swift; sourceTree = "<group>"; };
 		E87FA4AC24240CA13F2033AA /* SearchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchTests.swift; sourceTree = "<group>"; };
 		EA65E7E5B20F029C55A8E7D7 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
-		ED7523202B5F0BDC252AD031 /* Minglezy.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = Minglezy.storekit; sourceTree = "<group>"; };
+		ED7523202B5F0BDC252AD031 /* Minglezy.storekit */ = {isa = PBXFileReference; path = Minglezy.storekit; sourceTree = "<group>"; };
 		FFBED578FAE5E36AE34691EC /* MinglezyKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = MinglezyKit; path = Packages/MinglezyKit; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
@@ -110,6 +112,7 @@
 				7F5F6B6CD976D1E79751C357 /* LaunchTests.swift */,
 				97AAEF4E4BF27B92E962898E /* NotesTests.swift */,
 				899C0AF8A8A5183831CD2DB3 /* OnboardingTests.swift */,
+				532CC264604B25BE691DA9B5 /* OrganizationTests.swift */,
 				4546CB9E940C13BE4EF1CFED /* PlusTests.swift */,
 				B943D3D58414E6B8D5EC8835 /* ScreenshotTests.swift */,
 				E87FA4AC24240CA13F2033AA /* SearchTests.swift */,
@@ -363,6 +366,7 @@
 				EB8FDA9C19B94CE53C723607 /* LaunchTests.swift in Sources */,
 				52EA163D099A3D75049DCEE1 /* NotesTests.swift in Sources */,
 				751FEAD25B3A95B25C1A3F03 /* OnboardingTests.swift in Sources */,
+				FA522444754C61C9A1391504 /* OrganizationTests.swift in Sources */,
 				91F13A1BE29F5C89649A45AA /* PlusTests.swift in Sources */,
 				492CDBCE2443FAF59567CB17 /* ScreenshotTests.swift in Sources */,
 				B4FDE2B1F45F5C2E9F539646 /* SearchTests.swift in Sources */,
@@ -404,7 +408,6 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Minglezy/Minglezy.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				DEVELOPMENT_TEAM = 6B6KFTF52B;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				INFOPLIST_FILE = Minglezy/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -441,7 +444,6 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Minglezy/Minglezy.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				DEVELOPMENT_TEAM = 6B6KFTF52B;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				INFOPLIST_FILE = Minglezy/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (

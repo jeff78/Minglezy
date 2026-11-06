@@ -1,11 +1,15 @@
 import MinglezyCore
 import SwiftUI
 
-/// Les dossiers, avec l'accès à la corbeille.
+/// Les dossiers (ceux qu'on a épinglés en tête), les dossiers intelligents et les étiquettes, avec l'accès aux notes
+/// supprimées récemment.
 public struct SpacesView: View {
     private let services: AppServices
     @State private var model = SpaceOverviewModel()
+    @State private var library = SpaceLibraryModel()
     @State private var editing: SpaceEditing?
+    @State private var showsSmartFolderCreation = false
+    @State private var openedTag: TagRoute?
     @State private var showsSettings = false
 
     public init(services: AppServices) {
@@ -25,7 +29,7 @@ public struct SpacesView: View {
             if !model.hasLoaded {
                 // Une vue vide n'exécuterait jamais le chargement ci-dessous : on garde toujours un contenu.
                 Color.clear
-            } else if tree.roots.isEmpty {
+            } else if tree.roots.isEmpty && library.smartFolders.isEmpty && library.tags.isEmpty {
                 ContentUnavailableView {
                     Label {
                         Text("Aucun dossier", bundle: .module)
@@ -45,18 +49,43 @@ public struct SpacesView: View {
                 }
             } else {
                 List {
-                    ForEach(tree.roots) { space in row(for: space) }
+                    pinnedSection
+                    tagsSection
+                    smartFoldersSection
+                    if !tree.roots.isEmpty {
+                        Section {
+                            ForEach(tree.roots) { space in row(for: space) }
+                        } header: {
+                            Text("Dossiers", bundle: .module)
+                        }
+                    }
                 }
                 .contentMargins(.bottom, 80, for: .scrollContent)
             }
         }
         .navigationTitle(Text("Dossiers", bundle: .module))
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                Menu {
+                    Button {
+                        showsSmartFolderCreation = true
+                    } label: {
+                        Label {
+                            Text("Nouveau dossier intelligent", bundle: .module)
+                        } icon: {
+                            Image(systemName: "gearshape")
+                        }
+                    }
+                    .accessibilityIdentifier("spaces.newSmartFolder")
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                }
+                .accessibilityLabel(Text("Options", bundle: .module))
+                .accessibilityIdentifier("spaces.options")
                 NavigationLink(value: TrashRoute()) {
                     Image(systemName: "trash")
                 }
-                .accessibilityLabel(Text("Corbeille", bundle: .module))
+                .accessibilityLabel(Text("Supprimées récemment", bundle: .module))
                 .accessibilityIdentifier("spaces.trash")
             }
             SettingsToolbarItem(isPresented: $showsSettings)
@@ -68,9 +97,109 @@ public struct SpacesView: View {
         .navigationDestination(for: TrashRoute.self) { _ in
             TrashView(services: services)
         }
+        .navigationDestination(for: SmartFolderRoute.self) { route in
+            NoteCollectionView(services: services, mode: .smartFolder(route.id))
+        }
+        .navigationDestination(item: $openedTag) { route in
+            NoteCollectionView(services: services, mode: .tag(route.tag))
+        }
         .task { await model.observe(services.spaces) }
+        .task { await library.observeNotes(services.notes) }
+        .task { await library.observeSmartFolders(services.smartFolders) }
+        .onChange(of: tree) { _, tree in library.update(tree: tree) }
+        .sheet(isPresented: $showsSmartFolderCreation) {
+            SmartFolderCreationSheet(services: services, tags: library.allTags, tree: tree)
+        }
         .sheet(item: $editing) { target in
             SpaceEditorScreen(space: target.space, services: services, isNew: target.isNew)
+        }
+    }
+
+    /// Les dossiers épinglés, en tête. Ils restent aussi à leur place dans la liste des dossiers, qui garde son rangement.
+    @ViewBuilder
+    private var pinnedSection: some View {
+        let pinned = model.overview.tree.flattened.map(\.space).filter(\.isPinned)
+        if !pinned.isEmpty {
+            Section {
+                ForEach(pinned) { space in row(for: space) }
+            } header: {
+                Text("Épinglés", bundle: .module)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var tagsSection: some View {
+        if !library.tags.isEmpty {
+            Section {
+                FlowLayout(spacing: 8) {
+                    ForEach(library.tags) { entry in
+                        Button {
+                            openedTag = TagRoute(tag: entry.tag)
+                        } label: {
+                            Text(NoteTags.display(entry.tag))
+                                .font(.subheadline)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 5)
+                                .background(Color.accentColor.opacity(0.12), in: Capsule())
+                        }
+                        .buttonStyle(.borderless)
+                        .accessibilityIdentifier("tag.open.\(entry.tag)")
+                    }
+                }
+                .padding(.vertical, 4)
+            } header: {
+                Text("Étiquettes", bundle: .module)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var smartFoldersSection: some View {
+        if !library.smartFolders.isEmpty {
+            Section {
+                ForEach(library.smartFolders) { folder in
+                    NavigationLink(value: SmartFolderRoute(id: folder.id)) {
+                        HStack(spacing: 12) {
+                            Image(systemName: "gearshape")
+                                .font(.title3)
+                                .foregroundStyle(Color.accentColor)
+                                .frame(width: 28)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(folder.name)
+                                if let summary = SpaceCountText.summary(notes: library.count(of: folder), tasks: 0) {
+                                    Text(summary)
+                                        .font(.caption)
+                                        .foregroundStyle(.readableSecondary)
+                                }
+                            }
+                        }
+                        .padding(.vertical, 2)
+                        .accessibilityElement(children: .combine)
+                    }
+                    .swipeActions(edge: .trailing) {
+                        Button(role: .destructive) {
+                            Task { try? await services.smartFolders.delete(id: folder.id) }
+                        } label: {
+                            Label {
+                                Text("Supprimer", bundle: .module)
+                            } icon: {
+                                Image(systemName: "trash")
+                            }
+                        }
+                    }
+                }
+            } header: {
+                Text("Dossiers intelligents", bundle: .module)
+            }
+        }
+    }
+
+    private func pinLabel(_ space: Space) -> some View {
+        Label {
+            space.isPinned ? Text("Désépingler", bundle: .module) : Text("Épingler", bundle: .module)
+        } icon: {
+            Image(systemName: space.isPinned ? "pin.slash" : "pin")
         }
     }
 
@@ -79,8 +208,17 @@ public struct SpacesView: View {
             SpaceRow(
                 space: space,
                 noteCount: model.overview.noteCounts[space.id] ?? 0,
-                taskCount: model.overview.taskCounts[space.id] ?? 0
+                taskCount: model.overview.taskCounts[space.id] ?? 0,
+                isPinned: space.isPinned
             )
+        }
+        .swipeActions(edge: .leading) {
+            Button {
+                Task { try? await services.spaces.setPinned(!space.isPinned, id: space.id) }
+            } label: {
+                pinLabel(space)
+            }
+            .tint(.orange)
         }
         .swipeActions(edge: .trailing) {
             Button(role: .destructive) {
@@ -94,6 +232,11 @@ public struct SpacesView: View {
             }
         }
         .contextMenu {
+            Button {
+                Task { try? await services.spaces.setPinned(!space.isPinned, id: space.id) }
+            } label: {
+                pinLabel(space)
+            }
             Button {
                 editing = SpaceEditing(space: space, isNew: false)
             } label: {

@@ -226,7 +226,7 @@ final class SpacesTests: XCTestCase {
         XCTAssertTrue(restore.waitForExistence(timeout: 5), "La note est dans la corbeille")
         shot("corbeille")
         restore.tap()
-        XCTAssertTrue(app.staticTexts["La corbeille est vide"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Rien n'a été supprimé récemment"].waitForExistence(timeout: 5))
 
         app.tabBars.buttons["Notes"].tap()
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "À récupérer")).firstMatch.waitForExistence(timeout: 5))

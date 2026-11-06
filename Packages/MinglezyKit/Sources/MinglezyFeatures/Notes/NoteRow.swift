@@ -4,29 +4,57 @@ import SwiftUI
 
 /// Une ligne de liste de notes : titre, début du texte et date.
 struct NoteRow: View {
-    let note: Note
+    let title: String
+    let preview: String
+    let date: Date
+    let isPinned: Bool
+    let tags: [String]
+
+    init(note: Note) {
+        let summary = NoteSummary(note: note)
+        title = summary.title
+        preview = summary.preview
+        date = note.updatedAt
+        isPinned = note.isFavorite
+        tags = []
+    }
+
+    /// Une note vue dans une liste. La date est celle du tri : modification ou création.
+    init(item: NoteListItem, date: Date) {
+        let summary = NoteSummary(title: item.title, plainText: item.preview)
+        title = summary.title
+        preview = summary.preview
+        self.date = date
+        isPinned = item.isFavorite
+        tags = item.tags
+    }
 
     var body: some View {
-        let summary = NoteSummary(note: note)
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
-                Text(summary.title)
+                Text(title)
                     .font(.headline)
                     .adaptiveLineLimit(1)
-                if note.isFavorite {
+                if isPinned {
                     Image(systemName: "pin.fill")
                         .font(.caption)
                         .foregroundStyle(.orange)
                         .accessibilityLabel(Text("Épinglée", bundle: .module))
                 }
             }
-            if !summary.preview.isEmpty {
-                Text(summary.preview)
+            if !preview.isEmpty {
+                Text(preview)
                     .font(.subheadline)
                     .foregroundStyle(.readableSecondary)
                     .adaptiveLineLimit(2)
             }
-            Text(note.updatedAt, format: .relative(presentation: .named))
+            if !tags.isEmpty {
+                Text(tags.map(NoteTags.display).joined(separator: " "))
+                    .font(.caption)
+                    .foregroundStyle(Color.accentColor)
+                    .adaptiveLineLimit(1)
+            }
+            Text(date, format: .relative(presentation: .named))
                 .font(.caption)
                 .foregroundStyle(.readableSecondary)
         }
@@ -41,11 +69,16 @@ struct NoteSummary: Equatable {
     let preview: String
 
     init(note: Note) {
-        let lines = note.plainText
+        self.init(title: note.title, plainText: note.plainText)
+    }
+
+    /// `plainText` peut n'être que le début du texte de la note.
+    init(title noteTitle: String, plainText: String) {
+        let lines = plainText
             .split(separator: "\n", omittingEmptySubsequences: true)
             .map { $0.trimmingCharacters(in: .whitespaces) }
             .filter { !$0.isEmpty }
-        let ownTitle = note.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        let ownTitle = noteTitle.trimmingCharacters(in: .whitespacesAndNewlines)
 
         if !ownTitle.isEmpty {
             title = ownTitle

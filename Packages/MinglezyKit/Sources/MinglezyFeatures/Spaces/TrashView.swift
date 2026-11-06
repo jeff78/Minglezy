@@ -21,11 +21,14 @@ final class TrashModel {
     }
 }
 
-/// La corbeille : ce qui a été supprimé depuis moins de 30 jours, restaurable en un geste.
+/// « Supprimées récemment » : ce qui a été supprimé depuis moins de 30 jours, restaurable en un geste. Une note peut aussi
+/// en être supprimée pour de bon, et le tout peut être vidé (décision D80).
 struct TrashView: View {
     let services: AppServices
     @State private var model = TrashModel()
     @State private var restores = 0
+    @State private var pendingNoteDeletion: Note?
+    @State private var confirmingEmpty = false
 
     var body: some View {
         Group {
@@ -34,7 +37,7 @@ struct TrashView: View {
             } else if model.contents.isEmpty {
                 ContentUnavailableView {
                     Label {
-                        Text("La corbeille est vide", bundle: .module)
+                        Text("Rien n'a été supprimé récemment", bundle: .module)
                     } icon: {
                         Image(systemName: "trash")
                     }
@@ -68,7 +71,12 @@ struct TrashView: View {
                     if !model.contents.notes.isEmpty {
                         Section {
                             ForEach(model.contents.notes) { note in
-                                row(icon: "note.text", title: NoteSummary(note: note).title, deletedAt: note.deletedAt) {
+                                row(
+                                    icon: "note.text",
+                                    title: NoteSummary(note: note).title,
+                                    deletedAt: note.deletedAt,
+                                    deletePermanently: { pendingNoteDeletion = note }
+                                ) {
                                     try? await services.trash.restoreNote(id: note.id)
                                 }
                             }
@@ -79,13 +87,60 @@ struct TrashView: View {
                 }
             }
         }
-        .navigationTitle(Text("Corbeille", bundle: .module))
+        .navigationTitle(Text("Supprimées récemment", bundle: .module))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if !model.contents.isEmpty {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(role: .destructive) {
+                        confirmingEmpty = true
+                    } label: {
+                        Text("Tout supprimer", bundle: .module)
+                    }
+                    .accessibilityIdentifier("trash.empty")
+                }
+            }
+        }
+        .confirmationDialog(
+            Text("Supprimer pour de bon ?", bundle: .module),
+            isPresented: $confirmingEmpty,
+            titleVisibility: .visible
+        ) {
+            Button(role: .destructive) {
+                Task { try? await services.trash.emptyAll() }
+            } label: {
+                Text("Tout supprimer", bundle: .module)
+            }
+        } message: {
+            Text("Tu ne pourras plus les récupérer.", bundle: .module)
+        }
+        .confirmationDialog(
+            Text("Supprimer cette note pour de bon ?", bundle: .module),
+            isPresented: Binding(get: { pendingNoteDeletion != nil }, set: { if !$0 { pendingNoteDeletion = nil } }),
+            titleVisibility: .visible
+        ) {
+            Button(role: .destructive) {
+                if let note = pendingNoteDeletion {
+                    Task { try? await services.trash.deleteNotesPermanently(ids: [note.id]) }
+                }
+                pendingNoteDeletion = nil
+            } label: {
+                Text("Supprimer pour de bon", bundle: .module)
+            }
+        } message: {
+            Text("Tu ne pourras plus la récupérer.", bundle: .module)
+        }
         .sensoryFeedback(.success, trigger: restores)
         .task { await model.observe(services.trash) }
     }
 
-    private func row(icon: String, title: String, deletedAt: Date?, restore: @escaping () async -> Void) -> some View {
+    private func row(
+        icon: String,
+        title: String,
+        deletedAt: Date?,
+        deletePermanently: (() -> Void)? = nil,
+        restore: @escaping () async -> Void
+    ) -> some View {
         HStack(spacing: 12) {
             Image(systemName: icon)
                 .foregroundStyle(.readableSecondary)
@@ -126,6 +181,19 @@ struct TrashView: View {
                 }
             }
             .tint(.green)
+        }
+        .swipeActions(edge: .trailing) {
+            if let deletePermanently {
+                Button(role: .destructive) {
+                    deletePermanently()
+                } label: {
+                    Label {
+                        Text("Supprimer", bundle: .module)
+                    } icon: {
+                        Image(systemName: "trash")
+                    }
+                }
+            }
         }
     }
 

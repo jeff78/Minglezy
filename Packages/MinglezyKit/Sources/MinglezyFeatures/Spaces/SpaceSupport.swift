@@ -50,6 +50,7 @@ struct SpaceRow: View {
     let space: Space
     let noteCount: Int
     let taskCount: Int
+    var isPinned = false
 
     var body: some View {
         HStack(spacing: 12) {
@@ -58,7 +59,15 @@ struct SpaceRow: View {
                 .foregroundStyle(Color.accentColor)
                 .frame(width: 28)
             VStack(alignment: .leading, spacing: 2) {
-                Text(space.name)
+                HStack(spacing: 6) {
+                    Text(space.name)
+                    if isPinned {
+                        Image(systemName: "pin.fill")
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                            .accessibilityLabel(Text("Épinglé", bundle: .module))
+                    }
+                }
                 if let summary = SpaceCountText.summary(notes: noteCount, tasks: taskCount) {
                     Text(summary)
                         .font(.caption)
@@ -74,6 +83,45 @@ struct SpaceRow: View {
 /// Pour ouvrir un espace dans la pile de navigation.
 struct SpaceRoute: Hashable {
     let id: UUID
+}
+
+/// Les notes et les dossiers intelligents que la liste des dossiers montre en plus des dossiers : les étiquettes et les
+/// dossiers intelligents avec leur effectif (décisions D80 et D81).
+@MainActor
+@Observable
+final class SpaceLibraryModel {
+    private(set) var tags: [TagCount] = []
+    private(set) var smartFolders: [SmartFolder] = []
+    private var items: [NoteListItem] = []
+    private var tree = SpaceTree()
+
+    func observeNotes(_ repository: NoteRepository) async {
+        do {
+            for try await items in repository.observeListItems() {
+                self.items = items
+                tags = TagCount.counts(in: items)
+            }
+        } catch {}
+    }
+
+    func observeSmartFolders(_ repository: SmartFolderRepository) async {
+        do {
+            for try await folders in repository.observeAll() { smartFolders = folders }
+        } catch {}
+    }
+
+    func update(tree: SpaceTree) {
+        self.tree = tree
+    }
+
+    /// Le nombre de notes que montre un dossier intelligent.
+    func count(of folder: SmartFolder) -> Int {
+        folder.filter.apply(to: items, tree: tree).count
+    }
+
+    /// Les notes qu'on peut filtrer, pour proposer les étiquettes dans la création d'un dossier intelligent.
+    var allTags: [TagCount] { tags }
+    var allTree: SpaceTree { tree }
 }
 
 /// Pour ouvrir la corbeille dans la pile de navigation.
