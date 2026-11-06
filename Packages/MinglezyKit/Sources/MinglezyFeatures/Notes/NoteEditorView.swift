@@ -21,6 +21,7 @@ public struct NoteEditorView: View {
     @State var showsPaywall = false
     @State var extractionNote: Note?
     @State var showsScanner = false
+    @State private var duplicates = 0
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @Environment(SuggestionCenter.self) private var suggestionCenter: SuggestionCenter?
@@ -78,6 +79,7 @@ public struct NoteEditorView: View {
             }
         }
         .navigationBarTitleDisplayMode(.inline)
+        .sensoryFeedback(.success, trigger: duplicates)
         .toolbarVisibility(.hidden, for: .tabBar)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -86,12 +88,24 @@ public struct NoteEditorView: View {
                         model.setFavorite(!model.isFavorite)
                     } label: {
                         Label {
-                            model.isFavorite
-                                ? Text("Retirer des favoris", bundle: .module) : Text("Ajouter aux favoris", bundle: .module)
+                            model.isFavorite ? Text("Désépingler", bundle: .module) : Text("Épingler", bundle: .module)
                         } icon: {
-                            Image(systemName: model.isFavorite ? "star.slash" : "star")
+                            Image(systemName: model.isFavorite ? "pin.slash" : "pin")
                         }
                     }
+                    .accessibilityIdentifier("note.menu.pin")
+                    Button {
+                        Task {
+                            if await model.duplicate() != nil { duplicates += 1 }
+                        }
+                    } label: {
+                        Label {
+                            Text("Dupliquer", bundle: .module)
+                        } icon: {
+                            Image(systemName: "plus.square.on.square")
+                        }
+                    }
+                    .accessibilityIdentifier("note.menu.duplicate")
                     Button {
                         showSpacePicker = true
                     } label: {

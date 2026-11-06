@@ -202,11 +202,11 @@ final class SpacesTests: XCTestCase {
 
         app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Ma note préférée")).firstMatch.tap()
         app.buttons["Plus d'actions"].tap()
-        app.buttons["Ajouter aux favoris"].tap()
+        app.buttons["Épingler"].tap()
         app.navigationBars.buttons.firstMatch.tap()
 
-        XCTAssertTrue(app.staticTexts["Favoris"].waitForExistence(timeout: 5))
-        shot("notes-favoris")
+        XCTAssertTrue(app.staticTexts["Épinglées"].waitForExistence(timeout: 5))
+        shot("notes-epinglees")
     }
 
     func testDeleteThenRestoreFromTheTrash() {

@@ -68,6 +68,22 @@ private func favoriteLabel(_ isFavorite: Bool) -> some View {
     }
 }
 
+private func pinLabel(_ isPinned: Bool) -> some View {
+    Label {
+        isPinned ? Text("Désépingler", bundle: .module) : Text("Épingler", bundle: .module)
+    } icon: {
+        Image(systemName: isPinned ? "pin.slash" : "pin")
+    }
+}
+
+private var duplicateLabel: some View {
+    Label {
+        Text("Dupliquer", bundle: .module)
+    } icon: {
+        Image(systemName: "plus.square.on.square")
+    }
+}
+
 private var moveLabel: some View {
     Label {
         Text("Ranger dans", bundle: .module)
@@ -108,9 +124,9 @@ private struct NoteActionsModifier: ViewModifier {
                 Button {
                     Task { try? await services.notes.setFavorite(!note.isFavorite, id: note.id) }
                 } label: {
-                    favoriteLabel(note.isFavorite)
+                    pinLabel(note.isFavorite)
                 }
-                .tint(.yellow)
+                .tint(.orange)
             }
             .contextMenu {
                 Button {
@@ -121,7 +137,12 @@ private struct NoteActionsModifier: ViewModifier {
                 Button {
                     Task { try? await services.notes.setFavorite(!note.isFavorite, id: note.id) }
                 } label: {
-                    favoriteLabel(note.isFavorite)
+                    pinLabel(note.isFavorite)
+                }
+                Button {
+                    Task { try? await services.notes.duplicate(id: note.id) }
+                } label: {
+                    duplicateLabel
                 }
                 Button(role: .destructive) {
                     Task { try? await services.notes.trash(id: note.id) }

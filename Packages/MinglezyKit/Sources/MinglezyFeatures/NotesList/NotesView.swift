@@ -32,7 +32,7 @@ final class NotesListModel {
     }
 }
 
-/// Notes : les favorites, puis les notes récentes. Les tâches ont leur onglet.
+/// Notes : les épinglées (les favorites), puis les notes récentes. Les tâches ont leur onglet.
 public struct NotesView: View {
     private let services: AppServices
     @State private var model = NotesListModel()
@@ -64,7 +64,7 @@ public struct NotesView: View {
                         Section {
                             ForEach(model.favoriteNotes) { note in noteRow(note) }
                         } header: {
-                            Text("Favoris", bundle: .module)
+                            Text("Épinglées", bundle: .module)
                         }
                     }
                     if !model.recents.isEmpty {

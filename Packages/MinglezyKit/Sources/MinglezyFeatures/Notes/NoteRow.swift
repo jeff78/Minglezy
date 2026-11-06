@@ -14,10 +14,10 @@ struct NoteRow: View {
                     .font(.headline)
                     .adaptiveLineLimit(1)
                 if note.isFavorite {
-                    Image(systemName: "star.fill")
+                    Image(systemName: "pin.fill")
                         .font(.caption)
-                        .foregroundStyle(.yellow)
-                        .accessibilityLabel(Text("Favori", bundle: .module))
+                        .foregroundStyle(.orange)
+                        .accessibilityLabel(Text("Épinglée", bundle: .module))
                 }
             }
             if !summary.preview.isEmpty {

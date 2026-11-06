@@ -180,6 +180,12 @@ final class NoteEditorModel {
         }
     }
 
+    /// Crée une copie de la note, avec son contenu tel qu'il est maintenant. `nil` si la note est encore vide.
+    func duplicate() async -> Note? {
+        guard let snapshot = await persistedSnapshot() else { return nil }
+        return try? await notes.duplicate(id: snapshot.id)
+    }
+
     func addImage(_ data: Data) async -> UUID? {
         try? await notes.addImage(data, noteId: note.id)
     }

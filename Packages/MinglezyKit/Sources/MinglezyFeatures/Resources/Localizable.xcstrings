@@ -205,6 +205,9 @@
     "Des dossiers pour tes réunions, tes documents et ce que tu dois suivre." : {
 
     },
+    "Désépingler" : {
+
+    },
     "Détacher la note" : {
 
     },
@@ -218,6 +221,9 @@
 
     },
     "Dossiers" : {
+
+    },
+    "Dupliquer" : {
 
     },
     "Échéance" : {
@@ -235,6 +241,15 @@
     "En retard" : {
 
     },
+    "Épinglée" : {
+
+    },
+    "Épinglées" : {
+
+    },
+    "Épingler" : {
+
+    },
     "Études" : {
 
     },
@@ -245,9 +260,6 @@
 
     },
     "Favori" : {
-
-    },
-    "Favoris" : {
 
     },
     "Fermer" : {

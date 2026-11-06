@@ -49,13 +49,27 @@ public final class NoteRepository: Sendable {
     /// Garde `note` sous un nouvel identifiant, avec « (copie en conflit) » après son titre.
     /// Les images sont dupliquées pour que la copie vive sa propre vie (corbeille, purge, export).
     public static func insertConflictCopy(of note: Note, attachments: AttachmentStore, in db: Database) throws -> Note {
+        let title = note.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        return try insertCopy(of: note, titled: (title.isEmpty ? "Note" : title) + " (copie en conflit)", attachments: attachments, in: db)
+    }
+
+    /// Crée une copie de la note, qui est à elle seule : nouvel identifiant, images dupliquées. Quand `unlinkTasks`
+    /// est vrai, les cases ne restent pas liées aux tâches de la note d'origine (une tâche n'a qu'une seule case).
+    static func insertCopy(
+        of note: Note,
+        titled title: String,
+        unlinkTasks: Bool = false,
+        keepsFavorite: Bool = true,
+        attachments: AttachmentStore,
+        in db: Database
+    ) throws -> Note {
         var copy = note
         copy.id = UUID()
         copy.createdAt = .now
         copy.updatedAt = .now
         copy.deletedAt = nil
-        let title = note.title.trimmingCharacters(in: .whitespacesAndNewlines)
-        copy.title = (title.isEmpty ? "Note" : title) + " (copie en conflit)"
+        copy.title = title
+        if !keepsFavorite { copy.isFavorite = false }
 
         var blocks = note.blockList
         for index in blocks.indices {
@@ -73,9 +87,33 @@ public final class NoteRepository: Sendable {
             ).insert(db)
             blocks[index].attachmentId = newId
         }
+        if unlinkTasks {
+            for index in blocks.indices { blocks[index].taskId = nil }
+        }
         copy.setBlocks(blocks)
         try copy.insert(db)
         return copy
+    }
+
+    /// Dupliquer une note : une copie rangée au même endroit, avec ses images, titrée « … (copie) » quand elle a un titre.
+    /// Elle n'est pas en favori et ses cases ne sont pas liées aux tâches de l'original. Renvoie `nil` si la note n'existe
+    /// plus ou est à la corbeille.
+    @discardableResult
+    public func duplicate(id: UUID) async throws -> Note? {
+        let attachments = attachments
+        return try await database.writer.write { db in
+            guard let note = try Note.fetchOne(db, key: id), note.deletedAt == nil else { return nil }
+            let title = note.title.trimmingCharacters(in: .whitespacesAndNewlines)
+            let copy = try Self.insertCopy(
+                of: note,
+                titled: title.isEmpty ? "" : title + " (copie)",
+                unlinkTasks: true,
+                keepsFavorite: false,
+                attachments: attachments,
+                in: db
+            )
+            return try Note.fetchOne(db, key: copy.id) ?? copy
+        }
     }
 
     public func note(id: UUID) async throws -> Note? {
