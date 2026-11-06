@@ -41,117 +41,6 @@
     "30 derniers jours" : {
 
     },
-    "Au moins %lld caractères." : {
-
-    },
-    "Ce mot de passe est incorrect." : {
-
-    },
-    "Ce mot de passe protège toutes tes notes verrouillées." : {
-
-    },
-    "Ce mot de passe sert pour les notes que tu verrouilleras à partir de maintenant." : {
-
-    },
-    "Cette note a été verrouillée sur un autre appareil. Vérifie que la synchronisation iCloud est active, puis essaie encore." : {
-
-    },
-    "Cette note contient des tâches" : {
-
-    },
-    "Cette note est verrouillée." : {
-
-    },
-    "Cette note ne peut pas s'ouvrir ici" : {
-
-    },
-    "Changer" : {
-
-    },
-    "Changer le mot de passe" : {
-
-    },
-    "Choisis un mot de passe différent de l'actuel." : {
-
-    },
-    "Confirme le mot de passe" : {
-
-    },
-    "Crée un mot de passe" : {
-
-    },
-    "Déverrouiller" : {
-
-    },
-    "Déverrouiller avec %@" : {
-
-    },
-    "Elle a été verrouillée avec un autre mot de passe." : {
-
-    },
-    "J'ai oublié le mot de passe" : {
-
-    },
-    "Le mot de passe n'a pas pu être vérifié. Essaie encore." : {
-
-    },
-    "Le mot de passe n'est pas encore arrivé" : {
-
-    },
-    "Le titre d'une note verrouillée reste visible. Ne mets rien de sensible dedans." : {
-
-    },
-    "Les deux mots de passe sont différents." : {
-
-    },
-    "Les notes verrouillées avec l'ancien mot de passe resteront fermées. Tu pourras les ouvrir si tu le retrouves." : {
-
-    },
-    "Mot de passe" : {
-
-    },
-    "Notes verrouillées" : {
-
-    },
-    "Nouveau mot de passe" : {
-
-    },
-    "Ouvrir" : {
-
-    },
-    "Ouvrir tes notes verrouillées" : {
-
-    },
-    "Pas maintenant" : {
-
-    },
-    "Retire leur lien pour la verrouiller." : {
-
-    },
-    "Retirer le verrou" : {
-
-    },
-    "Si tu l'oublies, tes notes verrouillées resteront illisibles pour toujours." : {
-
-    },
-    "Tu pourras ouvrir tes notes verrouillées sans taper ton mot de passe." : {
-
-    },
-    "Utiliser %@" : {
-
-    },
-    "Utiliser %@ ?" : {
-
-    },
-    "Verrouiller la note" : {
-
-    },
-    "Verrouiller maintenant" : {
-
-    },
-    "Verrouillée" : {
-
-    },
     "À tout moment" : {
 
     },
@@ -209,9 +98,6 @@
     "Annuler" : {
 
     },
-    "Apple Intelligence est éteint. Active-le dans les réglages de l'iPhone, puis réessaie." : {
-
-    },
     "Appuie pour arrêter quand tu as fini." : {
 
     },
@@ -225,6 +111,9 @@
 
     },
     "Arrêter l'enregistrement" : {
+
+    },
+    "Au moins %lld caractères." : {
 
     },
     "Au moins une étiquette" : {
@@ -266,9 +155,6 @@
     "Aucune tâche ce jour-là." : {
 
     },
-    "Aucune tâche trouvée" : {
-
-    },
     "Aujourd'hui" : {
 
     },
@@ -305,22 +191,43 @@
     "Ce fichier n'est pas sur cet iPhone" : {
 
     },
+    "Ce mot de passe est incorrect." : {
+
+    },
+    "Ce mot de passe protège toutes tes notes verrouillées." : {
+
+    },
+    "Ce mot de passe sert pour les notes que tu verrouilleras à partir de maintenant." : {
+
+    },
     "Ce que tu supprimes reste ici 30 jours, au cas où." : {
 
     },
     "Cet identifiant Apple n'a pas d'abonnement Minglezy Plus actif." : {
 
     },
-    "Cet iPhone ne peut pas utiliser l'IA d'Apple. Tu peux transformer les cases à cocher d'une note en tâches depuis son menu." : {
-
-    },
     "Cette adresse n'est pas valide" : {
 
     },
-    "Cette note ne contient pas d'action à faire. Tu peux toujours créer une tâche à la main." : {
+    "Cette note a été verrouillée sur un autre appareil. Vérifie que la synchronisation iCloud est active, puis essaie encore." : {
+
+    },
+    "Cette note contient des tâches" : {
+
+    },
+    "Cette note est verrouillée." : {
+
+    },
+    "Cette note ne peut pas s'ouvrir ici" : {
 
     },
     "Change les critères pour en voir plus." : {
+
+    },
+    "Changer" : {
+
+    },
+    "Changer le mot de passe" : {
 
     },
     "Chaque année" : {
@@ -362,6 +269,9 @@
     "Choisis un modèle pour avoir quelques dossiers prêts, ou pars de zéro. Tu pourras tout changer ensuite." : {
 
     },
+    "Choisis un mot de passe différent de l'actuel." : {
+
+    },
     "Colle ou tape l'adresse du site." : {
 
     },
@@ -371,25 +281,22 @@
     "Commencer" : {
 
     },
+    "Confirme le mot de passe" : {
+
+    },
     "Contenu" : {
 
     },
     "Crée un dossier dans l'onglet Dossiers pour y ranger tes notes et tes tâches." : {
 
     },
+    "Crée un mot de passe" : {
+
+    },
     "Créées" : {
 
     },
     "Créer" : {
-
-    },
-    "Créer %lld tâches" : {
-
-    },
-    "Créer 1 tâche" : {
-
-    },
-    "Créer les tâches" : {
 
     },
     "Créer un dossier" : {
@@ -423,9 +330,6 @@
 
     },
     "De Z à A" : {
-
-    },
-    "Décoche ce que tu ne veux pas garder. Ta note reste telle quelle." : {
 
     },
     "Découvrir Minglezy Plus" : {
@@ -462,6 +366,12 @@
 
     },
     "Détails" : {
+
+    },
+    "Déverrouiller" : {
+
+    },
+    "Déverrouiller avec %@" : {
 
     },
     "Disparaît dans ^[%lld jour](inflect: true)" : {
@@ -509,7 +419,7 @@
     "Effacer les critères" : {
 
     },
-    "Elle est peut-être trop longue. Essaie sur un passage plus court, ou réessaie dans un instant." : {
+    "Elle a été verrouillée avec un autre mot de passe." : {
 
     },
     "En retard" : {
@@ -557,9 +467,6 @@
     "Exporter mes notes et mes tâches" : {
 
     },
-    "Extraire les tâches" : {
-
-    },
     "Favori" : {
 
     },
@@ -602,19 +509,13 @@
     "Insérer un PDF" : {
 
     },
+    "J'ai oublié le mot de passe" : {
+
+    },
     "Jamais" : {
 
     },
-    "Je lis ta note sur ton iPhone. Cela peut prendre une demi-minute la première fois." : {
-
-    },
-    "Je n'ai pas réussi à lire cette note" : {
-
-    },
     "Joindre un fichier" : {
-
-    },
-    "L'IA n'est pas disponible" : {
 
     },
     "La suppression n'a pas pu avoir lieu" : {
@@ -638,16 +539,28 @@
     "Le fichier n'a pas pu être lu." : {
 
     },
-    "Le modèle d'Apple Intelligence se prépare encore. Réessaie dans quelques minutes." : {
+    "Le mot de passe n'a pas pu être vérifié. Essaie encore." : {
+
+    },
+    "Le mot de passe n'est pas encore arrivé" : {
+
+    },
+    "Le titre d'une note verrouillée reste visible. Ne mets rien de sensible dedans." : {
 
     },
     "Les achats n'ont pas pu être restaurés" : {
+
+    },
+    "Les deux mots de passe sont différents." : {
 
     },
     "Les notes et les tâches qu'il contient ne sont pas supprimées." : {
 
     },
     "Les notes ont" : {
+
+    },
+    "Les notes verrouillées avec l'ancien mot de passe resteront fermées. Tu pourras les ouvrir si tu le retrouves." : {
 
     },
     "Les notifications sont désactivées" : {
@@ -728,6 +641,9 @@
     "Mois suivant" : {
 
     },
+    "Mot de passe" : {
+
+    },
     "Moyenne" : {
 
     },
@@ -743,6 +659,9 @@
     "Notes" : {
 
     },
+    "Notes verrouillées" : {
+
+    },
     "Notes, tâches et étiquettes" : {
 
     },
@@ -750,6 +669,9 @@
 
     },
     "Nouveau dossier intelligent" : {
+
+    },
+    "Nouveau mot de passe" : {
 
     },
     "Nouvelle note" : {
@@ -767,16 +689,25 @@
     "Ordre" : {
 
     },
+    "Ouvrir" : {
+
+    },
     "Ouvrir dans Plans" : {
 
     },
     "Ouvrir les réglages" : {
 
     },
+    "Ouvrir tes notes verrouillées" : {
+
+    },
     "Par où veux-tu commencer ?" : {
 
     },
     "Pas de réseau pour le moment. Tes modifications partiront dès que la connexion reviendra." : {
+
+    },
+    "Pas maintenant" : {
 
     },
     "Personnel" : {
@@ -875,10 +806,16 @@
     "Rétablir" : {
 
     },
+    "Retire leur lien pour la verrouiller." : {
+
+    },
     "Retirer" : {
 
     },
     "Retirer des favoris" : {
+
+    },
+    "Retirer le verrou" : {
 
     },
     "Retrouve tout" : {
@@ -920,6 +857,9 @@
     "Sélectionner" : {
 
     },
+    "Si tu l'oublies, tes notes verrouillées resteront illisibles pour toujours." : {
+
+    },
     "Sons" : {
 
     },
@@ -929,10 +869,10 @@
     "Supprimer" : {
 
     },
-    "Supprimer ce dossier intelligent ?" : {
+    "Supprimer %lld éléments pour de bon" : {
 
     },
-    "Supprimer cette note pour de bon ?" : {
+    "Supprimer ce dossier intelligent ?" : {
 
     },
     "Supprimer de iCloud" : {
@@ -978,9 +918,6 @@
 
     },
     "Tâches faites" : {
-
-    },
-    "Tâches repérées" : {
 
     },
     "Terminé" : {
@@ -1064,12 +1001,6 @@
     "Transformer cette case à cocher en tâche ?" : {
 
     },
-    "Transformer en tâche" : {
-
-    },
-    "Transformer la ligne en tâche" : {
-
-    },
     "Travail" : {
 
     },
@@ -1079,10 +1010,13 @@
     "Trier par" : {
 
     },
-    "Tu ne pourras plus la récupérer." : {
+    "Tu ne pourras pas revenir en arrière." : {
 
     },
     "Tu ne pourras plus les récupérer." : {
+
+    },
+    "Tu pourras ouvrir tes notes verrouillées sans taper ton mot de passe." : {
 
     },
     "Un fichier ZIP avec tes notes en Markdown, tes images et tes tâches en Markdown et en CSV. Tu peux le garder ou l'ouvrir dans une autre app, tes données t'appartiennent." : {
@@ -1091,10 +1025,25 @@
     "Une note ou une tâche est trop longue pour iCloud. Elle reste sur cet iPhone et partira dès que tu l'auras raccourcie." : {
 
     },
+    "Utiliser %@" : {
+
+    },
+    "Utiliser %@ ?" : {
+
+    },
     "Vérifie l'adresse et essaie encore." : {
 
     },
     "Vérifie ta connexion, puis réessaie." : {
+
+    },
+    "Verrouillée" : {
+
+    },
+    "Verrouiller la note" : {
+
+    },
+    "Verrouiller maintenant" : {
 
     },
     "Vidéo" : {

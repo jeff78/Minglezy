@@ -231,28 +231,4 @@ final class SpacesTests: XCTestCase {
         app.tabBars.buttons["Notes"].tap()
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "À récupérer")).firstMatch.waitForExistence(timeout: 5))
     }
-
-    func testCheckboxLineBecomesATask() {
-        let app = launch()
-        app.buttons["Nouvelle note"].tap()
-        let body = app.textViews["note.body"]
-        XCTAssertTrue(body.waitForExistence(timeout: 5))
-        body.typeText("Courses\n")
-        app.buttons["toolbar.checkbox"].tap()
-        body.typeText("Acheter du pain")
-
-        app.buttons["Plus d'actions"].tap()
-        XCTAssertTrue(app.buttons["Transformer la ligne en tâche"].waitForExistence(timeout: 5))
-        app.buttons["Transformer la ligne en tâche"].tap()
-
-        let title = field("task.title", in: app)
-        XCTAssertTrue(title.waitForExistence(timeout: 5))
-        XCTAssertEqual(title.value as? String, "Acheter du pain", "La tâche reprend le texte de la ligne")
-        XCTAssertTrue(app.descendants(matching: .any)["task.note.open"].firstMatch.waitForExistence(timeout: 5), "La tâche reste liée à sa note")
-        app.buttons["task.done"].tap()
-        app.buttons["note.done"].tap()
-
-        app.tabBars.buttons["Tâches"].tap()
-        XCTAssertTrue(row("Acheter du pain", in: app).waitForExistence(timeout: 5))
-    }
 }

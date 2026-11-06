@@ -40,8 +40,6 @@ targets:
         product: MinglezySync
       - package: MinglezyKit
         product: MinglezyStore
-      - package: MinglezyKit
-        product: MinglezyAI
     entitlements:
       path: Minglezy/Minglezy.entitlements
       properties:
@@ -149,7 +147,6 @@ schemes:
         - package: MinglezyKit/MinglezyCoreTests
         - package: MinglezyKit/MinglezySyncTests
         - package: MinglezyKit/MinglezyEditorTests
-        - package: MinglezyKit/MinglezyAITests
         - package: MinglezyKit/MinglezyFeaturesTests
         - MinglezyStoreTests
         - MinglezyUITests

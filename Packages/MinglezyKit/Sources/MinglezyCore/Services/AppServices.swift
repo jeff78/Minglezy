@@ -17,7 +17,6 @@ public final class AppServices: Sendable {
     public let noteLock: NoteLockService
     public let sync: any SyncControlling
     public let entitlements: any EntitlementProviding
-    public let taskExtractor: any TaskExtracting
 
     public init(
         database: AppDatabase,
@@ -25,7 +24,6 @@ public final class AppServices: Sendable {
         reminders: any ReminderScheduling = NoReminderScheduler(),
         sync: any SyncControlling = NoSync(),
         entitlements: any EntitlementProviding = NoEntitlements(),
-        taskExtractor: any TaskExtracting = NoTaskExtractor(),
         lockIterations: Int = NoteLockService.defaultIterations,
         biometrics: any BiometricKeyStoring = NoBiometrics()
     ) {
@@ -34,7 +32,6 @@ public final class AppServices: Sendable {
         self.reminders = reminders
         self.sync = sync
         self.entitlements = entitlements
-        self.taskExtractor = taskExtractor
         let notes = NoteRepository(database: database, attachments: attachments)
         let tasks = TaskRepository(database: database, reminders: reminders)
         self.notes = notes
@@ -55,7 +52,6 @@ public final class AppServices: Sendable {
     public static func live(
         resetData: Bool = false,
         entitlements: any EntitlementProviding = NoEntitlements(),
-        taskExtractor: any TaskExtracting = NoTaskExtractor(),
         biometrics: any BiometricKeyStoring = NoBiometrics(),
         makeSync: (AppDatabase, AttachmentStore, any ReminderScheduling) -> any SyncControlling = { _, _, _ in NoSync() }
     ) throws -> AppServices {
@@ -82,7 +78,6 @@ public final class AppServices: Sendable {
             reminders: reminders,
             sync: makeSync(database, attachments, reminders),
             entitlements: entitlements,
-            taskExtractor: taskExtractor,
             biometrics: biometrics
         )
     }
@@ -92,7 +87,6 @@ public final class AppServices: Sendable {
         reminders: any ReminderScheduling = NoReminderScheduler(),
         sync: any SyncControlling = NoSync(),
         entitlements: any EntitlementProviding = NoEntitlements(),
-        taskExtractor: any TaskExtracting = NoTaskExtractor(),
         lockIterations: Int = 1_000,
         biometrics: any BiometricKeyStoring = NoBiometrics()
     ) throws -> AppServices {
@@ -103,7 +97,6 @@ public final class AppServices: Sendable {
             reminders: reminders,
             sync: sync,
             entitlements: entitlements,
-            taskExtractor: taskExtractor,
             lockIterations: lockIterations,
             biometrics: biometrics
         )

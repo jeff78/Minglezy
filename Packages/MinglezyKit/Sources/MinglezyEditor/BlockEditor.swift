@@ -9,8 +9,6 @@ import UIKit
 public final class EditorController {
     /// Vrai tant que le texte est vide, pour afficher une invite.
     public private(set) var isEmpty = true
-    /// Vrai quand le curseur est dans une case à cocher non cochée qui contient du texte.
-    public private(set) var caretOnOpenCheckbox = false
     /// La tâche liée à la case où se trouve le curseur, `nil` ailleurs.
     public private(set) var caretLinkedTaskId: UUID?
     /// Appelé à chaque modification du contenu.
@@ -28,11 +26,6 @@ public final class EditorController {
     /// Le contenu actuel, ou `nil` si l'éditeur n'est plus à l'écran.
     public func currentBlocks() -> [NoteBlock]? {
         engine?.currentBlocks()
-    }
-
-    /// Le texte de la case à cocher ouverte où se trouve le curseur.
-    public func openCheckboxTextAtCaret() -> String? {
-        engine?.openCheckboxTextAtCaret()
     }
 
     public func insertImage(id: UUID, image: UIImage) {
@@ -69,12 +62,6 @@ public final class EditorController {
         engine?.insertTable()
     }
 
-    /// Lie la case où se trouve le curseur à une tâche. Renvoie `false` si le curseur n'est pas dans une case.
-    @discardableResult
-    public func linkCheckboxAtCaret(to taskId: UUID) -> Bool {
-        engine?.linkCheckboxAtCaret(to: taskId) ?? false
-    }
-
     /// Met les cases liées dans l'état de leur tâche (vrai si elle est faite), sans modifier la note.
     public func applyLinkedTasks(_ states: [UUID: Bool]) {
         engine?.applyLinkedTasks(states)
@@ -92,9 +79,6 @@ public final class EditorController {
         }
         engine.onRequestImage = { [weak self] in self?.onRequestImage?() }
         engine.onOpenAttachment = { [weak self] block in self?.onOpenAttachment?(block) }
-        engine.onCaretOnOpenCheckboxChange = { [weak self] onCheckbox in
-            if self?.caretOnOpenCheckbox != onCheckbox { self?.caretOnOpenCheckbox = onCheckbox }
-        }
         engine.onCaretLinkedTaskChange = { [weak self] taskId in
             if self?.caretLinkedTaskId != taskId { self?.caretLinkedTaskId = taskId }
         }

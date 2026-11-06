@@ -2,28 +2,8 @@ import MinglezyCore
 import UIKit
 
 extension BlockEditorEngine {
-    /// Le texte de la case à cocher non cochée où se trouve le curseur, ou `nil` s'il n'y en a pas
-    /// ou si la case est vide. Sert à transformer une ligne en tâche.
-    public func openCheckboxTextAtCaret() -> String? {
-        let storage = textView.textStorage
-        guard storage.length > 0 else { return nil }
-        let nsString = storage.string as NSString
-        let location = min(textView.selectedRange.location, nsString.length)
-        let paragraph = nsString.paragraphRange(for: NSRange(location: location, length: 0))
-        guard paragraph.length > 0 else { return nil }
-
-        let info = blockInfo(of: paragraph)
-        guard info.kind == .checkbox, !info.checked else { return nil }
-
-        let endsWithNewline = nsString.character(at: NSMaxRange(paragraph) - 1) == 10
-        let content = NSRange(location: paragraph.location, length: paragraph.length - (endsWithNewline ? 1 : 0))
-        let text = makeBlocks(forParagraph: content).first?.text.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        return text.isEmpty ? nil : text
-    }
-
-    /// Prévient l'écran quand le curseur entre dans une case à cocher ouverte, ou en sort, ou sur une case liée.
+    /// Prévient l'écran quand le curseur se trouve sur une case liée à une tâche, ou en sort.
     func reportCaretContext() {
-        onCaretOnOpenCheckboxChange?(openCheckboxTextAtCaret() != nil)
         onCaretLinkedTaskChange?(linkedTaskIdAtCaret())
     }
 
@@ -40,28 +20,6 @@ extension BlockEditorEngine {
     func linkedTaskId(of paragraph: NSRange) -> UUID? {
         guard paragraph.length > 0, paragraph.location < textView.textStorage.length else { return nil }
         return (textView.textStorage.attribute(.attachment, at: paragraph.location, effectiveRange: nil) as? MarkerAttachment)?.taskId
-    }
-
-    /// Lie la case où se trouve le curseur à une tâche. Renvoie `false` si le curseur n'est pas dans une case.
-    /// La modification passe par l'enregistrement automatique, comme toute autre.
-    @discardableResult
-    public func linkCheckboxAtCaret(to taskId: UUID) -> Bool {
-        let storage = textView.textStorage
-        guard storage.length > 0 else { return false }
-        let nsString = storage.string as NSString
-        let location = min(textView.selectedRange.location, nsString.length)
-        let paragraph = nsString.paragraphRange(for: NSRange(location: location, length: 0))
-        guard paragraph.length > 0,
-            let marker = storage.attribute(.attachment, at: paragraph.location, effectiveRange: nil) as? MarkerAttachment,
-            marker.kind == .checkbox
-        else { return false }
-        recordUndoPoint()
-        storage.replaceCharacters(
-            in: NSRange(location: paragraph.location, length: 1),
-            with: markerString(kind: .checkbox, checked: marker.isChecked, taskId: taskId)
-        )
-        finishStructuralEdit(around: paragraph.location)
-        return true
     }
 
     /// Met les cases liées dans l'état de leur tâche, sans que cela compte comme une modification de la note :

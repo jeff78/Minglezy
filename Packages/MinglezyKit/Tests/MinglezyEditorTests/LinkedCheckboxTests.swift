@@ -138,29 +138,6 @@ struct LinkedCheckboxTests {
         #expect(calls == 0)
     }
 
-    @Test("Lier la case sous le curseur l'enregistre dans la note")
-    func linkingTheCaretLine() {
-        let engine = makeEngine([NoteBlock(kind: .checkbox, text: "Appeler Marie")])
-        var edits = 0
-        engine.onChange = { edits += 1 }
-        caretAtEnd(of: engine)
-
-        #expect(engine.linkCheckboxAtCaret(to: taskId))
-        #expect(engine.currentBlocks() == [NoteBlock(kind: .checkbox, text: "Appeler Marie", taskId: taskId)])
-        #expect(edits == 1, "La liaison est une modification de la note, donc enregistrée")
-        #expect(engine.linkedTaskIdAtCaret() == taskId)
-    }
-
-    @Test("Lier une ligne qui n'est pas une case ne fait rien")
-    func linkingAParagraphDoesNothing() {
-        let engine = makeEngine([NoteBlock(kind: .paragraph, text: "Du texte"), NoteBlock(kind: .bullet, text: "Une puce")])
-        caretAtEnd(of: engine)
-        #expect(!engine.linkCheckboxAtCaret(to: taskId))
-        engine.textView.selectedRange = NSRange(location: 2, length: 0)
-        #expect(!engine.linkCheckboxAtCaret(to: taskId))
-        #expect(engine.currentBlocks().allSatisfy { $0.taskId == nil })
-    }
-
     @Test("Passer une case liée en puce ou en texte coupe le lien")
     func changingTheKindDropsTheLink() {
         let engine = makeEngine([NoteBlock(kind: .checkbox, text: "Appeler Marie", taskId: taskId)])

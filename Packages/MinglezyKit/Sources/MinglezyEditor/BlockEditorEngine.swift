@@ -63,7 +63,6 @@ public final class BlockEditorEngine: NSObject {
     var onOpenAttachment: ((NoteBlock) -> Void)?
     var onChange: (() -> Void)?
     var onEmptyChange: ((Bool) -> Void)?
-    var onCaretOnOpenCheckboxChange: ((Bool) -> Void)?
     var onCaretLinkedTaskChange: ((UUID?) -> Void)?
     var onLinkedCheckboxToggle: ((UUID, Bool) -> Void)?
     var onRequestImage: (() -> Void)?

@@ -7,7 +7,7 @@ extension View {
     /// ou depuis les réglages, jamais avant la première note.
     func plusPaywall(isPresented: Binding<Bool>, services: AppServices) -> some View {
         sheet(isPresented: isPresented) {
-            PlusSubscriptionView(showsAI: services.taskExtractor.availability != .deviceNotEligible) {
+            PlusSubscriptionView {
                 // Un achat réussi : on relit les droits pour que les fonctions Plus s'ouvrent aussitôt.
                 _ = await services.entitlements.isPlusActive()
             }

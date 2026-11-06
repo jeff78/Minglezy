@@ -1,4 +1,3 @@
-import MinglezyAI
 import MinglezyCore
 import MinglezyFeatures
 import MinglezyStore
@@ -54,7 +53,6 @@ struct MinglezyApp: App {
             try AppServices.live(
                 resetData: resetData,
                 entitlements: Self.makeEntitlements(arguments),
-                taskExtractor: Self.makeTaskExtractor(arguments),
                 biometrics: Self.makeBiometrics(arguments)
             ) { database, attachments, reminders in
                 if resetData { return NoSync() }
@@ -69,22 +67,6 @@ struct MinglezyApp: App {
         if arguments.contains("-fake-plus") { return ManualEntitlements(active: true) }
         if arguments.contains("-fake-plus-off") { return ManualEntitlements(active: false) }
         return EntitlementService()
-    }
-
-    /// L'IA vient du modèle de l'iPhone. `-fake-ai` et `-fake-ai-off` la remplacent par des réponses fixes dans les tests.
-    private static func makeTaskExtractor(_ arguments: [String]) -> any TaskExtracting {
-        if arguments.contains("-fake-ai") {
-            return CannedTaskExtractor(
-                tasks: [
-                    ExtractedTask(title: "Envoyer le devis au client", dueDate: nil),
-                    ExtractedTask(title: "Réserver la salle de réunion"),
-                ]
-            )
-        }
-        if arguments.contains("-fake-ai-off") {
-            return CannedTaskExtractor(tasks: [], availability: .notEnabled)
-        }
-        return OnDeviceTaskExtractor()
     }
 
     /// Face ID et Touch ID viennent du Trousseau de l'iPhone. `-fake-biometrics` les remplace par une reconnaissance simulée qui réussit

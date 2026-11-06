@@ -78,17 +78,6 @@
             parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "MinglezyAITests"
-               BuildableName = "MinglezyAITests"
-               BlueprintName = "MinglezyAITests"
-               ReferencedContainer = "container:Packages/MinglezyKit">
-            </BuildableReference>
-         </TestableReference>
-         <TestableReference
-            skipped = "NO"
-            parallelizable = "NO">
-            <BuildableReference
-               BuildableIdentifier = "primary"
                BlueprintIdentifier = "MinglezyFeaturesTests"
                BuildableName = "MinglezyFeaturesTests"
                BlueprintName = "MinglezyFeaturesTests"

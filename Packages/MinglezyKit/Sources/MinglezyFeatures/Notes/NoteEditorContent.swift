@@ -24,15 +24,10 @@ struct NoteEditorContent: View {
     @State var isAddingLink = false
     @State var previewURL: URL?
     @State var showsAttachmentError = false
-    @State var convertedTask: TaskItem?
-    /// Vrai quand la tâche en cours de création vient d'une ligne : une fois enregistrée, la ligne y est liée.
-    @State var convertsALine = false
     @State private var openedTask: TaskItem?
     @State var showsNoteTasks = false
     @State var showSpacePicker = false
     @State var space: Space?
-    @State var showsPaywall = false
-    @State var extractionNote: Note?
     @State var showsScanner = false
     @State var drawingSession: DrawingSession?
     @State var pdfSession: PDFAnnotationSession?
@@ -129,7 +124,7 @@ struct NoteEditorContent: View {
                     }
                     .accessibilityIdentifier("note.menu.pin")
                     lockButtons
-                    // Dupliquer, extraire ou transformer en tâche copieraient le contenu ailleurs : pas pour une note verrouillée.
+                    // Dupliquer copierait le contenu ailleurs : pas pour une note verrouillée.
                     if !model.isLocked {
                         Button {
                             Task {
@@ -153,54 +148,18 @@ struct NoteEditorContent: View {
                             Image(systemName: "folder")
                         }
                     }
-                    if !model.isLocked {
+                    // Une case déjà liée à une tâche vivante propose d'ouvrir cette tâche (D60).
+                    if !model.isLocked, let linkedTask {
                         Button {
-                            Task {
-                                guard let snapshot = await model.persistedSnapshot() else { return }
-                                convertsALine = false
-                                convertedTask = TaskItem(convertingFrom: snapshot)
-                            }
+                            openedTask = linkedTask
                         } label: {
                             Label {
-                                Text("Transformer en tâche", bundle: .module)
+                                Text("Voir la tâche liée", bundle: .module)
                             } icon: {
-                                Image(systemName: "checklist")
+                                Image(systemName: "link")
                             }
                         }
-                        // Une case déjà liée à une tâche vivante n'en refait pas une : on propose plutôt d'ouvrir cette tâche.
-                        if let linkedTask {
-                            Button {
-                                openedTask = linkedTask
-                            } label: {
-                                Label {
-                                    Text("Voir la tâche liée", bundle: .module)
-                                } icon: {
-                                    Image(systemName: "link")
-                                }
-                            }
-                            .accessibilityIdentifier("note.menu.linkedTask")
-                        } else if model.controller.caretOnOpenCheckbox {
-                            Button {
-                                convertLine()
-                            } label: {
-                                Label {
-                                    Text("Transformer la ligne en tâche", bundle: .module)
-                                } icon: {
-                                    Image(systemName: "checkmark.circle.badge.plus")
-                                }
-                            }
-                        }
-                        // Fonctions Minglezy Plus : un toucher sans abonnement ouvre l'écran d'abonnement.
-                        Button {
-                            extractTasks()
-                        } label: {
-                            Label {
-                                Text("Extraire les tâches", bundle: .module)
-                            } icon: {
-                                Image(systemName: "wand.and.stars")
-                            }
-                        }
-                        .accessibilityIdentifier("note.menu.extract")
+                        .accessibilityIdentifier("note.menu.linkedTask")
                     }
                     Button(role: .destructive) {
                         Task {
@@ -280,21 +239,11 @@ struct NoteEditorContent: View {
                     .background(.regularMaterial, in: .rect(cornerRadius: 14))
             }
         }
-        .sheet(item: $convertedTask) { task in
-            TaskEditorScreen(task: task, services: services, isNew: true) { saved in
-                // La ligne devient la case de la tâche : cocher l'une termine l'autre (décision D58).
-                if convertsALine { model.controller.linkCheckboxAtCaret(to: saved.id) }
-            }
-        }
         .sheet(item: $openedTask) { task in
             TaskEditorScreen(task: task, services: services, isNew: false)
         }
         .sheet(isPresented: $showsNoteTasks) {
             NoteTasksSheet(model: model, services: services)
-        }
-        .plusPaywall(isPresented: $showsPaywall, services: services)
-        .sheet(item: $extractionNote) { note in
-            TaskExtractionSheet(note: note, services: services)
         }
         .fullScreenCover(isPresented: $showsScanner) {
             DocumentScanner { pages in

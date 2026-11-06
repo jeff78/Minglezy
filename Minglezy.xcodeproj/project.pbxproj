@@ -9,7 +9,6 @@
 /* Begin PBXBuildFile section */
 		06F1B35D103AFCC344AAA75A /* MinglezyUI in Frameworks */ = {isa = PBXBuildFile; productRef = 77A9194B7BFBC48F913E13C2 /* MinglezyUI */; };
 		09038FBE7AE3ED0B68C787E6 /* AttachmentsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AC4F523D192123181EDD044 /* AttachmentsTests.swift */; };
-		11BE083A037449A2A92623AC /* MinglezyAI in Frameworks */ = {isa = PBXBuildFile; productRef = D9877F656D67360EA36670C8 /* MinglezyAI */; };
 		16C38B176F73F42FB9EB4327 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 7EF3A940BAD80FA2C9843E22 /* PrivacyInfo.xcprivacy */; };
 		301E0924FB086566D6604B23 /* AccessibilityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2835A35FF6CDF4D97BB0C0E2 /* AccessibilityTests.swift */; };
 		3EE7E2142EFACD3F24F57E9B /* MinglezyCore in Frameworks */ = {isa = PBXBuildFile; productRef = D92F01AF1F9E8785E3526128 /* MinglezyCore */; };
@@ -104,7 +103,6 @@
 				06F1B35D103AFCC344AAA75A /* MinglezyUI in Frameworks */,
 				4C2374029F8DAD9749B36207 /* MinglezySync in Frameworks */,
 				76DF7A1287CAB108E69B1961 /* MinglezyStore in Frameworks */,
-				11BE083A037449A2A92623AC /* MinglezyAI in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -271,7 +269,6 @@
 				77A9194B7BFBC48F913E13C2 /* MinglezyUI */,
 				CD98BE1054E3A8B5BC1514B3 /* MinglezySync */,
 				23BCA166CADDDB285944C64A /* MinglezyStore */,
-				D9877F656D67360EA36670C8 /* MinglezyAI */,
 			);
 			productName = Minglezy;
 			productReference = D599323B21D05D4D9B3FB86B /* Minglezy.app */;
@@ -728,10 +725,6 @@
 		D92F01AF1F9E8785E3526128 /* MinglezyCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = MinglezyCore;
-		};
-		D9877F656D67360EA36670C8 /* MinglezyAI */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = MinglezyAI;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

@@ -71,8 +71,7 @@ public struct PrivacyPolicyView: View {
                     Text(
                         """
                         L'abonnement passe par l'App Store et c'est Apple qui le gère. Minglezy sait seulement que ton \
-                        abonnement est actif, sans connaître ton identité ni ton moyen de paiement. L'intelligence \
-                        artificielle de Minglezy Plus fonctionne sur ton iPhone, et le texte de tes notes ne le quitte pas.
+                        abonnement est actif, sans connaître ton identité ni ton moyen de paiement.
                         """,
                         bundle: .module
                     )

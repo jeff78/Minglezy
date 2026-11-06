@@ -17,15 +17,11 @@ public enum PlusLinks {
 /// jamais avant la première note. Prix, durée et essai gratuit viennent de l'App Store, avec le bouton
 /// « Restaurer les achats » et les liens vers les conditions et la confidentialité.
 public struct PlusSubscriptionView: View {
-    private let showsAI: Bool
     private let onCompletion: @Sendable () async -> Void
     @Environment(\.dismiss) private var dismiss
 
-    /// - Parameters:
-    ///   - showsAI: met l'IA en avant seulement sur un iPhone compatible Apple Intelligence.
-    ///   - onCompletion: appelé après un achat réussi, pour relire les droits.
-    public init(showsAI: Bool, onCompletion: @escaping @Sendable () async -> Void = {}) {
-        self.showsAI = showsAI
+    /// - Parameter onCompletion: appelé après un achat réussi, pour relire les droits.
+    public init(onCompletion: @escaping @Sendable () async -> Void = {}) {
         self.onCompletion = onCompletion
     }
 
@@ -59,13 +55,6 @@ public struct PlusSubscriptionView: View {
                 .accessibilityHidden(true)
             Text("Minglezy Plus", bundle: .module)
                 .font(.largeTitle.bold())
-            VStack(alignment: .leading, spacing: 12) {
-                if showsAI {
-                    feature("wand.and.stars") {
-                        Text("Extrais les tâches d'une note avec l'IA de ton iPhone.", bundle: .module)
-                    }
-                }
-            }
             Text(
                 """
                 Tout le reste reste gratuit pour toujours, tes notes, tes tâches, la synchronisation iCloud et \
@@ -79,17 +68,6 @@ public struct PlusSubscriptionView: View {
         }
         .padding(.horizontal, 24)
         .padding(.top, 8)
-    }
-
-    private func feature(_ symbol: String, @ViewBuilder text: () -> Text) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: symbol)
-                .font(.title3)
-                .foregroundStyle(.tint)
-                .frame(width: 28)
-                .accessibilityHidden(true)
-            text().font(.subheadline)
-        }
     }
 }
 

@@ -1,11 +1,5 @@
 import Foundation
 
-/// Les fonctions réservées à Minglezy Plus (brief, section 12). Tout le reste de l'app est gratuit et sans limite.
-public enum PlusFeature: String, Sendable, CaseIterable {
-    /// Repérer les tâches d'une note avec l'IA de l'iPhone.
-    case taskExtraction
-}
-
 /// La seule source de vérité sur Minglezy Plus. Les fonctionnalités l'interrogent, jamais StoreKit directement,
 /// pour pouvoir réserver une fonction à Plus sans refonte et tester sans achat.
 public protocol EntitlementProviding: Sendable {

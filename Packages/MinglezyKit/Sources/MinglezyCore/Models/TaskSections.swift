@@ -71,34 +71,3 @@ public enum TaskGrouping {
         }
     }
 }
-
-extension TaskItem {
-    /// Tâche créée à partir d'une note. Le titre est celui de la note, ou sa première ligne si elle n'en a pas.
-    /// Le reste du texte devient les détails, et la tâche garde le lien vers la note d'origine.
-    public init(convertingFrom note: Note, now: Date = .now) {
-        let lines =
-            note.plainText
-            .split(separator: "\n", omittingEmptySubsequences: true)
-            .map { $0.trimmingCharacters(in: .whitespaces) }
-            .filter { !$0.isEmpty }
-        let ownTitle = note.title.trimmingCharacters(in: .whitespacesAndNewlines)
-
-        if ownTitle.isEmpty {
-            self.init(
-                title: lines.first ?? "",
-                details: lines.dropFirst().joined(separator: "\n"),
-                spaceId: note.spaceId,
-                sourceNoteId: note.id,
-                now: now
-            )
-        } else {
-            self.init(
-                title: ownTitle,
-                details: lines.joined(separator: "\n"),
-                spaceId: note.spaceId,
-                sourceNoteId: note.id,
-                now: now
-            )
-        }
-    }
-}

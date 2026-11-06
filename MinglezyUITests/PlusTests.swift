@@ -1,7 +1,7 @@
 import XCTest
 
 /// Minglezy Plus : l'écran d'abonnement n'apparaît que sur demande, et les fonctions Plus s'ouvrent avec l'abonnement.
-/// `-fake-plus` active Plus d'office, `-fake-ai` remplace l'IA de l'iPhone par des réponses fixes.
+/// `-fake-plus` et `-fake-plus-off` fixent l'état de l'abonnement.
 @MainActor
 final class PlusTests: XCTestCase {
     override func setUp() async throws {
@@ -22,25 +22,17 @@ final class PlusTests: XCTestCase {
         add(attachment)
     }
 
-    /// Écrit une note, puis ouvre son menu « Plus d'actions ».
-    private func writeNoteAndOpenMenu(_ text: String, in app: XCUIApplication) {
-        app.buttons["Nouvelle note"].tap()
-        let body = app.textViews["note.body"]
-        XCTAssertTrue(body.waitForExistence(timeout: 5))
-        body.typeText(text)
-        app.buttons["Plus d'actions"].tap()
-    }
-
     func testNoPaywallBeforeTheFirstNote() {
         let app = launch([])
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 5))
         XCTAssertFalse(app.otherElements["plus.sheet"].exists, "Aucun écran payant avant la première note")
     }
 
-    func testPlusFeatureWithoutSubscriptionShowsTheSubscriptionScreen() {
+    func testSubscriptionScreenOffersRestoreAndCloses() {
         let app = launch(["-fake-plus-off"])
-        writeNoteAndOpenMenu("Appeler le dentiste", in: app)
-        app.buttons["note.menu.extract"].tap()
+        app.buttons["settings.open"].tap()
+        XCTAssertTrue(app.buttons["settings.plus.discover"].waitForExistence(timeout: 5))
+        app.buttons["settings.plus.discover"].tap()
 
         let sheet = app.otherElements["plus.sheet"]
         XCTAssertTrue(sheet.waitForExistence(timeout: 8), "L'écran d'abonnement s'ouvre")
@@ -59,44 +51,7 @@ final class PlusTests: XCTestCase {
         ).firstMatch
         XCTAssertTrue(close.waitForExistence(timeout: 5))
         close.tap()
-        XCTAssertTrue(app.textViews["note.body"].waitForExistence(timeout: 5), "On revient à la note, rien n'est perdu")
-        XCTAssertEqual(app.textViews["note.body"].value as? String, "Appeler le dentiste")
-    }
-
-    func testExtractionCreatesTheCheckedTasks() {
-        let app = launch(["-fake-plus", "-fake-ai"])
-        writeNoteAndOpenMenu("Réunion, envoyer le devis et réserver la salle", in: app)
-        app.buttons["note.menu.extract"].tap()
-
-        XCTAssertTrue(app.otherElements["extraction.sheet"].waitForExistence(timeout: 8))
-        let rows = app.buttons.matching(identifier: "extraction.task")
-        XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 8), "Les tâches repérées sont proposées")
-        XCTAssertEqual(rows.count, 2)
-        shot("extraction", app)
-
-        // On ne garde que la première.
-        rows.element(boundBy: 1).tap()
-        XCTAssertTrue(app.buttons["Créer 1 tâche"].waitForExistence(timeout: 3))
-        app.buttons["extraction.create"].tap()
-
-        // La note est conservée, la tâche existe et renvoie vers elle.
-        app.buttons["Terminé"].tap()
-        app.tabBars.buttons["Tâches"].tap()
-        let created = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Envoyer le devis au client'"))
-            .firstMatch
-        XCTAssertTrue(created.waitForExistence(timeout: 5), "La tâche cochée est créée")
-        let skipped = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Réserver la salle'"))
-        XCTAssertEqual(skipped.count, 0, "La tâche décochée n'est pas créée")
-    }
-
-    func testExtractionExplainsWhenTheAIIsOff() {
-        let app = launch(["-fake-plus", "-fake-ai-off"])
-        writeNoteAndOpenMenu("Appeler le dentiste", in: app)
-        app.buttons["note.menu.extract"].tap()
-
-        XCTAssertTrue(app.staticTexts["L'IA n'est pas disponible"].waitForExistence(timeout: 8))
-        XCTAssertTrue(app.staticTexts["Apple Intelligence est éteint. Active-le dans les réglages de l'iPhone, puis réessaie."].exists)
-        XCTAssertFalse(app.buttons["extraction.create"].exists, "Rien à créer sans IA")
+        XCTAssertTrue(app.buttons["settings.plus.discover"].waitForExistence(timeout: 5), "On revient aux réglages")
     }
 
     func testSettingsOffersPlusAndRestore() {

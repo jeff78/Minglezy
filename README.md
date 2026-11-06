@@ -53,11 +53,10 @@ Les tests d'interface lancent l'app avec `-reset-data`, qui repart d'une base vi
 | `MinglezySyncTests` | Fusion, file d'envoi, correspondance CloudKit, scénarios à deux appareils avec un faux iCloud |
 | `MinglezyEditorTests` | Éditeur de notes et mesures de fluidité |
 | `MinglezyFeaturesTests` | Enregistrement automatique de l'éditeur de notes (rien n'est perdu à la fermeture, pas de fausse copie en conflit) |
-| `MinglezyAITests` | Extraction de tâches (utilise le vrai modèle si Apple Intelligence est disponible sur le Mac) |
 | `MinglezyStoreTests` | Abonnement Minglezy Plus avec `StoreKit/Minglezy.storekit`, sans compte sandbox |
 | `MinglezyUITests` | Parcours de bout en bout, pièces jointes, audits d'accessibilité, captures de la fiche App Store |
 
-Arguments de lancement réservés aux tests : `-reset-data`, `-first-launch`, `-demo-data`, `-fake-plus`, `-fake-plus-off`, `-fake-ai`, `-fake-ai-off`, `-demo-attachments`, `-fake-biometrics` (décisions D41, D84 et D99). Ils ne sont lus que dans la configuration Debug : l'app publiée (Release) les ignore tous (décision D47).
+Arguments de lancement réservés aux tests : `-reset-data`, `-first-launch`, `-demo-data`, `-fake-plus`, `-fake-plus-off`, `-demo-attachments`, `-fake-biometrics` (décisions D41, D84 et D99). Ils ne sont lus que dans la configuration Debug : l'app publiée (Release) les ignore tous (décision D47).
 
 Les captures de la fiche App Store se produisent avec `ScreenshotTests` (voir [docs/APPSTORE.md](docs/APPSTORE.md)).
 
@@ -91,7 +90,6 @@ La fiche App Store, la liste de ce qui demande un compte Apple Developer et le p
 | `Packages/MinglezyKit/Sources/MinglezyFeatures` | Écrans par domaine : NotesList, Notes, Tasks, Spaces, Search, Settings, Onboarding, Plus |
 | `Packages/MinglezyKit/Sources/MinglezyUI` | Composants et constantes partagés |
 | `Packages/MinglezyKit/Sources/MinglezyStore` | Abonnement Minglezy Plus : StoreKit 2, écran d'abonnement |
-| `Packages/MinglezyKit/Sources/MinglezyAI` | IA de l'iPhone (Foundation Models) pour extraire les tâches d'une note |
 | `StoreKit/` | Produits de Minglezy Plus pour le simulateur et les tests |
 | `MinglezyUITests/` | Parcours de bout en bout |
 | `ci_scripts/` | Scripts Xcode Cloud |
