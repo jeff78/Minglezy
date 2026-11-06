@@ -913,6 +913,30 @@ Jamais lus par un utilisateur : `-reset-data` (base vide, sans iCloud, sans bien
 - **Si l'on y revient :** il faudra un moteur de lecture de l'écriture, ou une approche différente (taper à côté du dessin, copier l'image), et un jeu d'essais d'écritures réelles, pas de lettres de police.
 - **Ce qui reste :** le texte d'un dessin n'est pas cherchable, et le jalon 3 de la liste « Écriture manuscrite et dessin » n'est pas fait.
 
+## Fonctions d'Apple Notes : cinquième liste
+
+*À valider par Jeff. Demande du 6 novembre 2026 : « Recherche intelligente ». Quatre jalons : 1) étiquettes et mots-clés dans la recherche (fait, D91), 2) retrouver les pièces jointes, 3) lire le texte des images, des documents scannés et des PDF, 4) chercher dans les notes manuscrites (bloqué par D90, à décider).*
+
+**Ce qui existait déjà et couvre une ligne de la liste :** chercher du texte dans les notes (D25 à D27), chercher par plusieurs mots à la fois, tous exigés, en début de mot (D26), filtrer les notes par étiquettes (D80 et D82).
+
+### D91. Étiquettes et mots-clés dans la recherche (jalon 1)
+
+- **`#voyage` dans le champ de recherche** cherche une étiquette (D80), pas le mot. Seules les notes qui portent l'étiquette sont renvoyées, y compris celles dont le mot n'apparaît qu'en étiquette. Une note qui écrit « voyage » sans dièse n'est pas trouvée par `#voyage`. Les tâches n'ont pas d'étiquettes, elles ne sortent donc pas.
+- **Comme pour les mots, l'étiquette tapée est un début** (`#voy` trouve `#voyage`), sans tenir compte des accents ni de la casse. Plusieurs étiquettes sont toutes exigées. Les autres mots tapés restreignent encore le résultat (`#voyage grèce`). Un dièse seul ou suivi de chiffres (`#12`) n'est pas une étiquette : il est cherché comme du texte, comme avant.
+- **L'extrait** d'une recherche d'étiquette montre les étiquettes de la note qui répondent, mises en valeur.
+- **Quand le champ est vide,** l'onglet Recherche montre les étiquettes en pastilles (mêmes règles que D82 : toutes jusqu'à 12, sinon les 8 plus utilisées et « Toutes les étiquettes (N) » qui ouvre la liste complète). Un toucher écrit l'étiquette dans le champ. Sans aucune étiquette, l'écran garde son texte d'avant.
+- **Quand on tape un dièse,** les étiquettes qui y ressemblent sont proposées sous le champ (`searchSuggestions`), et un toucher complète le mot.
+- **Rien n'est enregistré à part,** ni migration, ni index de plus : une recherche d'étiquette seule lit les notes qui contiennent un dièse et vérifie leurs étiquettes avec `NoteTags`, comme D80. Avec des mots en plus, le texte est cherché dans l'index (1 000 résultats lus au plus) puis filtré par étiquettes. **Pas mesuré** sur 10 000 notes pour une recherche d'étiquette seule.
+- **Le « mot-clé »** de la liste est couvert par ces étiquettes et par la recherche de plusieurs mots (D26). Il n'y a pas de champ « mots-clés » à part, pour la même raison que D80 : un seul endroit où écrire.
+- **Code :** `SearchQuery` (lit ce qui est tapé), `SearchRepository.search`, `SearchView`. Tests : `SearchTagTests` (6) et deux parcours d'interface dans `SearchTests`.
+- **Pas fait :** chercher les étiquettes d'une tâche (elles n'en ont pas), historique des recherches, filtrer les résultats par type ou par dossier (D27).
+
+### Jalons à venir (à valider par Jeff avant de commencer)
+
+- **Jalon 2, retrouver les pièces jointes.** Un écran qui liste les pièces jointes de toutes les notes par genre (photos et vidéos, scans, dessins, lieux, sons, liens, documents), un toucher ouvre la note, et un filtre « avec pièces jointes » dans le filtre des notes (D84 l'avait laissé de côté). Le nom des fichiers, des liens et des lieux est déjà cherchable (D84).
+- **Jalon 3, texte des images, des scans et des PDF.** Vision (`VNRecognizeTextRequest`, texte imprimé, bien lu) et PDFKit (texte d'un PDF), exécutés sur l'appareil. Le texte lu est gardé dans une table locale par pièce jointe, **jamais synchronisé** : chaque iPhone le recalcule pour les fichiers qu'il a. Il entre dans l'index de recherche et fait trouver la note, avec un extrait « Dans une image » ou « Dans un document ». Les pages scannées de D85 sont des images, donc couvertes. À décider : la lecture se fait à l'ajout et au premier lancement pour les anciennes pièces jointes, en tâche de fond. **Non vérifiable sans un vrai document :** la qualité de lecture sur des photos réelles.
+- **Jalon 4, notes manuscrites.** **Bloqué par D90.** Vision ne lit pas de façon fiable l'écriture à la main, et il n'existe pas d'API publique pour la lire. Chercher dans un dessin demanderait la même lecture. Voir la question posée à Jeff.
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.
