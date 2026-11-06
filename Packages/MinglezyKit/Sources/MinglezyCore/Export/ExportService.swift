@@ -90,7 +90,7 @@ public final class ExportService: Sendable {
     public func makeArchive(now: Date = .now) async throws -> (url: URL, summary: ExportSummary) {
         let (notes, tasks, spaces) = try await database.reader.read { db in
             (
-                try Note.filter(Column("deletedAt") == nil).order(Column("createdAt")).fetchAll(db).filter { !$0.isBlank },
+                try Note.filter(Column("deletedAt") == nil).order(Column("createdAt")).fetchAll(db).filter(\.isExportable),
                 try TaskItem.filter(Column("deletedAt") == nil).order(Column("createdAt")).fetchAll(db),
                 try Space.fetchAll(db)
             )
@@ -225,5 +225,12 @@ public final class ExportService: Sendable {
         func folderPath(for spaceId: UUID?) -> String {
             spaceId.flatMap { paths[$0] } ?? "Notes"
         }
+    }
+}
+
+extension Note {
+    /// Une note vide n'est pas exportée. Une note verrouillée non plus : son contenu est chiffré et sa clé n'est pas à l'export (D94).
+    fileprivate var isExportable: Bool {
+        !isBlank && !isLocked
     }
 }

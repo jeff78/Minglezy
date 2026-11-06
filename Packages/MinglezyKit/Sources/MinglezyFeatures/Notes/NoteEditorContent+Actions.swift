@@ -3,7 +3,7 @@ import SwiftUI
 import UIKit
 
 /// Les actions de la note qui touchent aux tâches et aux fonctions Plus.
-extension NoteEditorView {
+extension NoteEditorContent {
     /// Repère les tâches de la note avec l'IA. Réservé à Minglezy Plus.
     func extractTasks() {
         Task {

@@ -2,7 +2,7 @@ import MinglezyCore
 import SwiftUI
 
 /// Ce qui se trouve sous le titre d'une note : son espace et ses tâches.
-extension NoteEditorView {
+extension NoteEditorContent {
     /// La tâche liée à la case où se trouve le curseur, si elle existe encore.
     var linkedTask: TaskItem? {
         guard let id = model.controller.caretLinkedTaskId else { return nil }

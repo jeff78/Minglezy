@@ -71,6 +71,13 @@ public final class NoteRepository: Sendable {
         copy.title = title
         if !keepsFavorite { copy.isFavorite = false }
 
+        // Le contenu d'une note verrouillée est chiffré : on ne peut ni y trouver les pièces jointes ni y défaire les liens. La copie
+        // garde l'enveloppe telle quelle, sans perdre le contenu. Ses pièces jointes restent celles de l'original (jalon 4, D95).
+        if note.isLocked {
+            try copy.insert(db)
+            return copy
+        }
+
         var blocks = note.blockList
         for index in blocks.indices {
             guard blocks[index].kind.hasAttachmentFile, let oldId = blocks[index].attachmentId, attachments.fileExists(id: oldId)

@@ -18,6 +18,8 @@ public struct NoteListItem: Sendable, Identifiable, Equatable, Hashable {
     public var hasTables: Bool
     /// La note contient au moins une pièce jointe : image, vidéo, son, fichier, dessin, lien ou lieu (décision D92).
     public var hasAttachments: Bool
+    /// Le contenu de la note est chiffré (décision D94) : ni aperçu, ni image, ni étiquettes.
+    public var isLocked: Bool
     /// L'identifiant de la première image de la note, s'il y en a une.
     public var firstImageId: UUID?
 
@@ -35,6 +37,7 @@ public struct NoteListItem: Sendable, Identifiable, Equatable, Hashable {
         hasChecklist: Bool = false,
         hasTables: Bool = false,
         hasAttachments: Bool = false,
+        isLocked: Bool = false,
         firstImageId: UUID? = nil
     ) {
         self.id = id
@@ -48,6 +51,7 @@ public struct NoteListItem: Sendable, Identifiable, Equatable, Hashable {
         self.hasChecklist = hasChecklist
         self.hasTables = hasTables
         self.hasAttachments = hasAttachments
+        self.isLocked = isLocked
         self.firstImageId = firstImageId
     }
 
@@ -73,6 +77,7 @@ public struct NoteListItem: Sendable, Identifiable, Equatable, Hashable {
                instr(n.blocks, '"kind":"checkbox"') > 0 AS hasChecklist,
                instr(n.blocks, '"kind":"table"') > 0 AS hasTables,
                (\(attachmentCondition)) AS hasAttachments,
+               substr(n.blocks, 1, \(NoteCipher.prefix.count)) = '\(NoteCipher.prefix)' AS isLocked,
                CASE WHEN instr(n.blocks, '"kind":"image"') > 0 THEN
                    (SELECT a.id FROM attachment a
                     WHERE a.noteId = n.id AND a.deletedAt IS NULL AND a.mimeType LIKE 'image/%' ORDER BY a.createdAt LIMIT 1)
@@ -98,6 +103,7 @@ extension NoteListItem: FetchableRecord {
             hasChecklist: row["hasChecklist"],
             hasTables: row["hasTables"],
             hasAttachments: row["hasAttachments"],
+            isLocked: row["isLocked"],
             firstImageId: row["firstImageId"]
         )
     }

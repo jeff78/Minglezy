@@ -41,6 +41,69 @@
     "30 derniers jours" : {
 
     },
+    "Au moins %lld caractères." : {
+
+    },
+    "Ce mot de passe est incorrect." : {
+
+    },
+    "Ce mot de passe protège toutes tes notes verrouillées." : {
+
+    },
+    "Cette note contient des tâches" : {
+
+    },
+    "Cette note est verrouillée." : {
+
+    },
+    "Cette note ne peut pas s'ouvrir ici" : {
+
+    },
+    "Confirme le mot de passe" : {
+
+    },
+    "Crée un mot de passe" : {
+
+    },
+    "Déverrouiller" : {
+
+    },
+    "Elle a été verrouillée avec un autre mot de passe." : {
+
+    },
+    "Le mot de passe n'a pas pu être vérifié. Essaie encore." : {
+
+    },
+    "Le titre d'une note verrouillée reste visible. Ne mets rien de sensible dedans." : {
+
+    },
+    "Les deux mots de passe sont différents." : {
+
+    },
+    "Mot de passe" : {
+
+    },
+    "Ouvrir" : {
+
+    },
+    "Retire leur lien pour la verrouiller." : {
+
+    },
+    "Retirer le verrou" : {
+
+    },
+    "Si tu l'oublies, tes notes verrouillées resteront illisibles pour toujours." : {
+
+    },
+    "Verrouiller la note" : {
+
+    },
+    "Verrouiller maintenant" : {
+
+    },
+    "Verrouillée" : {
+
+    },
     "À tout moment" : {
 
     },

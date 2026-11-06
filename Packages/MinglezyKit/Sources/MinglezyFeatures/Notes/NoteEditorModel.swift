@@ -1,7 +1,23 @@
+import CryptoKit
 import Foundation
 import MinglezyCore
 import MinglezyEditor
 import Observation
+
+/// Une note verrouillée ouverte : son contenu lisible, telle qu'on l'édite, la version chiffrée que la base garde, et la clé.
+struct UnlockedNote {
+    let note: Note
+    let sealed: Note
+    let key: SymmetricKey
+
+    /// Ouvre une note verrouillée avec la clé des notes. `nil` si cette clé ne l'ouvre pas.
+    init?(sealed: Note, key: SymmetricKey) {
+        guard let note = try? sealed.opened(with: key) else { return nil }
+        self.note = note
+        self.sealed = sealed
+        self.key = key
+    }
+}
 
 /// État d'une note en cours d'édition, avec sauvegarde automatique.
 ///
@@ -21,6 +37,8 @@ final class NoteEditorModel {
     /// Les tâches qui viennent de cette note, ouvertes et terminées.
     private(set) var noteTasks: [TaskItem] = []
     private(set) var isFavorite: Bool
+    /// Le contenu est chiffré dans la base (décision D94). En mémoire, la note reste lisible tant qu'on l'édite.
+    private(set) var isLocked: Bool
     /// L'espace où la note est rangée.
     private(set) var spaceId: UUID?
 
@@ -35,16 +53,21 @@ final class NoteEditorModel {
     @ObservationIgnored private var saveTask: Task<Void, Never>?
     @ObservationIgnored private let saves = SaveQueue()
     @ObservationIgnored private let notes: NoteRepository
+    /// La clé qui chiffre la note à chaque enregistrement. `nil` pour une note qui n'est pas verrouillée.
+    @ObservationIgnored private var lockKey: SymmetricKey?
 
-    init(note: Note, notes: NoteRepository, isNew: Bool) {
-        self.note = note
+    init(note: Note, notes: NoteRepository, isNew: Bool, unlocked: UnlockedNote? = nil) {
+        self.note = unlocked?.note ?? note
         self.notes = notes
+        self.lockKey = unlocked?.key
+        self.isLocked = unlocked != nil
         self.isFavorite = note.isFavorite
         self.spaceId = note.spaceId
         self.isPersisted = !isNew
-        self.known = isNew ? nil : note
-        self.title = note.title
-        self.blocks = note.blockList
+        // `known` est la note telle que la base la garde : chiffrée pour une note verrouillée.
+        self.known = isNew ? nil : (unlocked?.sealed ?? note)
+        self.title = self.note.title
+        self.blocks = self.note.blockList
         controller.onChange = { [weak self] in self?.markDirty() }
     }
 
@@ -82,6 +105,37 @@ final class NoteEditorModel {
         }
     }
 
+    /// Vrai si une case de la note est liée à une tâche : la note ne peut pas être verrouillée (décision D95).
+    var hasLinkedTasks: Bool {
+        (controller.currentBlocks() ?? note.blockList).contains { $0.taskId != nil }
+    }
+
+    /// Verrouille la note : elle est chiffrée avec `key` dès le prochain enregistrement. Sans titre, la première ligne du texte
+    /// en tient lieu, car le titre est la seule chose qu'on verra de la note verrouillée. Refusé (`false`) si une case est liée
+    /// à une tâche.
+    @discardableResult
+    func lock(with key: SymmetricKey) -> Bool {
+        guard !isLocked, !hasLinkedTasks else { return false }
+        captureContent()
+        if note.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, let first = note.suggestedTitle {
+            title = first
+            note.title = first
+        }
+        lockKey = key
+        isLocked = true
+        markDirty()
+        return true
+    }
+
+    /// Retire le verrou : la note est de nouveau enregistrée en clair, comme avant.
+    func removeLock() {
+        guard isLocked else { return }
+        captureContent()
+        lockKey = nil
+        isLocked = false
+        markDirty()
+    }
+
     func setFavorite(_ value: Bool) {
         guard value != isFavorite else { return }
         isFavorite = value
@@ -116,12 +170,15 @@ final class NoteEditorModel {
         note.updatedAt = .now
         let sent = note
         do {
+            // Une note verrouillée ne quitte jamais la mémoire en clair : seul son contenu chiffré est écrit.
+            let stored = try lockKey.map { try sent.sealed(with: $0) } ?? sent
             // Si la synchronisation a modifié la note pendant l'édition, rien n'est écrasé : on continue dans une copie.
-            let saved = try await notes.saveEdited(sent, basedOn: known)
+            let saved = try await notes.saveEdited(stored, basedOn: known)
+            let shown = try lockKey.map { try saved.opened(with: $0) } ?? saved
             known = saved
             isPersisted = true
             saveFailed = false
-            adopt(saved, sent: sent)
+            adopt(shown, sent: sent)
         } catch {
             isDirty = true
             saveFailed = true

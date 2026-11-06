@@ -6,7 +6,7 @@ import UIKit
 import UniformTypeIdentifiers
 
 /// Ajouter des photos, des vidéos, des fichiers, des sons, des liens et des lieux à une note, et les rouvrir (décision D84).
-extension NoteEditorView {
+extension NoteEditorContent {
     /// Le trombone : tout ce qu'on peut joindre à la note.
     var attachmentMenu: some View {
         Menu {

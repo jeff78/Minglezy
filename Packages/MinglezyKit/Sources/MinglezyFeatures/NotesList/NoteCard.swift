@@ -14,6 +14,12 @@ struct NoteCard: View {
             ZStack {
                 if let imageId = item.firstImageId {
                     NoteThumbnail(imageId: imageId, attachments: attachments)
+                } else if item.isLocked {
+                    Color.secondary.opacity(0.1)
+                    Image(systemName: "lock.fill")
+                        .font(.title)
+                        .foregroundStyle(.readableSecondary)
+                        .accessibilityHidden(true)
                 } else {
                     Color.secondary.opacity(0.1)
                     Text(excerpt(summary: summary))
@@ -46,7 +52,8 @@ struct NoteCard: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(summary.title))
-        .accessibilityValue(item.isFavorite ? Text("Épinglée", bundle: .module) : Text(""))
+        .accessibilityValue(
+            item.isLocked ? Text("Verrouillée", bundle: .module) : item.isFavorite ? Text("Épinglée", bundle: .module) : Text(""))
     }
 
     /// Le début du texte, une ligne du texte par ligne de la vignette. Le titre n'y est pas répété quand il est la première ligne.

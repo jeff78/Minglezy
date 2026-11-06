@@ -212,6 +212,23 @@ extension AppDatabase {
             )
         }
 
+        // Mot de passe des notes verrouillées (D94). Une seule ligne : la clé qui chiffre les notes, elle-même chiffrée par une clé
+        // tirée du mot de passe. Le mot de passe n'est jamais gardé. Table locale pour l'instant : elle voyagera vers iCloud
+        // avec le jalon 2 de la sixième liste, quand un deuxième appareil devra ouvrir les mêmes notes.
+        migrator.registerMigration("v11-mot-de-passe-des-notes") { db in
+            try db.execute(
+                sql: """
+                    CREATE TABLE noteLock (
+                        id INTEGER PRIMARY KEY CHECK (id = 1),
+                        salt BLOB NOT NULL,
+                        iterations INTEGER NOT NULL,
+                        wrappedKey BLOB NOT NULL,
+                        createdAt DATETIME NOT NULL
+                    );
+                    """
+            )
+        }
+
         return migrator
     }
 }

@@ -14,6 +14,7 @@ public final class AppServices: Sendable {
     public let attachmentText: AttachmentTextIndexer
     public let suggestions: SuggestionService
     public let export: ExportService
+    public let noteLock: NoteLockService
     public let sync: any SyncControlling
     public let entitlements: any EntitlementProviding
     public let taskExtractor: any TaskExtracting
@@ -24,7 +25,8 @@ public final class AppServices: Sendable {
         reminders: any ReminderScheduling = NoReminderScheduler(),
         sync: any SyncControlling = NoSync(),
         entitlements: any EntitlementProviding = NoEntitlements(),
-        taskExtractor: any TaskExtracting = NoTaskExtractor()
+        taskExtractor: any TaskExtracting = NoTaskExtractor(),
+        lockIterations: Int = NoteLockService.defaultIterations
     ) {
         self.database = database
         self.attachments = attachments
@@ -42,6 +44,7 @@ public final class AppServices: Sendable {
         self.attachmentText = AttachmentTextIndexer(database: database, attachments: attachments)
         self.suggestions = SuggestionService(database: database, notes: notes, tasks: tasks)
         self.export = ExportService(database: database, attachments: attachments)
+        self.noteLock = NoteLockService(database: database, iterations: lockIterations)
         self.trash = TrashRepository(database: database, attachments: attachments, reminders: reminders)
     }
 
@@ -86,7 +89,8 @@ public final class AppServices: Sendable {
         reminders: any ReminderScheduling = NoReminderScheduler(),
         sync: any SyncControlling = NoSync(),
         entitlements: any EntitlementProviding = NoEntitlements(),
-        taskExtractor: any TaskExtracting = NoTaskExtractor()
+        taskExtractor: any TaskExtracting = NoTaskExtractor(),
+        lockIterations: Int = 1_000
     ) throws -> AppServices {
         let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
         return AppServices(
@@ -95,7 +99,8 @@ public final class AppServices: Sendable {
             reminders: reminders,
             sync: sync,
             entitlements: entitlements,
-            taskExtractor: taskExtractor
+            taskExtractor: taskExtractor,
+            lockIterations: lockIterations
         )
     }
 }

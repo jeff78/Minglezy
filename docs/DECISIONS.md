@@ -958,6 +958,61 @@ Jamais lus par un utilisateur : `-reset-data` (base vide, sans iCloud, sans bien
 
 - **Jalon 4, notes manuscrites.** **Bloqué par D90.** Vision ne lit pas de façon fiable l'écriture à la main, et il n'existe pas d'API publique pour la lire. Chercher dans un dessin demanderait la même lecture.
 
+## Fonctions d'Apple Notes : sixième liste
+
+*À valider par Jeff. Demande du 6 novembre 2026 : « Sécurité et confidentialité ». Quatre jalons, plan validé (D95) : 1) mot de passe et notes verrouillées (fait, D96), 2) le même mot de passe sur tous les appareils, 3) Face ID et Touch ID, 4) pièces jointes et tâches des notes verrouillées.*
+
+**Ce qui existait déjà et couvre deux lignes de la liste :** synchroniser les notes via iCloud et les retrouver sur plusieurs appareils (jalon 5, D32 et suivantes). Le texte des notes est déjà chiffré de bout en bout dans iCloud (`encryptedValues`). Ce que la liste ajoute, c'est de cacher une note **sur l'iPhone lui-même**, à quelqu'un qui tient l'appareil déverrouillé.
+
+### D94. Verrouiller une note : les choix de Jeff
+
+*Réponses de Jeff le 6 novembre 2026.*
+
+- **Un seul mot de passe pour toutes les notes verrouillées**, comme Apple Notes. Il se crée la première fois qu'on verrouille une note et sert sur tous les appareils.
+- **Titre visible, contenu caché.** Dans les listes, une note verrouillée montre son titre et un cadenas, sans aperçu, sans image, sans étiquettes ni pastilles. Le titre reste donc lisible sur l'iPhone et en clair dans la base : il faudra le dire à l'écran quand on verrouille (« ne mets rien de sensible dans le titre »).
+- **Ni recherche ni export du contenu.** Une note verrouillée sort de l'index de recherche (son titre y reste) et de l'export, tant qu'elle est verrouillée. Le texte n'est jamais gardé en clair pour la retrouver.
+
+### Ce que je propose pour la suite (à valider, rien n'est écrit en code)
+
+- **Comment c'est protégé.** Le contenu de la note (`blocks`) est chiffré (AES-GCM, CryptoKit) avec une clé aléatoire. Cette clé est elle-même chiffrée avec une clé tirée du mot de passe (PBKDF2, sel aléatoire, beaucoup d'itérations). Changer le mot de passe ne rechiffre donc pas les notes. Le texte brut (`plainText`) d'une note verrouillée est vidé, et les déclencheurs de l'index (D25) ne la lisent plus.
+- **Ce qui part vers iCloud** est le contenu chiffré, tel quel, donc rien de plus lisible qu'aujourd'hui.
+- **Oubli du mot de passe.** Comme Apple Notes : aucun moyen de lire les anciennes notes verrouillées. On peut en créer un nouveau, qui ne vaut que pour les notes verrouillées après. Il n'y a pas d'autre porte, sinon le chiffrement ne protégerait rien.
+- **Reverrouillage.** Une note déverrouillée se reverrouille quand on quitte la note, quand l'app passe en arrière-plan ou après un délai.
+
+### D95. Plan validé par Jeff le 6 novembre 2026
+
+- **Le verrouillage n'est montré qu'après le jalon 4.** Les jalons 1 à 3 se construisent dans l'ordre, mais le bouton « Verrouiller » reste caché tant que les pièces jointes et les tâches ne sont pas traitées. Une version intermédiaire ferait croire à une protection qu'elle n'a pas (une photo d'une note verrouillée resterait lisible).
+- **Une case liée à une tâche (D60) et le verrouillage s'excluent.** Une note qui contient des cases liées ne peut pas être verrouillée, et une note verrouillée ne peut pas en recevoir. Le message dit : « Cette note contient des tâches. Retire leur lien pour la verrouiller. » C'est une seule règle, au lieu de cacher les tâches dans le calendrier, les rappels et la synchronisation.
+- **L'ordre change : le mot de passe commun avant la biométrie.** Sans lui, un deuxième appareil ne peut pas ouvrir les notes verrouillées.
+- **Mot de passe : une longueur minimale** est imposée, car un code court reste devinable quel que soit le réglage.
+- **Limites à garder en tête.** Le chiffrement protège contre quelqu'un qui tient l'iPhone déverrouillé ou qui lit une sauvegarde. Il ne protège pas contre un appareil déjà compromis ni contre un mot de passe faible.
+
+### Jalons, dans l'ordre
+
+1. **Mot de passe et notes verrouillées** (D96).
+2. **Le même mot de passe sur tous les appareils.** La clé enveloppée voyage vers iCloud dans un enregistrement à part : un champ de plus dans le schéma CloudKit, à déployer en Production avant TestFlight (comme D52 et D61). Changer le mot de passe, le réinitialiser.
+3. **Face ID et Touch ID.** La clé est gardée dans le Trousseau, protégée par la biométrie. Il faut `NSFaceIDUsageDescription` dans `Info.plist`. Le mot de passe reste le recours.
+4. **Les trous autour de la note.** Fichiers des pièces jointes chiffrés, texte lu dans les images (D93), tâches liées, rappels, dossiers intelligents (D81), suggestions, corbeille, copies. Revue de sécurité de tous les endroits où le contenu d'une note est copié. Le bouton « Verrouiller » apparaît à la fin de ce jalon.
+
+### D96. Mot de passe et notes verrouillées (jalon 1)
+
+- **Où est le contenu.** Une note verrouillée garde son titre en clair. Son contenu (le JSON des blocs) est remplacé dans `blocks` par une enveloppe `locked:1:` suivie du texte chiffré en base 64 (AES-GCM, CryptoKit). Il n'y a **aucune colonne de plus** sur `note` : l'enveloppe n'est pas du JSON, donc tout le code qui lit les blocs voit une note sans bloc, et `SyncCodec` en tire un texte brut vide. La note voyage vers iCloud comme avant, sans changer le schéma CloudKit.
+- **Le texte brut est vidé** (`plainText = ""`) à chaque chiffrement. Les déclencheurs de l'index (D25) n'y trouvent donc rien : le titre reste cherchable, le contenu non. Le filtre d'export laisse les notes verrouillées de côté (`isExportable`).
+- **Le mot de passe et la clé** (`NoteLockService`). Une clé de 256 bits est tirée au hasard à la création. Elle est chiffrée par une clé que le mot de passe produit (PBKDF2 HMAC-SHA256, **600 000 tours**, sel de 16 octets), et la table `noteLock` (migration `v11-mot-de-passe-des-notes`, une seule ligne) garde le sel, le nombre de tours et la clé chiffrée. Le mot de passe n'est écrit nulle part. Changer le mot de passe ne rechiffrera donc pas les notes. La clé en clair n'existe qu'en mémoire (`lock()` l'oublie). Deux saisies équivalentes en Unicode donnent la même clé.
+- **Choix de Claude, à confirmer : 8 caractères au moins.** C'est le seul contrôle de force. Un mot de passe court reste devinable quel que soit le réglage.
+- **L'éditeur.** `NoteEditorView` garde son nom et son appel (cinq écrans l'utilisent). Il montre `LockedNoteView` (titre, cadenas, « Déverrouiller », mot de passe demandé tout de suite) tant que la note est verrouillée, puis `NoteEditorContent` (l'ancien éditeur, renommé). En mémoire la note est lisible, et `NoteEditorModel` ne l'écrit qu'**après l'avoir chiffrée** (`sealed(with:)`). Rien d'autre ne change dans la sauvegarde, la copie en conflit comprise (un test le vérifie).
+- **Reverrouillage.** Quitter la note oublie la clé. Passer en arrière-plan enregistre, oublie la clé et ramène à l'écran du cadenas. Pendant que l'app n'est pas active, un voile cache la note, pour le sélecteur d'applications. **Non vérifié sur un appareil.**
+- **Verrouiller depuis la note** (menu « Plus d'actions ») : « Verrouiller la note », « Verrouiller maintenant » et « Retirer le verrou ». La première fois, le mot de passe est créé (avec la phrase « si tu l'oublies, tes notes resteront illisibles » et celle sur le titre visible). Sans titre, la première ligne du texte en tient lieu au verrouillage, car le titre est tout ce qu'on voit de la note. **Pas fait :** verrouiller depuis la liste (appui long, balayage).
+- **Case liée à une tâche (D95).** Le verrouillage est refusé avec « Cette note contient des tâches. Retire leur lien pour la verrouiller. ». Une note verrouillée ne propose plus « Transformer en tâche », « Transformer la ligne », « Extraire les tâches » ni « Dupliquer », ni le menu des pièces jointes : tout cela copierait le contenu ailleurs, en clair.
+- **Dans les listes.** Un cadenas à côté du titre (`NoteRow`) ou au centre de la vignette (`NoteCard`), sans aperçu, sans image, sans pastille d'étiquette (`NoteListItem.isLocked`). Les étiquettes du titre restent, puisque le titre est en clair.
+- **Un doublon ou une copie en conflit d'une note verrouillée** garde l'enveloppe telle quelle (`insertCopy`). Avant ce correctif, `setBlocks([])` aurait effacé le contenu. Ses pièces jointes restent celles de l'original : jalon 4.
+- **Le bouton n'est pas montré aux utilisateurs.** `NoteLockFeature.isVisible` vaut `true` seulement en Debug (D95). Une note déjà verrouillée, elle, s'ouvre toujours.
+- **Une note verrouillée sur un autre appareil** n'a pas la clé ici. L'écran dit « Elle a été verrouillée avec un autre mot de passe » et propose rien d'autre : créer un mot de passe ici ne l'ouvrirait pas. C'est le jalon 2.
+- **Ce qui reste en clair, à traiter au jalon 4.** Les fichiers des pièces jointes et leur texte lu (`attachmentText`, qui reste dans l'index même si la recherche ne renvoie plus la note), les tâches liées (interdit à la source), les rappels, les dossiers intelligents, la corbeille et sa purge, les pièces jointes partagées avec une copie.
+- **Vérifié.** Chiffrement et déchiffrement, mauvaise clé, enveloppe abîmée, deux chiffrements différents du même texte ; mot de passe créé, refusé trop court, jamais remplacé, mauvais mot de passe, clé absente de la base ; contenu hors de la base en clair et de l'index, titre cherchable ; liste, export, doublon et copie en conflit ; l'éditeur (verrouiller, modifier sans copie en conflit, retirer le verrou, case liée refusée). Un parcours d'interface sur simulateur : créer le mot de passe, verrouiller, verrouiller maintenant, la liste ne montre que le titre, mauvais mot de passe refusé, bon mot de passe qui rouvre le texte (`LockTests`). 553 tests du package passent.
+- **Non vérifié.** Le temps de 600 000 tours sur un iPhone (attendu d'une demi-seconde environ, pas mesuré, et fait hors du fil principal), le voile du sélecteur d'applications, le reverrouillage en arrière-plan sur un appareil, le comportement avec VoiceOver et la saisie automatique des mots de passe d'iOS (le champ est déclaré « nouveau mot de passe » à la création).
+- **Code.** `NoteCipher` et `Note.sealed/opened` (`NoteLock.swift`), `NoteLockService`, `Locking/` (`LockedNoteView`, `NoteLockPasswordSheet`, `NoteEditorContent+Lock`, `NoteLockFeature`). Tests : `NoteLockTests` (20), `NoteLockEditorTests` (7), `LockTests` (interface).
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.
