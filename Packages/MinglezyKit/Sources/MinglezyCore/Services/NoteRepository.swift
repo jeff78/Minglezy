@@ -3,8 +3,8 @@ import GRDB
 
 /// Lecture et écriture des notes. Tout passe par la base locale.
 public final class NoteRepository: Sendable {
-    private let database: AppDatabase
-    private let attachments: AttachmentStore
+    let database: AppDatabase
+    let attachments: AttachmentStore
 
     public init(database: AppDatabase, attachments: AttachmentStore) {
         self.database = database
@@ -47,13 +47,13 @@ public final class NoteRepository: Sendable {
     }
 
     /// Garde `note` sous un nouvel identifiant, avec « (copie en conflit) » après son titre.
-    /// Les images sont dupliquées pour que la copie vive sa propre vie (corbeille, purge, export).
+    /// Les pièces jointes sont dupliquées pour que la copie vive sa propre vie (corbeille, purge, export).
     public static func insertConflictCopy(of note: Note, attachments: AttachmentStore, in db: Database) throws -> Note {
         let title = note.title.trimmingCharacters(in: .whitespacesAndNewlines)
         return try insertCopy(of: note, titled: (title.isEmpty ? "Note" : title) + " (copie en conflit)", attachments: attachments, in: db)
     }
 
-    /// Crée une copie de la note, qui est à elle seule : nouvel identifiant, images dupliquées. Quand `unlinkTasks`
+    /// Crée une copie de la note, qui est à elle seule : nouvel identifiant, pièces jointes dupliquées. Quand `unlinkTasks`
     /// est vrai, les cases ne restent pas liées aux tâches de la note d'origine (une tâche n'a qu'une seule case).
     static func insertCopy(
         of note: Note,
@@ -73,9 +73,12 @@ public final class NoteRepository: Sendable {
 
         var blocks = note.blockList
         for index in blocks.indices {
-            guard blocks[index].kind == .image, let oldId = blocks[index].attachmentId else { continue }
+            guard blocks[index].kind.hasAttachmentFile, let oldId = blocks[index].attachmentId, attachments.fileExists(id: oldId)
+            else { continue }
             let newId = UUID()
-            guard let data = attachments.data(for: oldId), (try? attachments.write(data, id: newId)) != nil else { continue }
+            let source = attachments.fileURL(for: oldId)
+            let fileExtension = attachments.fileExtension(for: oldId)
+            guard (try? attachments.adopt(fileAt: source, id: newId, fileExtension: fileExtension, move: false)) != nil else { continue }
             let old = try Attachment.fetchOne(db, key: oldId)
             try Attachment(
                 id: newId,
@@ -95,7 +98,7 @@ public final class NoteRepository: Sendable {
         return copy
     }
 
-    /// Dupliquer une note : une copie rangée au même endroit, avec ses images, titrée « … (copie) » quand elle a un titre.
+    /// Dupliquer une note : une copie rangée au même endroit, avec ses pièces jointes, titrée « … (copie) » quand elle a un titre.
     /// Elle n'est pas en favori et ses cases ne sont pas liées aux tâches de l'original. Renvoie `nil` si la note n'existe
     /// plus ou est à la corbeille.
     @discardableResult

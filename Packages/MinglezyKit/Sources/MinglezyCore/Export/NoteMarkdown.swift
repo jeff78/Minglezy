@@ -4,11 +4,13 @@ import Foundation
 public enum NoteMarkdown {
     /// - Parameters:
     ///   - imagePath: le chemin, relatif au fichier de la note, de l'image d'une pièce jointe, ou `nil` si elle manque.
+    ///   - filePath: le chemin, relatif au fichier de la note, d'une vidéo, d'un son ou d'un fichier, ou `nil` s'il manque.
     ///   - taskIsDone: l'état d'une tâche liée à une case, ou `nil` si elle n'existe pas. La tâche fait foi (D58) :
     ///     sans elle, la case garde l'état enregistré dans la note.
     public static func render(
         _ note: Note,
         imagePath: (UUID) -> String?,
+        filePath: (UUID) -> String? = { _ in nil },
         taskIsDone: (UUID) -> Bool? = { _ in nil }
     ) -> String {
         var sections: [String] = []
@@ -86,11 +88,9 @@ public enum NoteMarkdown {
             case .subheading:
                 flushGroups()
                 sections.append("### " + styled(block))
-            case .image:
+            case .image, .video, .audio, .file, .link, .place:
                 flushGroups()
-                if let id = block.attachmentId, let path = imagePath(id) {
-                    sections.append("![](\(path))")
-                }
+                if let line = attachmentMarkdown(block, imagePath: imagePath, filePath: filePath) { sections.append(line) }
             case .table:
                 flushGroups()
                 if let table = tableMarkdown(block) { sections.append(table) }
@@ -103,6 +103,57 @@ public enum NoteMarkdown {
         }
         flushGroups()
         return sections.joined(separator: "\n\n") + "\n"
+    }
+
+    /// Une image, une vidéo, un son, un fichier, un lien ou un lieu. Un fichier absent est omis sans casser la note.
+    static func attachmentMarkdown(_ block: NoteBlock, imagePath: (UUID) -> String?, filePath: (UUID) -> String?) -> String? {
+        switch block.kind {
+        case .image:
+            return block.attachmentId.flatMap(imagePath).map { "![](\($0))" }
+        case .video, .audio, .file:
+            guard let path = block.attachmentId.flatMap(filePath) else { return nil }
+            return "[\(linkText(block.text.isEmpty ? path : block.text))](\(destination(path)))"
+        case .link:
+            guard let url = block.url, !url.isEmpty else { return nil }
+            return "[\(linkText(block.text.isEmpty ? url : block.text))](\(destination(url)))"
+        case .place:
+            guard let latitude = block.latitude, let longitude = block.longitude else { return nil }
+            let name = block.text.isEmpty ? "Lieu" : block.text
+            return "[\(linkText(name))](\(destination(mapsURL(block.text, latitude, longitude))))"
+        default:
+            return nil
+        }
+    }
+
+    /// Le texte d'un lien Markdown : les crochets sont protégés.
+    static func linkText(_ text: String) -> String {
+        text.replacingOccurrences(of: "[", with: "\\[").replacingOccurrences(of: "]", with: "\\]")
+    }
+
+    /// L'adresse d'un lien Markdown, sans espace ni parenthèse qui le couperaient. Les chemins de l'archive sont encodés
+    /// composante par composante, pour garder les `/` et les `..`.
+    static func destination(_ address: String) -> String {
+        var result = ""
+        for character in address {
+            switch character {
+            case " ": result += "%20"
+            case "(": result += "%28"
+            case ")": result += "%29"
+            case "<": result += "%3C"
+            case ">": result += "%3E"
+            default: result.append(character)
+            }
+        }
+        return result
+    }
+
+    /// Un lieu sur Plans d'Apple, lisible par un navigateur sur n'importe quel appareil.
+    static func mapsURL(_ name: String, _ latitude: Double, _ longitude: Double) -> String {
+        var allowed = CharacterSet.urlQueryAllowed
+        allowed.remove(charactersIn: "&=+#")
+        let query = name.addingPercentEncoding(withAllowedCharacters: allowed) ?? ""
+        let position = String(format: "%.6f,%.6f", locale: Locale(identifier: "en_US_POSIX"), latitude, longitude)
+        return "https://maps.apple.com/?ll=\(position)" + (query.isEmpty ? "" : "&q=\(query)")
     }
 
     /// Le texte du bloc avec ses mises en forme : `**gras**`, `*italique*`, `~~barré~~`, `<u>souligné</u>`.

@@ -51,24 +51,67 @@ public final class ZipWriter {
             dosDate: dosDate
         )
 
+        let header = Self.localHeader(for: entry)
+        try write(header)
+        try write(stored)
+        entries.append(entry)
+    }
+
+    /// Ajoute un fichier du disque tel quel, sans le charger en mémoire : une vidéo peut peser des dizaines de Mo.
+    /// Il est stocké sans compression, car vidéos, sons, PDF et photos sont déjà compressés. Le fichier est lu deux fois,
+    /// une pour la somme de contrôle que l'en-tête doit porter, une pour l'écrire.
+    public func add(path: String, fileAt source: URL) throws {
+        guard entries.count < 65_535 else { throw ZipError.tooManyEntries }
+        let size = try source.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
+        guard size < 0xFFFF_FFFF, position + UInt64(size) < 0xFFFF_FFFF else { throw ZipError.tooLarge }
+
+        let chunkSize = 1 << 20
+        var crc = CRC32.initial
+        let reader = try FileHandle(forReadingFrom: source)
+        defer { try? reader.close() }
+        while let chunk = try reader.read(upToCount: chunkSize), !chunk.isEmpty {
+            crc = CRC32.update(crc, with: chunk)
+        }
+        try reader.seek(toOffset: 0)
+
+        let (dosTime, dosDate) = Self.dosDateTime(modified)
+        let entry = Entry(
+            name: path,
+            crc: CRC32.finish(crc),
+            compressedSize: UInt32(size),
+            uncompressedSize: UInt32(size),
+            method: 0,
+            offset: UInt32(position),
+            dosTime: dosTime,
+            dosDate: dosDate
+        )
+        try write(Self.localHeader(for: entry))
+        var written = 0
+        while let chunk = try reader.read(upToCount: chunkSize), !chunk.isEmpty {
+            try write(chunk)
+            written += chunk.count
+        }
+        // Un fichier qui change pendant la lecture donnerait une archive illisible : mieux vaut échouer.
+        guard written == size else { throw ZipError.tooLarge }
+        entries.append(entry)
+    }
+
+    private static func localHeader(for entry: Entry) -> Data {
         var header = Data()
         header.append(le: UInt32(0x0403_4B50))
         header.append(le: UInt16(20))  // version nécessaire
         header.append(le: UInt16(0x0800))  // bit 11 : noms en UTF-8
-        header.append(le: method)
-        header.append(le: dosTime)
-        header.append(le: dosDate)
+        header.append(le: entry.method)
+        header.append(le: entry.dosTime)
+        header.append(le: entry.dosDate)
         header.append(le: entry.crc)
         header.append(le: entry.compressedSize)
         header.append(le: entry.uncompressedSize)
-        let name = Data(path.utf8)
+        let name = Data(entry.name.utf8)
         header.append(le: UInt16(name.count))
         header.append(le: UInt16(0))  // pas de champ supplémentaire
         header.append(name)
-
-        try write(header)
-        try write(stored)
-        entries.append(entry)
+        return header
     }
 
     /// Écrit le répertoire central et ferme le fichier.
@@ -157,12 +200,23 @@ enum CRC32 {
         return value
     }
 
-    static func checksum(_ data: Data) -> UInt32 {
-        var crc: UInt32 = 0xFFFF_FFFF
-        for byte in data {
-            crc = table[Int((crc ^ UInt32(byte)) & 0xFF)] ^ (crc >> 8)
+    static let initial: UInt32 = 0xFFFF_FFFF
+
+    /// Continue la somme de contrôle avec un morceau de plus. Se termine par `finish`.
+    static func update(_ crc: UInt32, with data: Data) -> UInt32 {
+        var crc = crc
+        data.withUnsafeBytes { buffer in
+            for byte in buffer {
+                crc = table[Int((crc ^ UInt32(byte)) & 0xFF)] ^ (crc >> 8)
+            }
         }
-        return crc ^ 0xFFFF_FFFF
+        return crc
+    }
+
+    static func finish(_ crc: UInt32) -> UInt32 { crc ^ 0xFFFF_FFFF }
+
+    static func checksum(_ data: Data) -> UInt32 {
+        finish(update(initial, with: data))
     }
 }
 

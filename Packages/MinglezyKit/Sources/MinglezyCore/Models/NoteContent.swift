@@ -26,12 +26,14 @@ public enum NoteContent {
     }
 
     /// Texte brut utilisé par la recherche et l'export. Les images sont ignorées, et chaque ligne d'un tableau
-    /// devient une ligne de texte dont les cellules sont séparées par une espace.
+    /// devient une ligne de texte dont les cellules sont séparées par une espace. Le nom d'un fichier, d'une vidéo ou d'un
+    /// son, le titre et l'adresse d'un lien et le nom d'un lieu y sont, pour qu'on les retrouve en cherchant.
     public static func plainText(of blocks: [NoteBlock]) -> String {
         blocks.filter { $0.kind != .image }.map { plainLine(of: $0) }.joined(separator: "\n")
     }
 
     private static func plainLine(of block: NoteBlock) -> String {
+        if block.kind == .link { return [block.text, block.url ?? ""].filter { !$0.isEmpty }.joined(separator: " ") }
         guard block.kind == .table else { return block.text }
         return block.cells
             .map { $0.map { $0.replacingOccurrences(of: "\n", with: " ") }.filter { !$0.isEmpty }.joined(separator: " ") }

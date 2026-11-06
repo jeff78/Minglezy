@@ -10,7 +10,7 @@ import Testing
 private let fixed = Date(timeIntervalSince1970: 1_790_000_000)
 
 /// Un lecteur d'archive ZIP minimal, indépendant de l'écrivain, pour vérifier ce qu'il produit.
-private struct ZipReader {
+struct ZipReader {
     struct Item {
         let name: String
         let data: Data

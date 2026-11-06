@@ -64,7 +64,8 @@ public struct NoteListItem: Sendable, Identifiable, Equatable, Hashable {
                instr(n.blocks, '"kind":"checkbox"') > 0 AS hasChecklist,
                instr(n.blocks, '"kind":"table"') > 0 AS hasTables,
                CASE WHEN instr(n.blocks, '"kind":"image"') > 0 THEN
-                   (SELECT a.id FROM attachment a WHERE a.noteId = n.id AND a.deletedAt IS NULL ORDER BY a.createdAt LIMIT 1)
+                   (SELECT a.id FROM attachment a
+                    WHERE a.noteId = n.id AND a.deletedAt IS NULL AND a.mimeType LIKE 'image/%' ORDER BY a.createdAt LIMIT 1)
                END AS firstImageId
         FROM note n
         WHERE n.deletedAt IS NULL AND (n.title <> '' OR n.blocks <> '[]')

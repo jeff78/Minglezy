@@ -6,6 +6,8 @@ public struct ExportSummary: Sendable, Equatable {
     public var notes: Int
     public var tasks: Int
     public var images: Int
+    /// Les vidéos, sons et fichiers joints aux notes.
+    public var files = 0
 }
 
 /// Noms de fichiers et de dossiers de l'archive : sans caractère interdit, sans doublon.
@@ -55,6 +57,7 @@ enum ExportPaths {
 /// ```
 /// Notes/            une sous-arborescence par dossier, un fichier .md par note
 /// Images/           les images des notes
+/// Fichiers/         les vidéos, sons et fichiers joints aux notes
 /// Taches.md
 /// Taches.csv
 /// ```
@@ -104,6 +107,9 @@ public final class ExportService: Sendable {
         var summary = ExportSummary(notes: 0, tasks: tasks.count, images: 0)
         var folders: [String: Set<String>] = [:]
         var writtenImages: Set<UUID> = []
+        // Les fichiers joints gardent leur nom, rendu unique sans tenir compte de la casse.
+        var filePaths: [UUID: String] = [:]
+        var takenFileNames: Set<String> = []
 
         for note in notes {
             let folder = layout.folderPath(for: note.spaceId)
@@ -116,14 +122,36 @@ public final class ExportService: Sendable {
             let depth = folder.split(separator: "/").count
             let prefix = String(repeating: "../", count: depth)
 
-            let markdown = NoteMarkdown.render(note, imagePath: imagePath(prefix: prefix), taskIsDone: { doneByTask[$0] })
+            let blocks = note.blockList
+            for block in blocks where block.kind.hasAttachmentFile && block.kind != .image {
+                guard let id = block.attachmentId, filePaths[id] == nil, attachments.fileExists(id: id) else { continue }
+                let fileExtension = attachments.fileExtension(for: id)
+                let name = ExportPaths.unique(
+                    ExportPaths.clean(Self.stem(of: block.text, fileExtension: fileExtension), fallback: "Fichier"),
+                    ext: "." + fileExtension,
+                    taken: &takenFileNames
+                )
+                filePaths[id] = "Fichiers/\(name)"
+            }
+
+            let markdown = NoteMarkdown.render(
+                note,
+                imagePath: imagePath(prefix: prefix),
+                filePath: { id in filePaths[id].map { prefix + Self.encodedPath($0) } },
+                taskIsDone: { doneByTask[$0] }
+            )
             try zip.add(path: "\(folder)/\(name)", data: Data(markdown.utf8))
             summary.notes += 1
 
-            for block in note.blockList where block.kind == .image {
-                guard let id = block.attachmentId, writtenImages.insert(id).inserted, let data = attachments.data(for: id) else { continue }
-                try zip.add(path: "Images/\(attachments.fileName(for: id))", data: data)
-                summary.images += 1
+            for block in blocks where block.kind.hasAttachmentFile {
+                guard let id = block.attachmentId, writtenImages.insert(id).inserted, attachments.fileExists(id: id) else { continue }
+                if block.kind == .image {
+                    try zip.add(path: "Images/\(attachments.fileName(for: id))", fileAt: attachments.fileURL(for: id))
+                    summary.images += 1
+                } else if let path = filePaths[id] {
+                    try zip.add(path: path, fileAt: attachments.fileURL(for: id))
+                    summary.files += 1
+                }
             }
         }
 
@@ -141,10 +169,23 @@ public final class ExportService: Sendable {
         return (url, summary)
     }
 
+    /// Le nom affiché d'un fichier sans son extension, pour ne pas l'écrire deux fois (« contrat.pdf » devient « contrat »).
+    static func stem(of name: String, fileExtension: String) -> String {
+        let nsName = name as NSString
+        return nsName.pathExtension.lowercased() == fileExtension.lowercased() ? nsName.deletingPathExtension : name
+    }
+
+    /// Un chemin de l'archive dans un lien Markdown : chaque composante est encodée, les `/` restent.
+    static func encodedPath(_ path: String) -> String {
+        path.split(separator: "/", omittingEmptySubsequences: false)
+            .map { String($0).addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? String($0) }
+            .joined(separator: "/")
+    }
+
     /// Le chemin d'une image depuis le fichier d'une note, `nil` si son fichier manque.
     private func imagePath(prefix: String) -> (UUID) -> String? {
         { id in
-            guard self.attachments.data(for: id) != nil else { return nil }
+            guard self.attachments.fileExists(id: id) else { return nil }
             return "\(prefix)Images/\(self.attachments.fileName(for: id))"
         }
     }

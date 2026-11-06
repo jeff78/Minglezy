@@ -1,7 +1,8 @@
 import Foundation
 
 /// Un bloc du contenu d'une note : un paragraphe, un titre, un sous-titre, un titre secondaire, une liste, une citation, un bloc de texte,
-/// une image ou un tableau. Une note est une liste ordonnée de blocs, stockée en JSON dans la colonne `note.blocks`.
+/// une image, un tableau, ou une pièce jointe (vidéo, son, fichier, lien, lieu). Une note est une liste ordonnée de blocs,
+/// stockée en JSON dans la colonne `note.blocks`.
 public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
     public enum Kind: String, Codable, Sendable {
         case paragraph
@@ -20,6 +21,32 @@ public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
         case monospaced
         case image
         case table
+        /// Une vidéo, dont le fichier est une pièce jointe (décision D84).
+        case video
+        /// Un enregistrement ou un fichier son.
+        case audio
+        /// Un fichier quelconque, dont un PDF. Le texte du bloc est son nom.
+        case file
+        /// Un lien Internet : le texte est son titre, `url` son adresse.
+        case link
+        /// Un lieu : le texte est son nom, `latitude` et `longitude` sa position.
+        case place
+
+        /// Les genres qui occupent un paragraphe à eux seuls, sans texte à écrire dedans.
+        public var isAtomic: Bool {
+            switch self {
+            case .image, .table, .video, .audio, .file, .link, .place: true
+            default: false
+            }
+        }
+
+        /// Les genres dont le contenu est un fichier rangé dans le magasin des pièces jointes (`attachmentId`).
+        public var hasAttachmentFile: Bool {
+            switch self {
+            case .image, .video, .audio, .file: true
+            default: false
+            }
+        }
     }
 
     /// Une mise en forme à l'intérieur d'un bloc de texte : gras, italique, souligné (décision D74).
@@ -134,8 +161,13 @@ public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
     public var kind: Kind
     public var text: String
     public var isChecked: Bool
-    /// Identifiant de la pièce jointe, pour les blocs image.
+    /// Identifiant de la pièce jointe, pour les blocs image, vidéo, son et fichier.
     public var attachmentId: UUID?
+    /// L'adresse d'un lien (`link`).
+    public var url: String?
+    /// La position d'un lieu (`place`), en degrés.
+    public var latitude: Double?
+    public var longitude: Double?
     /// La tâche que cette case à cocher représente (décision D58). La tâche fait foi pour l'état fait ou à faire :
     /// `isChecked` n'en garde qu'une copie pour l'export et pour une tâche qui n'est pas encore arrivée.
     public var taskId: UUID?
@@ -154,6 +186,9 @@ public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
         text: String = "",
         isChecked: Bool = false,
         attachmentId: UUID? = nil,
+        url: String? = nil,
+        latitude: Double? = nil,
+        longitude: Double? = nil,
         taskId: UUID? = nil,
         spans: [Span] = [],
         cells: [[String]] = [],
@@ -164,6 +199,9 @@ public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
         self.text = text
         self.isChecked = isChecked
         self.attachmentId = attachmentId
+        self.url = url
+        self.latitude = latitude
+        self.longitude = longitude
         self.taskId = taskId
         self.spans = spans
         self.cells = cells
@@ -171,9 +209,9 @@ public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
         self.alignment = alignment
     }
 
-    /// Un bloc vide, sauf une image ou un tableau, ne compte pas comme du contenu.
+    /// Un bloc vide, sauf une image, un tableau ou une autre pièce jointe, ne compte pas comme du contenu.
     public var isBlank: Bool {
-        kind != .image && kind != .table && text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        !kind.isAtomic && text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     /// Un tableau de `rows` lignes et `columns` colonnes, aux cellules vides.
@@ -219,6 +257,9 @@ public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
         case text
         case checked
         case attachmentId
+        case url
+        case latitude = "lat"
+        case longitude = "lon"
         case taskId
         case spans
         case cells
@@ -234,6 +275,9 @@ public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
         text = try container.decodeIfPresent(String.self, forKey: .text) ?? ""
         isChecked = try container.decodeIfPresent(Bool.self, forKey: .checked) ?? false
         attachmentId = try container.decodeIfPresent(UUID.self, forKey: .attachmentId)
+        url = try container.decodeIfPresent(String.self, forKey: .url)
+        latitude = try container.decodeIfPresent(Double.self, forKey: .latitude)
+        longitude = try container.decodeIfPresent(Double.self, forKey: .longitude)
         // Une version plus ancienne de l'app ne connaît pas ce champ : elle le laisse de côté en lisant la note.
         taskId = try container.decodeIfPresent(UUID.self, forKey: .taskId)
         spans = try container.decodeIfPresent([Span].self, forKey: .spans) ?? []
@@ -249,10 +293,27 @@ public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
         if !text.isEmpty { try container.encode(text, forKey: .text) }
         if isChecked { try container.encode(true, forKey: .checked) }
         try container.encodeIfPresent(attachmentId, forKey: .attachmentId)
+        try container.encodeIfPresent(url, forKey: .url)
+        try container.encodeIfPresent(latitude, forKey: .latitude)
+        try container.encodeIfPresent(longitude, forKey: .longitude)
         try container.encodeIfPresent(taskId, forKey: .taskId)
         if !spans.isEmpty { try container.encode(spans, forKey: .spans) }
         if !cells.isEmpty { try container.encode(cells, forKey: .cells) }
         if !cellSpans.isEmpty { try container.encode(cellSpans, forKey: .cellSpans) }
         if alignment != .leading { try container.encode(alignment, forKey: .alignment) }
+    }
+}
+
+extension NoteBlock {
+    /// L'adresse d'un lien, si elle est valide.
+    public var linkURL: URL? {
+        guard kind == .link, let url else { return nil }
+        return LinkAddress.url(from: url)
+    }
+
+    /// Le lieu sur Plans d'Apple, ouvert par le système. `nil` pour tout autre bloc.
+    public var mapsURL: URL? {
+        guard kind == .place, let latitude, let longitude else { return nil }
+        return URL(string: NoteMarkdown.mapsURL(text, latitude, longitude))
     }
 }
