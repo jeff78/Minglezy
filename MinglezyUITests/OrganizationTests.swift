@@ -159,12 +159,43 @@ final class OrganizationTests: XCTestCase {
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Plan du chapitre")).firstMatch.exists)
         snapshot("supprimees-recemment", app)
 
+        app.buttons["trash.options"].tap()
         app.buttons["trash.empty"].tap()
-        // Le bouton de la confirmation porte le même nom que celui de la barre : on touche le dernier.
-        let confirmations = app.buttons.matching(NSPredicate(format: "label == %@", "Tout supprimer"))
-        XCTAssertTrue(confirmations.element(boundBy: 1).waitForExistence(timeout: 5), "La confirmation est demandée")
-        confirmations.element(boundBy: confirmations.count - 1).tap()
+        // Le menu s'est refermé : le seul « Tout supprimer » visible est celui de la confirmation.
+        let confirmation = app.buttons.matching(NSPredicate(format: "label == %@", "Tout supprimer")).firstMatch
+        XCTAssertTrue(confirmation.waitForExistence(timeout: 5), "La confirmation est demandée")
+        confirmation.tap()
         XCTAssertTrue(app.staticTexts["Rien n'a été supprimé récemment"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testChooseSeveralInTheTrashThenDeleteThemForGood() {
+        let app = launchWithDemoData()
+
+        app.buttons["notes.options"].tap()
+        app.buttons["notes.select"].tap()
+        selectableRow("Liste de courses", in: app).tap()
+        selectableRow("Plan du chapitre", in: app).tap()
+        selectableRow("Itinéraire Lisbonne", in: app).tap()
+        app.buttons["notes.selection.actions"].tap()
+        app.buttons["Supprimer"].tap()
+
+        app.tabBars.buttons["Dossiers"].tap()
+        app.buttons["spaces.trash"].tap()
+        app.buttons["trash.options"].tap()
+        app.buttons["trash.select"].tap()
+
+        selectableRow("Liste de courses", in: app).tap()
+        selectableRow("Plan du chapitre", in: app).tap()
+        app.buttons["trash.selection.actions"].tap()
+        app.buttons["trash.selection.delete"].tap()
+        let confirm = app.buttons["Supprimer 2 éléments pour de bon"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5), "La suppression définitive demande confirmation")
+        confirm.tap()
+
+        XCTAssertFalse(selectableRow("Liste de courses", in: app).waitForExistence(timeout: 3), "Les notes choisies sont effacées")
+        XCTAssertFalse(selectableRow("Plan du chapitre", in: app).exists)
+        XCTAssertTrue(selectableRow("Itinéraire Lisbonne", in: app).exists, "Ce qui n'était pas choisi reste à la corbeille")
     }
 
     @MainActor

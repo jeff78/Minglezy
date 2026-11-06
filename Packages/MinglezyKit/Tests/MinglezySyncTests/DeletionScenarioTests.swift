@@ -34,6 +34,40 @@ struct DeletionScenarioTests {
         #expect(try await deviceB.pending().isEmpty)
     }
 
+    @Test("Supprimer pour de bon depuis la corbeille efface partout une note, une tâche et un dossier choisis")
+    func permanentDeletionFromTheTrashPropagates() async throws {
+        let cloud = FakeCloud()
+        let deviceA = try FakeDevice("A")
+        let deviceB = try FakeDevice("B")
+        let note = makeNote("Note", "Brouillon")
+        let task = TaskItem(title: "Tâche")
+        let folder = Space(name: "Dossier")
+        let spared = TaskItem(title: "Gardée à la corbeille")
+        try await deviceA.services.notes.save(note)
+        try await deviceA.services.tasks.save(task)
+        try await deviceA.services.tasks.save(spared)
+        try await deviceA.services.spaces.save(folder)
+        try await deviceA.sync(with: cloud)
+        try await deviceB.sync(with: cloud)
+
+        try await deviceA.services.notes.trash(id: note.id)
+        try await deviceA.services.tasks.trash(id: task.id)
+        try await deviceA.services.tasks.trash(id: spared.id)
+        try await deviceA.services.spaces.trash(id: folder.id)
+        try await deviceA.services.trash.deletePermanently(
+            TrashSelection(noteIds: [note.id], taskIds: [task.id], spaceIds: [folder.id])
+        )
+        try await deviceA.sync(with: cloud)
+        try await deviceB.sync(with: cloud)
+
+        #expect(try await deviceB.note(note.id) == nil)
+        #expect(try await deviceB.task(task.id) == nil)
+        #expect(try await deviceB.services.spaces.space(id: folder.id) == nil)
+        #expect(try await deviceB.task(spared.id)?.deletedAt != nil, "Ce qui n'était pas choisi reste à la corbeille")
+        #expect(cloud.recordCount == 1)
+        #expect(try await deviceA.pending().isEmpty)
+    }
+
     @Test("Une image purgée est supprimée partout, fichier compris")
     func purgedImageDisappears() async throws {
         let cloud = FakeCloud()

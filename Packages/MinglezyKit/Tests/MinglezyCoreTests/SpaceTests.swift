@@ -252,6 +252,107 @@ struct TrashTests {
         #expect(spy.calls.last?.id == task.id)
     }
 
+    @Test("Restaurer plusieurs éléments d'un coup, de genres différents, et reprogrammer le rappel des tâches")
+    func restoreSeveral() async throws {
+        let spy = SpyScheduler()
+        let services = try AppServices.inMemory(reminders: spy)
+        let kept = note("Reste à la corbeille")
+        let restoredNote = note("À restaurer")
+        let task = TaskItem(title: "RDV", reminderAt: now.addingTimeInterval(86_400), now: now)
+        let folder = Space(name: "Dossier", now: now)
+        for item in [kept, restoredNote] {
+            try await services.notes.save(item)
+            try await services.notes.trash(id: item.id, now: daysAgo(2))
+        }
+        try await services.tasks.save(task)
+        try await services.tasks.trash(id: task.id, now: daysAgo(2))
+        try await services.spaces.save(folder)
+        try await services.spaces.trash(id: folder.id, now: daysAgo(2))
+        let before = spy.calls.count
+
+        try await services.trash.restore(
+            TrashSelection(noteIds: [restoredNote.id], taskIds: [task.id], spaceIds: [folder.id]),
+            now: now
+        )
+
+        var iterator = services.trash.observe(now: now).makeAsyncIterator()
+        let contents = try #require(try await iterator.next())
+        #expect(contents.notes.map(\.title) == ["Reste à la corbeille"], "Seuls les éléments choisis sont restaurés")
+        #expect(contents.tasks.isEmpty && contents.spaces.isEmpty)
+        #expect(spy.calls.count == before + 1, "Le rappel de la tâche est resynchronisé")
+        #expect(spy.calls.last?.deletedAt == nil)
+    }
+
+    @Test("Supprimer pour de bon plusieurs éléments choisis, sans toucher aux autres")
+    func deletePermanentlySeveral() async throws {
+        let services = try AppServices.inMemory()
+        let chosenNote = note("Choisie")
+        let otherNote = note("Pas choisie")
+        let chosenTask = TaskItem(title: "Choisie", now: now)
+        let otherTask = TaskItem(title: "Pas choisie", now: now)
+        let chosenFolder = Space(name: "Choisi", now: now)
+        for item in [chosenNote, otherNote] {
+            try await services.notes.save(item)
+            try await services.notes.trash(id: item.id, now: daysAgo(2))
+        }
+        for item in [chosenTask, otherTask] {
+            try await services.tasks.save(item)
+            try await services.tasks.trash(id: item.id, now: daysAgo(2))
+        }
+        try await services.spaces.save(chosenFolder)
+        try await services.spaces.trash(id: chosenFolder.id, now: daysAgo(2))
+
+        let removed = try await services.trash.deletePermanently(
+            TrashSelection(noteIds: [chosenNote.id], taskIds: [chosenTask.id], spaceIds: [chosenFolder.id])
+        )
+
+        #expect(removed == 3)
+        #expect(try await services.notes.note(id: chosenNote.id) == nil)
+        #expect(try await services.tasks.task(id: chosenTask.id) == nil)
+        #expect(try await services.spaces.space(id: chosenFolder.id) == nil)
+        var iterator = services.trash.observe(now: now).makeAsyncIterator()
+        let contents = try #require(try await iterator.next())
+        #expect(contents.notes.map(\.title) == ["Pas choisie"])
+        #expect(contents.tasks.map(\.title) == ["Pas choisie"])
+    }
+
+    @Test("Un élément vivant n'est jamais supprimé pour de bon, même s'il est dans le choix")
+    func deletePermanentlyIgnoresLiveItems() async throws {
+        let services = try AppServices.inMemory()
+        let liveNote = note("Vivante")
+        let liveTask = TaskItem(title: "Vivante", now: now)
+        let liveFolder = Space(name: "Vivant", now: now)
+        try await services.notes.save(liveNote)
+        try await services.tasks.save(liveTask)
+        try await services.spaces.save(liveFolder)
+
+        let removed = try await services.trash.deletePermanently(
+            TrashSelection(noteIds: [liveNote.id], taskIds: [liveTask.id], spaceIds: [liveFolder.id])
+        )
+
+        #expect(removed == 0)
+        #expect(try await services.notes.note(id: liveNote.id) != nil)
+        #expect(try await services.tasks.task(id: liveTask.id) != nil)
+        #expect(try await services.spaces.space(id: liveFolder.id) != nil)
+    }
+
+    @Test("Supprimer un dossier pour de bon garde son contenu vivant, qui n'a plus de dossier")
+    func deletePermanentlyKeepsFolderContents() async throws {
+        let services = try AppServices.inMemory()
+        let folder = Space(name: "Dossier", now: now)
+        let inside = note("Dedans", spaceId: folder.id)
+        let task = TaskItem(title: "Aussi dedans", spaceId: folder.id, now: now)
+        try await services.spaces.save(folder)
+        try await services.notes.save(inside)
+        try await services.tasks.save(task)
+        try await services.spaces.trash(id: folder.id, now: daysAgo(2))
+
+        try await services.trash.deletePermanently(TrashSelection(spaceIds: [folder.id]))
+
+        #expect(try await services.notes.note(id: inside.id)?.spaceId == nil)
+        #expect(try await services.tasks.task(id: task.id)?.spaceId == nil)
+    }
+
     @Test("La purge supprime pour de bon ce qui dépasse 30 jours, et pas le reste")
     func purge() async throws {
         let services = try AppServices.inMemory()
