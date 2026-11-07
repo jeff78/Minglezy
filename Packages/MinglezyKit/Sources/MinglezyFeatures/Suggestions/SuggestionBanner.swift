@@ -97,7 +97,6 @@ public struct SuggestionBanner: View {
 
     private static func symbol(for suggestion: Suggestion) -> String {
         switch suggestion.kind {
-        case .moveToSpace: "folder"
         case .createTasks: "checklist"
         case .createTask: "calendar.badge.plus"
         }
@@ -105,8 +104,6 @@ public struct SuggestionBanner: View {
 
     private func message(for suggestion: Suggestion) -> Text {
         switch suggestion.kind {
-        case .moveToSpace(_, let name):
-            Text("Ranger cette note dans « \(name) » ?", bundle: .module)
         case .createTasks(let titles) where titles.count == 1:
             Text("Transformer cette case à cocher en tâche ?", bundle: .module)
         case .createTasks(let titles):
@@ -118,7 +115,6 @@ public struct SuggestionBanner: View {
 
     private func actionLabel(for suggestion: Suggestion) -> Text {
         switch suggestion.kind {
-        case .moveToSpace: Text("Ranger", bundle: .module)
         case .createTasks: Text("Transformer", bundle: .module)
         case .createTask: Text("Créer", bundle: .module)
         }

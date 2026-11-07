@@ -332,12 +332,12 @@ Règles découvertes pendant l'essai, toutes couvertes par des tests :
 ### D35. Suggestions locales
 
 - `SuggestionProvider` est un protocole (une note et son contexte donnent au plus une suggestion). `RuleBasedSuggestionProvider` l'implémente sans IA ni réseau. Une IA embarquée s'y branchera plus tard (D5).
-- Une seule suggestion à la fois, dans cet ordre : **date** dans le texte (tâche avec échéance), **cases à cocher** non cochées (une tâche par case), **mot du titre** qui correspond à un dossier ou un projet actif (sans accents, casse ni pluriel), **espace utilisé le plus récemment** dans les sept derniers jours.
+- Une seule suggestion à la fois, dans cet ordre : **date** dans le texte (tâche avec échéance), puis **cases à cocher** non cochées (une tâche par case). *Les propositions de rangement (mot du titre, espace récent) ont été retirées, voir D126.*
 - La date est lue par `NSDataDetector`. Seules comptent les dates d'aujourd'hui ou à venir qui contiennent un chiffre (« 12 mars », « 2030-05-14 »). Les mots seuls, comme « mai », « dimanche » ou « demain », ne sont pas retenus : leur lecture dépend de la langue du système et n'a pas pu être vérifiée.
-- Une note déjà rangée ne reçoit pas de suggestion de rangement, et une note dont des tâches ont déjà été créées n'en reçoit plus de tâches.
+- Une note dont des tâches ont déjà été créées n'en reçoit plus de tâches.
 - **Quand** : à la sortie d'une note **modifiée** pendant l'ouverture. Une note seulement lue ne déclenche rien. La suggestion s'affiche dans un bandeau sous forme de capsule de verre juste au-dessus du bouton plus, avec un bouton d'action et une croix.
 - **Ignorer sans conséquence** : la croix, ou douze secondes sans réponse, ferment le bandeau. Une suggestion ignorée ne revient pas pour la même note et le même type (liste gardée sur l'appareil, 300 entrées au plus).
-- Accepter range la note, ou crée les tâches avec le lien vers la note d'origine et l'espace de la note. La note est conservée.
+- Accepter crée les tâches avec le lien vers la note d'origine et l'espace de la note. La note est conservée.
 
 ## Jalon 7 : export et publication
 
@@ -1518,6 +1518,12 @@ Ce que Jeff demande contredit D61 : toutes les occurrences visibles dans le cale
 - **Partage et verrou.** Un graphique est du texte du bloc : il se partage et se fusionne comme le reste (D116) et reste dans une note verrouillée, sans fichier à chiffrer.
 - **Pas fait.** Plusieurs courbes sur un même graphique. Zoom, déplacement, plage choisie. Graphiques en 3D, paramétriques ou polaires. Points d'intersection. Couleur au choix. Étiquettes de la courbe pour VoiceOver : la courbe est cachée à VoiceOver, **la fonction en légende est lue**.
 - **Tests.** Cœur (13) : écritures acceptées et refusées, droite, parabole, constante, asymptote (`1/x`, `tan`), droite pentue, domaine à moitié défini et domaines de repli, fonction nulle part définie, domaine imposé, export Markdown et recherche, enregistrement. Éditeur (4) : rechargement, changement de fonction, insertion, taille de la carte. Interface (1) : saisie invalide signalée, courbe affichée, carte dans la note, changement de fonction.
+
+### D126. Plus de proposition de rangement (retire une partie de D35)
+
+- **Choix de Jeff :** à la sortie d'une note, l'app ne propose plus « Ranger cette note dans … ? ». Ni d'après un mot du titre, ni d'après le dossier utilisé récemment.
+- **Ce qui reste de D35 :** les deux suggestions de tâches (date dans le texte, cases à cocher), avec le même bandeau.
+- **Retiré du code :** le genre `moveToSpace`, les règles de dossier, la recherche du dossier récent, le texte du bandeau et leurs tests. Ranger reste possible à la main (D21).
 
 ## Leçons d'interface à retenir
 

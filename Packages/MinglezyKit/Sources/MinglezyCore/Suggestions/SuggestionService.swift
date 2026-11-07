@@ -60,26 +60,11 @@ public final class SuggestionService: Sendable {
     private func load(noteId: UUID, now: Date, calendar: Calendar) async throws -> (Note, SuggestionContext)? {
         try await database.reader.read { db in
             guard let note = try Note.fetchOne(db, key: noteId), note.deletedAt == nil, !note.isBlank else { return nil }
-            let tree = SpaceTree(spaces: try Space.fetchAll(db))
             let hasTasks =
                 try TaskItem
                 .filter(Column("sourceNoteId") == noteId && Column("deletedAt") == nil)
                 .fetchCount(db) > 0
-            let weekAgo = calendar.date(byAdding: .day, value: -7, to: now) ?? now
-            let recent = try UUID.fetchOne(
-                db,
-                sql: """
-                    SELECT spaceId FROM (
-                        SELECT spaceId, updatedAt FROM note
-                            WHERE spaceId IS NOT NULL AND deletedAt IS NULL AND id != ? AND updatedAt >= ?
-                        UNION ALL
-                        SELECT spaceId, updatedAt FROM task
-                            WHERE spaceId IS NOT NULL AND deletedAt IS NULL AND updatedAt >= ?
-                    ) ORDER BY updatedAt DESC LIMIT 1
-                    """,
-                arguments: [noteId, weekAgo, weekAgo]
-            )
-            return (note, SuggestionContext(spaces: tree, recentSpaceId: recent, hasTasksFromNote: hasTasks, now: now, calendar: calendar))
+            return (note, SuggestionContext(hasTasksFromNote: hasTasks, now: now, calendar: calendar))
         }
     }
 
@@ -88,11 +73,9 @@ public final class SuggestionService: Sendable {
         ignored.insert(suggestion)
     }
 
-    /// L'utilisateur a accepté : la note est rangée ou les tâches sont créées, avec le lien vers la note d'origine.
+    /// L'utilisateur a accepté : les tâches sont créées, avec le lien vers la note d'origine.
     public func accept(_ suggestion: Suggestion, now: Date = .now, calendar: Calendar = .current) async throws {
         switch suggestion.kind {
-        case .moveToSpace(let spaceId, _):
-            try await notes.move(id: suggestion.noteId, to: spaceId, now: now)
         case .createTasks(let titles):
             let spaceId = try await notes.note(id: suggestion.noteId)?.spaceId
             for title in titles {

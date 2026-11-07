@@ -123,23 +123,6 @@ final class OnboardingTests: XCTestCase {
         XCTAssertFalse(app.buttons["suggestion.accept"].waitForExistence(timeout: 3))
     }
 
-    func testTitleKeywordSuggestsTheMatchingFolder() {
-        let app = launch(["-reset-data", "-first-launch"])
-        chooseTemplate("personal", in: app)
-
-        let title = app.textFields["note.title"]
-        XCTAssertTrue(title.waitForExistence(timeout: 8))
-        title.tap()
-        title.typeText("Peinture de la maison")
-        app.buttons["Terminé"].tap()
-
-        XCTAssertTrue(app.staticTexts["Ranger cette note dans « Maison » ?"].waitForExistence(timeout: 5))
-        app.buttons["suggestion.accept"].tap()
-
-        app.tabBars.buttons["Dossiers"].tap()
-        XCTAssertTrue(app.staticTexts["1 note"].waitForExistence(timeout: 5), "La note est rangée dans le dossier Maison")
-    }
-
     func testNoSuggestionForAPlainNote() {
         let app = launch(["-reset-data"])
         writeNote("Une pensée du jour", in: app)

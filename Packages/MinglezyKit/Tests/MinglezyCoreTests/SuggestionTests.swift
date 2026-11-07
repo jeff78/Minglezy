@@ -17,8 +17,8 @@ private func note(_ title: String, blocks: [NoteBlock] = [NoteBlock(text: "Texte
     return note
 }
 
-private func context(spaces: [Space] = [], recent: UUID? = nil, hasTasks: Bool = false) -> SuggestionContext {
-    SuggestionContext(spaces: SpaceTree(spaces: spaces), recentSpaceId: recent, hasTasksFromNote: hasTasks, now: now, calendar: calendar)
+private func context(hasTasks: Bool = false) -> SuggestionContext {
+    SuggestionContext(hasTasksFromNote: hasTasks, now: now, calendar: calendar)
 }
 
 @Suite("Suggestions par règles")
@@ -77,43 +77,13 @@ struct RuleBasedSuggestionTests {
         #expect(await provider.suggestion(for: note, context: context(hasTasks: true)) == nil)
     }
 
-    @Test("Un mot du titre qui correspond à un dossier propose de ranger la note dedans")
-    func titleKeyword() async {
-        let home = Space(name: "Maison", now: now)
-        let work = Space(name: "Travail", now: now)
-        let suggestion = await provider.suggestion(for: note("Peinture de la maison"), context: context(spaces: [home, work]))
-        #expect(suggestion?.kind == .moveToSpace(id: home.id, name: "Maison"))
-    }
-
-    @Test("La correspondance ignore accents, casse et pluriel")
-    func keywordIsForgiving() async {
-        let space = Space(name: "Réunions", now: now)
-        let suggestion = await provider.suggestion(for: note("compte rendu REUNION du lundi"), context: context(spaces: [space]))
-        #expect(suggestion?.kind == .moveToSpace(id: space.id, name: "Réunions"))
-    }
-
-    @Test("Le dossier utilisé le plus récemment est proposé à défaut de mot correspondant")
-    func recentSpace() async {
-        let space = Space(name: "Idées", now: now)
-        let suggestion = await provider.suggestion(for: note("Quelque chose"), context: context(spaces: [space], recent: space.id))
-        #expect(suggestion?.kind == .moveToSpace(id: space.id, name: "Idées"))
-    }
-
-    @Test("Une note déjà rangée n'est pas proposée au rangement")
-    func alreadyFiled() async {
-        let space = Space(name: "Maison", now: now)
-        let note = note("Maison", spaceId: space.id)
-        #expect(await provider.suggestion(for: note, context: context(spaces: [space], recent: space.id)) == nil)
-    }
-
-    @Test("Une seule suggestion à la fois, la date passe avant les cases et le rangement")
+    @Test("Une seule suggestion à la fois, la date passe avant les cases")
     func oneAtATimeInOrder() async throws {
-        let space = Space(name: "Maison", now: now)
         let note = note(
             "Maison",
             blocks: [NoteBlock(text: "Plombier le 2030-01-20"), NoteBlock(kind: .checkbox, text: "Appeler")]
         )
-        let first = try #require(await provider.suggestion(for: note, context: context(spaces: [space])))
+        let first = try #require(await provider.suggestion(for: note, context: context()))
         #expect(first.family == "date")
     }
 
@@ -135,35 +105,6 @@ struct SuggestionServiceTests {
             ignored: IgnoredSuggestions(defaults: defaults)
         )
         return (services, service)
-    }
-
-    @Test("Le dossier d'une autre note modifiée cette semaine est proposé")
-    func recentSpaceFromData() async throws {
-        let (services, service) = try makeServices()
-        let space = Space(name: "Perso", now: .now)
-        try await services.spaces.save(space)
-        var filed = note("Déjà rangée", spaceId: space.id)
-        filed.updatedAt = .now
-        try await services.notes.save(filed)
-        let fresh = note("Nouvelle idée")
-        try await services.notes.save(fresh)
-
-        let suggestion = await service.suggestion(forNote: fresh.id)
-        #expect(suggestion?.kind == .moveToSpace(id: space.id, name: "Perso"))
-    }
-
-    @Test("Un dossier utilisé il y a plus d'une semaine n'est pas proposé")
-    func oldSpaceIsNotRecent() async throws {
-        let (services, service) = try makeServices()
-        let space = Space(name: "Perso", now: .now)
-        try await services.spaces.save(space)
-        var filed = note("Déjà rangée", spaceId: space.id)
-        filed.updatedAt = .now.addingTimeInterval(-10 * 86_400)
-        try await services.notes.save(filed)
-        let fresh = note("Nouvelle idée")
-        try await services.notes.save(fresh)
-
-        #expect(await service.suggestion(forNote: fresh.id) == nil)
     }
 
     @Test("Une note vide ou supprimée n'a pas de suggestion")
@@ -226,19 +167,6 @@ struct SuggestionServiceTests {
         #expect(task.title == "Dentiste")
         let parts = Calendar.current.dateComponents([.year, .month, .day], from: try #require(task.dueAt))
         #expect(parts.year == 2031 && parts.month == 2 && parts.day == 18)
-    }
-
-    @Test("Accepter un rangement déplace la note")
-    func acceptMove() async throws {
-        let (services, service) = try makeServices()
-        let home = Space(name: "Maison", now: .now)
-        try await services.spaces.save(home)
-        let peinture = note("Peinture de la maison")
-        try await services.notes.save(peinture)
-
-        let suggestion = try #require(await service.suggestion(forNote: peinture.id))
-        try await service.accept(suggestion)
-        #expect(try await services.notes.note(id: peinture.id)?.spaceId == home.id)
     }
 }
 

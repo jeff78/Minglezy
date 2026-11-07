@@ -3,8 +3,6 @@ import Foundation
 /// Une proposition d'organisation pour une note, affichée discrètement et toujours ignorable.
 public struct Suggestion: Sendable, Equatable, Identifiable {
     public enum Kind: Sendable, Equatable {
-        /// Ranger la note dans un dossier existant.
-        case moveToSpace(id: UUID, name: String)
         /// Créer une tâche par ligne à cocher, ou par action repérée dans la note.
         case createTasks(titles: [String])
         /// Créer une tâche avec l'échéance repérée dans le texte.
@@ -22,7 +20,6 @@ public struct Suggestion: Sendable, Equatable, Identifiable {
     /// La famille de la suggestion. Une suggestion ignorée pour une note ne revient pas pour cette famille.
     public var family: String {
         switch kind {
-        case .moveToSpace: "move"
         case .createTasks: "tasks"
         case .createTask: "date"
         }
@@ -33,24 +30,16 @@ public struct Suggestion: Sendable, Equatable, Identifiable {
 
 /// Ce que le fournisseur de suggestions sait de la situation.
 public struct SuggestionContext: Sendable {
-    /// Les dossiers vivants.
-    public var spaces: SpaceTree
-    /// Le dossier utilisé le plus récemment, s'il l'a été cette semaine.
-    public var recentSpaceId: UUID?
     /// Vrai si des tâches ont déjà été créées à partir de cette note.
     public var hasTasksFromNote: Bool
     public var now: Date
     public var calendar: Calendar
 
     public init(
-        spaces: SpaceTree = SpaceTree(),
-        recentSpaceId: UUID? = nil,
         hasTasksFromNote: Bool = false,
         now: Date = .now,
         calendar: Calendar = .current
     ) {
-        self.spaces = spaces
-        self.recentSpaceId = recentSpaceId
         self.hasTasksFromNote = hasTasksFromNote
         self.now = now
         self.calendar = calendar

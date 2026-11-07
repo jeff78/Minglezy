@@ -2,8 +2,7 @@ import Foundation
 
 /// Suggestions locales fondées sur des règles simples, sans IA ni réseau (brief, section 4).
 ///
-/// Une seule suggestion à la fois, dans cet ordre : une date dans le texte, des cases à cocher,
-/// un mot du titre qui correspond à un dossier, le dossier utilisé le plus récemment.
+/// Une seule suggestion à la fois, dans cet ordre : une date dans le texte, puis des cases à cocher.
 public struct RuleBasedSuggestionProvider: SuggestionProvider {
     public init() {}
 
@@ -19,12 +18,6 @@ public struct RuleBasedSuggestionProvider: SuggestionProvider {
             if !titles.isEmpty {
                 return Suggestion(noteId: note.id, kind: .createTasks(titles: titles))
             }
-        }
-        if note.spaceId == nil,
-            let space = Self.spaceMatchingTitle(of: note, in: context)
-                ?? Self.recentSpace(in: context)
-        {
-            return Suggestion(noteId: note.id, kind: .moveToSpace(id: space.id, name: space.name))
         }
         return nil
     }
@@ -56,34 +49,5 @@ public struct RuleBasedSuggestionProvider: SuggestionProvider {
             }
         }
         return nil
-    }
-
-    // MARK: - Dossiers
-
-    /// L'espace dont un mot du nom se retrouve dans le titre de la note.
-    static func spaceMatchingTitle(of note: Note, in context: SuggestionContext) -> Space? {
-        guard let title = note.suggestedTitle else { return nil }
-        let titleWords = words(in: title)
-        guard !titleWords.isEmpty else { return nil }
-
-        var best: (space: Space, score: Int)?
-        for (space, _) in context.spaces.flattened where space.id != note.spaceId {
-            let score = words(in: space.name).intersection(titleWords).count
-            guard score > 0 else { continue }
-            if best == nil || score > best?.score ?? 0 { best = (space, score) }
-        }
-        return best?.space
-    }
-
-    static func recentSpace(in context: SuggestionContext) -> Space? {
-        guard let id = context.recentSpaceId else { return nil }
-        return context.spaces.space(id: id)
-    }
-
-    /// Les mots d'au moins trois lettres, sans accents ni casse, et sans « s » final : « courses » et « course » se rejoignent.
-    static func words(in text: String) -> Set<String> {
-        let folded = text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "fr"))
-        let parts = folded.components(separatedBy: CharacterSet.letters.inverted).filter { $0.count >= 3 }
-        return Set(parts.map { $0.hasSuffix("s") && $0.count > 3 ? String($0.dropLast()) : $0 })
     }
 }
