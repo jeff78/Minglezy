@@ -649,27 +649,50 @@ extension TasksTests {
         let app = launch()
         openCalendar(in: app)
         // Le bouton plus crée la tâche au jour touché, et le clavier se ferme comme pour un utilisateur.
-        for title in ["Alpha", "Bravo", "Charlie"] {
+        for title in ["Alpha", "Bravo"] {
             app.buttons["Nouvelle tâche"].tap()
             XCTAssertTrue(field("task.title", in: app).waitForExistence(timeout: 5))
             field("task.title", in: app).typeText(title)
             app.buttons["task.done"].tap()
         }
-        let charlie = taskRow("Charlie", in: app)
+        let alpha = taskRow("Alpha", in: app)
         let bravo = taskRow("Bravo", in: app)
-        // La liste du jour est sous la grille du mois : on la fait défiler jusqu'à voir les trois tâches.
-        for _ in 1...3 where !(charlie.exists && charlie.isHittable && taskRow("Alpha", in: app).isHittable) {
-            app.swipeUp()
-        }
-        XCTAssertTrue(charlie.waitForExistence(timeout: 5))
-        XCTAssertLessThan(bravo.frame.minY, charlie.frame.minY, "Au départ, Bravo est avant Charlie")
+        XCTAssertTrue(bravo.waitForExistence(timeout: 5))
+        XCTAssertLessThan(alpha.frame.minY, bravo.frame.minY, "Au départ, Alpha est avant Bravo")
 
-        // Un appui long sur la ligne la soulève : on lâche Charlie en haut de la liste du jour.
-        let top = taskRow("Alpha", in: app).coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.05))
-        charlie.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).press(forDuration: 1.0, thenDragTo: top)
-        let moved = NSPredicate { _, _ in charlie.frame.minY < bravo.frame.minY }
+        // Un appui long sur la ligne la soulève : on lâche Bravo en haut de la liste du jour.
+        let top = alpha.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.05))
+        bravo.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).press(forDuration: 1.0, thenDragTo: top)
+        let moved = NSPredicate { _, _ in bravo.frame.minY < alpha.frame.minY }
         let reordered = XCTNSPredicateExpectation(predicate: moved, object: nil)
-        XCTAssertEqual(XCTWaiter().wait(for: [reordered], timeout: 8), .completed, "Charlie est passée devant Bravo")
+        XCTAssertEqual(XCTWaiter().wait(for: [reordered], timeout: 8), .completed, "Bravo est passée devant Alpha")
+    }
+
+    func testDroppingATaskOnAnotherDayMovesItsDueDate() {
+        let app = launch()
+        openCalendar(in: app)
+        app.buttons["Nouvelle tâche"].tap()
+        XCTAssertTrue(field("task.title", in: app).waitForExistence(timeout: 5))
+        field("task.title", in: app).typeText("Rendre les clés")
+        app.buttons["task.done"].tap()
+        let today = dayButton(.now, in: app)
+        XCTAssertTrue(waitForLabel(of: today, toContain: "1 tâche"), "La tâche est d'abord aujourd'hui")
+
+        let calendar = Calendar.current
+        let offset = calendar.component(.day, from: .now) <= 20 ? 3 : -3
+        guard let other = calendar.date(byAdding: .day, value: offset, to: .now) else { return XCTFail("Un jour du même mois") }
+        let target = dayButton(other, in: app)
+        XCTAssertTrue(target.waitForExistence(timeout: 5))
+
+        // Un appui long soulève la ligne de la tâche, qu'on dépose sur un autre jour de la grille.
+        let row = taskRow("Rendre les clés", in: app)
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        let drop = target.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
+        row.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5))
+            .press(forDuration: 1.0, thenDragTo: drop, withVelocity: .slow, thenHoldForDuration: 1.0)
+
+        XCTAssertTrue(waitForLabel(of: target, toContain: "1 tâche", timeout: 8), "Le jour de dépôt annonce la tâche")
+        XCTAssertFalse(today.label.contains("tâche"), "Aujourd'hui l'a perdue")
     }
 
     func testFinishedTaskGoesToDoneInTheCalendarAndTheListThenComesBack() {

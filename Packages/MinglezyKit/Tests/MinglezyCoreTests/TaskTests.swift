@@ -345,6 +345,74 @@ extension Sequence {
     }
 }
 
+@Suite("Déposer une tâche sur un jour du calendrier")
+struct TaskRescheduleTests {
+    @Test("L'échéance devient le jour choisi, et le rappel suit à la même heure")
+    func movesDueDateAndReminder() async throws {
+        let spy = SpyScheduler()
+        let services = try AppServices.inMemory(reminders: spy)
+        let task = TaskItem(title: "RDV", dueAt: day(1), reminderAt: day(1, hour: 9), priority: .high, now: now)
+        try await services.tasks.save(task)
+
+        try await services.tasks.reschedule(id: task.id, to: day(5, hour: 14), now: now, calendar: calendar)
+
+        let stored = try #require(try await services.tasks.task(id: task.id))
+        #expect(stored.dueAt == day(5), "Le début du jour, sans l'heure du dépôt")
+        #expect(stored.reminderAt == day(5, hour: 9), "Quatre jours plus tard, à la même heure")
+        #expect(stored.priority == .high)
+        #expect(spy.calls.last?.reminderAt == day(5, hour: 9), "La notification est reprogrammée")
+    }
+
+    @Test("Une tâche déplacée perd sa place choisie à la main")
+    func dropsTheManualPlace() async throws {
+        let services = try AppServices.inMemory()
+        let task = TaskItem(title: "A", dueAt: day(1), sortOrder: 3, now: now)
+        try await services.tasks.save(task)
+        try await services.tasks.reschedule(id: task.id, to: day(2), now: now, calendar: calendar)
+        #expect(try await services.tasks.task(id: task.id)?.sortOrder == nil)
+    }
+
+    @Test("Déposer sur le jour où elle est déjà ne change rien, pas même la date de modification")
+    func sameDayIsANoOp() async throws {
+        let services = try AppServices.inMemory()
+        let task = TaskItem(title: "A", dueAt: day(1), sortOrder: 3, now: now)
+        try await services.tasks.save(task)
+        try await services.tasks.reschedule(id: task.id, to: day(1, hour: 18), now: now.addingTimeInterval(60), calendar: calendar)
+        let stored = try #require(try await services.tasks.task(id: task.id))
+        #expect(stored.sortOrder == 3)
+        #expect(stored.updatedAt.databaseMilliseconds == now.databaseMilliseconds)
+    }
+
+    @Test("Une tâche terminée, à la corbeille ou introuvable n'est pas déplacée")
+    func ignoresDoneAndTrashed() async throws {
+        let services = try AppServices.inMemory()
+        let done = TaskItem(title: "Finie", dueAt: day(1), now: now)
+        let trashed = TaskItem(title: "Jetée", dueAt: day(1), now: now)
+        try await services.tasks.save(done)
+        try await services.tasks.save(trashed)
+        try await services.tasks.setDone(true, id: done.id, now: now)
+        try await services.tasks.trash(id: trashed.id, now: now)
+
+        for id in [done.id, trashed.id, UUID()] {
+            try await services.tasks.reschedule(id: id, to: day(4), now: now, calendar: calendar)
+        }
+
+        #expect(try await services.tasks.task(id: done.id)?.dueAt == day(1))
+        #expect(try await services.tasks.task(id: trashed.id)?.dueAt == day(1))
+    }
+
+    @Test("Une tâche sans échéance prend le jour choisi, sans rappel inventé")
+    func taskWithoutDueDate() async throws {
+        let services = try AppServices.inMemory()
+        let task = TaskItem(title: "Sans date", now: now)
+        try await services.tasks.save(task)
+        try await services.tasks.reschedule(id: task.id, to: day(3), now: now, calendar: calendar)
+        let stored = try #require(try await services.tasks.task(id: task.id))
+        #expect(stored.dueAt == day(3))
+        #expect(stored.reminderAt == nil)
+    }
+}
+
 @Suite("Calendrier des tâches")
 struct TaskCalendarTests {
     private func calendar(firstWeekday: Int) -> Calendar {

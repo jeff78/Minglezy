@@ -67,7 +67,7 @@ public struct TasksView: View {
         let ordered = TaskGrouping.folderOrder(for: open)
         Group {
             if showsCalendar {
-                TaskCalendarView(services: services, filter: filter, tree: tree, filterRow: AnyView(filterRow(chips)))
+                TaskCalendarView(services: services, filter: filter, tree: tree, filterRow: AnyView(filterBar(chips)))
             } else if !model.hasLoaded {
                 // Une vue vide n'exécuterait jamais le chargement ci-dessous : on garde toujours un contenu.
                 Color.clear
@@ -112,6 +112,8 @@ public struct TasksView: View {
             context?.folderId = chosen.spaceId
         }
         .navigationTitle(Text("Tâches", bundle: .module))
+        // Le calendrier garde son titre en haut et petit : la grille fixe a besoin de la place.
+        .navigationBarTitleDisplayMode(showsCalendar ? .inline : .large)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
@@ -133,6 +135,14 @@ public struct TasksView: View {
         .moveSheet($moving, services: services)
         .sheet(item: $editing) { target in
             TaskEditorScreen(task: target.task, services: services, isNew: target.isNew)
+        }
+    }
+
+    /// Le même filtre hors d'une liste, au-dessus de la grille du calendrier. Sans dossier à choisir, il n'y a rien.
+    @ViewBuilder
+    private func filterBar(_ chips: TaskFolderChips) -> some View {
+        if chips.isVisible {
+            TaskFolderFilterBar(chips: chips, selection: $folderFilter)
         }
     }
 

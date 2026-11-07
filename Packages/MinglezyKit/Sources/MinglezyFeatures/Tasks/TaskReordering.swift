@@ -37,3 +37,30 @@ extension View {
         draggable(TaskDragItem(id: task.id))
     }
 }
+
+/// Une case du mois qui reçoit une tâche déposée : la tâche prend ce jour pour échéance (D102).
+///
+/// Le jour survolé est mémorisé **ici**, dans la case, et pas dans la vue du calendrier. Sinon chaque survol redessine toute la
+/// page, y compris la ligne qu'on porte, et le système annule le glisser (constaté dans le simulateur).
+struct DayDropTarget: ViewModifier {
+    let day: Date
+    let services: AppServices
+    @State private var isTargeted = false
+    @State private var drops = 0
+
+    func body(content: Content) -> some View {
+        content
+            .overlay {
+                if isTargeted {
+                    Rectangle().fill(Color.accentColor.opacity(0.25)).allowsHitTesting(false)
+                }
+            }
+            .dropDestination(for: TaskDragItem.self) { items, _ in
+                guard let item = items.first else { return false }
+                drops += 1
+                Task { try? await services.tasks.reschedule(id: item.id, to: day) }
+                return true
+            } isTargeted: { isTargeted = $0 }
+            .sensoryFeedback(.success, trigger: drops)
+    }
+}

@@ -36,13 +36,14 @@ final class TaskCalendarModel {
 }
 
 /// Le calendrier des tâches : un mois en grille avec le titre des tâches dans chaque case, comme un agenda,
-/// et sous la grille les tâches du jour touché.
+/// et sous la grille les tâches du jour touché. La grille est fixe en haut et seule la liste du jour défile : c'est ce qui permet
+/// de déposer une tâche sur un jour (D102), car une case posée dans une liste ne reçoit pas les dépôts.
 struct TaskCalendarView: View {
     let services: AppServices
     /// L'espace choisi dans les puces de l'onglet : les points et la liste du jour ne montrent que ses tâches.
     let filter: TaskFolderFilter
     let tree: SpaceTree
-    /// Le filtre par dossier, en haut de la liste, sous le titre. Il défile avec le calendrier (D72).
+    /// Le filtre par dossier, au-dessus de la grille, sous le titre.
     var filterRow = AnyView(EmptyView())
 
     @State private var model = TaskCalendarModel()
@@ -76,23 +77,52 @@ struct TaskCalendarView: View {
         let tasks = model.tasksByDay[selectedDay] ?? []
         let openTasks = tasks.filter { $0.status == .todo }
         let doneTasks = tasks.filter { $0.status == .done }
-        List {
+        VStack(spacing: 0) {
             filterRow
-            Section {
-                VStack(spacing: 6) {
-                    header
-                        .padding(.horizontal, 16)
-                    weekdayNames
-                    grid(of: days)
-                }
-                .padding(.vertical, 4)
-                .simultaneousGesture(monthSwipe)
-                // La grille prend toute la largeur, comme un agenda.
-                .listRowInsets(EdgeInsets())
+                .padding(.horizontal, 20)
+            VStack(spacing: 6) {
+                header
+                    .padding(.horizontal, 16)
+                weekdayNames
+                grid(of: days)
             }
+            .padding(.vertical, 4)
+            .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 26))
+            .padding(.horizontal, 16)
+            .padding(.top, 4)
+            .simultaneousGesture(monthSwipe)
+            dayList(open: openTasks, done: doneTasks, isEmpty: tasks.isEmpty)
+        }
+        .background(Color(.systemGroupedBackground))
+        .onChange(of: Scope(filter: filter, tree: tree), initial: true) { _, scope in
+            model.apply(filter: scope.filter, tree: scope.tree)
+        }
+        // Le bouton plus de l'onglet crée la tâche au jour touché. La liste, elle, ne donne pas de jour.
+        .onChange(of: selectedDay, initial: true) { _, day in
+            context?.calendarDay = day
+        }
+        .onDisappear { context?.calendarDay = nil }
+        .sheet(isPresented: $showsMonthPicker) {
+            CalendarMonthPickerSheet(current: selectedDay) { goTo(month: $0) }
+        }
+        .task { await origins.observe(services.notes) }
+        .task(id: days.first) {
+            guard let first = days.first, let last = days.last,
+                let end = calendar.date(byAdding: .day, value: 1, to: last)
+            else { return }
+            await model.observe(services.tasks, from: first, to: end, calendar: calendar)
+        }
+        .moveSheet($moving, services: services)
+        .sheet(item: $editing) { target in
+            TaskEditorScreen(task: target.task, services: services, isNew: target.isNew)
+        }
+    }
 
+    /// Les tâches du jour touché : les ouvertes, la ligne d'ajout, puis les terminées. Seule cette partie défile.
+    private func dayList(open openTasks: [TaskItem], done doneTasks: [TaskItem], isEmpty: Bool) -> some View {
+        List {
             Section {
-                if tasks.isEmpty {
+                if isEmpty {
                     Text("Aucune tâche ce jour-là.", bundle: .module)
                         .foregroundStyle(.readableSecondary)
                 }
@@ -124,28 +154,6 @@ struct TaskCalendarView: View {
             }
         }
         .contentMargins(.bottom, 80, for: .scrollContent)
-        .onChange(of: Scope(filter: filter, tree: tree), initial: true) { _, scope in
-            model.apply(filter: scope.filter, tree: scope.tree)
-        }
-        // Le bouton plus de l'onglet crée la tâche au jour touché. La liste, elle, ne donne pas de jour.
-        .onChange(of: selectedDay, initial: true) { _, day in
-            context?.calendarDay = day
-        }
-        .onDisappear { context?.calendarDay = nil }
-        .sheet(isPresented: $showsMonthPicker) {
-            CalendarMonthPickerSheet(current: selectedDay) { goTo(month: $0) }
-        }
-        .task { await origins.observe(services.notes) }
-        .task(id: days.first) {
-            guard let first = days.first, let last = days.last,
-                let end = calendar.date(byAdding: .day, value: 1, to: last)
-            else { return }
-            await model.observe(services.tasks, from: first, to: end, calendar: calendar)
-        }
-        .moveSheet($moving, services: services)
-        .sheet(item: $editing) { target in
-            TaskEditorScreen(task: target.task, services: services, isNew: target.isNew)
-        }
     }
 
     // MARK: - Mois
@@ -292,11 +300,27 @@ struct TaskCalendarView: View {
         .accessibilityLabel(accessibilityLabel(for: day, tasks: tasks, isToday: isToday))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityIdentifier("calendar.day.\(Self.identifier(of: day, calendar: calendar))")
+        .modifier(DayDropTarget(day: day, services: services))
     }
 
-    private static let cellHeight: CGFloat = 76
+    // MARK: - Tâches du jour
+
+    private func row(for task: TaskItem) -> some View {
+        TaskRow(
+            task: task,
+            showsDue: false,
+            originTitle: origins.title(for: task),
+            onToggle: { Task { try? await services.tasks.setDone(task.status == .todo, id: task.id) } },
+            onOpen: { editing = Editing(task: task, isNew: false) }
+        )
+        .taskActions(task, services: services, moving: $moving)
+    }
+}
+
+extension TaskCalendarView {
+    private static let cellHeight: CGFloat = 64
     /// Le nombre de lignes de titres dans une case. Au-delà, la dernière devient « +n ».
-    private static let visibleTitles = 3
+    private static let visibleTitles = 2
 
     private func numberStyle(isSelected: Bool, isToday: Bool, isInMonth: Bool) -> Color {
         if isToday { return .white }
@@ -349,18 +373,5 @@ struct TaskCalendarView: View {
     static func identifier(of day: Date, calendar: Calendar) -> String {
         let parts = calendar.dateComponents([.year, .month, .day], from: day)
         return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
-    }
-
-    // MARK: - Tâches du jour
-
-    private func row(for task: TaskItem) -> some View {
-        TaskRow(
-            task: task,
-            showsDue: false,
-            originTitle: origins.title(for: task),
-            onToggle: { Task { try? await services.tasks.setDone(task.status == .todo, id: task.id) } },
-            onOpen: { editing = Editing(task: task, isNew: false) }
-        )
-        .taskActions(task, services: services, moving: $moving)
     }
 }

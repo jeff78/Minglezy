@@ -131,6 +131,28 @@ public final class TaskRepository: Sendable {
         }
     }
 
+    /// Passe la tâche à un autre jour, quand on la dépose sur un jour du calendrier (D102). L'échéance devient le début de ce
+    /// jour. Le rappel avance ou recule du même nombre de jours, à la même heure, et la notification est reprogrammée. La tâche
+    /// perd la place qu'on lui avait donnée : elle prend sa place dans le nouveau jour comme une tâche qui y arrive. Déposer sur
+    /// le jour où elle est déjà ne change rien. Une tâche terminée ou à la corbeille n'est pas déplacée.
+    public func reschedule(id: UUID, to day: Date, now: Date = .now, calendar: Calendar = .current) async throws {
+        let updated = try await database.writer.write { db -> TaskItem? in
+            guard var task = try TaskItem.fetchOne(db, key: id), task.deletedAt == nil, task.status == .todo else { return nil }
+            let target = calendar.startOfDay(for: day)
+            if let due = task.dueAt, calendar.startOfDay(for: due) == target { return nil }
+            if let due = task.dueAt, let reminder = task.reminderAt {
+                let shift = calendar.dateComponents([.day], from: calendar.startOfDay(for: due), to: target).day ?? 0
+                task.reminderAt = calendar.date(byAdding: .day, value: shift, to: reminder) ?? reminder
+            }
+            task.dueAt = target
+            task.sortOrder = nil
+            task.updatedAt = now
+            try task.update(db)
+            return task
+        }
+        if let updated { await reminders.sync(updated) }
+    }
+
     /// En dessous de cet écart entre deux places, on renumérote le groupe plutôt que de couper encore en deux.
     private static let smallestGap = 1e-9
 
