@@ -1,5 +1,6 @@
 import CloudKit
 import Foundation
+import MinglezyCore
 
 /// Passage entre nos enregistrements neutres et les `CKRecord` de CloudKit.
 ///
@@ -60,8 +61,61 @@ enum CloudKitMapping {
 
     // MARK: - Identifiants
 
-    static func recordID(for key: RecordKey) -> CKRecord.ID {
-        CKRecord.ID(recordName: key.id.uuidString, zoneID: zoneID)
+    static func recordID(for key: RecordKey, origin: String? = nil) -> CKRecord.ID {
+        CKRecord.ID(recordName: key.id.uuidString, zoneID: zoneID(origin: origin))
+    }
+
+    // MARK: - Zones des autres personnes (décision D113)
+
+    /// La zone d'où vient un élément : celle de l'utilisateur, ou celle d'une personne qui a partagé avec lui.
+    /// Le texte `origin` est « propriétaire|zone », opaque pour tout le reste de l'app.
+    static func zoneID(origin: String?) -> CKRecordZone.ID {
+        guard let origin else { return zoneID }
+        let parts = origin.split(separator: "|", maxSplits: 1).map(String.init)
+        guard parts.count == 2 else { return zoneID }
+        return CKRecordZone.ID(zoneName: parts[1], ownerName: parts[0])
+    }
+
+    static func origin(of zoneID: CKRecordZone.ID) -> String {
+        "\(zoneID.ownerName)|\(zoneID.zoneName)"
+    }
+
+    /// Le nom du partage d'un enregistrement racine.
+    static func shareToken(of record: CKRecord) -> String? {
+        record.share?.recordID.recordName
+    }
+
+    /// L'état d'un `CKShare` sous la forme neutre de l'app : des personnes avec un nom et un droit, rien de CloudKit.
+    static func snapshot(from share: CKShare) -> ShareSnapshot {
+        let current = share.currentUserParticipant
+        var people: [SharedPerson] = []
+        for (index, participant) in share.participants.enumerated() where participant.acceptanceStatus != .removed {
+            people.append(
+                SharedPerson(
+                    id: participant.userIdentity.userRecordID?.recordName ?? "invite-\(index)",
+                    name: displayName(of: participant),
+                    role: role(of: participant),
+                    isCurrentUser: participant === current || participant.userIdentity.userRecordID == current?.userIdentity.userRecordID
+                        && current != nil
+                )
+            )
+        }
+        // Sans participant courant connu, par prudence : lecture seule.
+        return ShareSnapshot(token: share.recordID.recordName, role: current.map(role(of:)) ?? .readOnly, participants: people)
+    }
+
+    private static func role(of participant: CKShare.Participant) -> ShareRole {
+        if participant.role == .owner { return .owner }
+        return participant.permission == .readWrite ? .readWrite : .readOnly
+    }
+
+    private static func displayName(of participant: CKShare.Participant) -> String {
+        let identity = participant.userIdentity
+        if let components = identity.nameComponents {
+            let name = PersonNameComponentsFormatter().string(from: components)
+            if !name.isEmpty { return name }
+        }
+        return identity.lookupInfo?.emailAddress ?? identity.lookupInfo?.phoneNumber ?? "Invité"
     }
 
     static func id(of recordID: CKRecord.ID) -> UUID? {
@@ -95,11 +149,16 @@ enum CloudKitMapping {
     static func record(from sync: SyncRecord) -> CKRecord {
         let record: CKRecord
         if let data = sync.systemFields, let restored = restore(systemFields: data),
-            restored.recordType == sync.key.kind.recordType, restored.recordID == recordID(for: sync.key)
+            restored.recordType == sync.key.kind.recordType, restored.recordID == recordID(for: sync.key, origin: sync.origin)
         {
             record = restored
         } else {
-            record = CKRecord(recordType: sync.key.kind.recordType, recordID: recordID(for: sync.key))
+            record = CKRecord(recordType: sync.key.kind.recordType, recordID: recordID(for: sync.key, origin: sync.origin))
+        }
+        // Une pièce jointe appartient au partage de sa note : le lien `parent` fait entrer l'une dans l'autre (décision D113).
+        if sync.key.kind == .attachment, let noteId = sync.fields.uuid("noteId") {
+            let parent = recordID(for: RecordKey(.note, noteId), origin: sync.origin)
+            record.parent = CKRecord.Reference(recordID: parent, action: .none)
         }
 
         let encrypted = sync.key.kind.encryptedFields
@@ -139,7 +198,8 @@ enum CloudKitMapping {
     // MARK: - CloudKit vers nous
 
     /// `nil` si le type d'enregistrement ou son nom ne sont pas les nôtres.
-    static func syncRecord(from record: CKRecord) -> SyncRecord? {
+    /// `shared` est vrai pour un enregistrement venu de la base partagée, donc de la zone d'une autre personne.
+    static func syncRecord(from record: CKRecord, shared: Bool = false) -> SyncRecord? {
         guard let key = key(for: record.recordID, recordType: record.recordType) else { return nil }
         let encrypted = key.kind.encryptedFields
 
@@ -157,7 +217,14 @@ enum CloudKitMapping {
             fields[blocksField] = .text(text)
         }
         let asset = (record[assetField] as? CKAsset)?.fileURL
-        return SyncRecord(key: key, fields: fields, assetURL: asset, systemFields: archiveSystemFields(of: record))
+        return SyncRecord(
+            key: key,
+            fields: fields,
+            assetURL: asset,
+            systemFields: archiveSystemFields(of: record),
+            origin: shared ? origin(of: record.recordID.zoneID) : nil,
+            shareToken: key.kind == .note ? shareToken(of: record) : nil
+        )
     }
 
     private static func syncValue(_ raw: Any?, as type: FieldType) -> SyncValue? {
@@ -227,6 +294,8 @@ enum CloudKitMapping {
         case zoneDeletedByUser
         /// Le stockage iCloud de l'utilisateur est plein.
         case quotaExceeded
+        /// L'utilisateur n'a plus le droit d'écrire dans ce partage (décision D113) : sa modification ne partira pas.
+        case permissionDenied
         /// Un autre enregistrement du lot a échoué : renvoyer celui-ci.
         case retry
         /// Le moteur réessaiera tout seul (réseau, service occupé, pas de compte).
@@ -241,6 +310,7 @@ enum CloudKitMapping {
             if let server = error.serverRecord { return .conflict(server) }
             return .retry
         case .unknownItem: return .unknownItem
+        case .permissionFailure: return .permissionDenied
         case .zoneNotFound: return .zoneNotFound
         case .userDeletedZone: return .zoneDeletedByUser
         case .quotaExceeded: return .quotaExceeded

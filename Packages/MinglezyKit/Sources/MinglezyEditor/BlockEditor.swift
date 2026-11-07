@@ -21,7 +21,20 @@ public final class EditorController {
     @ObservationIgnored public var onLinkedCheckboxToggled: ((UUID, Bool) -> Void)?
     @ObservationIgnored private weak var engine: BlockEditorEngine?
 
+    /// Vrai pour une note en lecture seule (partage, décision D113) : le clavier ne s'ouvre pas et rien ne se saisit.
+    /// À fixer avant l'affichage de l'éditeur.
+    public var isReadOnly = false {
+        didSet { engine?.isReadOnly = isReadOnly }
+    }
+
     public init() {}
+
+    /// Remplace le contenu par `blocks`. Réservé à la lecture seule : dans une note qu'on édite, le texte d'une personne
+    /// qui tape ne doit jamais être remplacé sous ses doigts.
+    public func reload(_ blocks: [NoteBlock]) {
+        guard isReadOnly else { return }
+        engine?.load(blocks)
+    }
 
     /// Le contenu actuel, ou `nil` si l'éditeur n'est plus à l'écran.
     public func currentBlocks() -> [NoteBlock]? {
@@ -115,6 +128,7 @@ public struct BlockEditor: UIViewRepresentable {
 
     public func makeUIView(context: Context) -> BlockTextView {
         let engine = context.coordinator.engine
+        engine.isReadOnly = controller.isReadOnly
         engine.load(blocks)
         controller.attach(engine)
         engine.textView.focusOnAppear = autofocus

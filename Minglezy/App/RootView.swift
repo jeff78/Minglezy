@@ -40,6 +40,10 @@ struct RootView: View {
             if TestLaunch.contains("-demo-data") {
                 try? await DemoData.install(into: services)
             }
+            // Deux notes reçues d'une autre personne, pour voir le partage sans deux comptes iCloud (D113), jamais chez un utilisateur.
+            if TestLaunch.contains("-demo-shared") {
+                try? await DemoData.installShared(into: services)
+            }
             // Beaucoup de dossiers, pour essayer les puces de filtre qui débordent (D67), jamais chez un utilisateur.
             if TestLaunch.contains("-many-folders") {
                 try? await DemoData.installManyFolders(into: services)

@@ -41,6 +41,8 @@ struct MinglezyApp: App {
     /// En cas d'échec, l'app ne bascule jamais vers une base vide en silence.
     private let services: Result<AppServices, any Error>
     private let notificationDelegate = NotificationDelegate()
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+    @State private var invitations = InvitationCenter.shared
 
     init() {
         UNUserNotificationCenter.current().delegate = notificationDelegate
@@ -58,6 +60,10 @@ struct MinglezyApp: App {
                 if resetData { return NoSync() }
                 return CloudKitSyncService(database: database, attachments: attachments, reminders: reminders)
             }
+        }
+        // Une invitation de partage ouverte depuis un lien est acceptée par le service de synchronisation (décision D113).
+        if case .success(let services) = services, let sync = services.sync as? CloudKitSyncService {
+            InvitationCenter.shared.start { metadata in await sync.accept(metadata) }
         }
     }
 
@@ -81,6 +87,14 @@ struct MinglezyApp: App {
             switch services {
             case .success(let services):
                 RootView(services: services)
+                    .alert(
+                        Text("Invitation impossible"),
+                        isPresented: Binding(get: { invitations.message != nil }, set: { if !$0 { invitations.message = nil } })
+                    ) {
+                        Button("OK") {}
+                    } message: {
+                        Text(invitations.message ?? "")
+                    }
             case .failure:
                 DatabaseErrorView()
             }

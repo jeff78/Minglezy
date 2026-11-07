@@ -251,6 +251,7 @@ struct CloudKitMappingTests {
             case .unknownItem: "inconnu"
             case .zoneNotFound: "zone"
             case .zoneDeletedByUser: "zone effacée"
+            case .permissionDenied: "refus"
             case .quotaExceeded: "quota"
             case .retry: "renvoi"
             case .transient: "transitoire"
@@ -265,8 +266,63 @@ struct CloudKitMappingTests {
         #expect(kind(.batchRequestFailed) == "renvoi")
         #expect(kind(.networkUnavailable) == "transitoire")
         #expect(kind(.notAuthenticated) == "transitoire")
-        #expect(kind(.permissionFailure) == "autre")
+        // Plus de droit d'écriture sur un partage : la modification est abandonnée, pas renvoyée sans fin (D113).
+        #expect(kind(.permissionFailure) == "refus")
         #expect(CloudKitMapping.isOffline(CKError(.networkUnavailable)))
         #expect(!CloudKitMapping.isOffline(CKError(.quotaExceeded)))
+    }
+
+    // MARK: - Partage (décision D113)
+
+    @Test("La zone d'une autre personne se retrouve à partir du texte d'origine, et celle de l'utilisateur sans origine")
+    func zoneOrigin() {
+        #expect(CloudKitMapping.zoneID(origin: nil) == CloudKitMapping.zoneID)
+        let zone = CKRecordZone.ID(zoneName: "Minglezy", ownerName: "_abc123")
+        let origin = CloudKitMapping.origin(of: zone)
+        #expect(CloudKitMapping.zoneID(origin: origin) == zone)
+        // Une origine illisible retombe sur la zone de l'utilisateur plutôt que d'écrire ailleurs.
+        #expect(CloudKitMapping.zoneID(origin: "n'importe quoi") == CloudKitMapping.zoneID)
+    }
+
+    @Test("Un élément reçu garde l'identifiant de la zone de son propriétaire à l'aller-retour")
+    func receivedRecordKeepsItsZone() throws {
+        let zone = CKRecordZone.ID(zoneName: "Minglezy", ownerName: "_abc123")
+        let origin = CloudKitMapping.origin(of: zone)
+        let note = Note(title: "Idée")
+        let sync = SyncRecord(key: RecordKey(.note, note.id), fields: SyncCodec.fields(of: note), origin: origin)
+
+        let cloud = CloudKitMapping.record(from: sync)
+        #expect(cloud.recordID.zoneID == zone)
+        let back = try #require(CloudKitMapping.syncRecord(from: cloud, shared: true))
+        #expect(back.origin == origin)
+        // Venu de la base privée, le même enregistrement n'a pas d'origine.
+        #expect(try #require(CloudKitMapping.syncRecord(from: cloud, shared: false)).origin == nil)
+    }
+
+    @Test("Une pièce jointe a sa note pour parent, dans la même zone : c'est ce qui la fait entrer dans le partage")
+    func attachmentParent() throws {
+        let noteId = UUID()
+        let attachment = Attachment(noteId: noteId, localFileName: "x.jpg", mimeType: "image/jpeg", width: 4, height: 4)
+        let sync = SyncRecord(key: RecordKey(.attachment, attachment.id), fields: SyncCodec.fields(of: attachment))
+
+        let cloud = CloudKitMapping.record(from: sync)
+        #expect(cloud.parent?.recordID == CloudKitMapping.recordID(for: RecordKey(.note, noteId)))
+
+        let zone = CKRecordZone.ID(zoneName: "Minglezy", ownerName: "_abc123")
+        let received = SyncRecord(
+            key: sync.key, fields: sync.fields, origin: CloudKitMapping.origin(of: zone))
+        #expect(CloudKitMapping.record(from: received).parent?.recordID.zoneID == zone)
+    }
+
+    @Test("Le nom du partage d'une note vient de sa référence `share`")
+    func shareTokenOfRoot() throws {
+        let note = Note(title: "Idée")
+        let cloud = CloudKitMapping.record(from: SyncRecord(key: RecordKey(.note, note.id), fields: SyncCodec.fields(of: note)))
+        #expect(try #require(CloudKitMapping.syncRecord(from: cloud)).shareToken == nil)
+
+        let share = CKShare(rootRecord: cloud)
+        #expect(cloud.share?.recordID == share.recordID)
+        #expect(try #require(CloudKitMapping.syncRecord(from: cloud)).shareToken == share.recordID.recordName)
+        #expect(CloudKitMapping.snapshot(from: share).token == share.recordID.recordName)
     }
 }

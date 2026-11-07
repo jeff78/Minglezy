@@ -22,6 +22,10 @@ public struct NoteListItem: Sendable, Identifiable, Equatable, Hashable {
     public var isLocked: Bool
     /// L'identifiant de la première image de la note, s'il y en a une.
     public var firstImageId: UUID?
+    /// Le droit de l'utilisateur sur la note quand elle est partagée, `nil` sinon (décision D113).
+    public var shareRole: ShareRole?
+
+    public var isShared: Bool { shareRole != nil }
 
     public var hasImages: Bool { firstImageId != nil }
 
@@ -38,7 +42,8 @@ public struct NoteListItem: Sendable, Identifiable, Equatable, Hashable {
         hasTables: Bool = false,
         hasAttachments: Bool = false,
         isLocked: Bool = false,
-        firstImageId: UUID? = nil
+        firstImageId: UUID? = nil,
+        shareRole: ShareRole? = nil
     ) {
         self.id = id
         self.title = title
@@ -53,6 +58,7 @@ public struct NoteListItem: Sendable, Identifiable, Equatable, Hashable {
         self.hasAttachments = hasAttachments
         self.isLocked = isLocked
         self.firstImageId = firstImageId
+        self.shareRole = shareRole
     }
 
     /// Le titre de la note, ou sa première ligne à défaut. `nil` si la note n'a rien d'écrit.
@@ -81,7 +87,8 @@ public struct NoteListItem: Sendable, Identifiable, Equatable, Hashable {
                CASE WHEN instr(n.blocks, '"kind":"image"') > 0 THEN
                    (SELECT a.id FROM attachment a
                     WHERE a.noteId = n.id AND a.deletedAt IS NULL AND a.mimeType LIKE 'image/%' ORDER BY a.createdAt LIMIT 1)
-               END AS firstImageId
+               END AS firstImageId,
+               (SELECT s.role FROM shareInfo s WHERE s.itemId = n.id) AS shareRole
         FROM note n
         WHERE n.deletedAt IS NULL AND (n.title <> '' OR n.blocks <> '[]')
         """
@@ -104,7 +111,8 @@ extension NoteListItem: FetchableRecord {
             hasTables: row["hasTables"],
             hasAttachments: row["hasAttachments"],
             isLocked: row["isLocked"],
-            firstImageId: row["firstImageId"]
+            firstImageId: row["firstImageId"],
+            shareRole: (row["shareRole"] as String?).flatMap(ShareRole.init(rawValue:))
         )
     }
 }

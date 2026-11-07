@@ -30,7 +30,7 @@ final class NoteEditorModel {
     let controller = EditorController()
     let blocks: [NoteBlock]
     var title: String {
-        didSet { if title != oldValue { markDirty() } }
+        didSet { if title != oldValue, !showsReceivedChange { markDirty() } }
     }
 
     private(set) var saveFailed = false
@@ -42,6 +42,8 @@ final class NoteEditorModel {
     /// L'espace où la note est rangée.
     private(set) var spaceId: UUID?
 
+    /// Vrai pendant qu'on affiche une version reçue d'ailleurs : ce n'est pas une modification de l'utilisateur.
+    @ObservationIgnored private var showsReceivedChange = false
     @ObservationIgnored private var note: Note
     @ObservationIgnored private var isPersisted: Bool
     @ObservationIgnored private var isDirty = false
@@ -72,6 +74,18 @@ final class NoteEditorModel {
     }
 
     var noteId: Note.ID { note.id }
+
+    /// Une note en lecture seule (partage, décision D113) a changé chez son propriétaire : on montre la nouvelle version.
+    /// Ce n'est pas une modification de l'utilisateur, la note n'est pas réenregistrée. Sans effet si elle n'a pas changé.
+    func showReceived(_ fresh: Note) {
+        guard fresh.updatedAt != note.updatedAt, !fresh.isLocked else { return }
+        showsReceivedChange = true
+        title = fresh.title
+        showsReceivedChange = false
+        note = fresh
+        known = fresh
+        controller.reload(fresh.blockList)
+    }
 
     /// Suit les tâches de la note. Les cases liées prennent l'état de leur tâche, qui fait foi (décision D58), sans que
     /// la note soit enregistrée pour autant.

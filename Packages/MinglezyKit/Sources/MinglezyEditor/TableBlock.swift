@@ -13,6 +13,8 @@ final class TableAttachment: NSTextAttachment {
     var onHeightChange: (() -> Void)?
     /// Appelé pour une action sur la structure : ajouter ou retirer une ligne ou une colonne, supprimer le tableau.
     var onAction: ((TableAction) -> Void)?
+    /// Vrai pour une note qu'on peut lire sans la modifier (partage en lecture seule, décision D113) : les cellules ne se saisissent pas.
+    var isReadOnly = false
 
     init(cells: [[String]], spans: [[[NoteBlock.Span]]] = []) {
         // Chaque rangée a autant de cellules que la plus longue.
@@ -259,6 +261,7 @@ final class TableGridView: UIView, UITextViewDelegate {
         menuButton.menu = UIMenu(children: [
             UIDeferredMenuElement.uncached { [weak self] completion in completion(self?.menuItems() ?? []) }
         ])
+        menuButton.isHidden = table.isReadOnly
         addSubview(menuButton)
 
         buildCells()
@@ -283,6 +286,7 @@ final class TableGridView: UIView, UITextViewDelegate {
                     ]
                 }
                 view.isScrollEnabled = false
+                view.isEditable = !table.isReadOnly
                 view.textContainerInset = TableMetrics.cellInsets
                 view.textContainer.lineFragmentPadding = 0
                 view.adjustsFontForContentSizeCategory = true

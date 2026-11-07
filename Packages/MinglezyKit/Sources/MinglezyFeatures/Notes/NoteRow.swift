@@ -10,6 +10,7 @@ struct NoteRow: View {
     let isPinned: Bool
     let tags: [String]
     let isLocked: Bool
+    let isShared: Bool
 
     init(note: Note) {
         let summary = NoteSummary(note: note)
@@ -19,6 +20,7 @@ struct NoteRow: View {
         isPinned = note.isFavorite
         tags = []
         isLocked = note.isLocked
+        isShared = false
     }
 
     /// Une note vue dans une liste. La date est celle du tri : modification ou création.
@@ -30,6 +32,7 @@ struct NoteRow: View {
         isPinned = item.isFavorite
         tags = item.tags
         isLocked = item.isLocked
+        isShared = item.isShared
     }
 
     var body: some View {
@@ -43,6 +46,12 @@ struct NoteRow: View {
                         .font(.caption)
                         .foregroundStyle(.readableSecondary)
                         .accessibilityLabel(Text("Verrouillée", bundle: .module))
+                }
+                if isShared {
+                    Image(systemName: "person.2.fill")
+                        .font(.caption)
+                        .foregroundStyle(.readableSecondary)
+                        .accessibilityLabel(Text("Partagée", bundle: .module))
                 }
                 if isPinned {
                     Image(systemName: "pin.fill")

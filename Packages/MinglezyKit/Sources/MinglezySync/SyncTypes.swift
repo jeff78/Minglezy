@@ -1,5 +1,6 @@
 import CryptoKit
 import Foundation
+import MinglezyCore
 
 /// Les sortes d'éléments qui voyagent vers iCloud.
 public enum SyncKind: String, Sendable, Codable, CaseIterable {
@@ -143,12 +144,41 @@ public struct SyncRecord: Sendable, Equatable {
     public var fields: SyncFields
     public var assetURL: URL?
     public var systemFields: Data?
+    /// D'où vient l'élément quand il n'est pas à soi : la zone d'une autre personne (décision D113). Opaque ici, la couche CloudKit
+    /// l'écrit et le relit. Vide pour tout ce qui est dans la zone de l'utilisateur.
+    public var origin: String?
+    /// Le partage auquel l'élément appartient comme racine (la note partagée), s'il y en a un. Opaque ici.
+    public var shareToken: String?
 
-    public init(key: RecordKey, fields: SyncFields, assetURL: URL? = nil, systemFields: Data? = nil) {
+    public init(
+        key: RecordKey,
+        fields: SyncFields,
+        assetURL: URL? = nil,
+        systemFields: Data? = nil,
+        origin: String? = nil,
+        shareToken: String? = nil
+    ) {
         self.key = key
         self.fields = fields
         self.assetURL = assetURL
         self.systemFields = systemFields
+        self.origin = origin
+        self.shareToken = shareToken
+    }
+}
+
+/// L'état d'un partage tel que le transport le décrit : qui est dedans, et ce que l'utilisateur peut y faire (décision D113).
+/// Il peut arriver avant ou après la note qu'il concerne : le magasin le garde et l'applique dans les deux cas.
+public struct ShareSnapshot: Sendable, Equatable, Codable {
+    public var token: String
+    /// Le droit de l'utilisateur sur l'élément partagé.
+    public var role: ShareRole
+    public var participants: [SharedPerson]
+
+    public init(token: String, role: ShareRole, participants: [SharedPerson]) {
+        self.token = token
+        self.role = role
+        self.participants = participants
     }
 }
 

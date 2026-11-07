@@ -17,7 +17,7 @@ final class FakeCloud: @unchecked Sendable {
         case missing
     }
 
-    private struct JournalEntry {
+    fileprivate struct JournalEntry {
         let token: Int
         let key: RecordKey
         let isDeletion: Bool
@@ -30,19 +30,129 @@ final class FakeCloud: @unchecked Sendable {
         var token: Int
     }
 
-    private struct Stored {
+    fileprivate struct Stored {
         var fields: SyncFields
         var asset: Data?
         var version: Int
     }
+    // `records` et `journal` sont lus par les ajouts de partage plus bas.
 
-    private var records: [RecordKey: Stored] = [:]
-    private var journal: [JournalEntry] = []
-    private var counter = 0
+    fileprivate var records: [RecordKey: Stored] = [:]
+    fileprivate var journal: [JournalEntry] = []
+    fileprivate var counter = 0
     private let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
 
     /// Faux quand le réseau est coupé : les appareils n'échangent plus rien.
     var isOnline = true
+
+    // MARK: - Partage (décision D113)
+
+    /// Le propriétaire de cette zone : son nom sert aussi de zone pour les personnes avec qui il partage.
+    let ownerName: String
+
+    init(ownerName: String = "alice") {
+        self.ownerName = ownerName
+    }
+
+    /// Ce que les invités voient d'où vient un élément.
+    var origin: String { "zone:\(ownerName)" }
+
+    struct FakeShare {
+        var token: String
+        var participants: [String: ShareRole]
+    }
+
+    /// Les partages, par note.
+    private(set) var shares: [UUID: FakeShare] = [:]
+
+    func token(forNote id: UUID) -> String? { shares[id]?.token }
+
+    /// Invite `name` à la note, avec ce droit. Le premier partage crée le `CKShare`.
+    func share(note id: UUID, with name: String, role: ShareRole) {
+        var share = shares[id] ?? FakeShare(token: "Share-\(id.uuidString)", participants: [:])
+        share.participants[name] = role
+        shares[id] = share
+        touch(RecordKey(.note, id))
+    }
+
+    /// Retire une personne, ou tout le monde quand `name` est vide : le partage disparaît.
+    func unshare(note id: UUID, name: String? = nil) {
+        guard var share = shares[id] else { return }
+        if let name { share.participants[name] = nil } else { share.participants = [:] }
+        shares[id] = share.participants.isEmpty ? nil : share
+        touch(RecordKey(.note, id))
+    }
+
+    /// La note change dans le journal : sa référence au partage a changé, comme dans CloudKit.
+    private func touch(_ key: RecordKey) {
+        guard records[key] != nil else { return }
+        counter += 1
+        records[key]?.version = counter
+        journal.append(JournalEntry(token: counter, key: key, isDeletion: false))
+    }
+
+    func snapshot(of id: UUID, for viewer: String?) -> ShareSnapshot? {
+        guard let share = shares[id] else { return nil }
+        var people = [SharedPerson(id: ownerName, name: ownerName.capitalized, role: .owner, isCurrentUser: viewer == nil)]
+        for (name, role) in share.participants.sorted(by: { $0.key < $1.key }) {
+            people.append(SharedPerson(id: name, name: name.capitalized, role: role, isCurrentUser: viewer == name))
+        }
+        return ShareSnapshot(token: share.token, role: viewer.flatMap { share.participants[$0] } ?? .owner, participants: people)
+    }
+
+    /// La note d'un élément : lui-même pour une note, sa note pour une pièce jointe.
+    private func noteId(of key: RecordKey) -> UUID? {
+        switch key.kind {
+        case .note: key.id
+        case .attachment: records[key]?.fields.uuid("noteId")
+        default: nil
+        }
+    }
+
+    private func role(of name: String, for key: RecordKey) -> ShareRole? {
+        noteId(of: key).flatMap { shares[$0]?.participants[name] }
+    }
+
+    enum SharedSaveResult {
+        case saved(SyncRecord)
+        case conflict(SyncRecord)
+        case missing
+        /// `permissionFailure` : la personne n'a pas le droit d'écrire.
+        case denied
+    }
+
+    /// Un invité envoie une modification. Le serveur la refuse sans droit d'écriture.
+    func saveShared(_ record: SyncRecord, by name: String) -> SharedSaveResult {
+        let target = records[record.key] != nil ? role(of: name, for: record.key) : nil
+        // Une pièce jointe neuve d'un invité : sa note doit être partagée avec lui en écriture.
+        let newAttachmentRole = record.key.kind == .attachment && records[record.key] == nil
+            ? record.fields.uuid("noteId").flatMap { shares[$0]?.participants[name] } : nil
+        guard (target ?? newAttachmentRole) == .readWrite else { return .denied }
+        switch save(record) {
+        case .saved: return .saved(syncRecord(for: record.key, records[record.key]!, viewer: name))
+        case .conflict: return .conflict(syncRecord(for: record.key, records[record.key]!, viewer: name))
+        case .missing: return .missing
+        }
+    }
+
+    /// Ce qu'un invité voit : les éléments de ses notes partagées modifiés depuis `token`, et les partages qui lui restent.
+    struct SharedChanges {
+        var saves: [SyncRecord]
+        var snapshots: [ShareSnapshot]
+        var token: Int
+    }
+
+    func sharedChanges(for name: String, since token: Int) -> SharedChanges {
+        let all = changes(since: token)
+        let saves = all.saves.compactMap { record -> SyncRecord? in
+            guard role(of: name, for: record.key) != nil, let stored = records[record.key] else { return nil }
+            return syncRecord(for: record.key, stored, viewer: name)
+        }
+        let snapshots = shares.compactMap { id, share in
+            share.participants[name] == nil ? nil : snapshot(of: id, for: name)
+        }
+        return SharedChanges(saves: saves, snapshots: snapshots, token: all.token)
+    }
 
     var recordCount: Int { records.count }
 
@@ -90,7 +200,7 @@ final class FakeCloud: @unchecked Sendable {
         return Changes(saves: saves, deletions: deletions, token: counter)
     }
 
-    private func syncRecord(for key: RecordKey, _ stored: Stored) -> SyncRecord {
+    fileprivate func syncRecord(for key: RecordKey, _ stored: Stored, viewer: String? = nil) -> SyncRecord {
         var url: URL?
         if let asset = stored.asset {
             try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -98,7 +208,14 @@ final class FakeCloud: @unchecked Sendable {
             try? asset.write(to: file)
             url = file
         }
-        return SyncRecord(key: key, fields: stored.fields, assetURL: url, systemFields: Data(String(stored.version).utf8))
+        return SyncRecord(
+            key: key,
+            fields: stored.fields,
+            assetURL: url,
+            systemFields: Data(String(stored.version).utf8),
+            origin: viewer == nil ? nil : origin,
+            shareToken: key.kind == .note ? shares[key.id]?.token : nil
+        )
     }
 }
 
@@ -112,6 +229,7 @@ final class FakeDevice: @unchecked Sendable {
     let store: SyncStore
     let services: AppServices
     private var token = 0
+    private var sharedTokens: [String: Int] = [:]
 
     init(_ name: String = "iPhone") throws {
         self.name = name
@@ -130,11 +248,53 @@ final class FakeDevice: @unchecked Sendable {
             let changes = cloud.changes(since: token)
             token = changes.token
             try await store.apply(saves: changes.saves, deletions: changes.deletions)
+            // Ses propres partages : qui est dedans.
+            for id in cloud.shares.keys {
+                if let snapshot = cloud.snapshot(of: id, for: nil) { try await store.applyShare(snapshot) }
+            }
         }
     }
 
+    /// Un tour avec la zone d'une autre personne, en tant que `account` : envoyer ses modifications des notes reçues, puis
+    /// recevoir ce qui est partagé, et retirer ce qui ne l'est plus. Ce que fait le second moteur, sur la base partagée.
+    func syncShared(with cloud: FakeCloud, as account: String, rounds: Int = 1) async throws {
+        guard cloud.isOnline else { return }
+        for _ in 0..<rounds {
+            try await store.dropUnchangedReceivedSaves()
+            let pending = try await store.pendingChanges().filter { $0.operation == .save }
+            let origins = try await store.origins(of: pending.map(\.key))
+            let mine = pending.filter { origins[$0.key.id] == cloud.origin }
+            let outgoing = try await store.outgoing(mine.map(\.key))
+            for change in mine {
+                guard let record = outgoing[change.key] else { continue }
+                switch cloud.saveShared(record, by: account) {
+                case .saved(let saved): try await store.didSave([saved])
+                case .conflict(let server): try await store.apply(saves: [server])
+                case .missing: try await store.forgetServerRecord(id: change.key.id)
+                case .denied: deniedSaves.append(change.key)
+                }
+            }
+            let changes = cloud.sharedChanges(for: account, since: sharedTokens[cloud.ownerName] ?? 0)
+            sharedTokens[cloud.ownerName] = changes.token
+            try await store.apply(saves: changes.saves)
+            for snapshot in changes.snapshots { try await store.applyShare(snapshot) }
+            // Un partage qui n'est plus là : la note disparaît d'ici.
+            let active = Set(changes.snapshots.map(\.token))
+            for info in try await database.reader.read({ db in try ShareInfo.filter(Column("origin") == cloud.origin).fetchAll(db) })
+            where !active.contains(info.shareToken ?? "") {
+                try await store.removeShare(token: info.shareToken ?? "")
+            }
+        }
+    }
+
+    /// Les envois que le serveur a refusés faute de droit d'écriture.
+    private(set) var deniedSaves: [RecordKey] = []
+
     private func send(to cloud: FakeCloud) async throws {
-        let pending = try await store.pendingChanges()
+        // Une note reçue d'une autre personne ne va jamais dans la zone de cet utilisateur.
+        let all = try await store.pendingChanges()
+        let foreign = try await store.origins(of: all.map(\.key))
+        let pending = all.filter { foreign[$0.key.id] == nil }
         let outgoing = try await store.outgoing(pending.filter { $0.operation == .save }.map(\.key))
         for change in pending {
             switch change.operation {

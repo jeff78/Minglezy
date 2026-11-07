@@ -30,6 +30,8 @@ extension NoteEditorContent {
             .controlSize(.small)
             .accessibilityIdentifier("note.space")
 
+            shareButton
+
             if !model.noteTasks.isEmpty {
                 tasksButton
             }

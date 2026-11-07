@@ -16,6 +16,8 @@ public final class AppServices: Sendable {
     public let export: ExportService
     public let noteLock: NoteLockService
     public let sync: any SyncControlling
+    public let sharing: any SharingControlling
+    public let shares: ShareRepository
     public let entitlements: any EntitlementProviding
 
     public init(
@@ -31,6 +33,9 @@ public final class AppServices: Sendable {
         self.attachments = attachments
         self.reminders = reminders
         self.sync = sync
+        // La synchronisation iCloud sait aussi partager : un seul objet pour les deux (décision D113).
+        self.sharing = (sync as? any SharingControlling) ?? NoSharing()
+        self.shares = ShareRepository(database: database)
         self.entitlements = entitlements
         let notes = NoteRepository(database: database, attachments: attachments)
         let tasks = TaskRepository(database: database, reminders: reminders)

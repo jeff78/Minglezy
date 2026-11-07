@@ -12,6 +12,8 @@ public actor CloudKitSyncService: SyncControlling, CKSyncEngineDelegate {
     /// Clés de `syncMeta`.
     enum MetaKey {
         static let engineState = "engineState"
+        /// L'état du moteur de la base partagée, celle des notes d'autres personnes (décision D113).
+        static let sharedEngineState = "sharedEngineState"
         static let isEnabled = "isEnabled"
     }
 
@@ -24,6 +26,8 @@ public actor CloudKitSyncService: SyncControlling, CKSyncEngineDelegate {
     let logger = Logger(subsystem: "com.minglezy.app", category: "sync")
 
     var engine: CKSyncEngine?
+    /// Le second moteur, sur la base partagée : les notes que d'autres personnes ont partagées avec l'utilisateur.
+    var sharedEngine: CKSyncEngine?
     var hasStarted = false
     var pendingObservation: Task<Void, Never>?
     var accountObservation: Task<Void, Never>?
@@ -86,6 +90,8 @@ public actor CloudKitSyncService: SyncControlling, CKSyncEngineDelegate {
         do {
             try await engine.fetchChanges()
             try await engine.sendChanges()
+            try await sharedEngine?.fetchChanges()
+            try await sharedEngine?.sendChanges()
         } catch {
             logger.error("Échange manuel impossible : \(error.localizedDescription, privacy: .public)")
             noteFailure(error)
@@ -181,6 +187,17 @@ public actor CloudKitSyncService: SyncControlling, CKSyncEngineDelegate {
         if saved == nil {
             engine.state.add(pendingDatabaseChanges: [.saveZone(CKRecordZone(zoneID: CloudKitMapping.zoneID))])
         }
+
+        let savedShared = (try? await store.meta(MetaKey.sharedEngineState)).flatMap {
+            try? JSONDecoder().decode(CKSyncEngine.State.Serialization.self, from: $0)
+        }
+        var sharedConfiguration = CKSyncEngine.Configuration(
+            database: container.sharedCloudDatabase,
+            stateSerialization: savedShared,
+            delegate: self
+        )
+        sharedConfiguration.automaticallySync = true
+        sharedEngine = CKSyncEngine(sharedConfiguration)
         observePendingChanges()
     }
 
@@ -192,13 +209,18 @@ public actor CloudKitSyncService: SyncControlling, CKSyncEngineDelegate {
         if let engine {
             await engine.cancelOperations()
         }
+        if let sharedEngine {
+            await sharedEngine.cancelOperations()
+        }
         engine = nil
+        sharedEngine = nil
     }
 
     /// Oublie tout ce qu'on sait du serveur et remet tout dans la file : au prochain démarrage du moteur,
     /// tout est envoyé et fusionné avec ce que contient le compte.
     func forgetServer() async {
         try? await store.setMeta(MetaKey.engineState, nil)
+        try? await store.setMeta(MetaKey.sharedEngineState, nil)
         try? await store.forgetServerState()
         try? await store.markEverythingPending()
     }
@@ -255,7 +277,10 @@ public actor CloudKitSyncService: SyncControlling, CKSyncEngineDelegate {
             do {
                 for try await changes in store.observePendingChanges() {
                     guard let self else { return }
-                    await self.register(changes)
+                    // Une note reçue qui n'a changé que de rangement ou de favori n'a rien à envoyer (décision D113).
+                    try? await store.dropUnchangedReceivedSaves()
+                    let current = (try? await store.pendingChanges()) ?? changes
+                    await self.register(current)
                 }
             } catch {
                 self?.logger.error("Suivi de la file d'envoi arrêté : \(error.localizedDescription, privacy: .public)")
@@ -263,7 +288,7 @@ public actor CloudKitSyncService: SyncControlling, CKSyncEngineDelegate {
         }
     }
 
-    func register(_ changes: [PendingChange]) {
+    func register(_ changes: [PendingChange]) async {
         guard let engine else { return }
         let current = Set(changes)
         // Un élément trop gros qui a été supprimé depuis n'a plus à être signalé.
@@ -280,21 +305,30 @@ public actor CloudKitSyncService: SyncControlling, CKSyncEngineDelegate {
         // Un élément envoyé puis supprimé avant l'envoi : seule la suppression compte.
         let replacedSaves = outdated.filter { $0.operation == .save && current.contains(PendingChange(key: $0.key, operation: .delete)) }
         if !replacedSaves.isEmpty {
-            engine.state.remove(pendingRecordZoneChanges: replacedSaves.map(Self.pendingChange(for:)))
+            let origins = (try? await store.origins(of: replacedSaves.map(\.key))) ?? [:]
+            let removals = replacedSaves.map { Self.pendingChange(for: $0, origin: origins[$0.key.id]) }
+            engine.state.remove(pendingRecordZoneChanges: removals)
+            sharedEngine?.state.remove(pendingRecordZoneChanges: removals)
         }
-        engine.state.add(pendingRecordZoneChanges: fresh.map(Self.pendingChange(for:)))
+        // Ce qui vient de la zone d'une autre personne part par le moteur de la base partagée, jamais par l'autre.
+        let origins = (try? await store.origins(of: fresh.map(\.key))) ?? [:]
+        let own = fresh.filter { origins[$0.key.id] == nil }
+        let received = fresh.subtracting(own)
+        engine.state.add(pendingRecordZoneChanges: own.map { Self.pendingChange(for: $0, origin: nil) })
+        sharedEngine?.state.add(pendingRecordZoneChanges: received.map { Self.pendingChange(for: $0, origin: origins[$0.key.id]) })
     }
 
-    static func pendingChange(for change: PendingChange) -> CKSyncEngine.PendingRecordZoneChange {
-        let recordID = CloudKitMapping.recordID(for: change.key)
+    static func pendingChange(for change: PendingChange, origin: String?) -> CKSyncEngine.PendingRecordZoneChange {
+        let recordID = CloudKitMapping.recordID(for: change.key, origin: origin)
         return change.operation == .save ? .saveRecord(recordID) : .deleteRecord(recordID)
     }
 
     /// Remet un changement dans la file du moteur, par exemple après un conflit fusionné.
-    func requeue(_ recordID: CKRecord.ID) async {
-        guard let engine, let id = CloudKitMapping.id(of: recordID) else { return }
+    func requeue(_ recordID: CKRecord.ID, shared: Bool) async {
+        guard let engine = shared ? sharedEngine : engine, let id = CloudKitMapping.id(of: recordID) else { return }
         guard let pending = try? await store.pendingChanges().first(where: { $0.key.id == id }) else { return }
         registered.insert(pending)
-        engine.state.add(pendingRecordZoneChanges: [Self.pendingChange(for: pending)])
+        let origin = shared ? CloudKitMapping.origin(of: recordID.zoneID) : nil
+        engine.state.add(pendingRecordZoneChanges: [Self.pendingChange(for: pending, origin: origin)])
     }
 }

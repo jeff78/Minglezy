@@ -31,6 +31,17 @@ struct NoteCard: View {
             }
             .frame(height: 130)
             .clipShape(RoundedRectangle(cornerRadius: 12))
+            .overlay(alignment: .topLeading) {
+                if item.isShared {
+                    Image(systemName: "person.2.fill")
+                        .font(.caption)
+                        .foregroundStyle(.readableSecondary)
+                        .padding(6)
+                        .background(.thinMaterial, in: Circle())
+                        .padding(6)
+                        .accessibilityHidden(true)
+                }
+            }
             .overlay(alignment: .topTrailing) {
                 if item.isFavorite {
                     Image(systemName: "pin.fill")
@@ -53,7 +64,9 @@ struct NoteCard: View {
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(summary.title))
         .accessibilityValue(
-            item.isLocked ? Text("Verrouillée", bundle: .module) : item.isFavorite ? Text("Épinglée", bundle: .module) : Text(""))
+            item.isLocked
+                ? Text("Verrouillée", bundle: .module)
+                : item.isShared ? Text("Partagée", bundle: .module) : item.isFavorite ? Text("Épinglée", bundle: .module) : Text(""))
     }
 
     /// Le début du texte, une ligne du texte par ligne de la vignette. Le titre n'y est pas répété quand il est la première ligne.

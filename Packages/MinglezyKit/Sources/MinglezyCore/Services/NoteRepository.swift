@@ -14,6 +14,7 @@ public final class NoteRepository: Sendable {
     /// Insère la note ou met à jour celle qui porte le même identifiant.
     public func save(_ note: Note) async throws {
         try await database.writer.write { db in
+            try Self.requireEditable(note.id, in: db)
             try note.save(db)
         }
     }
@@ -28,6 +29,7 @@ public final class NoteRepository: Sendable {
     /// lui aussi. Renvoie la note enregistrée, telle que la base la garde, c'est-à-dire la copie en cas de conflit.
     public func saveEdited(_ note: Note, basedOn known: Note?) async throws -> Note {
         try await database.writer.write { db in
+            try Self.requireEditable(note.id, in: db)
             var note = note
             if let known, let current = try Note.fetchOne(db, key: note.id),
                 current.updatedAt.databaseMilliseconds != known.updatedAt.databaseMilliseconds
@@ -132,12 +134,31 @@ public final class NoteRepository: Sendable {
         }
     }
 
+    /// Suit une note : chaque version que la base garde, y compris celles qui arrivent d'ailleurs.
+    public func observe(id: UUID) -> AsyncValueObservation<Note?> {
+        ValueObservation
+            .tracking { db in try Note.fetchOne(db, key: id) }
+            .values(in: database.reader)
+    }
+
+    /// Refuse l'écriture d'une note partagée en lecture seule (décision D113). Le serveur la refuserait aussi.
+    static func requireEditable(_ id: UUID, in db: Database) throws {
+        if let info = try ShareInfo.fetchOne(db, key: id), !info.canEdit { throw ReadOnlyError() }
+    }
+
+    /// Les notes reçues d'une autre personne ne vont pas à la corbeille : la mettre à la corbeille la supprimerait chez tout le monde.
+    /// On les quitte (`SharingControlling.leave`), seul le propriétaire les supprime pour tous (décision D113, B).
+    static func ownIds(_ ids: [UUID], in db: Database) throws -> [UUID] {
+        let received = try Set(UUID.fetchAll(db, sql: "SELECT itemId FROM shareInfo WHERE role != 'owner'"))
+        return ids.filter { !received.contains($0) }
+    }
+
     /// Suppression logique : la note reste en base pour la corbeille et la synchronisation.
     public func trash(id: UUID, now: Date = .now) async throws {
         try await database.writer.write { db in
             _ =
                 try Note
-                .filter(key: id)
+                .filter(keys: try Self.ownIds([id], in: db))
                 .updateAll(db, Column("deletedAt").set(to: now), Column("updatedAt").set(to: now))
         }
     }
@@ -166,7 +187,7 @@ public final class NoteRepository: Sendable {
         try await database.writer.write { db in
             _ =
                 try Note
-                .filter(keys: ids)
+                .filter(keys: try Self.ownIds(ids, in: db))
                 .updateAll(db, Column("deletedAt").set(to: now), Column("updatedAt").set(to: now))
         }
     }

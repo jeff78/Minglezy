@@ -9,22 +9,28 @@ extension CloudKitSyncService {
     public func handleEvent(_ event: CKSyncEngine.Event, syncEngine: CKSyncEngine) async {
         // Un moteur arrêté (changement de compte, synchronisation coupée) peut encore livrer des événements :
         // ils ne doivent ni réenregistrer un état périmé ni toucher aux données.
-        guard syncEngine === engine else { return }
+        let shared = syncEngine === sharedEngine
+        guard syncEngine === engine || shared else { return }
         switch event {
         case .stateUpdate(let update):
             // Après des changements reçus mais non appliqués, l'état n'est plus gardé (voir `handleFetched`).
             guard !discardsEngineState else { return }
             if let data = try? JSONEncoder().encode(update.stateSerialization) {
-                try? await store.setMeta(MetaKey.engineState, data)
+                try? await store.setMeta(shared ? MetaKey.sharedEngineState : MetaKey.engineState, data)
             }
         case .accountChange(let change):
-            await handleAccountChange(change)
+            // Les deux moteurs le signalent : une seule fois suffit.
+            if !shared { await handleAccountChange(change) }
         case .fetchedDatabaseChanges(let changes):
-            await handleDatabaseChanges(changes)
+            if shared {
+                await handleSharedDatabaseChanges(changes)
+            } else {
+                await handleDatabaseChanges(changes)
+            }
         case .fetchedRecordZoneChanges(let changes):
-            await handleFetched(changes)
+            await handleFetched(changes, shared: shared)
         case .sentRecordZoneChanges(let sent):
-            await handleSent(sent)
+            await handleSent(sent, shared: shared)
         default:
             handleProgress(event, of: syncEngine)
         }
@@ -70,7 +76,7 @@ extension CloudKitSyncService {
         let outgoing = (try? await store.outgoing(keys)) ?? [:]
         var built: [CKRecord.ID: CKRecord] = [:]
         for record in outgoing.values where fits(record) {
-            built[CloudKitMapping.recordID(for: record.key)] = CloudKitMapping.record(from: record)
+            built[CloudKitMapping.recordID(for: record.key, origin: record.origin)] = CloudKitMapping.record(from: record)
         }
         let records = built
 
@@ -109,6 +115,9 @@ extension CloudKitSyncService {
             // et se fusionneront avec ce qu'il contient déjà.
             logger.notice("Changement de compte iCloud : les données locales sont conservées")
             await stopEngine()
+            // Les notes d'autres personnes étaient visibles pour l'ancien compte : elles ne le sont pas forcément pour le nouveau.
+            // Elles ne sont pas à l'utilisateur, donc elles ne repartent pas avec ses données (décision D113).
+            try? await store.removeReceived()
             await forgetServer()
             await launchEngine()
         @unknown default:
@@ -137,6 +146,14 @@ extension CloudKitSyncService {
         }
     }
 
+    /// La base partagée change : une personne a retiré sa zone, donc tout ce qu'elle partageait avec l'utilisateur disparaît d'ici.
+    func handleSharedDatabaseChanges(_ changes: CKSyncEngine.Event.FetchedDatabaseChanges) async {
+        for deletion in changes.deletions {
+            logger.notice("Une zone partagée a disparu : ses notes quittent cet iPhone")
+            try? await store.removeReceived(origin: CloudKitMapping.origin(of: deletion.zoneID))
+        }
+    }
+
     /// Les données iCloud ont été effacées hors de cet appareil, ou depuis les réglages d'iCloud. On s'arrête sans rien
     /// effacer de l'iPhone, et rien ne repart vers iCloud tant que l'utilisateur ne rallume pas la synchronisation.
     func stopAfterCloudDeletion(_ source: CloudDataDeletion) async {
@@ -147,11 +164,23 @@ extension CloudKitSyncService {
         broadcaster.send(.cloudDataDeleted(source))
     }
 
-    func handleFetched(_ changes: CKSyncEngine.Event.FetchedRecordZoneChanges) async {
-        let saves = changes.modifications.compactMap { CloudKitMapping.syncRecord(from: $0.record) }
+    func handleFetched(_ changes: CKSyncEngine.Event.FetchedRecordZoneChanges, shared: Bool) async {
+        var saves: [SyncRecord] = []
+        var snapshots: [ShareSnapshot] = []
+        for modification in changes.modifications {
+            // L'enregistrement du partage lui-même : qui est dedans, et ce que l'utilisateur peut y faire.
+            if let share = modification.record as? CKShare {
+                snapshots.append(CloudKitMapping.snapshot(from: share))
+            } else if let record = CloudKitMapping.syncRecord(from: modification.record, shared: shared) {
+                saves.append(record)
+            }
+        }
+        let endedShares = changes.deletions.filter { $0.recordType == CKRecord.SystemType.share }.map(\.recordID.recordName)
         let deletions = changes.deletions.compactMap { CloudKitMapping.key(for: $0.recordID, recordType: $0.recordType) }
         do {
             let report = try await store.apply(saves: saves, deletions: deletions)
+            for snapshot in snapshots { try await store.applyShare(snapshot) }
+            for token in endedShares { try await store.removeShare(token: token) }
             if !report.conflictCopies.isEmpty {
                 logger.notice("\(report.conflictCopies.count) copie(s) en conflit créée(s)")
             }
@@ -162,11 +191,12 @@ extension CloudKitSyncService {
             // et ce qui est déjà là ne change pas.
             discardsEngineState = true
             try? await store.setMeta(MetaKey.engineState, nil)
+            try? await store.setMeta(MetaKey.sharedEngineState, nil)
         }
     }
 
-    func handleSent(_ sent: CKSyncEngine.Event.SentRecordZoneChanges) async {
-        let saved = sent.savedRecords.compactMap { CloudKitMapping.syncRecord(from: $0) }
+    func handleSent(_ sent: CKSyncEngine.Event.SentRecordZoneChanges, shared: Bool) async {
+        let saved = sent.savedRecords.compactMap { CloudKitMapping.syncRecord(from: $0, shared: shared) }
         do {
             try await store.didSave(saved)
             for record in saved {
@@ -189,40 +219,60 @@ extension CloudKitSyncService {
         }
 
         for failure in sent.failedRecordSaves {
-            await handleFailedSave(failure.record, error: failure.error)
+            await handleFailedSave(failure.record, error: failure.error, shared: shared)
         }
 
         // Un élément modifié pendant son envoi reste dans la file, mais le moteur l'a oublié avec l'envoi réussi.
         // On le lui redonne tout de suite, sinon il attendrait la prochaine écriture ou le prochain lancement pour partir.
         if let pending = try? await store.pendingChanges() {
-            register(pending)
+            await register(pending)
         }
     }
 
-    func handleFailedSave(_ record: CKRecord, error: any Error) async {
+    func handleFailedSave(_ record: CKRecord, error: any Error, shared: Bool) async {
         switch CloudKitMapping.classify(error) {
         case .conflict(let server):
             // Quelqu'un a modifié l'élément ailleurs : on fusionne avec la version du serveur, puis on renvoie.
-            if let remote = CloudKitMapping.syncRecord(from: server) {
+            if let remote = CloudKitMapping.syncRecord(from: server, shared: shared) {
                 _ = try? await store.apply(saves: [remote])
                 registered.remove(PendingChange(key: remote.key, operation: .save))
             }
-            await requeue(record.recordID)
+            await requeue(record.recordID, shared: shared)
         case .unknownItem:
-            // Le serveur a perdu l'élément : on le renvoie comme neuf.
-            if let id = CloudKitMapping.id(of: record.recordID) {
-                try? await store.forgetServerRecord(id: id)
+            if shared {
+                // L'élément n'existe plus chez son propriétaire : il ne faut surtout pas le recréer dans sa zone.
+                // La suppression arrivera par le moteur, et c'est elle qui retirera la note d'ici.
+                logger.notice("Un élément partagé n'existe plus chez son propriétaire")
+                if let id = CloudKitMapping.id(of: record.recordID) { try? await store.dropPending(id: id) }
+            } else {
+                // Le serveur a perdu l'élément : on le renvoie comme neuf.
+                if let id = CloudKitMapping.id(of: record.recordID) {
+                    try? await store.forgetServerRecord(id: id)
+                }
+                await requeue(record.recordID, shared: false)
             }
-            await requeue(record.recordID)
+        case .permissionDenied:
+            // Le propriétaire a retiré le droit d'écrire pendant que l'utilisateur modifiait hors ligne. La modification ne
+            // partira jamais : on la retire de la file, sinon elle serait renvoyée et refusée à chaque lancement.
+            // Elle reste sur cet iPhone jusqu'à ce que la version du propriétaire arrive (décision D113).
+            logger.notice("Modification refusée : lecture seule")
+            if let id = CloudKitMapping.id(of: record.recordID) {
+                try? await store.dropPending(id: id)
+                registered = registered.filter { $0.key.id != id }
+            }
         case .zoneNotFound:
-            await handleMissingZone(for: record.recordID)
+            if shared {
+                try? await store.removeReceived(origin: CloudKitMapping.origin(of: record.recordID.zoneID))
+            } else {
+                await handleMissingZone(for: record.recordID)
+            }
         case .zoneDeletedByUser:
-            await stopAfterCloudDeletion(.iCloudSettings)
+            if !shared { await stopAfterCloudDeletion(.iCloudSettings) }
         case .quotaExceeded:
             problem = .quotaExceeded
             broadcaster.send(.quotaExceeded)
         case .retry:
-            await requeue(record.recordID)
+            await requeue(record.recordID, shared: shared)
         case .transient:
             noteFailure(error)
         case .other:
@@ -239,7 +289,7 @@ extension CloudKitSyncService {
             return
         }
         engine?.state.add(pendingDatabaseChanges: [.saveZone(CKRecordZone(zoneID: CloudKitMapping.zoneID))])
-        await requeue(recordID)
+        await requeue(recordID, shared: false)
     }
 
     // MARK: - État affiché
@@ -262,7 +312,9 @@ extension CloudKitSyncService {
             broadcaster.send(.offline)
         } else if !oversized.isEmpty {
             broadcaster.send(.itemTooLarge)
-        } else if syncEngine.state.pendingRecordZoneChanges.isEmpty, syncEngine.state.pendingDatabaseChanges.isEmpty {
+        } else if [engine, sharedEngine].allSatisfy({
+            $0.map { $0.state.pendingRecordZoneChanges.isEmpty && $0.state.pendingDatabaseChanges.isEmpty } ?? true
+        }) {
             broadcaster.send(.upToDate(lastSync: .now))
         }
     }

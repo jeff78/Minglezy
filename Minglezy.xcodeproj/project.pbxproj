@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		043A929F2043AA168EC397E1 /* SharingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF35B2A5FF1FDC4F518B8732 /* SharingTests.swift */; };
+		2E60C2A66288EB552D876B3E /* ShareInvitations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FC7B1B2CC192B8AF5D1E49F /* ShareInvitations.swift */; };
 		06F1B35D103AFCC344AAA75A /* MinglezyUI in Frameworks */ = {isa = PBXBuildFile; productRef = 77A9194B7BFBC48F913E13C2 /* MinglezyUI */; };
 		09038FBE7AE3ED0B68C787E6 /* AttachmentsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AC4F523D192123181EDD044 /* AttachmentsTests.swift */; };
 		16C38B176F73F42FB9EB4327 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 7EF3A940BAD80FA2C9843E22 /* PrivacyInfo.xcprivacy */; };
@@ -55,6 +57,8 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		DF35B2A5FF1FDC4F518B8732 /* SharingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharingTests.swift; sourceTree = "<group>"; };
+		7FC7B1B2CC192B8AF5D1E49F /* ShareInvitations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareInvitations.swift; sourceTree = "<group>"; };
 		1589B565CFE3F178A06C29EF /* EntitlementServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntitlementServiceTests.swift; sourceTree = "<group>"; };
 		1EE6133DB525B2BDEC7EE863 /* MinglezyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MinglezyApp.swift; sourceTree = "<group>"; };
 		2835A35FF6CDF4D97BB0C0E2 /* AccessibilityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessibilityTests.swift; sourceTree = "<group>"; };
@@ -123,6 +127,7 @@
 				4546CB9E940C13BE4EF1CFED /* PlusTests.swift */,
 				B943D3D58414E6B8D5EC8835 /* ScreenshotTests.swift */,
 				E87FA4AC24240CA13F2033AA /* SearchTests.swift */,
+				DF35B2A5FF1FDC4F518B8732 /* SharingTests.swift */,
 				DFE7B3E769FE854B8C11F608 /* SettingsTests.swift */,
 				871008DC28ABCFE5C7AAE224 /* SpacesTests.swift */,
 				49F411B28C824F07BE3BCC24 /* TasksTests.swift */,
@@ -202,6 +207,7 @@
 			children = (
 				1EE6133DB525B2BDEC7EE863 /* MinglezyApp.swift */,
 				EA65E7E5B20F029C55A8E7D7 /* RootView.swift */,
+				7FC7B1B2CC192B8AF5D1E49F /* ShareInvitations.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -379,6 +385,7 @@
 				91F13A1BE29F5C89649A45AA /* PlusTests.swift in Sources */,
 				492CDBCE2443FAF59567CB17 /* ScreenshotTests.swift in Sources */,
 				B4FDE2B1F45F5C2E9F539646 /* SearchTests.swift in Sources */,
+				043A929F2043AA168EC397E1 /* SharingTests.swift in Sources */,
 				56623AA5D7DDA6C8C284C7A4 /* SettingsTests.swift in Sources */,
 				983024F8F3015A1801DD29F5 /* SpacesTests.swift in Sources */,
 				DC486BE72141835A9ADD3AC6 /* TasksTests.swift in Sources */,
@@ -391,6 +398,7 @@
 			files = (
 				84DB64312E924FDFE61436B1 /* MinglezyApp.swift in Sources */,
 				58DED535D3FF3F18518208D8 /* RootView.swift in Sources */,
+				2E60C2A66288EB552D876B3E /* ShareInvitations.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

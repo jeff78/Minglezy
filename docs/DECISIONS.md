@@ -1238,6 +1238,105 @@ Ce que Jeff demande contredit D61 : toutes les occurrences visibles dans le cale
 - **Tests.** Les cinq parcours de glissement (liste, calendrier, dépôt sur un jour, dossier, et ceux déjà en place) appuient 0,6 s au lieu de 1 s. Interface (1) : l'appui long propose Supprimer et Terminer, et Supprimer supprime.
 - **Non vérifié.** Le ressenti au doigt sur un iPhone : le délai entre la levée de la ligne et l'apparition du menu, et la facilité à ne pas ouvrir le menu quand on veut juste glisser. Si le menu s'ouvre trop souvent pendant un glissement, la piste est de ne le proposer que sur l'appui qui reste en place, ou de le déplacer dans les balayages seuls.
 
+## Fonctions d'Apple Notes : septième liste
+
+*À valider par Jeff. Demande du 7 novembre 2026 : « Partage et collaboration » (partager une note, lecture ou modification, temps réel, mentions, notifications, activité, dossiers entiers). Jalons : 1) partager une note (fait, D114), 2) dossiers entiers, 3) écrire à plusieurs, 4) notifications, activité et surlignage, 5) mentions.*
+
+**Ce qui existait : rien.** Le brief (section 5) classait la collaboration hors périmètre, et toute la synchronisation (D28 à D33) est faite pour **une seule personne** : une zone privée, un compte iCloud. Cette demande lève le hors-périmètre pour cette liste, et D113 prime sur le brief. C'est le plus gros chantier depuis le jalon 5, parce qu'il touche le moteur de synchronisation lui-même et pas seulement des écrans.
+
+### D113. Le plan proposé (à valider)
+
+**Principe.** Minglezy n'a pas de serveur (brief, section 11). Le partage passe donc par celui de CloudKit (`CKShare`), comme Apple Notes : l'invitation part par Messages, Mail ou un lien, la personne doit avoir un compte iCloud et Minglezy. La feuille de partage est celle du système (`UICloudSharingController`), qui gère elle-même qui est invité, la lecture seule ou la modification, et le retrait d'une personne.
+
+**Ce que ça change dans le moteur.**
+- **On partage un élément et ce qu'il contient, pas la zone.** La zone « Minglezy » contient tout, la partager donnerait tout. Une note partagée emporte ses pièces jointes. Un dossier partagé emporte ses sous-dossiers, ses notes, ses tâches et leurs pièces jointes. Chaque enregistrement reçoit une référence `parent` (champ de plus dans le schéma CloudKit, à déployer en Production avant TestFlight, comme D52 et D61).
+- **Un élément n'appartient qu'à un partage** (règle de CloudKit). Une note rangée dans un dossier partagé est donc partagée avec lui et ne se partage pas à part. La ranger dans un dossier partagé la partage, la sortir du dossier la retire aux autres.
+- **Un second `CKSyncEngine`**, sur la base partagée, à côté de celui de la base privée. Les éléments d'autres personnes arrivent dans la même base locale, marqués par leur propriétaire et par ce que tu as le droit d'en faire (`share` : propriétaire, rôle, participants). Le `SyncStore`, la fusion et la file sont réutilisés.
+- **Exception à D32 (« les données locales ne sont jamais effacées »).** Quand quelqu'un te retire l'accès, ou supprime l'élément, la copie qui vient de lui disparaît de ton iPhone. Garder une copie sans propriétaire n'aurait pas de sens et contredirait le retrait. Ce qui est à toi n'est jamais touché.
+
+**Ligne par ligne.**
+1. **Partager une note avec d'autres personnes.** Bouton « Partager » dans la note et le menu de la liste, feuille système. Un petit pictogramme de personnes sur les notes et dossiers partagés.
+2. **Consultation.** Une note en lecture seule s'ouvre sans clavier, avec un bandeau « Tu peux lire cette note, pas la modifier ». Le serveur refuse aussi l'écriture, l'écran n'est pas la seule protection.
+3. **Modification.** Droits d'écriture complets sur le contenu. Seul le propriétaire peut ajouter ou retirer des personnes, ranger la note ailleurs que dans son dossier et la mettre à la corbeille pour tout le monde.
+4. **Collaboration « en temps réel ».** Voir le choix A ci-dessous : ce n'est pas du caractère par caractère.
+5. **Mentions.** Taper `@` propose les personnes du partage. La mention est un style de texte de plus dans le bloc (comme le gras), qui garde l'identité de la personne.
+6. **Notifications de modifications.** Sans serveur, pas de notification envoyée par Minglezy. CloudKit réveille l'app en silence quand un élément partagé change, et **c'est l'iPhone de la personne qui affiche la notification** (« Alex a modifié Courses », « Alex t'a mentionné »). Limite à connaître : iOS ne garantit pas le réveil (économie d'énergie, app fermée de force), donc la notification peut arriver avec retard ou à l'ouverture de l'app. Un réglage par note : prévenir / ne pas prévenir. La demande de permission est celle des rappels (D16), pas de nouvelle fenêtre au premier lancement.
+7. **Activité des collaborateurs.** Une page « Activité » dans la note : qui a modifié, quand, et la nature (texte, image, case cochée). Les passages modifiés par un autre depuis ta dernière lecture sont **surlignés** jusqu'à ce que tu les aies vus, comme Apple Notes.
+8. **Partager des dossiers entiers.** Même feuille, depuis le menu d'un dossier. Les tâches d'un dossier partagé sont partagées, avec leur avancement.
+
+**Ce qui ne se partage pas, comme pour D95.**
+- **Une note verrouillée** (la clé est la tienne). Une note partagée ne peut pas être verrouillée, et le bouton le dit.
+- **Une note avec des cases liées à des tâches (D60)**, tant que la tâche n'est pas dans le même dossier partagé. Même règle simple que D95 : « Cette note contient des tâches. Retire leur lien pour la partager. »
+- **Les dossiers intelligents et les étiquettes** restent à chacun. La recherche lit la copie locale, donc elle trouve aussi les notes partagées.
+
+### Choix de Claude, à confirmer
+
+**A. Temps réel : c'est le point difficile.** Le contenu d'une note est un seul champ JSON de blocs, sans identifiant de bloc, avec la règle « copie en conflit » de D30. Deux personnes qui écrivent en même temps créeraient des copies en boucle. Trois niveaux possibles :
+  1. **Fusion par blocs + écran mis à jour en direct (recommandé).** À partir de la dernière version commune (déjà conservée, D28), on fusionne les blocs ajoutés, retirés ou modifiés par chaque côté, et on fait un dernier recours à la copie en conflit seulement si le **même paragraphe** a changé des deux côtés. Les changements reçus apparaissent dans la note ouverte en quelques secondes, sans fermer le clavier. **Pas de curseurs des autres, pas de frappe caractère par caractère.** Chantier : fusion de séquences, mise à jour de l'éditeur pendant la frappe (le piège de D30 : l'éditeur ne doit jamais écraser ce qu'on tape).
+  2. **Fusion au caractère** (CRDT, comme Apple Notes). Il faudrait remplacer le format de la note, l'éditeur TextKit et la synchronisation de tout le contenu. Plusieurs jalons de refonte, avec le risque de toucher à des notes existantes. Je le déconseille pour cette liste.
+  3. **Sans fusion** : la dernière écriture gagne avec copie en conflit. Simple, mais ce n'est pas de la collaboration.
+
+**B. Quitter, supprimer.** Pour un participant, « Supprimer » une note partagée **la retire de chez lui seulement** (« Quitter la note »), jamais pour les autres. Seul le propriétaire la met à la corbeille pour tout le monde, avec un avertissement qui dit combien de personnes la perdent. Apple Notes ne fait pas exactement ainsi, je préfère ne pas laisser un participant supprimer le travail des autres par un balayage.
+
+**C. Tâches d'un dossier partagé.** Partagées, modifiables. Leurs **rappels** : chacun garde les siens, mais la date et l'heure de rappel sont un champ de la tâche, donc elles se verraient et sonneraient chez tout le monde. Je propose que le rappel soit **personnel** (non partagé, non synchronisé dans le partage). Cela ajoute un champ à ne pas envoyer et se règle dans le codec.
+
+**D. Activité.** Journal **gardé sur chaque appareil**, construit à partir de ce qui arrive (qui a modifié, d'après CloudKit, `lastModifiedUserRecordID`). Il commence à l'installation et au partage : une personne qui installe l'app plus tard ne verra pas l'historique d'avant. Un journal synchronisé donnerait l'historique complet mais ajoute un type d'enregistrement et du poids. Je garde le local.
+
+**E. Prix.** Gratuit, avec le reste (D83). Le stockage des notes partagées compte dans l'iCloud du propriétaire.
+
+**F. Vie privée.** Les noms des participants viennent de iCloud et du carnet d'adresses via la feuille système, Minglezy n'en garde pas de copie hors de la base locale. À écrire dans `docs/PRIVACY.md` et `docs/APPSTORE.md` (étiquettes de confidentialité) quand ce sera fait.
+
+**G. Android plus tard : validé par Jeff le 7 novembre 2026 (option 3).** Le partage CloudKit ne fonctionne qu'entre comptes iCloud. Une version Android demanderait de toute façon un serveur et des comptes, ce qui contredit « aucun serveur » (brief, section 11) et oblige à repenser le chiffrement de bout en bout (échange de clés entre personnes). On ne construit pas ce serveur maintenant, mais on ne s'enferme pas :
+- **Indépendant du transport, dans `MinglezyCore` :** le modèle local (qui partage quoi, avec quels droits : table `shareInfo`), la lecture seule, les règles de non-partage, la fusion, l'activité, les mentions.
+- **Propre à CloudKit, dans `MinglezySync` seulement :** le second moteur, la création du partage, l'invitation, l'acceptation, le départ. Les écrans passent par un protocole de `MinglezyCore` (`SharingControlling`) et **n'importent jamais `CloudKit`**.
+- **Les personnes sont stockées sous une forme neutre** (identifiant opaque, nom d'affichage, rôle), jamais sous la forme d'un `CKShare.Participant`.
+- **Contrepartie assumée :** un partage entre un iPhone et un Android n'existera pas tant qu'un autre transport n'est pas écrit. Le jour où Android arrive, seule la partie CloudKit est à remplacer ou à doubler.
+
+### Jalons proposés
+
+0. ~~Essai à deux comptes avant tout le reste~~ **Remplacé (Jeff, 7 novembre 2026) : tout l'essai sur appareil, partage compris, se fait à la fin du développement de toute l'application, avec TestFlight.** Le développement avance donc sur le seul « faux iCloud » (`FakeCloud`), et **rien du partage ne sera vérifié contre le vrai CloudKit avant cet essai.** Risque accepté : le comportement réel du second `CKSyncEngine`, de `encryptedValues` dans un partage, de l'invitation et des notifications silencieuses peut obliger à reprendre du code. En TestFlight, l'environnement est « Production » : le schéma (dont `parent`) doit y être déployé avant l'invitation (D33), et le testeur invité doit avoir Minglezy installé via la même voie.
+1. **Partager une note, lecture ou modification** (lignes 1 à 3). Second moteur, `parent`, feuille système, acceptation de l'invitation (`CKSharingSupported` dans `Info.plist`, `userDidAcceptCloudKitShareWith`), lecture seule, quitter ou retirer l'accès.
+2. **Partager un dossier entier** (ligne 8), avec les tâches et le choix C.
+3. **Écrire à plusieurs** (ligne 4), selon le choix A.
+4. **Notifications, activité et surlignage** (lignes 6 et 7).
+5. **Mentions** (ligne 5), qui s'appuient sur les participants et sur les notifications.
+
+**Tests prévus.** Le « faux iCloud » (`FakeCloud`, D28) apprend les partages : deux comptes, un propriétaire et des participants, des droits, le retrait d'accès. Les scénarios à deux comptes y sont automatisés (fusion par blocs, permissions, départ, dossier déplacé). **Non vérifiable sans deux vrais comptes :** l'invitation, l'acceptation, les notifications silencieuses et leur délai, le chiffrement dans un partage.
+
+### D114. Partager une note, lecture ou modification (jalon 1 de D113)
+
+*Fait le 7 novembre 2026, à valider par Jeff. Le jalon 1 est écrit et testé contre le faux iCloud. **Rien n'a parlé au vrai CloudKit** (essai à la fin du développement, voir le jalon 0 de D113).*
+
+**Ce que l'utilisateur voit.**
+- **Partager.** Dans une note, menu « Plus d'actions », **Partager** : l'écran de partage du système (invitations nominatives seulement, pas de lien public ; lecture seule ou modification par personne ; retrait d'une personne). Après un partage, la note porte un pictogramme de personnes dans les listes et un bouton « Partagée avec 2 personnes » sous son titre.
+- **Note reçue.** Un bouton « Partagée par Camille » sous le titre ouvre l'écran du système, qui montre les personnes et permet de quitter. Le menu propose **Quitter la note** à la place de « Supprimer la note », et ne propose pas de verrouiller.
+- **Lecture seule.** Le titre est grisé, le clavier ne s'ouvre pas, la barre de mise en forme et le trombone n'y sont pas, une phrase dit « Tu peux lire cette note, pas la modifier. » Les cellules de tableau ne se saisissent pas. Une modification du propriétaire apparaît dans la note ouverte sans la rouvrir.
+- **Ce qui ne se partage pas, avec la raison dite à l'écran.** Note verrouillée, note avec des cases liées à des tâches, note reçue, note à la corbeille, note vide, synchronisation iCloud éteinte.
+- **Supprimer une note.** Le propriétaire la met à la corbeille, elle disparaît chez tout le monde (la copie des autres est retirée, pas mise dans leur corbeille). Un invité qui « supprime » une note reçue la **quitte** : elle part de chez lui seulement (choix B). Partout : balayage, appui long, sélection multiple, menu de la note (`AppServices.discardNotes`).
+- **Rangement et favori restent personnels** (choix C, étendu). Un invité qui range la note dans son dossier ou l'épingle ne change rien chez le propriétaire : ces deux champs ne sont ni envoyés ni écrasés par ce qui arrive. Une note reçue modifiée seulement dans ces deux champs n'envoie rien, pour ne pas faire croire aux autres qu'elle a changé.
+- **Une invitation ouverte depuis un lien** est acceptée par l'app (`CKSharingSupported`, délégué de scène). Sans synchronisation iCloud allumée, une alerte l'explique.
+
+**Comment c'est fait.**
+- **Données.** Migration `v14-partage` : table `shareInfo` (note, rôle propriétaire, lecture ou modification, personnes sous forme neutre, `origin` et `shareToken` opaques) et colonne `origin` sur `syncRecord`. Rien de cette table ne part vers iCloud, elle se reconstruit à partir des partages. `ShareRepository`, `SharingControlling` / `NoSharing` dans `MinglezyCore` : les écrans n'importent pas CloudKit (G).
+- **Droits.** `NoteRepository.save` et `saveEdited` refusent une note en lecture seule (`ReadOnlyError`). Le serveur la refuserait aussi (`permissionFailure`) : la modification est alors retirée de la file, elle reste sur l'iPhone jusqu'à l'arrivée de la version du propriétaire.
+- **Synchronisation.** Un second `CKSyncEngine` sur la base partagée. Chaque élément sait de quelle zone il vient (`origin`) et part par le bon moteur : une note reçue ne va **jamais** dans la zone de l'utilisateur, même après un changement de compte (`markEverythingPending` l'exclut). Les pièces jointes ont leur note pour `parent`. L'enregistrement `CKShare` est lu en un état neutre (`ShareSnapshot`), reçu avant ou après la note. Un partage supprimé, une zone retirée, ou un changement de compte retire les notes reçues d'ici sans rien envoyer.
+- **Création du partage** (`CloudKitSyncService+Sharing`) : renvoie d'abord la note et ses pièces jointes (pour qu'elles portent leur `parent`), puis enregistre la note et son `CKShare` ensemble.
+- **Éditeur.** `EditorController.isReadOnly`, fixé avant le premier dessin.
+
+**Limites connues, à reprendre.**
+- **Écrire à deux n'est pas résolu** : une note ouverte en modification ne se met pas à jour quand l'autre personne écrit (jalon 3). La règle de D30 s'applique : si les deux modifient, une copie en conflit est créée. À ne pas laisser croire dans une version publiée avant le jalon 3.
+- Le propriétaire n'est pas encore prévenu du nombre de personnes qui perdront la note quand il la supprime.
+- Une note passée en lecture seule pendant qu'elle est ouverte garde ses tableaux modifiables jusqu'à sa réouverture.
+- Les personnes affichées viennent de `CKShare.Participant` (nom, e-mail ou téléphone) : sans nom connu, « Invité ».
+- Les textes nouveaux ne sont pas dans les catalogues de chaînes en anglais (il n'y en a pas, l'app est en français).
+
+**Non vérifié (demande deux vrais comptes iCloud et TestFlight).** Création du `CKShare` et sa sauvegarde avec la note, `UICloudSharingController` dans une feuille SwiftUI, acceptation d'une invitation (lancement à froid et app ouverte), second `CKSyncEngine` (événements, états séparés, notifications silencieuses), `encryptedValues` dans un partage, `parent` sur les pièces jointes déjà envoyées avant cette version, départ d'un invité en supprimant le `CKShare`, noms des personnes.
+**À faire avant TestFlight :** déployer le schéma CloudKit en Production (`parent` est un champ système, aucun champ à ajouter à la main).
+
+**Tests.** Cœur (4) : règles de non-partage, droits, corbeille d'une note reçue. Synchronisation (16) : 12 scénarios à deux comptes avec le faux iCloud étendu (propriétaire, invités, droits, retrait, `saveShared` refusé sans droit d'écriture) et 4 de correspondance CloudKit (zone d'origine, `parent`, nom du partage, refus de permission). Interface (5, avec `-demo-shared`) : pictogramme dans la liste, lecture seule sans clavier ni barre, note modifiable, quitter au lieu de supprimer, explication sans iCloud. Deux protections ont été cassées exprès pour vérifier que les tests les attrapent (lecture seule, champs personnels).
+
+**Suite complète de l'app :** tout passe sauf deux audits d'accessibilité (contraste de « Tout commence ici » sur l'écran des notes vides, et d'un texte des réglages), qui échouent **déjà sans ces changements** (vérifié sur une copie de l'état précédent) et restent à reprendre. Les tests qui relancent l'app avec la vraie synchronisation demandent la signature normale : lancés avec `CODE_SIGNING_ALLOWED=NO`, l'app perd son droit iCloud et plante à `CKContainer(identifier:)`.
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.

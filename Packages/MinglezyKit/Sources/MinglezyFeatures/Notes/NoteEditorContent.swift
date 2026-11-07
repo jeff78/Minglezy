@@ -39,7 +39,11 @@ struct NoteEditorContent: View {
     @State var lockPrompt: NoteLockPasswordSheet.Mode?
     @State var showsLockBlocked = false
     @State var offersBiometrics = false
-    @Environment(\.dismiss) private var dismiss
+    /// L'état de partage de la note, `nil` si elle n'est pas partagée (décision D113).
+    @State var share: ShareInfo?
+    @State var sharePresentation: SharePresentation?
+    @State var shareProblem: ShareProblem?
+    @Environment(\.dismiss) var dismiss
     @Environment(\.openURL) var openURL
     @Environment(\.scenePhase) private var scenePhase
     @Environment(SuggestionCenter.self) private var suggestionCenter: SuggestionCenter?
@@ -60,7 +64,12 @@ struct NoteEditorContent: View {
         unlocked: UnlockedNote? = nil,
         onRelock: @escaping () -> Void = {}
     ) {
-        _model = State(initialValue: NoteEditorModel(note: note, notes: services.notes, isNew: isNew, unlocked: unlocked))
+        let editorModel = NoteEditorModel(note: note, notes: services.notes, isNew: isNew, unlocked: unlocked)
+        // Une note en lecture seule doit l'être dès le premier dessin de l'éditeur, pour que le clavier ne s'ouvre pas.
+        let info = services.shares.infoNow(for: note.id)
+        editorModel.controller.isReadOnly = info?.canEdit == false
+        _model = State(initialValue: editorModel)
+        _share = State(initialValue: info)
         self.services = services
         self.autofocus = autofocus
         self.startWithPhoto = startWithPhoto
@@ -75,6 +84,7 @@ struct NoteEditorContent: View {
                 prompt: Text("Titre", bundle: .module)
             )
             .font(.title2.bold())
+            .disabled(isReadOnly)
             .submitLabel(.next)
             .onSubmit { model.controller.focus() }
             .padding(.horizontal, 16)
@@ -83,6 +93,7 @@ struct NoteEditorContent: View {
             .accessibilityIdentifier("note.title")
 
             spaceButton
+            readOnlyBanner
 
             ZStack(alignment: .topLeading) {
                 BlockEditor(
@@ -109,7 +120,7 @@ struct NoteEditorContent: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 // Les pièces jointes d'une note verrouillée ne sont pas encore chiffrées (jalon 4, D95) : on n'en ajoute pas.
-                if !model.isLocked { attachmentMenu }
+                if !model.isLocked, !isReadOnly { attachmentMenu }
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
@@ -123,7 +134,8 @@ struct NoteEditorContent: View {
                         }
                     }
                     .accessibilityIdentifier("note.menu.pin")
-                    lockButtons
+                    shareMenuButton
+                    if !isReceived { lockButtons }
                     // Dupliquer copierait le contenu ailleurs : pas pour une note verrouillée.
                     if !model.isLocked {
                         Button {
@@ -161,23 +173,29 @@ struct NoteEditorContent: View {
                         }
                         .accessibilityIdentifier("note.menu.linkedTask")
                     }
-                    Button(role: .destructive) {
-                        Task {
-                            await model.delete()
-                            dismiss()
-                        }
-                    } label: {
-                        Label {
-                            Text("Supprimer la note", bundle: .module)
-                        } icon: {
-                            Image(systemName: "trash")
-                        }
-                    }
+                    deleteMenuButton
                 } label: {
                     Image(systemName: "ellipsis.circle")
                 }
                 .accessibilityLabel(Text("Plus d'actions", bundle: .module))
             }
+        }
+        .task { await observeSharing() }
+        .task(id: isReadOnly) { await observeReceivedContent() }
+        .sheet(item: $sharePresentation) { presentation in
+            ShareControllerHost(controller: presentation.controller)
+        }
+        .alert(
+            Text("Partage impossible", bundle: .module),
+            isPresented: Binding(get: { shareProblem != nil }, set: { if !$0 { shareProblem = nil } }),
+            presenting: shareProblem
+        ) { _ in
+            Button {
+            } label: {
+                Text("OK", bundle: .module)
+            }
+        } message: { problem in
+            Text(problem.message)
         }
         .sheet(isPresented: $showSpacePicker) {
             SpacePickerSheet(services: services, currentSpaceId: model.spaceId) { model.setSpace($0) }

@@ -70,6 +70,24 @@ public final class BlockEditorEngine: NSObject {
     /// tâche n'y figure pas, parce qu'elle est supprimée ou pas encore arrivée, se comporte comme une case ordinaire.
     var linkedTasks: [UUID: Bool] = [:]
 
+    /// Vrai pour une note qu'on peut lire sans la modifier (décision D113). À fixer avant `load` pour que les tableaux le sachent.
+    var isReadOnly = false {
+        didSet {
+            guard isReadOnly != oldValue else { return }
+            textView.isEditable = !isReadOnly
+            // Sans écriture possible, pas de barre de mise en forme au-dessus du clavier : on la garde pour la rendre ensuite.
+            if isReadOnly {
+                hiddenToolbar = textView.inputAccessoryView
+                textView.inputAccessoryView = nil
+            } else {
+                textView.inputAccessoryView = hiddenToolbar ?? textView.inputAccessoryView
+                hiddenToolbar = nil
+            }
+            textView.reloadInputViews()
+        }
+    }
+    private var hiddenToolbar: UIView?
+
     var isApplying = false
     var pendingEdit: NSRange?
     var pendingFull = false

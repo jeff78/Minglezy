@@ -267,6 +267,26 @@ extension AppDatabase {
             }
         }
 
+        // Partage (D113). `shareInfo` dit, pour un élément partagé, qui en est le propriétaire et ce que l'utilisateur a le droit d'en
+        // faire. Rien ici ne part vers iCloud : c'est un état local, reconstruit à partir des partages reçus. `origin` est un
+        // texte opaque pour tout sauf la couche de transport (zone et propriétaire pour CloudKit), vide pour ce qui est à soi.
+        migrator.registerMigration("v14-partage") { db in
+            try db.execute(
+                sql: """
+                    CREATE TABLE shareInfo (
+                        itemId BLOB NOT NULL PRIMARY KEY,
+                        kind TEXT NOT NULL,
+                        role TEXT NOT NULL,
+                        origin TEXT,
+                        shareToken TEXT,
+                        participants TEXT NOT NULL DEFAULT '[]'
+                    );
+                    CREATE INDEX shareInfoOrigin ON shareInfo (origin);
+                    ALTER TABLE syncRecord ADD COLUMN origin TEXT;
+                    """
+            )
+        }
+
         return migrator
     }
 }

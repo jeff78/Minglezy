@@ -418,7 +418,7 @@ extension NoteCollectionView {
         .disabled(chosen.isEmpty)
         Button(role: .destructive) {
             Task {
-                try? await services.notes.trash(ids: chosen.map(\.id))
+                await services.discardNotes(ids: chosen.map(\.id))
                 stopSelecting()
             }
         } label: {

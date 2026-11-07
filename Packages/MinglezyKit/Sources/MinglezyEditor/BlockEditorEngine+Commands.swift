@@ -392,6 +392,7 @@ extension BlockEditorEngine {
 
     func makeTableAttachment(cells: [[String]], spans: [[[NoteBlock.Span]]] = []) -> TableAttachment {
         let table = TableAttachment(cells: cells, spans: spans)
+        table.isReadOnly = isReadOnly
         table.onCellsChange = { [weak self] in self?.onChange?() }
         table.onHeightChange = { [weak self] in
             // Une cellule a gagné ou perdu une ligne : la note replace ce qui suit le tableau.

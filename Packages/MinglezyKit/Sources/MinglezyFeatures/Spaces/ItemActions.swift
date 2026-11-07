@@ -135,7 +135,7 @@ private struct NoteActionsModifier: ViewModifier {
         content
             .swipeActions(edge: .trailing) {
                 Button(role: .destructive) {
-                    Task { try? await services.notes.trash(id: subject.id) }
+                    Task { await services.discardNotes(ids: [subject.id]) }
                 } label: {
                     deleteLabel
                 }
@@ -171,7 +171,7 @@ private struct NoteActionsModifier: ViewModifier {
                     duplicateLabel
                 }
                 Button(role: .destructive) {
-                    Task { try? await services.notes.trash(id: subject.id) }
+                    Task { await services.discardNotes(ids: [subject.id]) }
                 } label: {
                     deleteLabel
                 }

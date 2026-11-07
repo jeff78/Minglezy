@@ -65,6 +65,8 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         ITSAppUsesNonExemptEncryption: false
+        # Les invitations de partage CloudKit ouvrent Minglezy (décision D113).
+        CKSharingSupported: true
         UIBackgroundModes:
           - remote-notification
         NSCameraUsageDescription: Minglezy utilise l'appareil photo pour ajouter une photo, une vidéo ou du texte à tes notes.

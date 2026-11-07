@@ -10,6 +10,8 @@ public struct ApplyReport: Sendable, Equatable {
     public var deleted: [RecordKey] = []
     /// Les copies de notes créées pour ne perdre aucune des deux versions.
     public var conflictCopies: [UUID] = []
+    /// Les fichiers des pièces jointes d'une note reçue qui vient de disparaître, à effacer.
+    var purgedFiles: [UUID] = []
 
     public init() {}
 }
@@ -20,8 +22,8 @@ public struct ApplyReport: Sendable, Equatable {
 /// retient ce que le serveur a accepté (la dernière version synchronisée, ancêtre commun des fusions)
 /// et applique les changements venus d'ailleurs en fusionnant avec les modifications locales non envoyées.
 public final class SyncStore: Sendable {
-    private let database: AppDatabase
-    private let attachments: AttachmentStore
+    let database: AppDatabase
+    let attachments: AttachmentStore
     private let reminders: any ReminderScheduling
 
     public init(
@@ -53,7 +55,13 @@ public final class SyncStore: Sendable {
         try await database.reader.read { db in
             var result: [RecordKey: SyncRecord] = [:]
             for key in keys {
-                guard let fields = try Self.loadFields(key, in: db) else { continue }
+                guard var fields = try Self.loadFields(key, in: db) else { continue }
+                let origin = try Self.origin(of: key, in: db)
+                // Rangement et favori sont personnels : une note reçue ne les envoie jamais à son propriétaire (décision D113).
+                if key.kind == .note, origin != nil {
+                    let base = try Self.loadBase(key, in: db)
+                    for name in Self.personalFields { fields[name] = base?[name] }
+                }
                 var assetURL: URL?
                 if key.kind == .attachment {
                     guard self.attachments.fileExists(id: key.id) else { continue }
@@ -67,7 +75,7 @@ public final class SyncStore: Sendable {
                     sql: "SELECT systemFields FROM syncRecord WHERE kind = ? AND recordId = ?",
                     arguments: [key.kind.rawValue, key.id]
                 )
-                result[key] = SyncRecord(key: key, fields: fields, assetURL: assetURL, systemFields: systemFields)
+                result[key] = SyncRecord(key: key, fields: fields, assetURL: assetURL, systemFields: systemFields, origin: origin)
             }
             return result
         }
@@ -155,6 +163,7 @@ public final class SyncStore: Sendable {
         for key in report.deleted where key.kind == .attachment {
             attachments.remove(id: key.id)
         }
+        report.purgedFiles.forEach { attachments.remove(id: $0) }
         for task in tasks {
             await reminders.sync(task)
         }
@@ -170,22 +179,38 @@ public final class SyncStore: Sendable {
         let local = try Self.loadFields(key, in: db)
         var result = remote.fields
         var needsUpload = false
+        // Une note qui vient d'une autre personne : son rangement et son favori restent à soi (décision D113).
+        var received = false
+        if key.kind == .note { received = try remote.origin != nil || Self.isReceived(key, in: db) }
 
         if let local, pending == .save {
             let base = try Self.loadBase(key, in: db)
             let outcome = SyncMerge.merge(kind: key.kind, base: base, local: local, remote: remote.fields)
             result = outcome.fields
-            needsUpload = result != remote.fields
+            needsUpload = Self.withoutPersonal(result, if: received) != Self.withoutPersonal(remote.fields, if: received)
             if outcome.hasContentConflict {
                 let copy = try makeConflictCopy(ofNoteWith: local, in: db)
                 report.conflictCopies.append(copy)
             }
         }
+        if received {
+            for name in Self.personalFields { result[name] = local?[name] }
+        }
 
         if local != result {
             try writeRow(key, fields: result, in: db)
         }
-        try Self.storeBase(of: SyncRecord(key: key, fields: remote.fields, systemFields: remote.systemFields), in: db)
+        try Self.storeBase(
+            of: SyncRecord(key: key, fields: remote.fields, systemFields: remote.systemFields, origin: remote.origin),
+            in: db
+        )
+        if key.kind == .note { try Self.noteShare(from: remote, in: db) }
+        // Le propriétaire a supprimé la note : elle disparaît chez tout le monde, elle ne va pas dans la corbeille des autres.
+        if received, result["deletedAt"] != nil {
+            report.purgedFiles += try Self.purgeReceivedNote(key.id, in: db)
+            report.deleted.append(key)
+            return
+        }
         if !needsUpload {
             try Self.removePending(key, operation: .save, in: db)
         }
@@ -200,6 +225,7 @@ public final class SyncStore: Sendable {
             return
         }
         try deleteRow(key, in: db)
+        if key.kind == .note { _ = try ShareInfo.deleteOne(db, key: key.id) }
         try Self.removeBase(key, in: db)
         // La suppression vient du serveur : inutile de la lui renvoyer.
         try Self.removePending(key, operation: .delete, in: db)
@@ -222,9 +248,12 @@ public final class SyncStore: Sendable {
     /// Remet tous les éléments dans la file d'envoi, par exemple après un changement de compte iCloud.
     public func markEverythingPending() async throws {
         try await database.writer.write { db in
+            // Ce qui est à quelqu'un d'autre ne part jamais dans la zone de l'utilisateur (décision D113).
+            let received = "SELECT itemId FROM shareInfo WHERE role != 'owner'"
+            let filters = ["note": "WHERE id NOT IN (\(received))", "attachment": "WHERE noteId NOT IN (\(received))"]
             for table in ["note", "task", "space", "attachment", "smartFolder", "noteLock"] {
                 try db.execute(
-                    sql: "INSERT OR REPLACE INTO syncPending (kind, recordId, operation) SELECT '\(table)', id, 'save' FROM \(table)"
+                    sql: "INSERT OR REPLACE INTO syncPending (kind, recordId, operation) SELECT '\(table)', id, 'save' FROM \(table) \(filters[table] ?? "")"
                 )
             }
             // Ce que le serveur n'a plus ne se supprime pas.
@@ -273,7 +302,7 @@ extension SyncStore {
         }
     }
 
-    private static func pendingOperation(_ key: RecordKey, in db: Database) throws -> PendingChange.Operation? {
+    static func pendingOperation(_ key: RecordKey, in db: Database) throws -> PendingChange.Operation? {
         let name = try String.fetchOne(
             db,
             sql: "SELECT operation FROM syncPending WHERE kind = ? AND recordId = ?",
@@ -282,7 +311,7 @@ extension SyncStore {
         return name.flatMap(PendingChange.Operation.init(rawValue:))
     }
 
-    private static func removePending(_ key: RecordKey, operation: PendingChange.Operation, in db: Database) throws {
+    static func removePending(_ key: RecordKey, operation: PendingChange.Operation, in db: Database) throws {
         try db.execute(
             sql: "DELETE FROM syncPending WHERE kind = ? AND recordId = ? AND operation = ?",
             arguments: [key.kind.rawValue, key.id, operation.rawValue]
@@ -290,7 +319,7 @@ extension SyncStore {
     }
 
     /// La dernière version synchronisée, sous forme compacte.
-    private static func loadBase(_ key: RecordKey, in db: Database) throws -> SyncFields? {
+    static func loadBase(_ key: RecordKey, in db: Database) throws -> SyncFields? {
         guard
             let json = try String.fetchOne(
                 db,
@@ -304,8 +333,11 @@ extension SyncStore {
     private static func storeBase(of record: SyncRecord, in db: Database) throws {
         let json = try JSONEncoder().encode(record.fields.compact)
         try db.execute(
-            sql: "INSERT OR REPLACE INTO syncRecord (kind, recordId, systemFields, base) VALUES (?, ?, ?, ?)",
-            arguments: [record.key.kind.rawValue, record.key.id, record.systemFields, String(bytes: json, encoding: .utf8) ?? "{}"]
+            sql: "INSERT OR REPLACE INTO syncRecord (kind, recordId, systemFields, base, origin) VALUES (?, ?, ?, ?, ?)",
+            arguments: [
+                record.key.kind.rawValue, record.key.id, record.systemFields, String(bytes: json, encoding: .utf8) ?? "{}",
+                record.origin,
+            ]
         )
     }
 
