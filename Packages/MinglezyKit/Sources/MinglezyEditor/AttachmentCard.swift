@@ -54,6 +54,9 @@ final class CardAttachment: NSTextAttachment {
     var thumbnail: UIImage?
     var onOpen: ((NoteBlock) -> Void)?
     var onDelete: ((CardAttachment) -> Void)?
+    /// Appelé par « Transcription » du menu d'un son (décision D119). `canTranscribe` dit si le menu la propose : pas pour une note verrouillée.
+    var onTranscribe: ((NoteBlock) -> Void)?
+    var canTranscribe: () -> Bool = { false }
 
     init(block: NoteBlock, media: EditorMedia) {
         self.block = block
@@ -89,7 +92,7 @@ enum CardMetrics {
     static var subtitleFont: UIFont { .preferredFont(forTextStyle: .footnote) }
 
     static func isWide(_ kind: NoteBlock.Kind) -> Bool {
-        kind == .video || kind == .place || kind == .drawing
+        kind == .video || kind == .place || kind == .drawing || kind == .graph
     }
 
     static var textHeight: CGFloat {
@@ -106,7 +109,11 @@ enum CardMetrics {
 
     /// Un dessin a besoin de plus de hauteur qu'une vidéo : il est presque carré.
     static func previewHeight(kind: NoteBlock.Kind, width: CGFloat) -> CGFloat {
-        kind == .drawing ? min(280, (width * 3 / 4).rounded()) : previewHeight(width: width)
+        switch kind {
+        case .drawing: min(280, (width * 3 / 4).rounded())
+        case .graph: min(260, (width * 0.6).rounded())
+        default: previewHeight(width: width)
+        }
     }
 
     static func height(kind: NoteBlock.Kind, width: CGFloat) -> CGFloat {

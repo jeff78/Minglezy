@@ -44,6 +44,15 @@ enum AttachmentCards {
                 subtitle: String(localized: "Touche pour modifier", bundle: .module),
                 symbol: "scribble"
             )
+        case .graph:
+            let isValid = GraphFunction(text: block.text) != nil
+            return AttachmentCardContent(
+                title: block.text.isEmpty ? String(localized: "Graphique", bundle: .module) : block.text,
+                subtitle: isValid
+                    ? String(localized: "Touche pour modifier", bundle: .module)
+                    : String(localized: "Je ne sais pas tracer cette fonction", bundle: .module),
+                symbol: "chart.xyaxis.line"
+            )
         case .video, .audio, .file:
             return fileContent(for: block, store: store)
         default:
@@ -110,6 +119,9 @@ enum AttachmentThumbnails {
             guard let id = block.attachmentId, store.fileExists(id: id) else { return nil }
             let modified = (try? store.fileURL(for: id).resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
             key = "\(id.uuidString) \(modified?.timeIntervalSince1970 ?? 0)"
+        case .graph:
+            guard !block.text.isEmpty else { return nil }
+            key = "graph \(block.text)"
         case .place:
             guard let latitude = block.latitude, let longitude = block.longitude else { return nil }
             key = "place \(latitude) \(longitude)"
@@ -126,6 +138,8 @@ enum AttachmentThumbnails {
             image = await fileThumbnail(at: store.fileURL(for: block.attachmentId ?? UUID()))
         case .drawing:
             image = await drawingImage(at: store.fileURL(for: block.attachmentId ?? UUID()))
+        case .graph:
+            image = GraphRenderer.image(for: block.text)
         default:
             image = await mapSnapshot(latitude: block.latitude ?? 0, longitude: block.longitude ?? 0)
         }

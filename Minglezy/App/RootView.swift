@@ -6,6 +6,8 @@ import SwiftUI
 struct RootView: View {
     let services: AppServices
     @State private var creation: Creation?
+    /// Une note ouverte par une adresse `minglezy://note/…` (décision D119).
+    @State private var linkedNote: Note?
     @State private var suggestions = SuggestionCenter()
     @State private var tasksContext = TasksContext()
     @State private var showsOnboarding: Bool
@@ -114,14 +116,33 @@ struct RootView: View {
         }
         .environment(suggestions)
         .environment(tasksContext)
+        .sheet(item: $linkedNote) { note in
+            NavigationStack {
+                NoteEditorView(note: note, services: services)
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button("Terminé") { linkedNote = nil }
+                        }
+                    }
+            }
+        }
         .onOpenURL { url in
             Task { await openDocument(url) }
         }
     }
 
+    /// Une adresse `minglezy://note/<identifiant>` ouvre la note, si elle est sur cet iPhone et pas à la corbeille.
+    private func openNote(for url: URL) async {
+        guard !showsOnboarding, let id = NoteLink.noteId(in: url),
+            let note = try? await services.notes.note(id: id), note.deletedAt == nil
+        else { return }
+        linkedNote = note
+    }
+
     /// Un document envoyé par une autre app devient une note qui le contient (décision D84).
     private func openDocument(_ url: URL) async {
-        guard url.isFileURL, !showsOnboarding else { return }
+        if !url.isFileURL { return await openNote(for: url) }
+        guard !showsOnboarding else { return }
         let isScoped = url.startAccessingSecurityScopedResource()
         defer { if isScoped { url.stopAccessingSecurityScopedResource() } }
         guard let note = try? await services.notes.createNote(importing: url) else { return }

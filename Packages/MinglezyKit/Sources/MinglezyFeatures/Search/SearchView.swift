@@ -276,9 +276,14 @@ struct SearchResultRow: View {
                         switch foundIn {
                         case .image: Text("Dans une image", bundle: .module)
                         case .document: Text("Dans un document", bundle: .module)
+                        case .recording: Text("Dans un enregistrement", bundle: .module)
                         }
                     } icon: {
-                        Image(systemName: foundIn == .image ? "photo" : "doc.text")
+                        switch foundIn {
+                        case .image: Image(systemName: "photo")
+                        case .document: Image(systemName: "doc.text")
+                        case .recording: Image(systemName: "waveform")
+                        }
                     }
                     .font(.caption)
                     .foregroundStyle(.readableSecondary)

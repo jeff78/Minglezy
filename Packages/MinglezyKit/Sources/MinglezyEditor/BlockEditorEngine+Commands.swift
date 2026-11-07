@@ -324,10 +324,73 @@ extension BlockEditorEngine {
         onChange?()
     }
 
+    /// Insère un lien vers une note au curseur, suivi d'une espace. Si l'utilisateur vient de taper « >> », il est remplacé.
+    func insertNoteLink(id: UUID, title: String) {
+        guard !isReadOnly, !title.isEmpty else { return }
+        recordUndoPoint()
+        let storage = textView.textStorage
+        let nsString = storage.string as NSString
+        let caret = min(textView.selectedRange.location, nsString.length)
+        var range = NSRange(location: caret, length: 0)
+        if caret >= 2, nsString.substring(with: NSRange(location: caret - 2, length: 2)) == ">>" {
+            range = NSRange(location: caret - 2, length: 2)
+        }
+        var base = textView.typingAttributes
+        base[.inlineMention] = ""
+        base[.inlineNoteLink] = ""
+        let inserted = NSMutableAttributedString(string: title, attributes: base)
+        inserted.addAttribute(
+            .inlineNoteLink, value: Mention.value(id: id.uuidString, text: title), range: NSRange(location: 0, length: inserted.length)
+        )
+        inserted.append(NSAttributedString(string: " ", attributes: base))
+        withApplying {
+            storage.replaceCharacters(in: range, with: inserted)
+            textView.selectedRange = NSRange(location: range.location + inserted.length, length: 0)
+        }
+        noteLinkStates[id] = .available(title: title)
+        normalize(in: NSRange(location: range.location, length: inserted.length))
+        onEmptyChange?(storage.length == 0)
+        updateUndoItems()
+        onChange?()
+    }
+
+    /// Les liens vers une note du texte, sans doublon.
+    func noteLinkIds() -> [UUID] {
+        var seen: Set<UUID> = []
+        var ids: [UUID] = []
+        let storage = textView.textStorage
+        storage.enumerateAttribute(.inlineNoteLink, in: NSRange(location: 0, length: storage.length)) { value, _, _ in
+            if let link = Mention.parse(value), let id = UUID(uuidString: link.id), seen.insert(id).inserted { ids.append(id) }
+        }
+        return ids
+    }
+
+    /// Un toucher sur un lien vers une note l'ouvre.
+    private func openNoteLinkIfTapped(at point: CGPoint) {
+        let storage = textView.textStorage
+        guard storage.length > 0, let position = textView.closestPosition(to: point) else { return }
+        let offset = textView.offset(from: textView.beginningOfDocument, to: position)
+        for index in [offset, offset - 1] where index >= 0 && index < storage.length {
+            var range = NSRange()
+            guard let link = Mention.parse(storage.attribute(.inlineNoteLink, at: index, effectiveRange: &range)),
+                let id = UUID(uuidString: link.id),
+                let start = textView.position(from: textView.beginningOfDocument, offset: range.location),
+                let end = textView.position(from: start, offset: range.length),
+                let textRange = textView.textRange(from: start, to: end)
+            else { continue }
+            if textView.selectionRects(for: textRange).contains(where: { $0.rect.insetBy(dx: -4, dy: -4).contains(point) }) {
+                onOpenNoteLink?(id)
+                return
+            }
+        }
+    }
+
     func makeCardAttachment(for block: NoteBlock) -> CardAttachment {
         let card = CardAttachment(block: block, media: media)
         card.onOpen = { [weak self] block in self?.onOpenAttachment?(block) }
         card.onDelete = { [weak self] card in self?.remove(card) }
+        card.onTranscribe = { [weak self] block in self?.onTranscribeAttachment?(block) }
+        card.canTranscribe = { [weak self] in self?.onTranscribeAttachment != nil }
         return card
     }
 
@@ -696,6 +759,7 @@ extension BlockEditorEngine {
         let point = recognizer.location(in: textView)
         toggleCheckboxIfTapped(at: point)
         openImageIfTapped(at: point)
+        openNoteLinkIfTapped(at: point)
     }
 
     /// Un toucher sur une image l'ouvre en grand.

@@ -88,7 +88,7 @@ public enum NoteMarkdown {
             case .subheading:
                 flushGroups()
                 sections.append("### " + styled(block))
-            case .image, .video, .audio, .file, .link, .place, .drawing:
+            case .image, .video, .audio, .file, .link, .place, .drawing, .graph:
                 flushGroups()
                 if let line = attachmentMarkdown(block, imagePath: imagePath, filePath: filePath) { sections.append(line) }
             case .table:
@@ -122,6 +122,10 @@ public enum NoteMarkdown {
             guard let latitude = block.latitude, let longitude = block.longitude else { return nil }
             let name = block.text.isEmpty ? "Lieu" : block.text
             return "[\(linkText(name))](\(destination(mapsURL(block.text, latitude, longitude))))"
+        case .graph:
+            // Un graphique n'a pas de fichier : sa fonction s'écrit en code, pour qu'on puisse la retracer ailleurs.
+            let function = block.text.trimmingCharacters(in: .whitespacesAndNewlines)
+            return function.isEmpty ? nil : "Graphique : `\(function.replacingOccurrences(of: "`", with: "'"))`"
         default:
             return nil
         }
@@ -167,7 +171,7 @@ public enum NoteMarkdown {
     /// Les espaces au bord d'une plage restent dehors, sinon le Markdown ne reconnaîtrait pas la mise en forme.
     static func styled(_ string: String, spans: [NoteBlock.Span]) -> String {
         let text = string as NSString
-        let spans = NoteBlock.cleaned(spans, textLength: text.length).filter { !$0.style.isEmpty }
+        let spans = NoteBlock.cleaned(spans, textLength: text.length).filter { !$0.style.isEmpty || $0.noteLink != nil }
         guard !spans.isEmpty else { return string }
         var result = ""
         var cursor = 0
@@ -189,6 +193,10 @@ public enum NoteMarkdown {
                     marked = "**" + marked + "**"
                 } else if span.style.contains(.italic) {
                     marked = "*" + marked + "*"
+                }
+                // Un lien vers une autre note : une adresse `minglezy://note/…` que l'app rouvre.
+                if let target = span.noteLink.flatMap(UUID.init(uuidString:)) {
+                    marked = "[" + marked + "](" + NoteLink.url(for: target).absoluteString + ")"
                 }
                 result += leading + marked + trailing
             }

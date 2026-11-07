@@ -76,6 +76,11 @@ targets:
         # Les autres apps peuvent proposer Minglezy pour ouvrir un document (feuille de partage, « Ouvrir dans »).
         # Le fichier est copié dans une nouvelle note, jamais ouvert sur place.
         LSSupportsOpeningDocumentsInPlace: false
+        # Un lien vers une note, `minglezy://note/<identifiant>`, rouvre cette note (décision D119).
+        CFBundleURLTypes:
+          - CFBundleURLName: com.minglezy.note
+            CFBundleURLSchemes:
+              - minglezy
         CFBundleDocumentTypes:
           - CFBundleTypeName: Document
             CFBundleTypeRole: Viewer

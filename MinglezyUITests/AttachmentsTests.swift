@@ -8,9 +8,9 @@ final class AttachmentsTests: XCTestCase {
     }
 
     @MainActor
-    private func openDemoNote() -> XCUIApplication {
+    func openDemoNote(extraArguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-reset-data", "-demo-attachments"]
+        app.launchArguments = ["-reset-data", "-demo-attachments"] + extraArguments
         app.launch()
         let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Pièces jointes")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 20), "La note d'exemple doit arriver")
@@ -20,7 +20,7 @@ final class AttachmentsTests: XCTestCase {
     }
 
     @MainActor
-    private func snapshot(_ name: String, _ app: XCUIApplication) {
+    func snapshot(_ name: String, _ app: XCUIApplication) {
         let screenshot = app.screenshot()
         let attachment = XCTAttachment(screenshot: screenshot)
         attachment.name = name
@@ -212,5 +212,93 @@ final class AttachmentsTests: XCTestCase {
         snapshot("recherche-texte-dans-image", app)
         found.tap()
         XCTAssertTrue(app.textViews["note.body"].waitForExistence(timeout: 10))
+    }
+}
+
+/// Transcrire un son d'une note (décision D119). Le moteur de parole d'iOS n'existe pas sur le simulateur : `-fake-transcriber`
+/// le remplace par un faux qui rend toujours le même texte.
+extension AttachmentsTests {
+    @MainActor
+    func testASoundCanBeTranscribedAndInsertedIntoTheNote() {
+        let app = openDemoNote(extraArguments: ["-fake-transcriber"])
+        let card = app.descendants(matching: .any)["note.attachment.audio"]
+        XCTAssertTrue(card.waitForExistence(timeout: 10))
+        card.press(forDuration: 1.2)
+        let item = app.buttons["Transcription"]
+        XCTAssertTrue(item.waitForExistence(timeout: 5), "Le menu du son doit proposer « Transcription »")
+        item.tap()
+
+        let start = app.buttons["transcript.start"]
+        XCTAssertTrue(start.waitForExistence(timeout: 10))
+        snapshot("transcription-debut", app)
+        start.tap()
+        let text = app.staticTexts["transcript.text"]
+        XCTAssertTrue(text.waitForExistence(timeout: 10), "Le texte transcrit doit apparaître")
+        XCTAssertEqual(text.label, "Bonjour, ceci est une transcription.")
+        snapshot("transcription-texte", app)
+
+        // Inséré dans la note, juste après le son.
+        app.buttons["transcript.insert"].tap()
+        XCTAssertTrue(app.textViews["note.body"].waitForExistence(timeout: 10))
+        let body = app.textViews["note.body"].value as? String ?? ""
+        XCTAssertTrue(body.contains("Bonjour, ceci est une transcription."), "Le texte transcrit doit être dans la note")
+    }
+
+    @MainActor
+    func testTheRecorderOffersToTranscribe() {
+        let app = openDemoNote(extraArguments: ["-fake-transcriber"])
+        app.buttons["note.menu.attach"].tap()
+        app.buttons["Enregistrer un son"].tap()
+        let toggle = app.switches["recorder.transcribe"]
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5), "La feuille d'enregistrement doit proposer « Transcrire ensuite »")
+        snapshot("enregistreur-transcrire", app)
+    }
+}
+
+/// Tracer la courbe d'une fonction dans une note (décision D119).
+extension AttachmentsTests {
+    @MainActor
+    func testAFunctionGraphCanBeAddedAndChanged() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-reset-data"]
+        app.launch()
+        app.buttons["Nouvelle note"].tap()
+        XCTAssertTrue(app.textViews["note.body"].waitForExistence(timeout: 5))
+        app.buttons["note.menu.attach"].tap()
+        app.buttons["Graphique"].tap()
+
+        let field = app.textFields["graph.function"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("des mots")
+        XCTAssertTrue(app.staticTexts["graph.invalid"].waitForExistence(timeout: 5), "Une fonction invalide doit être signalée")
+        XCTAssertFalse(app.buttons["graph.done"].isEnabled)
+
+        field.clearAndType("y = 2x + 1")
+        XCTAssertTrue(app.descendants(matching: .any)["graph.preview"].waitForExistence(timeout: 5), "La courbe doit s'afficher")
+        snapshot("graphique-saisie", app)
+        app.buttons["graph.done"].tap()
+
+        let card = app.descendants(matching: .any)["note.attachment.graph"]
+        XCTAssertTrue(card.waitForExistence(timeout: 10), "La carte du graphique doit entrer dans la note")
+        snapshot("graphique-carte", app)
+
+        // Un toucher rouvre la fonction pour la changer.
+        card.tap()
+        let again = app.textFields["graph.function"]
+        XCTAssertTrue(again.waitForExistence(timeout: 5))
+        XCTAssertEqual(again.value as? String, "y = 2x + 1")
+        again.clearAndType("f(x) = x²")
+        app.buttons["graph.done"].tap()
+        XCTAssertTrue(app.staticTexts["f(x) = x²"].waitForExistence(timeout: 10), "La carte doit montrer la nouvelle fonction")
+    }
+}
+
+private extension XCUIElement {
+    /// Efface le contenu d'un champ puis tape le texte.
+    func clearAndType(_ text: String) {
+        tap()
+        let current = (value as? String) ?? ""
+        typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count) + text)
     }
 }

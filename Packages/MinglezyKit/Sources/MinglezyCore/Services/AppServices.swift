@@ -22,6 +22,8 @@ public final class AppServices: Sendable {
     /// Les notes ouvertes à l'écran, pour ne pas prévenir de ce qu'on est en train de lire.
     public let openItems = OpenItems.shared
     public let entitlements: any EntitlementProviding
+    /// Transcrit un son en texte, sur l'appareil (décision D119).
+    public let transcriber: any AudioTranscribing
 
     public init(
         database: AppDatabase,
@@ -30,9 +32,11 @@ public final class AppServices: Sendable {
         sync: any SyncControlling = NoSync(),
         entitlements: any EntitlementProviding = NoEntitlements(),
         lockIterations: Int = NoteLockService.defaultIterations,
-        biometrics: any BiometricKeyStoring = NoBiometrics()
+        biometrics: any BiometricKeyStoring = NoBiometrics(),
+        transcriber: any AudioTranscribing = SystemAudioTranscriber()
     ) {
         self.database = database
+        self.transcriber = transcriber
         self.attachments = attachments
         self.reminders = reminders
         self.sync = sync
@@ -62,6 +66,7 @@ public final class AppServices: Sendable {
         resetData: Bool = false,
         entitlements: any EntitlementProviding = NoEntitlements(),
         biometrics: any BiometricKeyStoring = NoBiometrics(),
+        transcriber: any AudioTranscribing = SystemAudioTranscriber(),
         makeSync: (AppDatabase, AttachmentStore, any ReminderScheduling) -> any SyncControlling = { _, _, _ in NoSync() }
     ) throws -> AppServices {
         let fileManager = FileManager.default
@@ -87,7 +92,8 @@ public final class AppServices: Sendable {
             reminders: reminders,
             sync: makeSync(database, attachments, reminders),
             entitlements: entitlements,
-            biometrics: biometrics
+            biometrics: biometrics,
+            transcriber: transcriber
         )
     }
 
@@ -97,7 +103,8 @@ public final class AppServices: Sendable {
         sync: any SyncControlling = NoSync(),
         entitlements: any EntitlementProviding = NoEntitlements(),
         lockIterations: Int = 1_000,
-        biometrics: any BiometricKeyStoring = NoBiometrics()
+        biometrics: any BiometricKeyStoring = NoBiometrics(),
+        transcriber: any AudioTranscribing = FakeAudioTranscriber()
     ) throws -> AppServices {
         let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
         return AppServices(
@@ -107,7 +114,8 @@ public final class AppServices: Sendable {
             sync: sync,
             entitlements: entitlements,
             lockIterations: lockIterations,
-            biometrics: biometrics
+            biometrics: biometrics,
+            transcriber: transcriber
         )
     }
 }

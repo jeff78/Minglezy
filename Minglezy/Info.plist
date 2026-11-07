@@ -8,6 +8,17 @@
 	<string>fr</string>
 	<key>CFBundleDisplayName</key>
 	<string>Minglezy</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.minglezy.note</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>minglezy</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>

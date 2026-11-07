@@ -124,6 +124,8 @@ extension NoteEditorContent {
                     }
                 }
                 .accessibilityIdentifier("note.attach.place")
+                noteLinkButton
+                graphButton
             }
         } label: {
             Image(systemName: "paperclip")
@@ -184,17 +186,20 @@ extension NoteEditorContent {
     }
 
     /// Range un fichier dans la note et l'y montre selon sa nature : image, vidéo, son ou fichier.
-    func insertFile(at url: URL, name: String?, move: Bool) async {
+    /// Renvoie l'identifiant de la pièce jointe ajoutée, `nil` si le fichier n'a pas pu être lu.
+    @discardableResult
+    func insertFile(at url: URL, name: String?, move: Bool) async -> UUID? {
         guard let imported = await model.addAttachment(fileAt: url, name: name, move: move) else {
             showsAttachmentError = true
-            return
+            return nil
         }
         if imported.kind == .image {
-            guard let data = services.attachments.data(for: imported.id), let image = UIImage(data: data) else { return }
+            guard let data = services.attachments.data(for: imported.id), let image = UIImage(data: data) else { return nil }
             model.controller.insertImage(id: imported.id, image: image)
         } else {
             model.controller.insertAttachment(imported.block)
         }
+        return imported.id
     }
 
     /// Ajoute le lien tapé. Son titre est demandé au site, quatre secondes au plus : sans réponse, l'adresse en tient lieu.
@@ -298,6 +303,8 @@ extension NoteEditorContent {
             if let url = block.linkURL { openURL(url) }
         case .place:
             if let url = block.mapsURL { openURL(url) }
+        case .graph:
+            graphSession = GraphSession(blockId: block.attachmentId, text: block.text)
         default:
             break
         }

@@ -134,8 +134,16 @@ extension BlockEditorEngine {
                 let pieceLength = (piece as NSString).length
                 // Une mention intacte : la plage est exactement « @Nom ». Sinon ce n'est plus qu'un texte.
                 let mention = Mention.parse(attributes[.inlineMention]).flatMap { $0.text == piece ? $0.id : nil }
-                if !format.style.isEmpty || format.color != nil || mention != nil, pieceLength > 0 {
-                    spans.append(NoteBlock.Span(location: length, length: pieceLength, style: format.style, color: format.color, mention: mention))
+                // Un lien vers une note intact, de même : la plage est exactement le texte du lien.
+                let noteLink = Mention.parse(attributes[.inlineNoteLink]).flatMap { $0.text == piece ? $0.id : nil }
+                let isCalculation = attributes[.inlineCalc] != nil
+                if !format.style.isEmpty || format.color != nil || mention != nil || noteLink != nil || isCalculation, pieceLength > 0 {
+                    spans.append(
+                        NoteBlock.Span(
+                            location: length, length: pieceLength, style: format.style, color: format.color,
+                            mention: mention, noteLink: noteLink, isCalculation: isCalculation
+                        )
+                    )
                 }
                 text += piece
                 length += pieceLength
@@ -207,7 +215,7 @@ extension BlockEditorEngine {
             result = NSMutableAttributedString(attachment: ImageAttachment(id: id, image: image))
         case .table:
             result = NSMutableAttributedString(attachment: makeTableAttachment(cells: block.cells, spans: block.cellSpans))
-        case .video, .audio, .file, .link, .place, .drawing:
+        case .video, .audio, .file, .link, .place, .drawing, .graph:
             result = NSMutableAttributedString(attachment: makeCardAttachment(for: block))
         case .bullet, .numbered, .checkbox:
             result = NSMutableAttributedString(
@@ -228,6 +236,13 @@ extension BlockEditorEngine {
                 if let mention = span.mention, NSMaxRange(range) <= result.length {
                     let text = (result.string as NSString).substring(with: range)
                     result.addAttribute(.inlineMention, value: Mention.value(id: mention, text: text), range: range)
+                }
+                if span.isCalculation, NSMaxRange(range) <= result.length {
+                    result.addAttribute(.inlineCalc, value: "1", range: range)
+                }
+                if let link = span.noteLink, NSMaxRange(range) <= result.length {
+                    let text = (result.string as NSString).substring(with: range)
+                    result.addAttribute(.inlineNoteLink, value: Mention.value(id: link, text: text), range: range)
                 }
             }
         }

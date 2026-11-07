@@ -146,6 +146,37 @@ public final class NoteRepository: Sendable {
         }
     }
 
+    /// L'état de chaque note visée par un lien. Une note absente de la base, à la corbeille ou vide est `missing`.
+    public func linkStates(ids: [UUID]) async throws -> [UUID: NoteLinkState] {
+        guard !ids.isEmpty else { return [:] }
+        return try await database.reader.read { db in
+            let notes = try Note.filter(ids.contains(Column("id"))).fetchAll(db)
+            var result: [UUID: NoteLinkState] = [:]
+            for id in ids { result[id] = .missing }
+            for note in notes where note.deletedAt == nil {
+                result[note.id] = note.isLocked ? .locked : .available(title: note.suggestedTitle ?? "")
+            }
+            return result
+        }
+    }
+
+    /// Les notes qu'on peut lier : vivantes, non verrouillées, avec un titre qui contient `query` (sans tenir compte des accents ni
+    /// de la casse). Les plus récentes d'abord, 50 au plus. `excluding` est la note qu'on écrit : elle ne se lie pas à elle-même.
+    public func linkCandidates(matching query: String, excluding: UUID?) async throws -> [NoteLinkCandidate] {
+        let notes = try await database.reader.read { db in
+            try Note.filter(Column("deletedAt") == nil).order(Column("updatedAt").desc).limit(500).fetchAll(db)
+        }
+        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        return notes
+            .filter { $0.id != excluding && !$0.isLocked && !$0.isBlank }
+            .compactMap { note -> NoteLinkCandidate? in
+                guard let title = note.suggestedTitle, trimmed.isEmpty || title.localizedStandardContains(trimmed) else { return nil }
+                return NoteLinkCandidate(id: note.id, title: title, updatedAt: note.updatedAt)
+            }
+            .prefix(50)
+            .map { $0 }
+    }
+
     /// Suit une note : chaque version que la base garde, y compris celles qui arrivent d'ailleurs.
     public func observe(id: UUID) -> AsyncValueObservation<Note?> {
         ValueObservation

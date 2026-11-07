@@ -55,7 +55,9 @@ struct MinglezyApp: App {
             try AppServices.live(
                 resetData: resetData,
                 entitlements: Self.makeEntitlements(arguments),
-                biometrics: Self.makeBiometrics(arguments)
+                biometrics: Self.makeBiometrics(arguments),
+                // Le moteur de parole n'existe pas sur le simulateur : les tests d'interface en prennent un faux (décision D119).
+                transcriber: Self.makeTranscriber(arguments)
             ) { database, attachments, reminders in
                 if resetData { return NoSync() }
                 return CloudKitSyncService(
@@ -66,6 +68,8 @@ struct MinglezyApp: App {
                 )
             }
         }
+        // Siri et Raccourcis écrivent dans les mêmes services, sans ouvrir l'app (décision D119).
+        if case .success(let services) = services { IntentServices.current = services }
         // Une invitation de partage ouverte depuis un lien est acceptée par le service de synchronisation (décision D113).
         if case .success(let services) = services, let sync = services.sync as? CloudKitSyncService {
             InvitationCenter.shared.start { metadata in
@@ -83,6 +87,11 @@ struct MinglezyApp: App {
         if arguments.contains("-fake-plus") { return ManualEntitlements(active: true) }
         if arguments.contains("-fake-plus-off") { return ManualEntitlements(active: false) }
         return EntitlementService()
+    }
+
+    private static func makeTranscriber(_ arguments: [String]) -> any AudioTranscribing {
+        if arguments.contains("-fake-transcriber") { return FakeAudioTranscriber() }
+        return SystemAudioTranscriber()
     }
 
     /// Face ID et Touch ID viennent du Trousseau de l'iPhone. `-fake-biometrics` les remplace par une reconnaissance simulée qui réussit

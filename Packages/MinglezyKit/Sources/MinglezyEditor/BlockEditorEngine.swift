@@ -61,6 +61,8 @@ public final class BlockEditorEngine: NSObject {
     var imageProvider: (UUID) -> UIImage?
     var media: EditorMedia
     var onOpenAttachment: ((NoteBlock) -> Void)?
+    /// Appelé par « Transcription » dans le menu d'un son. `nil` : la transcription n'est pas proposée (note verrouillée, décision D119).
+    var onTranscribeAttachment: ((NoteBlock) -> Void)?
     var onChange: (() -> Void)?
     var onEmptyChange: ((Bool) -> Void)?
     var onCaretLinkedTaskChange: ((UUID?) -> Void)?
@@ -94,7 +96,15 @@ public final class BlockEditorEngine: NSObject {
     var onRequestMention: (() -> Void)?
     /// Vrai quand la note est partagée avec des personnes qu'on peut mentionner.
     var canMention = false
+    /// Appelé quand l'utilisateur tape « >> » au début d'un mot : l'écran propose les notes à lier (décision D119).
+    var onRequestNoteLink: (() -> Void)?
+    /// Appelé quand l'utilisateur touche un lien vers une note.
+    var onOpenNoteLink: ((UUID) -> Void)?
+    /// Ce que devient la note visée par chaque lien : son titre actuel, verrouillée, ou introuvable.
+    var noteLinkStates: [UUID: NoteLinkState] = [:]
 
+    /// Le caractère qui vient d'être tapé à la fin d'une ligne et peut déclencher un calcul : « = » ou « ? » (décision D119).
+    var pendingCalcTrigger: String?
     var isApplying = false
     var pendingEdit: NSRange?
     var pendingFull = false
@@ -241,6 +251,8 @@ public final class BlockEditorEngine: NSObject {
                 if markerLength == 1 { removeInlineFormat(in: NSRange(location: paragraph.location, length: 1)) }
                 applyInlineStyles(in: content, kind: info.kind)
                 applyMentions(in: content)
+                applyNoteLinks(in: content)
+                applyCalcResults(in: content)
             }
 
             if info.kind.hasMarker {

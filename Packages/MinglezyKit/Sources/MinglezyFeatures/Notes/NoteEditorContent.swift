@@ -24,7 +24,7 @@ struct NoteEditorContent: View {
     @State var isAddingLink = false
     @State var previewURL: URL?
     @State var showsAttachmentError = false
-    @State private var openedTask: TaskItem?
+    @State var openedTask: TaskItem?
     @State var showsNoteTasks = false
     @State var showSpacePicker = false
     @State var space: Space?
@@ -35,7 +35,7 @@ struct NoteEditorContent: View {
     @State var lastPDFSession: PDFAnnotationSession?
     /// Vrai quand le PDF ouvert a reçu des annotations : à la fermeture, sa carte est refaite.
     @State var pdfWasAnnotated = false
-    @State private var duplicates = 0
+    @State var duplicates = 0
     @State var lockPrompt: NoteLockPasswordSheet.Mode?
     @State var showsLockBlocked = false
     @State var offersBiometrics = false
@@ -45,6 +45,13 @@ struct NoteEditorContent: View {
     @State var shareProblem: ShareProblem?
     @State var showsActivity = false
     @State var showsMentionPicker = false
+    /// Les liens vers d'autres notes (décision D119) : le choix de la note, la note ouverte par un lien, et le lien cassé.
+    /// Le son dont on affiche la transcription (décision D119).
+    @State var transcriptSession: TranscriptSession?
+    @State var graphSession: GraphSession?
+    @State var showsNoteLinkPicker = false
+    @State var openedLinkedNote: Note?
+    @State var showsMissingLinkedNote = false
     /// Une note en cours d'export (décision D119), le fichier prêt à partager, et l'échec éventuel.
     @State var isExporting = false
     @State var exportedFile: ExportedFile?
@@ -130,69 +137,22 @@ struct NoteEditorContent: View {
                 // Les pièces jointes d'une note verrouillée ne sont pas encore chiffrées (jalon 4, D95) : on n'en ajoute pas.
                 if !model.isLocked, !isReadOnly { attachmentMenu }
             }
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    Button {
-                        model.setFavorite(!model.isFavorite)
-                    } label: {
-                        Label {
-                            model.isFavorite ? Text("Désépingler", bundle: .module) : Text("Épingler", bundle: .module)
-                        } icon: {
-                            Image(systemName: model.isFavorite ? "pin.slash" : "pin")
-                        }
-                    }
-                    .accessibilityIdentifier("note.menu.pin")
-                    shareMenuButton
-                    activityMenuButton
-                    if !isReceived { lockButtons }
-                    // Dupliquer copierait le contenu ailleurs : pas pour une note verrouillée.
-                    if !model.isLocked {
-                        Button {
-                            Task {
-                                if await model.duplicate() != nil { duplicates += 1 }
-                            }
-                        } label: {
-                            Label {
-                                Text("Dupliquer", bundle: .module)
-                            } icon: {
-                                Image(systemName: "plus.square.on.square")
-                            }
-                        }
-                        .accessibilityIdentifier("note.menu.duplicate")
-                    }
-                    exportMenu
-                    Button {
-                        showSpacePicker = true
-                    } label: {
-                        Label {
-                            Text("Ranger dans", bundle: .module)
-                        } icon: {
-                            Image(systemName: "folder")
-                        }
-                    }
-                    // Une case déjà liée à une tâche vivante propose d'ouvrir cette tâche (D60).
-                    if !model.isLocked, let linkedTask {
-                        Button {
-                            openedTask = linkedTask
-                        } label: {
-                            Label {
-                                Text("Voir la tâche liée", bundle: .module)
-                            } icon: {
-                                Image(systemName: "link")
-                            }
-                        }
-                        .accessibilityIdentifier("note.menu.linkedTask")
-                    }
-                    deleteMenuButton
-                } label: {
-                    Image(systemName: "ellipsis.circle")
-                }
-                .accessibilityLabel(Text("Plus d'actions", bundle: .module))
-            }
+            ToolbarItem(placement: .topBarTrailing) { actionsMenu }
         }
         .task { await observeSharing() }
         .task { await observeHighlights() }
         .sheet(isPresented: $showsActivity) { ShareActivityView(itemId: model.noteId, services: services) }
+        .modifier(
+            NoteLinkPresentations(
+                services: services,
+                model: model,
+                showsPicker: $showsNoteLinkPicker,
+                opened: $openedLinkedNote,
+                showsMissing: $showsMissingLinkedNote
+            )
+        )
+        .task(id: model.noteId) { await refreshNoteLinks() }
+        .onChange(of: model.isLocked) { updateTranscriptionMenu() }
         .sheet(isPresented: $showsMentionPicker, onDismiss: { model.controller.focus() }) {
             MentionPicker(people: mentionCandidates) { person in
                 model.controller.insertMention(id: person.id, name: person.name)
@@ -240,8 +200,15 @@ struct NoteEditorContent: View {
         }
         .quickLookPreview($previewURL)
         .sheet(isPresented: $showsRecorder) {
-            AudioRecorderSheet { url, name in
-                Task { await insertFile(at: url, name: name, move: true) }
+            AudioRecorderSheet { url, name, transcribes in
+                Task {
+                    let id = await insertFile(at: url, name: name, move: true)
+                    if transcribes, let id, !model.isLocked {
+                        // Le temps que la feuille d'enregistrement se referme.
+                        try? await Task.sleep(for: .milliseconds(500))
+                        transcriptSession = TranscriptSession(attachmentId: id, name: name, startsAutomatically: true)
+                    }
+                }
             }
         }
         .sheet(isPresented: $showsPlacePicker) {
@@ -267,14 +234,17 @@ struct NoteEditorContent: View {
         } message: {
             Text("Le fichier n'a pas pu être lu.", bundle: .module)
         }
-        .sheet(item: $exportedFile) { file in
-            ExportSheet(url: file.url).presentationDetents([.medium, .large])
-        }
-        .alert(Text("Impossible d'exporter cette note", bundle: .module), isPresented: $showsExportError) {
-            Button {} label: { Text("OK", bundle: .module) }
-        } message: {
-            Text("Essaie encore dans un instant.", bundle: .module)
-        }
+        .modifier(
+            NoteOutputPresentations(
+                model: model,
+                services: services,
+                isReadOnly: isReadOnly,
+                transcript: $transcriptSession,
+                graph: $graphSession,
+                exported: $exportedFile,
+                showsExportError: $showsExportError
+            )
+        )
         .overlay {
             if isAddingLink || isExporting {
                 ProgressView()
@@ -330,6 +300,9 @@ struct NoteEditorContent: View {
         .onAppear {
             services.openItems.open(model.noteId)
             model.controller.onRequestMention = { showsMentionPicker = true }
+            model.controller.onRequestNoteLink = { showsNoteLinkPicker = true }
+            updateTranscriptionMenu()
+            model.controller.onOpenNoteLink = { openLinkedNote(id: $0) }
             model.controller.onRequestImage = { showPhotoPicker = true }
             model.controller.onOpenAttachment = { openAttachment($0) }
             // Cocher une case liée termine la tâche, ou la rouvre.

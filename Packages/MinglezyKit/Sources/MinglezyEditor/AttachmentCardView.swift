@@ -200,6 +200,19 @@ final class CardView: UIView, UIContextMenuInteractionDelegate {
                     }
                 )
             }
+            if self.kind == .audio, !self.attachment.content.isUnavailable, self.attachment.canTranscribe(),
+                let transcribe = self.attachment.onTranscribe
+            {
+                actions.append(
+                    UIAction(
+                        title: String(localized: "Transcription", bundle: .module),
+                        image: UIImage(systemName: "text.quote")
+                    ) { [weak self] _ in
+                        guard let self else { return }
+                        transcribe(self.attachment.block)
+                    }
+                )
+            }
             if self.kind == .link, let address = self.attachment.block.url {
                 actions.append(
                     UIAction(title: String(localized: "Copier le lien", bundle: .module), image: UIImage(systemName: "doc.on.doc")) { _ in

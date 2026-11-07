@@ -12,6 +12,11 @@ extension NSAttributedString.Key {
     /// Une mention (décision D113, jalon 5), portée par tous les caractères de « @Nom » : l'identifiant de la personne, un séparateur,
     /// puis le texte exact de la mention. Si le texte change (on y tape, on en efface un bout), la mention n'en est plus une.
     static let inlineMention = NSAttributedString.Key("com.minglezy.inlineMention")
+    /// Un lien vers une autre note (décision D119), porté par tous les caractères du lien : l'identifiant de la note, un séparateur,
+    /// puis le texte exact du lien (même forme qu'une mention). Si le texte change, le lien n'en est plus un.
+    static let inlineNoteLink = NSAttributedString.Key("com.minglezy.inlineNoteLink")
+    /// Le résultat d'un calcul (décision D119), porté par tous les caractères du résultat. Il se recalcule quand les nombres changent.
+    static let inlineCalc = NSAttributedString.Key("com.minglezy.inlineCalc")
     /// Alignement d'un paragraphe, porté par tous ses caractères : la valeur d'un `NoteBlock.Alignment`.
     static let blockAlignment = NSAttributedString.Key("com.minglezy.blockAlignment")
 }
@@ -144,7 +149,7 @@ enum BlockStyle {
             style.headIndent = blockPadding
             style.tailIndent = -blockPadding
             style.paragraphSpacing = 2
-        case .image, .table, .video, .audio, .file, .link, .place, .drawing:
+        case .image, .table, .video, .audio, .file, .link, .place, .drawing, .graph:
             style.alignment = .natural
             style.paragraphSpacingBefore = 6
             style.paragraphSpacing = 10
@@ -207,7 +212,8 @@ enum BlockStyle {
     }
 }
 
-/// Les mentions : une plage de texte « @Nom » qui désigne une personne du partage.
+/// Les mentions : une plage de texte « @Nom » qui désigne une personne du partage. Les liens vers une note (`inlineNoteLink`)
+/// s'écrivent de la même façon : un identifiant, un séparateur, le texte.
 enum Mention {
     static let separator = "\u{1F}"
 

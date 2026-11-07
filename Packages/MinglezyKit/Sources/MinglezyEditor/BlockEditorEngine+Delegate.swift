@@ -24,6 +24,20 @@ extension BlockEditorEngine: UITextViewDelegate {
             let startsWord = start == 0 || " \n\t".contains(nsString.substring(with: NSRange(location: start - 1, length: 1)))
             if startsWord { DispatchQueue.main.async { [weak self] in self?.onRequestMention?() } }
         }
+        // « = » ou « ? » à la fin d'une ligne : un calcul ou une équation à résoudre (décision D119).
+        pendingCalcTrigger = nil
+        if !isReadOnly, text == "=" || text == "?", safe.length == 0, textView.markedTextRange == nil {
+            let paragraph = nsString.paragraphRange(for: NSRange(location: start, length: 0))
+            let terminated = paragraph.length > 0 && nsString.character(at: NSMaxRange(paragraph) - 1) == 10
+            if start == NSMaxRange(paragraph) - (terminated ? 1 : 0) { pendingCalcTrigger = text }
+        }
+        // « >> » au début d'un mot : l'écran propose les notes à lier (décision D119).
+        if !isReadOnly, text == ">", safe.length == 0, textView.markedTextRange == nil, start >= 1,
+            nsString.substring(with: NSRange(location: start - 1, length: 1)) == ">"
+        {
+            let startsWord = start == 1 || " \n\t".contains(nsString.substring(with: NSRange(location: start - 2, length: 1)))
+            if startsWord { DispatchQueue.main.async { [weak self] in self?.onRequestNoteLink?() } }
+        }
         return true
     }
 
@@ -36,8 +50,15 @@ extension BlockEditorEngine: UITextViewDelegate {
             // Ce qu'on tape à côté d'une mention n'en fait pas partie.
             if let dirty, dirty.length > 0, NSMaxRange(dirty) <= textView.textStorage.length {
                 textView.textStorage.removeAttribute(.inlineMention, range: dirty)
+                textView.textStorage.removeAttribute(.inlineNoteLink, range: dirty)
+                textView.textStorage.removeAttribute(.inlineCalc, range: dirty)
             }
             normalize(in: dirty)
+            // Le résultat d'un calcul s'écrit après « = », et tous les résultats suivent les nombres qui ont changé.
+            let trigger = pendingCalcTrigger
+            pendingCalcTrigger = nil
+            if let trigger { insertCalcResult(afterTyping: trigger) }
+            recalculate()
         }
         onEmptyChange?(textView.textStorage.length == 0)
         reportCaretContext()
@@ -155,7 +176,7 @@ extension BlockEditorEngine: UITextViewDelegate {
             }
             return true
 
-        case .paragraph, .image, .table, .video, .audio, .file, .link, .place, .drawing:
+        case .paragraph, .image, .table, .video, .audio, .file, .link, .place, .drawing, .graph:
             return false
         }
     }

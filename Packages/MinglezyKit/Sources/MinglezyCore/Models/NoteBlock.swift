@@ -33,11 +33,14 @@ public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
         case place
         /// Un dessin ou une écriture à la main, dont le fichier est une pièce jointe (décision D86).
         case drawing
+        /// Le graphique d'une fonction (`y = 2x + 1`), dessiné à partir de son texte (décision D119). Pas de fichier : l'expression est le
+        /// texte du bloc, et `attachmentId` ne sert que d'identifiant du bloc.
+        case graph
 
         /// Les genres qui occupent un paragraphe à eux seuls, sans texte à écrire dedans.
         public var isAtomic: Bool {
             switch self {
-            case .image, .table, .video, .audio, .file, .link, .place, .drawing: true
+            case .image, .table, .video, .audio, .file, .link, .place, .drawing, .graph: true
             default: false
             }
         }
@@ -133,13 +136,29 @@ public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
         /// L'identifiant de la personne mentionnée, quand la plage est une mention (décision D113, jalon 5). Le texte de la plage est
         /// « @ » suivi de son nom.
         public var mention: String?
+        /// L'identifiant de la note visée, quand la plage est un lien vers une autre note (décision D119). Le texte de la plage est
+        /// le titre de cette note, qui le suit quand il change.
+        public var noteLink: String?
+        /// Vrai quand la plage est le résultat d'un calcul (`12 × 3 = 36`, le `36`), recalculé quand les nombres changent (décision D119).
+        /// Le texte du résultat est écrit dans le bloc : une ancienne version de l'app le lit comme du texte.
+        public var isCalculation: Bool
 
-        public init(location: Int, length: Int, style: Style = [], color: TextColor? = nil, mention: String? = nil) {
+        public init(
+            location: Int,
+            length: Int,
+            style: Style = [],
+            color: TextColor? = nil,
+            mention: String? = nil,
+            noteLink: String? = nil,
+            isCalculation: Bool = false
+        ) {
             self.location = location
             self.length = length
             self.style = style
             self.color = color
             self.mention = mention
+            self.noteLink = noteLink
+            self.isCalculation = isCalculation
         }
 
         private enum CodingKeys: String, CodingKey {
@@ -148,6 +167,8 @@ public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
             case style
             case color
             case mention
+            case noteLink = "note"
+            case isCalculation = "calc"
         }
 
         public init(from decoder: any Decoder) throws {
@@ -158,6 +179,8 @@ public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
             // Une couleur inconnue (venant d'une version plus récente de l'app) est laissée de côté.
             color = try container.decodeIfPresent(String.self, forKey: .color).flatMap(TextColor.init(rawValue:))
             mention = try container.decodeIfPresent(String.self, forKey: .mention)
+            noteLink = try container.decodeIfPresent(String.self, forKey: .noteLink)
+            isCalculation = try container.decodeIfPresent(Bool.self, forKey: .isCalculation) ?? false
         }
 
         public func encode(to encoder: any Encoder) throws {
@@ -167,6 +190,8 @@ public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
             if !style.isEmpty { try container.encode(style, forKey: .style) }
             try container.encodeIfPresent(color, forKey: .color)
             try container.encodeIfPresent(mention, forKey: .mention)
+            try container.encodeIfPresent(noteLink, forKey: .noteLink)
+            if isCalculation { try container.encode(true, forKey: .isCalculation) }
         }
     }
 
@@ -245,14 +270,21 @@ public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
         for span in spans.sorted(by: { $0.location < $1.location }) {
             let start = max(0, span.location)
             let end = min(textLength, span.location + span.length)
-            guard end > start, !span.style.isEmpty || span.color != nil || span.mention != nil else { continue }
-            // Deux mentions voisines ne se fondent jamais en une.
-            if let last = result.last, last.style == span.style, last.color == span.color, last.mention == nil, span.mention == nil,
-                last.location + last.length == start
+            guard end > start, !span.style.isEmpty || span.color != nil || span.mention != nil || span.noteLink != nil || span.isCalculation
+            else { continue }
+            // Deux mentions, deux liens ou deux résultats voisins ne se fondent jamais en un.
+            let isPlain = span.mention == nil && span.noteLink == nil && !span.isCalculation
+            if let last = result.last, last.style == span.style, last.color == span.color, last.mention == nil, last.noteLink == nil,
+                !last.isCalculation, isPlain, last.location + last.length == start
             {
                 result[result.count - 1].length += end - start
             } else {
-                result.append(Span(location: start, length: end - start, style: span.style, color: span.color, mention: span.mention))
+                result.append(
+                    Span(
+                        location: start, length: end - start, style: span.style, color: span.color,
+                        mention: span.mention, noteLink: span.noteLink, isCalculation: span.isCalculation
+                    )
+                )
             }
         }
         return result

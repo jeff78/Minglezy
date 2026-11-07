@@ -55,7 +55,7 @@ public struct SpaceContents: Sendable, Equatable {
 
 /// Lecture et écriture des dossiers.
 public final class SpaceRepository: Sendable {
-    private let database: AppDatabase
+    let database: AppDatabase
 
     public init(database: AppDatabase) {
         self.database = database

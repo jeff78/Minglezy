@@ -83,6 +83,7 @@ extension NoteEditorContent {
             blocks: note.blockList,
             media: AttachmentCards.media(store: store),
             image: { block in
+                if block.kind == .graph { return GraphRenderer.image(for: block.text, size: CGSize(width: 480, height: 288)) }
                 guard let id = block.attachmentId, let file = store.data(for: id) else { return nil }
                 return block.kind == .drawing ? DrawingRenderer.image(from: file) : UIImage(data: file)
             },
@@ -103,4 +104,42 @@ struct ExportSheet: UIViewControllerRepresentable {
     }
 
     func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
+}
+
+/// Ce que la note sort ou en tire : la feuille de partage d'un export, son échec, et la transcription d'un son (décision D119).
+struct NoteOutputPresentations: ViewModifier {
+    let model: NoteEditorModel
+    let services: AppServices
+    let isReadOnly: Bool
+    @Binding var transcript: TranscriptSession?
+    @Binding var graph: GraphSession?
+    @Binding var exported: ExportedFile?
+    @Binding var showsExportError: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .sheet(item: $transcript) { session in
+                TranscriptSheet(session: session, services: services, canInsert: !isReadOnly) { lines in
+                    model.controller.insertParagraphs(after: session.attachmentId, lines: lines)
+                }
+            }
+            .sheet(item: $graph) { session in
+                GraphEditorSheet(session: session) { text in
+                    if let id = session.blockId {
+                        model.controller.reloadGraph(id: id, text: text)
+                        model.markDirty()
+                    } else {
+                        model.controller.insertAttachment(NoteBlock(kind: .graph, text: text, attachmentId: UUID()))
+                    }
+                }
+            }
+            .sheet(item: $exported) { file in
+                ExportSheet(url: file.url).presentationDetents([.medium, .large])
+            }
+            .alert(Text("Impossible d'exporter cette note", bundle: .module), isPresented: $showsExportError) {
+                Button {} label: { Text("OK", bundle: .module) }
+            } message: {
+                Text("Essaie encore dans un instant.", bundle: .module)
+            }
+    }
 }

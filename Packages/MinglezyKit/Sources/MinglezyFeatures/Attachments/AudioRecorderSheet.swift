@@ -7,8 +7,12 @@ import UIKit
 /// Enregistre un son avec le micro et le rend sous forme d'un fichier temporaire (décision D84). Le micro n'est demandé
 /// qu'au premier enregistrement, jamais avant.
 struct AudioRecorderSheet: View {
-    /// Reçoit le fichier enregistré et le nom à lui donner. Le fichier est temporaire : l'appelant le déplace.
-    let onFinish: (URL, String) -> Void
+    /// Reçoit le fichier enregistré, le nom à lui donner, et si l'utilisateur veut aussi le transcrire (décision D119). Le fichier est
+    /// temporaire : l'appelant le déplace.
+    let onFinish: (URL, String, Bool) -> Void
+
+    /// « Transcrire ensuite » : retenu d'un enregistrement à l'autre.
+    @AppStorage("transcribeRecordings") private var transcribes = false
 
     @State private var recorder = VoiceRecorder()
     @Environment(\.dismiss) private var dismiss
@@ -37,6 +41,14 @@ struct AudioRecorderSheet: View {
                     .padding(.horizontal, 32)
 
                 controls
+                if recorder.phase != .denied {
+                    Toggle(isOn: $transcribes) {
+                        Text("Transcrire ensuite", bundle: .module)
+                    }
+                    .frame(maxWidth: 260)
+                    .disabled(recorder.phase == .recording)
+                    .accessibilityIdentifier("recorder.transcribe")
+                }
                 Spacer()
             }
             .frame(maxWidth: .infinity)
@@ -55,7 +67,7 @@ struct AudioRecorderSheet: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button {
                         guard let url = recorder.takeRecording() else { return }
-                        onFinish(url, Self.name())
+                        onFinish(url, Self.name(), transcribes)
                         dismiss()
                     } label: {
                         Text("Ajouter", bundle: .module)

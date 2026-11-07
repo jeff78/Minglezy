@@ -118,6 +118,11 @@ enum PDFStyle {
             if span.style.contains(.underline) { result.addAttribute(.underlineStyle, value: line, range: range) }
             if span.style.contains(.strikethrough) { result.addAttribute(.strikethroughStyle, value: line, range: range) }
             if let spanColor = span.color { result.addAttribute(.foregroundColor, value: Self.color(spanColor), range: range) }
+            // Un lien vers une autre note : bleu et souligné, comme à l'écran.
+            if span.noteLink != nil {
+                result.addAttribute(.foregroundColor, value: UIColor.systemBlue.resolvedColor(with: light), range: range)
+                result.addAttribute(.underlineStyle, value: line, range: range)
+            }
         }
         return result
     }
@@ -195,7 +200,7 @@ struct PDFComposer {
             drawText(PDFStyle.attributed(block.text, kind: .monospaced, spans: block.spans), indent: 8, decoration: .panel)
         case .table:
             drawTable(block)
-        case .image, .drawing:
+        case .image, .drawing, .graph:
             if let picture = image(block) { drawImage(picture) } else { drawCard(block, media: media) }
         case .video, .audio, .file, .link, .place:
             drawCard(block, media: media)

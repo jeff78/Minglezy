@@ -18,6 +18,8 @@ public struct SearchResult: Identifiable, Sendable, Equatable {
     /// Ce où le texte a été trouvé quand ce n'est pas dans la note elle-même (décision D93).
     public enum FoundIn: Sendable, Equatable {
         case image, document
+        /// Le texte d'une transcription (décision D119).
+        case recording
     }
 
     public let item: Item
@@ -146,10 +148,9 @@ public final class SearchRepository: Sendable {
                 guard let text = attachmentTexts[itemId], let note = notes[text.noteId], note.deletedAt == nil,
                     note.blocks.contains(itemId.uuidString), seenNotes.insert(note.id).inserted
                 else { continue }
-                let isPDF = files[itemId]?.mimeType == "application/pdf"
-                results.append(
-                    SearchResult(item: .note(note), title: note.title, snippet: row["snippet"], foundIn: isPDF ? .document : .image)
-                )
+                let mimeType = files[itemId]?.mimeType ?? ""
+                let foundIn: SearchResult.FoundIn = mimeType == "application/pdf" ? .document : mimeType.hasPrefix("audio/") ? .recording : .image
+                results.append(SearchResult(item: .note(note), title: note.title, snippet: row["snippet"], foundIn: foundIn))
             default:
                 continue
             }

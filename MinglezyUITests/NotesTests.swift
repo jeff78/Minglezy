@@ -406,3 +406,53 @@ extension NotesTests {
         }
     }
 }
+
+/// Lier une note à une autre avec « >> » (décision D119).
+extension NotesTests {
+    @MainActor
+    func testNoteCanBeLinkedToAnotherNoteAndOpened() {
+        let app = launch(reset: true)
+        var body = openNewNote(in: app)
+        app.textFields["note.title"].tap()
+        app.textFields["note.title"].typeText("Courses")
+        body.tap()
+        body.typeText("Pain et lait")
+        app.buttons["Terminé"].tap()
+
+        body = openNewNote(in: app)
+        body.typeText("Voir >>")
+
+        // Le sélecteur propose la note, et en choisir une met son titre dans le texte, en lien.
+        let candidate = app.buttons["notelink.Courses"]
+        XCTAssertTrue(candidate.waitForExistence(timeout: 5), "Le sélecteur de notes ne s'est pas ouvert")
+        snapshot("lien-note-selecteur", app: app)
+        candidate.tap()
+        XCTAssertTrue(body.waitForExistence(timeout: 5))
+        XCTAssertEqual(body.value as? String, "Voir Courses ")
+        snapshot("lien-note-texte", app: app)
+
+        // Un toucher sur le lien ouvre l'autre note.
+        body.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.02)).tap()
+        let title = app.textFields["note.title"]
+        let opened = NSPredicate(format: "value == 'Courses'")
+        expectation(for: opened, evaluatedWith: title)
+        waitForExpectations(timeout: 10)
+        XCTAssertEqual(app.textViews["note.body"].value as? String, "Pain et lait")
+    }
+}
+
+/// Calculer dans une note (décision D119).
+extension NotesTests {
+    @MainActor
+    func testTypingEqualsAfterACalculationWritesTheResult() {
+        let app = launch(reset: true)
+        let body = openNewNote(in: app)
+        body.typeText("loyer = 850\nloyer * 12 =")
+        XCTAssertEqual(body.value as? String, "loyer = 850\nloyer * 12 = 10\u{202F}200")
+        snapshot("calcul-resultat", app: app)
+
+        // Le résultat suit le nombre : on change le loyer.
+        body.typeText("\n2x + 3 = 11 ?")
+        XCTAssertEqual((body.value as? String)?.components(separatedBy: "\n").last, "2x + 3 = 11 → x = 4")
+    }
+}

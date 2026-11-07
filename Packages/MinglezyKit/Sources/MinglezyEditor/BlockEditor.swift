@@ -50,6 +50,48 @@ public final class EditorController {
         engine?.insertMention(id: id, name: name)
     }
 
+    /// Appelé par « Transcription » dans le menu d'un son (décision D119), avec le bloc du son. À laisser `nil` pour une
+    /// note verrouillée : le menu ne propose alors pas la transcription. Peut être posé après l'affichage de la note.
+    @ObservationIgnored public var onTranscribeAttachment: ((NoteBlock) -> Void)? {
+        didSet { engine?.onTranscribeAttachment = onTranscribeAttachment }
+    }
+
+    /// Insère ces lignes, un paragraphe chacune, juste après le son qui porte cet identifiant. Sans effet si le son n'est plus dans la note.
+    public func insertParagraphs(after attachmentId: UUID, lines: [String]) {
+        guard var blocks = currentBlocks(), let index = blocks.firstIndex(where: { $0.attachmentId == attachmentId }) else { return }
+        let inserted = lines.map { NoteBlock(kind: .paragraph, text: $0) }
+        guard !inserted.isEmpty else { return }
+        blocks.insert(contentsOf: inserted, at: index + 1)
+        engine?.reloadKeepingCaret(blocks)
+        onChange?()
+    }
+
+    /// Appelé quand l'utilisateur tape « >> » au début d'un mot : l'écran propose les notes à lier (décision D119).
+    @ObservationIgnored public var onRequestNoteLink: (() -> Void)? {
+        didSet { engine?.onRequestNoteLink = onRequestNoteLink }
+    }
+    /// Appelé quand l'utilisateur touche un lien vers une note, avec l'identifiant de cette note.
+    @ObservationIgnored public var onOpenNoteLink: ((UUID) -> Void)? {
+        didSet { engine?.onOpenNoteLink = onOpenNoteLink }
+    }
+
+    /// Insère un lien vers la note au curseur, à la place du « >> » qu'on vient de taper.
+    public func insertNoteLink(id: UUID, title: String) {
+        engine?.insertNoteLink(id: id, title: title)
+    }
+
+    /// Les notes visées par un lien dans le texte, sans doublon.
+    public func noteLinkIds() -> [UUID] {
+        engine?.noteLinkIds() ?? []
+    }
+
+    /// Dit à l'éditeur ce que devient la note visée par chaque lien : le titre qu'il affiche, ou le gris d'une note introuvable.
+    public func setNoteLinkStates(_ states: [UUID: NoteLinkState]) {
+        pendingNoteLinkStates = states
+        engine?.setNoteLinkStates(states)
+    }
+    @ObservationIgnored private var pendingNoteLinkStates: [UUID: NoteLinkState] = [:]
+
     public init() {}
 
     /// Remplace le contenu par `blocks`. En lecture seule, tout est remplacé. Dans une note qu'on édite, seul un contenu déjà fusionné avec
@@ -89,6 +131,11 @@ public final class EditorController {
         }
     }
 
+    /// Change la fonction d'un graphique déjà dans la note (décision D119).
+    public func reloadGraph(id: UUID, text: String) {
+        engine?.reloadAttachments(id: id) { $0.text = text }
+    }
+
     /// Ouvre la lecture de texte par l'appareil photo : le texte repéré est inséré au curseur, comme une frappe.
     public func scanText() {
         guard let textView = engine?.textView else { return }
@@ -124,6 +171,10 @@ public final class EditorController {
         engine.onLinkedCheckboxToggle = { [weak self] taskId, done in self?.onLinkedCheckboxToggled?(taskId, done) }
         engine.canMention = canMention
         engine.onRequestMention = { [weak self] in self?.onRequestMention?() }
+        engine.onTranscribeAttachment = onTranscribeAttachment
+        engine.onRequestNoteLink = onRequestNoteLink
+        engine.onOpenNoteLink = onOpenNoteLink
+        engine.noteLinkStates = pendingNoteLinkStates
         isEmpty = engine.textView.textStorage.length == 0
     }
 }
