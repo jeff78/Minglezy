@@ -14,7 +14,7 @@ struct AppDatabaseTests {
     func migrationsCreateTables() throws {
         let database = try AppDatabase.inMemory()
         let tables = [
-            "space", "note", "task", "attachment", "searchIndex", "searchEntry", "syncPending", "syncRecord", "syncMeta", "attachmentText", "noteLock", "shareInfo",
+            "space", "note", "task", "attachment", "searchIndex", "searchEntry", "syncPending", "syncRecord", "syncMeta", "attachmentText", "noteLock", "shareInfo", "shareActivity", "shareMute",
         ]
         for table in tables {
             let exists = try database.reader.read { try $0.tableExists(table) }
@@ -36,6 +36,8 @@ struct AppDatabaseTests {
                 "v12-trousseau-synchronise",
                 "v13-ordre-des-taches",
                 "v14-partage",
+                "v15-version-commune-des-notes",
+                "v16-activite-du-partage",
             ])
     }
 

@@ -9,6 +9,9 @@ extension NSAttributedString.Key {
     static let inlineStyle = NSAttributedString.Key("com.minglezy.inlineStyle")
     /// Couleur d'un caractère : le nom d'un `NoteBlock.TextColor`, ou une chaîne vide pour la couleur ordinaire.
     static let inlineColor = NSAttributedString.Key("com.minglezy.inlineColor")
+    /// Une mention (décision D113, jalon 5), portée par tous les caractères de « @Nom » : l'identifiant de la personne, un séparateur,
+    /// puis le texte exact de la mention. Si le texte change (on y tape, on en efface un bout), la mention n'en est plus une.
+    static let inlineMention = NSAttributedString.Key("com.minglezy.inlineMention")
     /// Alignement d'un paragraphe, porté par tous ses caractères : la valeur d'un `NoteBlock.Alignment`.
     static let blockAlignment = NSAttributedString.Key("com.minglezy.blockAlignment")
 }
@@ -201,5 +204,18 @@ enum BlockStyle {
         case .gray: return .systemGray
         default: return .label
         }
+    }
+}
+
+/// Les mentions : une plage de texte « @Nom » qui désigne une personne du partage.
+enum Mention {
+    static let separator = "\u{1F}"
+
+    static func value(id: String, text: String) -> String { id + separator + text }
+
+    /// L'identifiant et le texte d'une mention portée par un caractère, ou `nil` s'il n'en porte pas.
+    static func parse(_ value: Any?) -> (id: String, text: String)? {
+        guard let value = value as? String, let range = value.range(of: separator) else { return nil }
+        return (String(value[..<range.lowerBound]), String(value[range.upperBound...]))
     }
 }

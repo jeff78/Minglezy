@@ -11,9 +11,36 @@ public final class TaskRepository: Sendable {
         self.reminders = reminders
     }
 
+    /// Refuse d'écrire une tâche d'un dossier partagé en lecture seule (décision D113).
+    static func requireEditable(_ id: UUID, spaceId: UUID?, in db: Database) throws {
+        let info = try ShareResolver.info(forTask: id, in: db) ?? ShareResolver.info(forSpace: spaceId, in: db)
+        try ShareResolver.requireEditable(info)
+    }
+
+    /// Les tâches qu'on peut mettre à la corbeille : celles qui sont à soi, ou d'un dossier partagé qu'on peut modifier.
+    static func trashableIds(_ ids: [UUID], in db: Database) throws -> [UUID] {
+        try ids.filter { try ShareResolver.removalOfTask(try ShareResolver.info(forTask: $0, in: db)) == .trash }
+    }
+
+    /// Ranger une tâche : dans un dossier partagé, le rangement est au propriétaire.
+    static func requireMovable(_ id: UUID, to spaceId: UUID?, in db: Database) throws {
+        try ShareResolver.requireMovable(
+            current: try ShareResolver.info(forTask: id, in: db),
+            into: try ShareResolver.info(forSpace: spaceId, in: db)
+        )
+    }
+
+    /// Une tâche enregistrée avec un autre dossier que celui de la base est une tâche rangée ailleurs : mêmes règles que `move`.
+    static func requireMovableIfChanged(_ task: TaskItem, in db: Database) throws {
+        guard let current = try TaskItem.fetchOne(db, key: task.id), current.spaceId != task.spaceId else { return }
+        try requireMovable(task.id, to: task.spaceId, in: db)
+    }
+
     /// Insère la tâche ou met à jour celle qui porte le même identifiant.
     public func save(_ task: TaskItem) async throws {
         try await database.writer.write { db in
+            try Self.requireEditable(task.id, spaceId: task.spaceId, in: db)
+            try Self.requireMovableIfChanged(task, in: db)
             try task.save(db)
         }
         await reminders.sync(task)
@@ -29,6 +56,8 @@ public final class TaskRepository: Sendable {
     /// Renvoie la tâche telle que la base la garde.
     public func saveEdited(_ task: TaskItem, basedOn known: TaskItem?) async throws -> TaskItem {
         let saved = try await database.writer.write { db -> TaskItem in
+            try Self.requireEditable(task.id, spaceId: task.spaceId, in: db)
+            try Self.requireMovableIfChanged(task, in: db)
             var merged = task
             if let known, let current = try TaskItem.fetchOne(db, key: task.id),
                 current.updatedAt.databaseMilliseconds != known.updatedAt.databaseMilliseconds
@@ -80,6 +109,7 @@ public final class TaskRepository: Sendable {
     public func setDone(_ done: Bool, id: UUID, now: Date = .now, calendar: Calendar = .current) async throws {
         let updated = try await database.writer.write { db -> TaskItem? in
             guard var task = try TaskItem.fetchOne(db, key: id) else { return nil }
+            try Self.requireEditable(id, spaceId: task.spaceId, in: db)
             if done, let rolled = task.rolledForward(now: now, calendar: calendar) {
                 task = rolled
             } else {
@@ -159,7 +189,7 @@ public final class TaskRepository: Sendable {
     /// Suppression logique : la tâche reste en base pour la corbeille et la synchronisation.
     public func trash(id: UUID, now: Date = .now) async throws {
         let updated = try await database.writer.write { db -> TaskItem? in
-            guard var task = try TaskItem.fetchOne(db, key: id) else { return nil }
+            guard try Self.trashableIds([id], in: db) == [id], var task = try TaskItem.fetchOne(db, key: id) else { return nil }
             task.deletedAt = now
             task.updatedAt = now
             try task.update(db)
@@ -172,7 +202,7 @@ public final class TaskRepository: Sendable {
     public func trash(ids: [UUID], now: Date = .now) async throws {
         let trashed = try await database.writer.write { db -> [TaskItem] in
             var trashed: [TaskItem] = []
-            for id in ids {
+            for id in try Self.trashableIds(ids, in: db) {
                 guard var task = try TaskItem.fetchOne(db, key: id), task.deletedAt == nil else { continue }
                 task.deletedAt = now
                 task.updatedAt = now
@@ -187,6 +217,7 @@ public final class TaskRepository: Sendable {
     /// Range la tâche dans un espace, ou la sort de son espace quand `spaceId` est `nil`.
     public func move(id: UUID, to spaceId: UUID?, now: Date = .now) async throws {
         try await database.writer.write { db in
+            try Self.requireMovable(id, to: spaceId, in: db)
             _ =
                 try TaskItem
                 .filter(key: id)

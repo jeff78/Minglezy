@@ -184,6 +184,7 @@ extension CloudKitSyncService {
             if !report.conflictCopies.isEmpty {
                 logger.notice("\(report.conflictCopies.count) copie(s) en conflit créée(s)")
             }
+            if !report.activities.isEmpty { await notifier.notify(report.activities) }
         } catch {
             logger.error("Changements iCloud non appliqués : \(error.localizedDescription, privacy: .public)")
             // Le moteur les croit reçus et ne les redonnerait jamais : cet iPhone resterait en retard sans le savoir.

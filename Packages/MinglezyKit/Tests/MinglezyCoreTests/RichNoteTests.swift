@@ -396,3 +396,29 @@ struct TextColorTests {
         #expect(try JSONDecoder().decode(NoteBlock.Span.self, from: unknown).color == nil)
     }
 }
+
+@Suite("Mentions dans le contenu d'une note")
+struct MentionModelTests {
+    @Test("Une mention s'enregistre et se relit, une note sans mention ne change pas de forme")
+    func codable() throws {
+        let block = NoteBlock(kind: .paragraph, text: "Salut @Camille", spans: [NoteBlock.Span(location: 6, length: 8, mention: "camille")])
+        let json = NoteContent.encode([block])
+        #expect(json.contains("\"mention\":\"camille\""))
+        #expect(NoteContent.decode(json) == [block])
+
+        let plain = NoteContent.encode([NoteBlock(kind: .paragraph, text: "texte", spans: [NoteBlock.Span(location: 0, length: 2, style: .bold)])])
+        #expect(!plain.contains("mention"))
+    }
+
+    @Test("Deux mentions voisines ne se fondent pas en une, et une mention seule est gardée")
+    func cleaning() {
+        let spans = [
+            NoteBlock.Span(location: 0, length: 4, mention: "a"),
+            NoteBlock.Span(location: 4, length: 4, mention: "b"),
+            NoteBlock.Span(location: 8, length: 2),
+        ]
+        let cleaned = NoteBlock.cleaned(spans, textLength: 10)
+        #expect(cleaned.count == 2)
+        #expect(cleaned.map(\.mention) == ["a", "b"])
+    }
+}

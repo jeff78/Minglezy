@@ -59,7 +59,7 @@ extension AppDatabase {
 
 extension Date {
     /// La date telle que la base la garde, à la milliseconde (décision D8) : deux dates égales en base le sont ici aussi.
-    var databaseMilliseconds: Int64 {
+    public var databaseMilliseconds: Int64 {
         Int64((timeIntervalSince1970 * 1000).rounded())
     }
 }

@@ -149,6 +149,9 @@ public struct SyncRecord: Sendable, Equatable {
     public var origin: String?
     /// Le partage auquel l'élément appartient comme racine (la note partagée), s'il y en a un. Opaque ici.
     public var shareToken: String?
+    /// La personne qui a modifié l'élément en dernier, pour l'activité du partage (décision D113). Identifiant opaque, le même que
+    /// celui des personnes du partage. Vide quand c'est l'utilisateur lui-même, ou quand le serveur ne le dit pas.
+    public var modifiedBy: String?
 
     public init(
         key: RecordKey,
@@ -156,7 +159,8 @@ public struct SyncRecord: Sendable, Equatable {
         assetURL: URL? = nil,
         systemFields: Data? = nil,
         origin: String? = nil,
-        shareToken: String? = nil
+        shareToken: String? = nil,
+        modifiedBy: String? = nil
     ) {
         self.key = key
         self.fields = fields
@@ -164,6 +168,7 @@ public struct SyncRecord: Sendable, Equatable {
         self.systemFields = systemFields
         self.origin = origin
         self.shareToken = shareToken
+        self.modifiedBy = modifiedBy
     }
 }
 

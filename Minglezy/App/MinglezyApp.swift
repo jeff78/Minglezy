@@ -58,12 +58,22 @@ struct MinglezyApp: App {
                 biometrics: Self.makeBiometrics(arguments)
             ) { database, attachments, reminders in
                 if resetData { return NoSync() }
-                return CloudKitSyncService(database: database, attachments: attachments, reminders: reminders)
+                return CloudKitSyncService(
+                    database: database,
+                    attachments: attachments,
+                    reminders: reminders,
+                    notifier: SystemShareNotifier(activity: ShareActivityRepository(database: database), open: OpenItems.shared)
+                )
             }
         }
         // Une invitation de partage ouverte depuis un lien est acceptée par le service de synchronisation (décision D113).
         if case .success(let services) = services, let sync = services.sync as? CloudKitSyncService {
-            InvitationCenter.shared.start { metadata in await sync.accept(metadata) }
+            InvitationCenter.shared.start { metadata in
+                let accepted = await sync.accept(metadata)
+                // Pour être prévenu des changements des autres, l'autorisation se demande à la première invitation acceptée (D16).
+                if accepted { _ = await services.reminders.requestPermission() }
+                return accepted
+            }
         }
     }
 

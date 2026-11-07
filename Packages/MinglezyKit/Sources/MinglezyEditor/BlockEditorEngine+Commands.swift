@@ -297,6 +297,33 @@ extension BlockEditorEngine {
         insertAtomicBlock(makeCardAttachment(for: block), kind: block.kind)
     }
 
+    /// Insère une mention « @Nom » au curseur, suivie d'une espace. Si l'utilisateur vient de taper « @ », il est remplacé.
+    func insertMention(id: String, name: String) {
+        guard !isReadOnly else { return }
+        recordUndoPoint()
+        let storage = textView.textStorage
+        let nsString = storage.string as NSString
+        let caret = min(textView.selectedRange.location, nsString.length)
+        var range = NSRange(location: caret, length: 0)
+        if caret > 0, nsString.substring(with: NSRange(location: caret - 1, length: 1)) == "@" {
+            range = NSRange(location: caret - 1, length: 1)
+        }
+        let text = "@" + name
+        var base = textView.typingAttributes
+        base[.inlineMention] = ""
+        let inserted = NSMutableAttributedString(string: text, attributes: base)
+        inserted.addAttribute(.inlineMention, value: Mention.value(id: id, text: text), range: NSRange(location: 0, length: inserted.length))
+        inserted.append(NSAttributedString(string: " ", attributes: base))
+        withApplying {
+            storage.replaceCharacters(in: range, with: inserted)
+            textView.selectedRange = NSRange(location: range.location + inserted.length, length: 0)
+        }
+        normalize(in: NSRange(location: range.location, length: inserted.length))
+        onEmptyChange?(storage.length == 0)
+        updateUndoItems()
+        onChange?()
+    }
+
     func makeCardAttachment(for block: NoteBlock) -> CardAttachment {
         let card = CardAttachment(block: block, media: media)
         card.onOpen = { [weak self] block in self?.onOpenAttachment?(block) }

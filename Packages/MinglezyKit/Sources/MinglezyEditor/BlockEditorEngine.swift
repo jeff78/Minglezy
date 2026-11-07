@@ -87,6 +87,13 @@ public final class BlockEditorEngine: NSObject {
         }
     }
     private var hiddenToolbar: UIView?
+    /// Les paragraphes que d'autres ont modifiés depuis qu'on a vu la note : ils sont surlignés (décision D113, jalon 4). Ce n'est
+    /// qu'un affichage, rien n'en est enregistré dans la note.
+    var highlightTexts: Set<String> = []
+    /// Appelé quand l'utilisateur tape « @ » au début d'un mot dans une note partagée : l'écran propose les personnes.
+    var onRequestMention: (() -> Void)?
+    /// Vrai quand la note est partagée avec des personnes qu'on peut mentionner.
+    var canMention = false
 
     var isApplying = false
     var pendingEdit: NSRange?
@@ -233,6 +240,7 @@ public final class BlockEditorEngine: NSObject {
                 if terminator == 1 { removeInlineFormat(in: NSRange(location: NSMaxRange(paragraph) - 1, length: 1)) }
                 if markerLength == 1 { removeInlineFormat(in: NSRange(location: paragraph.location, length: 1)) }
                 applyInlineStyles(in: content, kind: info.kind)
+                applyMentions(in: content)
             }
 
             if info.kind.hasMarker {
@@ -271,6 +279,30 @@ public final class BlockEditorEngine: NSObject {
             }
             if let color = format.color {
                 storage.addAttribute(.foregroundColor, value: BlockStyle.uiColor(for: color), range: run)
+            }
+        }
+    }
+
+    /// Les mentions s'affichent en couleur d'accent et en gras. Une plage dont le texte ne correspond plus à la mention, parce qu'on y a
+    /// tapé ou effacé un bout, n'est plus une mention : on lui retire l'attribut.
+    func applyMentions(in content: NSRange) {
+        guard content.length > 0 else { return }
+        let storage = textView.textStorage
+        var runs: [(range: NSRange, valid: Bool)] = []
+        storage.enumerateAttribute(.inlineMention, in: content) { value, run, _ in
+            guard let mention = Mention.parse(value) else { return }
+            runs.append((run, (storage.string as NSString).substring(with: run) == mention.text))
+        }
+        for run in runs {
+            guard run.valid else {
+                storage.removeAttribute(.inlineMention, range: run.range)
+                continue
+            }
+            storage.addAttribute(.foregroundColor, value: UIColor.tintColor, range: run.range)
+            if let font = storage.attribute(.font, at: run.range.location, effectiveRange: nil) as? UIFont,
+                let bold = font.fontDescriptor.withSymbolicTraits(font.fontDescriptor.symbolicTraits.union(.traitBold))
+            {
+                storage.addAttribute(.font, value: UIFont(descriptor: bold, size: font.pointSize), range: run.range)
             }
         }
     }

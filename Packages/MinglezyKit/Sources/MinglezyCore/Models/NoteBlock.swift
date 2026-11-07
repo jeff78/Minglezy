@@ -130,12 +130,16 @@ public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
         public var length: Int
         public var style: Style
         public var color: TextColor?
+        /// L'identifiant de la personne mentionnée, quand la plage est une mention (décision D113, jalon 5). Le texte de la plage est
+        /// « @ » suivi de son nom.
+        public var mention: String?
 
-        public init(location: Int, length: Int, style: Style = [], color: TextColor? = nil) {
+        public init(location: Int, length: Int, style: Style = [], color: TextColor? = nil, mention: String? = nil) {
             self.location = location
             self.length = length
             self.style = style
             self.color = color
+            self.mention = mention
         }
 
         private enum CodingKeys: String, CodingKey {
@@ -143,6 +147,7 @@ public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
             case length = "len"
             case style
             case color
+            case mention
         }
 
         public init(from decoder: any Decoder) throws {
@@ -152,6 +157,7 @@ public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
             style = try container.decodeIfPresent(Style.self, forKey: .style) ?? []
             // Une couleur inconnue (venant d'une version plus récente de l'app) est laissée de côté.
             color = try container.decodeIfPresent(String.self, forKey: .color).flatMap(TextColor.init(rawValue:))
+            mention = try container.decodeIfPresent(String.self, forKey: .mention)
         }
 
         public func encode(to encoder: any Encoder) throws {
@@ -160,6 +166,7 @@ public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
             try container.encode(length, forKey: .length)
             if !style.isEmpty { try container.encode(style, forKey: .style) }
             try container.encodeIfPresent(color, forKey: .color)
+            try container.encodeIfPresent(mention, forKey: .mention)
         }
     }
 
@@ -238,11 +245,14 @@ public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
         for span in spans.sorted(by: { $0.location < $1.location }) {
             let start = max(0, span.location)
             let end = min(textLength, span.location + span.length)
-            guard end > start, !span.style.isEmpty || span.color != nil else { continue }
-            if let last = result.last, last.style == span.style, last.color == span.color, last.location + last.length == start {
+            guard end > start, !span.style.isEmpty || span.color != nil || span.mention != nil else { continue }
+            // Deux mentions voisines ne se fondent jamais en une.
+            if let last = result.last, last.style == span.style, last.color == span.color, last.mention == nil, span.mention == nil,
+                last.location + last.length == start
+            {
                 result[result.count - 1].length += end - start
             } else {
-                result.append(Span(location: start, length: end - start, style: span.style, color: span.color))
+                result.append(Span(location: start, length: end - start, style: span.style, color: span.color, mention: span.mention))
             }
         }
         return result

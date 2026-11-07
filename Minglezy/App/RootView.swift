@@ -44,6 +44,9 @@ struct RootView: View {
             if TestLaunch.contains("-demo-shared") {
                 try? await DemoData.installShared(into: services)
             }
+            if TestLaunch.contains("-demo-shared-folder") {
+                try? await DemoData.installSharedFolder(into: services)
+            }
             // Beaucoup de dossiers, pour essayer les puces de filtre qui débordent (D67), jamais chez un utilisateur.
             if TestLaunch.contains("-many-folders") {
                 try? await DemoData.installManyFolders(into: services)

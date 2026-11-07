@@ -34,6 +34,8 @@ final class FakeCloud: @unchecked Sendable {
         var fields: SyncFields
         var asset: Data?
         var version: Int
+        /// Qui a modifié l'enregistrement en dernier.
+        var modifier: String
     }
     // `records` et `journal` sont lus par les ajouts de partage plus bas.
 
@@ -72,20 +74,25 @@ final class FakeCloud: @unchecked Sendable {
         var share = shares[id] ?? FakeShare(token: "Share-\(id.uuidString)", participants: [:])
         share.participants[name] = role
         shares[id] = share
-        touch(RecordKey(.note, id))
+        touch(id)
     }
+
+    /// Même chose pour un dossier : la racine d'un partage est une note ou un dossier.
+    func share(folder id: UUID, with name: String, role: ShareRole) { share(note: id, with: name, role: role) }
+    func unshare(folder id: UUID, name: String? = nil) { unshare(note: id, name: name) }
 
     /// Retire une personne, ou tout le monde quand `name` est vide : le partage disparaît.
     func unshare(note id: UUID, name: String? = nil) {
         guard var share = shares[id] else { return }
         if let name { share.participants[name] = nil } else { share.participants = [:] }
         shares[id] = share.participants.isEmpty ? nil : share
-        touch(RecordKey(.note, id))
+        touch(id)
     }
 
     /// La note change dans le journal : sa référence au partage a changé, comme dans CloudKit.
-    private func touch(_ key: RecordKey) {
-        guard records[key] != nil else { return }
+    private func touch(_ id: UUID) {
+        let key = [RecordKey(.note, id), RecordKey(.space, id)].first { records[$0] != nil }
+        guard let key else { return }
         counter += 1
         records[key]?.version = counter
         journal.append(JournalEntry(token: counter, key: key, isDeletion: false))
@@ -100,17 +107,34 @@ final class FakeCloud: @unchecked Sendable {
         return ShareSnapshot(token: share.token, role: viewer.flatMap { share.participants[$0] } ?? .owner, participants: people)
     }
 
-    /// La note d'un élément : lui-même pour une note, sa note pour une pièce jointe.
-    private func noteId(of key: RecordKey) -> UUID? {
+    /// La racine du partage dont fait partie un enregistrement : lui-même s'il est partagé, sinon son dossier ou le dossier de ses
+    /// parents, sinon sa note pour une pièce jointe.
+    private func shareRoot(of key: RecordKey, fields: SyncFields? = nil) -> UUID? {
+        let fields = fields ?? records[key]?.fields ?? [:]
+        func spaceRoot(_ id: UUID?) -> UUID? {
+            var current = id
+            var depth = 0
+            while let space = current, depth < 4 {
+                if shares[space] != nil { return space }
+                current = records[RecordKey(.space, space)]?.fields.uuid("parentId")
+                depth += 1
+            }
+            return nil
+        }
+        if shares[key.id] != nil { return key.id }
         switch key.kind {
-        case .note: key.id
-        case .attachment: records[key]?.fields.uuid("noteId")
-        default: nil
+        case .note, .task: return spaceRoot(fields.uuid("spaceId"))
+        case .space: return spaceRoot(fields.uuid("parentId"))
+        case .attachment:
+            guard let noteId = fields.uuid("noteId") else { return nil }
+            let note = RecordKey(.note, noteId)
+            return shareRoot(of: note)
+        default: return nil
         }
     }
 
-    private func role(of name: String, for key: RecordKey) -> ShareRole? {
-        noteId(of: key).flatMap { shares[$0]?.participants[name] }
+    private func role(of name: String, for key: RecordKey, fields: SyncFields? = nil) -> ShareRole? {
+        shareRoot(of: key, fields: fields).flatMap { shares[$0]?.participants[name] }
     }
 
     enum SharedSaveResult {
@@ -123,12 +147,9 @@ final class FakeCloud: @unchecked Sendable {
 
     /// Un invité envoie une modification. Le serveur la refuse sans droit d'écriture.
     func saveShared(_ record: SyncRecord, by name: String) -> SharedSaveResult {
-        let target = records[record.key] != nil ? role(of: name, for: record.key) : nil
-        // Une pièce jointe neuve d'un invité : sa note doit être partagée avec lui en écriture.
-        let newAttachmentRole = record.key.kind == .attachment && records[record.key] == nil
-            ? record.fields.uuid("noteId").flatMap { shares[$0]?.participants[name] } : nil
-        guard (target ?? newAttachmentRole) == .readWrite else { return .denied }
-        switch save(record) {
+        // Un élément neuf d'un invité (pièce jointe, note ou tâche dans un dossier partagé) entre dans le partage de ce qui le contient.
+        guard role(of: name, for: record.key, fields: record.fields) == .readWrite else { return .denied }
+        switch save(record, by: name) {
         case .saved: return .saved(syncRecord(for: record.key, records[record.key]!, viewer: name))
         case .conflict: return .conflict(syncRecord(for: record.key, records[record.key]!, viewer: name))
         case .missing: return .missing
@@ -158,7 +179,7 @@ final class FakeCloud: @unchecked Sendable {
 
     func fields(of key: RecordKey) -> SyncFields? { records[key]?.fields }
 
-    func save(_ record: SyncRecord) -> SaveResult {
+    func save(_ record: SyncRecord, by name: String? = nil) -> SaveResult {
         let sentVersion = record.systemFields.flatMap { String(bytes: $0, encoding: .utf8).flatMap { Int($0) } }
         if let existing = records[record.key] {
             if sentVersion != existing.version { return .conflict(syncRecord(for: record.key, existing)) }
@@ -169,7 +190,8 @@ final class FakeCloud: @unchecked Sendable {
         let stored = Stored(
             fields: record.fields,
             asset: record.assetURL.flatMap { try? Data(contentsOf: $0) },
-            version: counter
+            version: counter,
+            modifier: name ?? ownerName
         )
         records[record.key] = stored
         journal.append(JournalEntry(token: counter, key: record.key, isDeletion: false))
@@ -214,7 +236,9 @@ final class FakeCloud: @unchecked Sendable {
             assetURL: url,
             systemFields: Data(String(stored.version).utf8),
             origin: viewer == nil ? nil : origin,
-            shareToken: key.kind == .note ? shares[key.id]?.token : nil
+            shareToken: key.kind == .note || key.kind == .space ? shares[key.id]?.token : nil,
+            // Comme CloudKit : vide quand c'est celui qui regarde qui a modifié en dernier.
+            modifiedBy: stored.modifier == (viewer ?? ownerName) ? nil : stored.modifier
         )
     }
 }
@@ -247,7 +271,7 @@ final class FakeDevice: @unchecked Sendable {
             try await send(to: cloud)
             let changes = cloud.changes(since: token)
             token = changes.token
-            try await store.apply(saves: changes.saves, deletions: changes.deletions)
+            activities += try await store.apply(saves: changes.saves, deletions: changes.deletions).activities
             // Ses propres partages : qui est dedans.
             for id in cloud.shares.keys {
                 if let snapshot = cloud.snapshot(of: id, for: nil) { try await store.applyShare(snapshot) }
@@ -276,7 +300,7 @@ final class FakeDevice: @unchecked Sendable {
             }
             let changes = cloud.sharedChanges(for: account, since: sharedTokens[cloud.ownerName] ?? 0)
             sharedTokens[cloud.ownerName] = changes.token
-            try await store.apply(saves: changes.saves)
+            activities += try await store.apply(saves: changes.saves).activities
             for snapshot in changes.snapshots { try await store.applyShare(snapshot) }
             // Un partage qui n'est plus là : la note disparaît d'ici.
             let active = Set(changes.snapshots.map(\.token))
@@ -286,6 +310,9 @@ final class FakeDevice: @unchecked Sendable {
             }
         }
     }
+
+    /// Ce que d'autres ont fait dans ce qui est partagé, tel que la synchronisation l'a signalé.
+    private(set) var activities: [ShareActivity] = []
 
     /// Les envois que le serveur a refusés faute de droit d'écriture.
     private(set) var deniedSaves: [RecordKey] = []

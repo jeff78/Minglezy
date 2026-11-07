@@ -57,6 +57,8 @@ extension NoteEditorContent {
                 shareProblem = .blocked(blocker)
                 return
             }
+            // Pour être prévenu des changements des autres, l'autorisation se demande ici, au premier partage (décision D16).
+            _ = await services.reminders.requestPermission()
             let title = model.title.trimmingCharacters(in: .whitespacesAndNewlines)
             let controller = await services.sharing.sharingController(
                 forNote: model.noteId,
@@ -156,6 +158,43 @@ extension NoteEditorContent {
         .accessibilityIdentifier("note.menu.share")
     }
 
+    /// Les personnes qu'on peut mentionner : celles du partage, sauf soi.
+    var mentionCandidates: [SharedPerson] {
+        share?.participants.filter { !$0.isCurrentUser } ?? []
+    }
+
+    /// On mentionne dans une note partagée qu'on peut modifier, quand d'autres personnes y sont.
+    static func canMention(_ info: ShareInfo?) -> Bool {
+        guard let info, info.canEdit else { return false }
+        return info.participants.contains { !$0.isCurrentUser }
+    }
+
+    /// Voir ce que les autres ont fait dans la note, et couper ou rétablir les notifications.
+    @ViewBuilder
+    var activityMenuButton: some View {
+        if share != nil {
+            Button {
+                showsActivity = true
+            } label: {
+                Label {
+                    Text("Activité", bundle: .module)
+                } icon: {
+                    Image(systemName: "clock.arrow.circlepath")
+                }
+            }
+            .accessibilityIdentifier("note.menu.activity")
+        }
+    }
+
+    /// Surligne ce que d'autres ont modifié depuis qu'on a vu la note.
+    func observeHighlights() async {
+        do {
+            for try await texts in services.activity.observeHighlights(noteId: model.noteId) {
+                model.controller.setHighlights(texts)
+            }
+        } catch {}
+    }
+
     /// Supprimer la note, ou la quitter quand elle vient d'une autre personne.
     @ViewBuilder
     var deleteMenuButton: some View {
@@ -189,19 +228,66 @@ extension NoteEditorContent {
     /// Suit l'état de partage de la note, et en lecture seule, la version que le propriétaire modifie.
     func observeSharing() async {
         do {
-            for try await info in services.shares.observe(model.noteId) {
+            for try await info in services.shares.observe(note: model.noteId) {
                 share = info
                 model.controller.isReadOnly = info?.canEdit == false
+                model.controller.canMention = Self.canMention(info)
             }
         } catch {}
     }
 
+    /// Suit la note : ce que les autres y écrivent s'affiche sans la rouvrir. En lecture seule, la nouvelle version la remplace.
+    /// En modification, elle est fusionnée avec ce qu'on tape, bloc par bloc (jalon 3). Une note qui n'est pas partagée garde la
+    /// règle de la copie en conflit (D30).
     func observeReceivedContent() async {
-        guard isReadOnly else { return }
+        guard share != nil else { return }
         do {
             for try await fresh in services.notes.observe(id: model.noteId) {
-                if let fresh { model.showReceived(fresh) }
+                guard let fresh else { continue }
+                if isReadOnly {
+                    model.showReceived(fresh)
+                } else {
+                    model.receive(fresh)
+                }
             }
         } catch {}
+    }
+}
+
+/// Les personnes qu'on peut mentionner, proposées quand on tape « @ ».
+struct MentionPicker: View {
+    let people: [SharedPerson]
+    let onPick: (SharedPerson) -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List(people) { person in
+                Button {
+                    onPick(person)
+                    dismiss()
+                } label: {
+                    Label {
+                        Text(person.name)
+                    } icon: {
+                        Image(systemName: "at")
+                    }
+                }
+                .accessibilityIdentifier("mention.\(person.name)")
+            }
+            .navigationTitle(Text("Mentionner", bundle: .module))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button {
+                        dismiss()
+                    } label: {
+                        Text("Annuler", bundle: .module)
+                    }
+                    .accessibilityIdentifier("mention.cancel")
+                }
+            }
+        }
+        .presentationDetents([.medium])
     }
 }

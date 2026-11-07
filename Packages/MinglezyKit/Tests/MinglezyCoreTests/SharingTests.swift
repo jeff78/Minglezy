@@ -35,7 +35,7 @@ struct SharingTests {
         let received = Note(title: "Reçue")
         #expect(ShareRepository.blocker(for: received, info: ShareInfo(itemId: received.id, role: .readWrite, origin: "z")) == .received)
         // Une note à soi et déjà partagée peut encore l'être (pour ajouter quelqu'un).
-        #expect(ShareRepository.blocker(for: received, info: ShareInfo(itemId: received.id, role: .owner)) == nil)
+        #expect(ShareRepository.blocker(for: received, info: ShareInfo(itemId: received.id, role: .owner), ownRow: ShareInfo(itemId: received.id, role: .owner)) == nil)
 
         var trashed = Note(title: "Vieille")
         trashed.deletedAt = .now
@@ -53,10 +53,10 @@ struct SharingTests {
         let services = try services()
         let note = Note(title: "Idée")
         try await services.notes.save(note)
-        #expect(try await services.shares.canEdit(note.id))
+        #expect(try await services.shares.canEdit(note: note.id))
 
         try await services.shares.save(ShareInfo(itemId: note.id, role: .readOnly, origin: "z"))
-        #expect(try await services.shares.canEdit(note.id) == false)
+        #expect(try await services.shares.canEdit(note: note.id) == false)
         await #expect(throws: ReadOnlyError.self) { try await services.notes.save(note) }
 
         try await services.shares.save(ShareInfo(itemId: note.id, role: .readWrite, origin: "z"))

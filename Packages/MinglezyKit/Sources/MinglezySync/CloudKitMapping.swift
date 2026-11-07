@@ -65,6 +65,16 @@ enum CloudKitMapping {
         CKRecord.ID(recordName: key.id.uuidString, zoneID: zoneID(origin: origin))
     }
 
+    /// Ce qui contient l'élément, pour le partage par hiérarchie.
+    static func parentKey(of sync: SyncRecord) -> RecordKey? {
+        switch sync.key.kind {
+        case .attachment: sync.fields.uuid("noteId").map { RecordKey(.note, $0) }
+        case .note, .task: sync.fields.uuid("spaceId").map { RecordKey(.space, $0) }
+        case .space: sync.fields.uuid("parentId").map { RecordKey(.space, $0) }
+        default: nil
+        }
+    }
+
     // MARK: - Zones des autres personnes (décision D113)
 
     /// La zone d'où vient un élément : celle de l'utilisateur, ou celle d'une personne qui a partagé avec lui.
@@ -78,6 +88,12 @@ enum CloudKitMapping {
 
     static func origin(of zoneID: CKRecordZone.ID) -> String {
         "\(zoneID.ownerName)|\(zoneID.zoneName)"
+    }
+
+    /// La personne qui a modifié l'enregistrement en dernier. Vide pour l'utilisateur lui-même, que CloudKit désigne par un nom spécial.
+    static func modifier(of record: CKRecord) -> String? {
+        guard let name = record.lastModifiedUserRecordID?.recordName, name != CKCurrentUserDefaultName else { return nil }
+        return name
     }
 
     /// Le nom du partage d'un enregistrement racine.
@@ -155,12 +171,11 @@ enum CloudKitMapping {
         } else {
             record = CKRecord(recordType: sync.key.kind.recordType, recordID: recordID(for: sync.key, origin: sync.origin))
         }
-        // Une pièce jointe appartient au partage de sa note : le lien `parent` fait entrer l'une dans l'autre (décision D113).
-        if sync.key.kind == .attachment, let noteId = sync.fields.uuid("noteId") {
-            let parent = recordID(for: RecordKey(.note, noteId), origin: sync.origin)
-            record.parent = CKRecord.Reference(recordID: parent, action: .none)
+        // Chaque élément a pour parent ce qui le contient : une pièce jointe sa note, une note ou une tâche son dossier, un
+        // sous-dossier son dossier. Le lien `parent` fait entrer l'élément dans le partage de ce qui le contient (décision D113).
+        if let parent = parentKey(of: sync) {
+            record.parent = CKRecord.Reference(recordID: recordID(for: parent, origin: sync.origin), action: .none)
         }
-
         let encrypted = sync.key.kind.encryptedFields
         let packed = sync.key.kind == .note ? packedBlocks(of: sync.fields) : nil
         for (name, type) in schema[sync.key.kind] ?? [:] {
@@ -223,7 +238,8 @@ enum CloudKitMapping {
             assetURL: asset,
             systemFields: archiveSystemFields(of: record),
             origin: shared ? origin(of: record.recordID.zoneID) : nil,
-            shareToken: key.kind == .note ? shareToken(of: record) : nil
+            shareToken: key.kind == .note || key.kind == .space ? shareToken(of: record) : nil,
+            modifiedBy: modifier(of: record)
         )
     }
 

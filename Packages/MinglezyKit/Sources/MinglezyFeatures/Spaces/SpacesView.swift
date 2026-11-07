@@ -16,6 +16,8 @@ public struct SpacesView: View {
     @State private var sort = SpaceListPreferences.sort
     /// Le choix de plusieurs dossiers à supprimer (D111).
     @State private var selecting = SelectionModel()
+    /// Les dossiers partagés, par identifiant de la racine du partage (décision D113).
+    @State private var shared: [UUID: ShareInfo] = [:]
 
     public init(services: AppServices) {
         self.services = services
@@ -79,7 +81,7 @@ public struct SpacesView: View {
         }
         .toolbar {
             if selecting.isSelecting {
-                SelectionToolbar(model: selecting, prefix: "spaces") { ids in try? await services.spaces.trash(ids: ids) }
+                SelectionToolbar(model: selecting, prefix: "spaces") { ids in await services.discardSpaces(ids: ids) }
             } else {
                 normalToolbar
             }
@@ -102,6 +104,11 @@ public struct SpacesView: View {
         }
         .onChange(of: sort) { _, sort in SpaceListPreferences.sort = sort }
         .task { await model.observe(services.spaces) }
+        .task {
+            do {
+                for try await map in services.shares.observeAll() { shared = map }
+            } catch {}
+        }
         .task { await library.observeNotes(services.notes) }
         .task { await library.observeSmartFolders(services.smartFolders) }
         .onChange(of: tree) { _, tree in library.update(tree: tree) }
@@ -283,6 +290,29 @@ public struct SpacesView: View {
         }
     }
 
+    /// Un dossier est partagé s'il est la racine d'un partage ou dans un dossier partagé.
+    private func isShared(_ space: Space) -> Bool {
+        shared[space.id] != nil || space.parentId.flatMap { shared[$0] } != nil
+    }
+
+    /// Supprimer un dossier, ou le quitter quand une autre personne l'a partagé.
+    @ViewBuilder
+    private func removeLabel(for space: Space) -> some View {
+        if shared[space.id]?.isReceived == true {
+            Label {
+                Text("Quitter le dossier", bundle: .module)
+            } icon: {
+                Image(systemName: "rectangle.portrait.and.arrow.right")
+            }
+        } else {
+            Label {
+                Text("Supprimer", bundle: .module)
+            } icon: {
+                Image(systemName: "trash")
+            }
+        }
+    }
+
     @ViewBuilder
     private func row(for space: Space) -> some View {
         if selecting.isSelecting {
@@ -290,7 +320,8 @@ public struct SpacesView: View {
                 space: space,
                 noteCount: model.overview.noteCounts[space.id] ?? 0,
                 taskCount: model.overview.taskCounts[space.id] ?? 0,
-                isPinned: space.isPinned
+                isPinned: space.isPinned,
+                isShared: isShared(space)
             )
             .selectable(space.id, in: selecting)
         } else {
@@ -304,7 +335,8 @@ public struct SpacesView: View {
                 space: space,
                 noteCount: model.overview.noteCounts[space.id] ?? 0,
                 taskCount: model.overview.taskCounts[space.id] ?? 0,
-                isPinned: space.isPinned
+                isPinned: space.isPinned,
+                isShared: isShared(space)
             )
         }
         .swipeActions(edge: .leading) {
@@ -317,13 +349,9 @@ public struct SpacesView: View {
         }
         .swipeActions(edge: .trailing) {
             Button(role: .destructive) {
-                Task { try? await services.spaces.trash(id: space.id) }
+                Task { await services.discardSpaces(ids: [space.id]) }
             } label: {
-                Label {
-                    Text("Supprimer", bundle: .module)
-                } icon: {
-                    Image(systemName: "trash")
-                }
+                removeLabel(for: space)
             }
         }
         .contextMenu {
@@ -342,13 +370,9 @@ public struct SpacesView: View {
                 }
             }
             Button(role: .destructive) {
-                Task { try? await services.spaces.trash(id: space.id) }
+                Task { await services.discardSpaces(ids: [space.id]) }
             } label: {
-                Label {
-                    Text("Supprimer", bundle: .module)
-                } icon: {
-                    Image(systemName: "trash")
-                }
+                removeLabel(for: space)
             }
         }
     }

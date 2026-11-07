@@ -38,14 +38,19 @@ struct SpaceDetailView: View {
     let spaceId: UUID
     let services: AppServices
 
-    @State private var model = SpaceDetailModel()
+    @State var model = SpaceDetailModel()
     @State private var creation: SpaceCreation?
     @State private var editing: Space?
     @State private var editingTask: TaskItem?
     @State private var moving: MoveTarget?
     /// Le choix de plusieurs dossiers, tâches et notes à supprimer (D111).
     @State private var selecting = SelectionModel()
-    @Environment(\.dismiss) private var dismiss
+    /// Le partage dont fait partie le dossier, `nil` s'il n'est pas partagé (décision D113).
+    @State var share: ShareInfo?
+    @State var sharePresentation: SharePresentation?
+    @State var shareProblem: ShareProblem?
+    @State var showsActivity = false
+    @Environment(\.dismiss) var dismiss
 
     var body: some View {
         Group {
@@ -94,6 +99,23 @@ struct SpaceDetailView: View {
             NoteEditorView(note: note, services: services)
         }
         .task { await model.observe(services.spaces, spaceId: spaceId) }
+        .task { await observeSharing() }
+        .sheet(isPresented: $showsActivity) { ShareActivityView(itemId: spaceId, services: services) }
+        .sheet(item: $sharePresentation) { presentation in
+            ShareControllerHost(controller: presentation.controller)
+        }
+        .alert(
+            Text("Partage impossible", bundle: .module),
+            isPresented: Binding(get: { shareProblem != nil }, set: { if !$0 { shareProblem = nil } }),
+            presenting: shareProblem
+        ) { _ in
+            Button {
+            } label: {
+                Text("OK", bundle: .module)
+            }
+        } message: { problem in
+            Text(problem.message)
+        }
         .moveSheet($moving, services: services)
         .sheet(item: $editing) { space in
             SpaceEditorScreen(space: space, services: services, isNew: false)
@@ -123,13 +145,16 @@ struct SpaceDetailView: View {
         let spaces = contents.children.map(\.id).filter(chosen.contains)
         let tasks = (contents.tasks + contents.doneTasks).map(\.id).filter(chosen.contains)
         let notes = contents.notes.map(\.id).filter(chosen.contains)
-        if !spaces.isEmpty { try? await services.spaces.trash(ids: spaces) }
+        if !spaces.isEmpty { await services.discardSpaces(ids: spaces) }
         if !tasks.isEmpty { try? await services.tasks.trash(ids: tasks) }
-        if !notes.isEmpty { try? await services.notes.trash(ids: notes) }
+        if !notes.isEmpty { await services.discardNotes(ids: notes) }
     }
 
     private func content(of contents: SpaceContents, space: Space) -> some View {
         List {
+            if share != nil {
+                Section { shareBanner }
+            }
             childrenSection(of: contents)
             tasksSection(of: contents)
             notesSection(of: contents)
@@ -170,9 +195,11 @@ struct SpaceDetailView: View {
                         TaskReordering.drop(items, into: contents.tasks, at: destination, services: services)
                     }
                 // Grisée pendant le choix, mais gardée : retirer la ligne alors qu'elle a le clavier fait planter la liste (D110).
-                QuickAddTaskRow(spaceId: spaceId, services: services)
-                    .disabled(selecting.isSelecting)
-                    .opacity(selecting.isSelecting ? 0.4 : 1)
+                if share?.canEdit ?? true {
+                    QuickAddTaskRow(spaceId: spaceId, services: services)
+                        .disabled(selecting.isSelecting)
+                        .opacity(selecting.isSelecting ? 0.4 : 1)
+                }
             } header: {
                 Text("Tâches", bundle: .module)
             }
@@ -233,7 +260,8 @@ struct SpaceDetailView: View {
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .topBarTrailing) {
-            if let space = model.contents?.space {
+            // En lecture seule, on n'ajoute rien dans le dossier (décision D113).
+            if let space = model.contents?.space, share?.canEdit ?? true {
                 Menu {
                     Button {
                         creation = .note(Note(spaceId: spaceId))
@@ -275,15 +303,19 @@ struct SpaceDetailView: View {
         ToolbarItem(placement: .topBarTrailing) {
             if let space = model.contents?.space {
                 Menu {
-                    Button {
-                        editing = space
-                    } label: {
-                        Label {
-                            Text("Modifier", bundle: .module)
-                        } icon: {
-                            Image(systemName: "pencil")
+                    if share?.canEdit ?? true {
+                        Button {
+                            editing = space
+                        } label: {
+                            Label {
+                                Text("Modifier", bundle: .module)
+                            } icon: {
+                                Image(systemName: "pencil")
+                            }
                         }
                     }
+                    shareMenuButton
+                    activityMenuButton
                     if !(model.contents?.isEmpty ?? true) {
                         Button {
                             selecting.start()
@@ -296,18 +328,7 @@ struct SpaceDetailView: View {
                         }
                         .accessibilityIdentifier("space.select")
                     }
-                    Button(role: .destructive) {
-                        Task {
-                            try? await services.spaces.trash(id: spaceId)
-                            dismiss()
-                        }
-                    } label: {
-                        Label {
-                            Text("Supprimer", bundle: .module)
-                        } icon: {
-                            Image(systemName: "trash")
-                        }
-                    }
+                    deleteMenuButton
                 } label: {
                     Image(systemName: "ellipsis.circle")
                 }

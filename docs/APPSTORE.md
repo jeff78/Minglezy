@@ -49,7 +49,7 @@ Textes à copier dans App Store Connect, écrits au tutoiement comme l'app (déc
 
 ## Confidentialité
 
-- **Étiquette de confidentialité** : « Données non collectées ». Minglezy n'a aucun serveur et aucune analytique. Les données de l'utilisateur ne vont que dans son propre iCloud, que le développeur ne peut pas lire (CloudKit, base privée, champs de texte chiffrés de bout en bout).
+- **Étiquette de confidentialité** : « Données non collectées ». Minglezy n'a aucun serveur et aucune analytique. Le partage (D113) ne change rien : il passe par CloudKit, les noms des personnes viennent d'iCloud et restent dans la base de l'iPhone, rien n'est envoyé au développeur. Les données de l'utilisateur ne vont que dans son propre iCloud, que le développeur ne peut pas lire (CloudKit, base privée, champs de texte chiffrés de bout en bout).
 - **Suivi** : aucun. `PrivacyInfo.xcprivacy` le déclare, avec l'accès à `UserDefaults` pour le seul usage de l'app (raison `CA92.1`, mémoriser que la bienvenue a été vue et les suggestions ignorées).
 - **Permissions** : notifications (demandées au premier rappel seulement) et appareil photo (à la première photo). Textes dans `project.yml`.
 - **URL de politique de confidentialité** : à héberger. Un brouillon est dans [PRIVACY.md](PRIVACY.md).

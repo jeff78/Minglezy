@@ -46,6 +46,20 @@ public struct PrivacyPolicyView: View {
                         bundle: .module
                     )
                 }
+                section(Text("Quand tu partages", bundle: .module)) {
+                    Text(
+                        """
+                        Tu peux partager une note ou un dossier avec d'autres personnes, depuis la feuille de partage \
+                        d'iCloud. Ces personnes ont un compte iCloud et Minglezy. Elles voient ce que tu partages, et le \
+                        modifient seulement si tu leur en donnes le droit. Leur nom vient d'iCloud, et Minglezy ne le garde \
+                        que sur ton iPhone pour te dire qui a fait quoi. Les notifications de modification sont créées sur \
+                        ton iPhone, jamais par un serveur. Tu peux retirer quelqu'un ou arrêter le partage à tout moment, ce \
+                        qui retire le contenu partagé de l'iPhone de cette personne. Tes notes verrouillées ne se partagent \
+                        pas.
+                        """,
+                        bundle: .module
+                    )
+                }
                 section(Text("Ce que Minglezy ne fait pas", bundle: .module)) {
                     Text(
                         """
@@ -58,8 +72,9 @@ public struct PrivacyPolicyView: View {
                 section(Text("Les autorisations", bundle: .module)) {
                     Text(
                         """
-                        Minglezy te demande d'autoriser les notifications seulement quand tu ajoutes ton premier rappel, et \
-                        les rappels sont programmés sur ton iPhone. L'appareil photo, le micro, tes photos et ta position ne \
+                        Minglezy te demande d'autoriser les notifications seulement quand tu ajoutes ton premier rappel, que \
+                        tu partages pour la première fois ou que tu acceptes une première invitation. Les rappels et les \
+                        notifications de partage sont programmés sur ton iPhone. L'appareil photo, le micro, tes photos et ta position ne \
                         servent que quand tu ajoutes une photo, une vidéo, un son ou un lieu à une note. Quand tu cherches \
                         un lieu, ta recherche est envoyée à Plans d'Apple. Quand tu ajoutes un lien, Minglezy demande son \
                         titre au site concerné.

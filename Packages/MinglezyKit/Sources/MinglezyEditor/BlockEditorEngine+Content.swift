@@ -24,6 +24,66 @@ extension BlockEditorEngine {
         textView.undoManager?.removeAllActions()
         updateUndoItems()
         onEmptyChange?(textView.textStorage.length == 0)
+        applyHighlights()
+    }
+
+    /// Surligne les paragraphes dont le texte est dans `highlightTexts`, et retire le surlignage des autres.
+    func applyHighlights() {
+        let storage = textView.textStorage
+        let full = NSRange(location: 0, length: storage.length)
+        var changed = false
+        storage.enumerateAttribute(.backgroundColor, in: full) { value, _, _ in if value != nil { changed = true } }
+        guard changed || !highlightTexts.isEmpty else { return }
+        let selection = textView.selectedRange
+        storage.beginEditing()
+        storage.removeAttribute(.backgroundColor, range: full)
+        if !highlightTexts.isEmpty {
+            (storage.string as NSString).enumerateSubstrings(in: full, options: .byParagraphs) { text, range, _, _ in
+                if let text, self.highlightTexts.contains(text) {
+                    storage.addAttribute(.backgroundColor, value: UIColor.systemYellow.withAlphaComponent(0.3), range: range)
+                }
+            }
+        }
+        storage.endEditing()
+        textView.selectedRange = selection
+    }
+
+    /// Remplace le contenu par une version fusionnée avec ce que d'autres ont écrit, sans déplacer le curseur ni le défilement
+    /// (décision D113). Le curseur reste dans le même paragraphe, au même endroit, même si des paragraphes ont été ajoutés avant lui.
+    /// Sans effet pendant une saisie en cours (texte composé).
+    func reloadKeepingCaret(_ blocks: [NoteBlock]) {
+        guard textView.markedTextRange == nil else { return }
+        let paragraphs = (textView.textStorage.string as NSString).components(separatedBy: "\n")
+        let selection = textView.selectedRange
+        let offset = textView.contentOffset
+
+        // Le paragraphe du curseur, et la place dans ce paragraphe.
+        var index = 0
+        var start = 0
+        for (position, paragraph) in paragraphs.enumerated() {
+            let length = (paragraph as NSString).length
+            if selection.location <= start + length || position == paragraphs.count - 1 {
+                index = position
+                break
+            }
+            start += length + 1
+        }
+        let inside = min(max(0, selection.location - start), (paragraphs[index] as NSString).length)
+        let selectedLength = selection.length
+
+        load(blocks)
+
+        let fresh = (textView.textStorage.string as NSString).components(separatedBy: "\n")
+        // Le même paragraphe s'il existe encore (le plus proche de l'ancienne place), sinon la même place.
+        let matching = fresh.indices.filter { fresh[$0] == paragraphs[index] }
+        let target = matching.min { abs($0 - index) < abs($1 - index) } ?? min(index, fresh.count - 1)
+        var location = 0
+        for position in 0..<target { location += (fresh[position] as NSString).length + 1 }
+        let targetLength = (fresh[target] as NSString).length
+        location += min(inside, targetLength)
+        let total = textView.textStorage.length
+        textView.selectedRange = NSRange(location: min(location, total), length: min(selectedLength, max(0, total - location)))
+        textView.contentOffset = offset
     }
 
     /// Le contenu actuel sous forme de blocs.
@@ -72,8 +132,10 @@ extension BlockEditorEngine {
                 let piece = nsString.substring(with: run).replacingOccurrences(of: "\u{FFFC}", with: "")
                 let format = InlineFormat(attributes: attributes)
                 let pieceLength = (piece as NSString).length
-                if !format.style.isEmpty || format.color != nil, pieceLength > 0 {
-                    spans.append(NoteBlock.Span(location: length, length: pieceLength, style: format.style, color: format.color))
+                // Une mention intacte : la plage est exactement « @Nom ». Sinon ce n'est plus qu'un texte.
+                let mention = Mention.parse(attributes[.inlineMention]).flatMap { $0.text == piece ? $0.id : nil }
+                if !format.style.isEmpty || format.color != nil || mention != nil, pieceLength > 0 {
+                    spans.append(NoteBlock.Span(location: length, length: pieceLength, style: format.style, color: format.color, mention: mention))
                 }
                 text += piece
                 length += pieceLength
@@ -163,6 +225,10 @@ extension BlockEditorEngine {
                 let range = NSRange(location: textStart + span.location, length: span.length)
                 if !span.style.isEmpty { result.addAttribute(.inlineStyle, value: span.style.rawValue, range: range) }
                 if let color = span.color { result.addAttribute(.inlineColor, value: color.rawValue, range: range) }
+                if let mention = span.mention, NSMaxRange(range) <= result.length {
+                    let text = (result.string as NSString).substring(with: range)
+                    result.addAttribute(.inlineMention, value: Mention.value(id: mention, text: text), range: range)
+                }
             }
         }
         return result

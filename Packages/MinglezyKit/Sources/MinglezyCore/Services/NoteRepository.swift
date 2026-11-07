@@ -15,6 +15,7 @@ public final class NoteRepository: Sendable {
     public func save(_ note: Note) async throws {
         try await database.writer.write { db in
             try Self.requireEditable(note.id, in: db)
+            try Self.requireMovableIfChanged(note, in: db)
             try note.save(db)
         }
     }
@@ -31,12 +32,23 @@ public final class NoteRepository: Sendable {
         try await database.writer.write { db in
             try Self.requireEditable(note.id, in: db)
             var note = note
+            try Self.requireMovableIfChanged(note, in: db)
             if let known, let current = try Note.fetchOne(db, key: note.id),
                 current.updatedAt.databaseMilliseconds != known.updatedAt.databaseMilliseconds
             {
                 if current.title != known.title || current.blocks != known.blocks {
-                    let copy = try Self.insertConflictCopy(of: note, attachments: self.attachments, in: db)
-                    return try Note.fetchOne(db, key: copy.id) ?? copy
+                    // Une note partagée est fusionnée avec ce que les autres ont écrit : chacun garde son texte (décision D113).
+                    // Une note à soi, modifiée ailleurs, garde la règle de la copie en conflit (D30).
+                    if try ShareResolver.info(forNote: note.id, in: db) != nil, !note.isLocked, !known.isLocked, !current.isLocked {
+                        let merged = NoteMerge.merge(base: known.blockList, local: note.blockList, remote: current.blockList)
+                        note.title = NoteMerge.mergeTitle(
+                            base: known.title, local: note.title, remote: current.title,
+                            localIsNewer: note.updatedAt >= current.updatedAt)
+                        note.setBlocks(merged)
+                    } else {
+                        let copy = try Self.insertConflictCopy(of: note, attachments: self.attachments, in: db)
+                        return try Note.fetchOne(db, key: copy.id) ?? copy
+                    }
                 }
                 // Mis en favori ou rangé ailleurs pendant l'édition : l'enregistrement ne le défait pas.
                 if note.isFavorite == known.isFavorite { note.isFavorite = current.isFavorite }
@@ -143,14 +155,29 @@ public final class NoteRepository: Sendable {
 
     /// Refuse l'écriture d'une note partagée en lecture seule (décision D113). Le serveur la refuserait aussi.
     static func requireEditable(_ id: UUID, in db: Database) throws {
-        if let info = try ShareInfo.fetchOne(db, key: id), !info.canEdit { throw ReadOnlyError() }
+        try ShareResolver.requireEditable(try ShareResolver.info(forNote: id, in: db))
     }
 
-    /// Les notes reçues d'une autre personne ne vont pas à la corbeille : la mettre à la corbeille la supprimerait chez tout le monde.
-    /// On les quitte (`SharingControlling.leave`), seul le propriétaire les supprime pour tous (décision D113, B).
-    static func ownIds(_ ids: [UUID], in db: Database) throws -> [UUID] {
-        let received = try Set(UUID.fetchAll(db, sql: "SELECT itemId FROM shareInfo WHERE role != 'owner'"))
-        return ids.filter { !received.contains($0) }
+    /// Une note enregistrée avec un autre dossier que celui de la base est une note rangée ailleurs : mêmes règles que `move`.
+    static func requireMovableIfChanged(_ note: Note, in db: Database) throws {
+        guard let current = try Note.fetchOne(db, key: note.id), current.spaceId != note.spaceId else { return }
+        try requireMovable(note.id, to: note.spaceId, in: db)
+    }
+
+    /// Ranger une note : dans un dossier partagé, le rangement est au propriétaire (décision D113).
+    static func requireMovable(_ id: UUID, to spaceId: UUID?, in db: Database) throws {
+        try ShareResolver.requireMovable(
+            current: try ShareResolver.info(forNote: id, in: db),
+            into: try ShareResolver.info(forSpace: spaceId, in: db),
+            ownShare: try ShareInfo.fetchOne(db, key: id)
+        )
+    }
+
+    /// Les notes qu'on peut mettre à la corbeille. Une note reçue d'une autre personne ne va pas à la corbeille : la mettre à la
+    /// corbeille la supprimerait chez tout le monde, on la quitte (`SharingControlling.leave`). Dans un dossier partagé, on peut
+    /// supprimer ce qu'on a le droit de modifier, et le propriétaire le retrouve dans sa corbeille (décision D113, B).
+    static func trashableIds(_ ids: [UUID], in db: Database) throws -> [UUID] {
+        try ids.filter { try ShareResolver.removalOfNote(try ShareResolver.info(forNote: $0, in: db)) == .trash }
     }
 
     /// Suppression logique : la note reste en base pour la corbeille et la synchronisation.
@@ -158,7 +185,7 @@ public final class NoteRepository: Sendable {
         try await database.writer.write { db in
             _ =
                 try Note
-                .filter(keys: try Self.ownIds([id], in: db))
+                .filter(keys: try Self.trashableIds([id], in: db))
                 .updateAll(db, Column("deletedAt").set(to: now), Column("updatedAt").set(to: now))
         }
     }
@@ -166,6 +193,7 @@ public final class NoteRepository: Sendable {
     /// Range la note dans un espace, ou la sort de son espace quand `spaceId` est `nil`.
     public func move(id: UUID, to spaceId: UUID?, now: Date = .now) async throws {
         try await database.writer.write { db in
+            try Self.requireMovable(id, to: spaceId, in: db)
             _ =
                 try Note
                 .filter(key: id)
@@ -187,13 +215,14 @@ public final class NoteRepository: Sendable {
         try await database.writer.write { db in
             _ =
                 try Note
-                .filter(keys: try Self.ownIds(ids, in: db))
+                .filter(keys: try Self.trashableIds(ids, in: db))
                 .updateAll(db, Column("deletedAt").set(to: now), Column("updatedAt").set(to: now))
         }
     }
 
     public func move(ids: [UUID], to spaceId: UUID?, now: Date = .now) async throws {
         try await database.writer.write { db in
+            for id in ids { try Self.requireMovable(id, to: spaceId, in: db) }
             _ =
                 try Note
                 .filter(keys: ids)

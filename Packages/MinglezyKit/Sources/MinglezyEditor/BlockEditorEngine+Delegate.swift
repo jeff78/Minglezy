@@ -19,6 +19,11 @@ extension BlockEditorEngine: UITextViewDelegate {
 
         let edit = NSRange(location: safe.location, length: (text as NSString).length)
         if pendingEdit == nil { pendingEdit = edit } else { pendingFull = true }
+        // « @ » au début d'un mot : l'écran propose les personnes du partage (décision D113, jalon 5).
+        if canMention, text == "@", safe.length == 0, textView.markedTextRange == nil {
+            let startsWord = start == 0 || " \n\t".contains(nsString.substring(with: NSRange(location: start - 1, length: 1)))
+            if startsWord { DispatchQueue.main.async { [weak self] in self?.onRequestMention?() } }
+        }
         return true
     }
 
@@ -28,6 +33,10 @@ extension BlockEditorEngine: UITextViewDelegate {
             let dirty = pendingFull ? nil : pendingEdit
             pendingEdit = nil
             pendingFull = false
+            // Ce qu'on tape à côté d'une mention n'en fait pas partie.
+            if let dirty, dirty.length > 0, NSMaxRange(dirty) <= textView.textStorage.length {
+                textView.textStorage.removeAttribute(.inlineMention, range: dirty)
+            }
             normalize(in: dirty)
         }
         onEmptyChange?(textView.textStorage.length == 0)

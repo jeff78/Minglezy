@@ -88,7 +88,11 @@ public struct NoteListItem: Sendable, Identifiable, Equatable, Hashable {
                    (SELECT a.id FROM attachment a
                     WHERE a.noteId = n.id AND a.deletedAt IS NULL AND a.mimeType LIKE 'image/%' ORDER BY a.createdAt LIMIT 1)
                END AS firstImageId,
-               (SELECT s.role FROM shareInfo s WHERE s.itemId = n.id) AS shareRole
+               COALESCE(
+                   (SELECT s.role FROM shareInfo s WHERE s.itemId = n.id),
+                   (SELECT s.role FROM shareInfo s WHERE s.itemId = n.spaceId),
+                   (SELECT s.role FROM shareInfo s WHERE s.itemId = (SELECT sp.parentId FROM space sp WHERE sp.id = n.spaceId))
+               ) AS shareRole
         FROM note n
         WHERE n.deletedAt IS NULL AND (n.title <> '' OR n.blocks <> '[]')
         """

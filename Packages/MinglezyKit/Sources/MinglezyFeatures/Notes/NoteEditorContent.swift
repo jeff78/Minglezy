@@ -43,6 +43,8 @@ struct NoteEditorContent: View {
     @State var share: ShareInfo?
     @State var sharePresentation: SharePresentation?
     @State var shareProblem: ShareProblem?
+    @State var showsActivity = false
+    @State var showsMentionPicker = false
     @Environment(\.dismiss) var dismiss
     @Environment(\.openURL) var openURL
     @Environment(\.scenePhase) private var scenePhase
@@ -66,8 +68,10 @@ struct NoteEditorContent: View {
     ) {
         let editorModel = NoteEditorModel(note: note, notes: services.notes, isNew: isNew, unlocked: unlocked)
         // Une note en lecture seule doit l'être dès le premier dessin de l'éditeur, pour que le clavier ne s'ouvre pas.
-        let info = services.shares.infoNow(for: note.id)
+        let info = services.shares.infoNow(forNote: note.id)
         editorModel.controller.isReadOnly = info?.canEdit == false
+        editorModel.controller.setHighlights(services.activity.highlightsNow(noteId: note.id))
+        editorModel.controller.canMention = Self.canMention(info)
         _model = State(initialValue: editorModel)
         _share = State(initialValue: info)
         self.services = services
@@ -135,6 +139,7 @@ struct NoteEditorContent: View {
                     }
                     .accessibilityIdentifier("note.menu.pin")
                     shareMenuButton
+                    activityMenuButton
                     if !isReceived { lockButtons }
                     // Dupliquer copierait le contenu ailleurs : pas pour une note verrouillée.
                     if !model.isLocked {
@@ -181,7 +186,14 @@ struct NoteEditorContent: View {
             }
         }
         .task { await observeSharing() }
-        .task(id: isReadOnly) { await observeReceivedContent() }
+        .task { await observeHighlights() }
+        .sheet(isPresented: $showsActivity) { ShareActivityView(itemId: model.noteId, services: services) }
+        .sheet(isPresented: $showsMentionPicker, onDismiss: { model.controller.focus() }) {
+            MentionPicker(people: mentionCandidates) { person in
+                model.controller.insertMention(id: person.id, name: person.name)
+            }
+        }
+        .task(id: [isReadOnly, share != nil]) { await observeReceivedContent() }
         .sheet(item: $sharePresentation) { presentation in
             ShareControllerHost(controller: presentation.controller)
         }
@@ -303,6 +315,8 @@ struct NoteEditorContent: View {
             Task { await addPhotos(items) }
         }
         .onAppear {
+            services.openItems.open(model.noteId)
+            model.controller.onRequestMention = { showsMentionPicker = true }
             model.controller.onRequestImage = { showPhotoPicker = true }
             model.controller.onOpenAttachment = { openAttachment($0) }
             // Cocher une case liée termine la tâche, ou la rouvre.
@@ -312,6 +326,10 @@ struct NoteEditorContent: View {
         }
         .task(id: model.noteId) { await model.observeTasks(services.tasks) }
         .onDisappear {
+            // La note est vue : ce que les autres y ont écrit n'est plus surligné, et on peut de nouveau être prévenu.
+            services.openItems.close(model.noteId)
+            let seenId = model.noteId
+            Task { try? await services.activity.markSeen(itemId: seenId) }
             model.captureContent()
             // Quitter une note verrouillée la referme : la clé n'est gardée que pendant qu'on la lit.
             if model.isLocked { services.noteLock.lock() }

@@ -287,6 +287,38 @@ extension AppDatabase {
             )
         }
 
+        // Écrire à plusieurs (D113, jalon 3). Pour fusionner deux versions d'une note partagée bloc par bloc, il faut la version commune en
+        // entier : `base` n'en garde que l'empreinte. Seules les notes partagées la gardent.
+        migrator.registerMigration("v15-version-commune-des-notes") { db in
+            try db.execute(sql: "ALTER TABLE syncRecord ADD COLUMN baseBlocks TEXT")
+        }
+
+        // Activité des collaborateurs (D113, jalon 4). Un journal local de ce que les autres ont fait dans ce qui est partagé, avec les
+        // paragraphes qu'ils ont modifiés (à surligner tant qu'on ne les a pas vus), et les éléments dont on a coupé les notifications.
+        // Rien ici ne part vers iCloud : chaque appareil construit son journal à partir de ce qui lui arrive.
+        migrator.registerMigration("v16-activite-du-partage") { db in
+            try db.execute(
+                sql: """
+                    CREATE TABLE shareActivity (
+                        id BLOB NOT NULL PRIMARY KEY,
+                        itemId BLOB NOT NULL,
+                        itemKind TEXT NOT NULL,
+                        rootId BLOB NOT NULL,
+                        personId TEXT NOT NULL,
+                        personName TEXT NOT NULL,
+                        action TEXT NOT NULL,
+                        title TEXT NOT NULL,
+                        at DATETIME NOT NULL,
+                        isSeen BOOLEAN NOT NULL DEFAULT 0,
+                        highlights TEXT NOT NULL DEFAULT '[]'
+                    );
+                    CREATE INDEX shareActivityItem ON shareActivity (itemId);
+                    CREATE INDEX shareActivityRoot ON shareActivity (rootId);
+                    CREATE TABLE shareMute (itemId BLOB NOT NULL PRIMARY KEY);
+                    """
+            )
+        }
+
         return migrator
     }
 }

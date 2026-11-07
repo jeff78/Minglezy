@@ -51,6 +51,8 @@ struct SpaceRow: View {
     let noteCount: Int
     let taskCount: Int
     var isPinned = false
+    /// Le dossier est partagé, par soi ou avec soi (décision D113).
+    var isShared = false
 
     var body: some View {
         HStack(spacing: 12) {
@@ -61,6 +63,12 @@ struct SpaceRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(space.name)
+                    if isShared {
+                        Image(systemName: "person.2.fill")
+                            .font(.caption)
+                            .foregroundStyle(.readableSecondary)
+                            .accessibilityLabel(Text("Partagé", bundle: .module))
+                    }
                     if isPinned {
                         Image(systemName: "pin.fill")
                             .font(.caption)

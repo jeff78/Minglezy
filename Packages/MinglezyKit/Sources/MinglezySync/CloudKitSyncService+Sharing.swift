@@ -10,12 +10,35 @@ import UIKit
 /// **Jamais essayé contre le vrai CloudKit** : il faut deux comptes iCloud et un conteneur déployé (essai prévu à la fin du développement).
 /// Le code est écrit d'après la documentation d'Apple (`CKShare`, `UICloudSharingController`, `CKSyncEngine` sur la base partagée).
 extension CloudKitSyncService: SharingControlling {
+    /// Ce qu'on partage : une note ou un dossier.
+    enum ShareTarget {
+        case note(UUID)
+        case space(UUID)
+
+        var key: RecordKey {
+            switch self {
+            case .note(let id): RecordKey(.note, id)
+            case .space(let id): RecordKey(.space, id)
+            }
+        }
+    }
+
     public func isAvailable() async -> Bool {
         engine != nil && sharedEngine != nil
     }
 
     @MainActor
     public func sharingController(forNote id: UUID, title: String) async -> UIViewController? {
+        await makeSharingController(for: .note(id), title: title)
+    }
+
+    @MainActor
+    public func sharingController(forSpace id: UUID, title: String) async -> UIViewController? {
+        await makeSharingController(for: .space(id), title: title)
+    }
+
+    @MainActor
+    private func makeSharingController(for target: ShareTarget, title: String) async -> UIViewController? {
         guard await isAvailable() else { return nil }
         let container = container
         let delegate = ShareControllerDelegate(title: title) { [weak self] in
@@ -25,14 +48,14 @@ extension CloudKitSyncService: SharingControlling {
         }
 
         let controller: UICloudSharingController
-        if let share = await existingShare(forNote: id) {
+        if let share = await existingShare(for: target) {
             controller = UICloudSharingController(share: share, container: container)
             delegate.token = share.recordID.recordName
         } else {
             controller = UICloudSharingController { [weak self] _, completion in
                 Task {
                     do {
-                        guard let share = try await self?.createShare(forNote: id, title: title) else {
+                        guard let share = try await self?.createShare(for: target, title: title) else {
                             throw SharingFailure.unavailable
                         }
                         await MainActor.run { delegate.token = share.recordID.recordName }
@@ -54,15 +77,21 @@ extension CloudKitSyncService: SharingControlling {
     nonisolated(unsafe) private static var delegateKey = 0
 
     public func leave(noteId: UUID) async -> Bool {
-        guard let info = try? await store.shareDetails(forNote: noteId), info.isReceived,
-            let token = info.shareToken, let origin = info.origin
-        else { return false }
+        await leave(info: try? await store.shareDetails(forNote: noteId))
+    }
+
+    public func leave(spaceId: UUID) async -> Bool {
+        await leave(info: try? await store.shareDetails(forSpace: spaceId))
+    }
+
+    /// Quitte le partage dont `info` est la racine : un invité le quitte en supprimant l'enregistrement du partage de la base partagée.
+    private func leave(info: ShareInfo?) async -> Bool {
+        guard let info, info.isReceived, let token = info.shareToken, let origin = info.origin else { return false }
         let shareID = CKRecord.ID(recordName: token, zoneID: CloudKitMapping.zoneID(origin: origin))
         do {
-            // Un invité quitte un partage en supprimant l'enregistrement du partage de la base partagée.
             _ = try await container.sharedCloudDatabase.deleteRecord(withID: shareID)
         } catch let error as CKError where error.code == .unknownItem {
-            // Déjà quitté ou arrêté : la note doit quand même partir d'ici.
+            // Déjà quitté ou arrêté : ce qui était reçu doit quand même partir d'ici.
         } catch {
             logger.error("Départ du partage impossible : \(error.localizedDescription, privacy: .public)")
             return false
@@ -86,21 +115,29 @@ extension CloudKitSyncService: SharingControlling {
 
     // MARK: - Créer ou retrouver le partage
 
-    private func existingShare(forNote id: UUID) async -> CKShare? {
-        guard let info = try? await store.shareDetails(forNote: id), let token = info.shareToken else { return nil }
+    private func existingShare(for target: ShareTarget) async -> CKShare? {
+        let details: ShareInfo?
+        switch target {
+        case .note(let id): details = try? await store.shareDetails(forNote: id)
+        case .space(let id): details = try? await store.shareDetails(forSpace: id)
+        }
+        guard let info = details, let token = info.shareToken else { return nil }
         let database = info.isReceived ? container.sharedCloudDatabase : container.privateCloudDatabase
         let recordID = CKRecord.ID(recordName: token, zoneID: CloudKitMapping.zoneID(origin: info.isReceived ? info.origin : nil))
         return try? await database.record(for: recordID) as? CKShare
     }
 
-    /// Crée le `CKShare` d'une note à soi. La note et ses pièces jointes doivent déjà être sur le serveur, et les pièces
-    /// jointes doivent porter leur lien `parent` pour entrer dans le partage : on les renvoie d'abord.
-    func createShare(forNote id: UUID, title: String) async throws -> CKShare {
+    /// Crée le `CKShare` d'une note ou d'un dossier à soi. Ce qui est dedans doit déjà être sur le serveur, et porter son lien
+    /// `parent` pour entrer dans le partage : on le renvoie d'abord.
+    func createShare(for target: ShareTarget, title: String) async throws -> CKShare {
         guard let engine else { throw SharingFailure.unavailable }
-        try await store.queueAttachments(ofNote: id)
+        switch target {
+        case .note(let id): try await store.queueHierarchy(ofNote: id)
+        case .space(let id): try await store.queueHierarchy(ofSpace: id)
+        }
         try await engine.sendChanges()
 
-        let key = RecordKey(.note, id)
+        let key = target.key
         guard let outgoing = try await store.outgoing([key])[key] else { throw SharingFailure.unavailable }
         let root = CloudKitMapping.record(from: outgoing)
         let share = CKShare(rootRecord: root)

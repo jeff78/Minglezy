@@ -16,6 +16,14 @@ public protocol SharingControlling: Sendable {
         @MainActor func sharingController(forNote id: UUID, title: String) async -> UIViewController?
     #endif
 
+    #if canImport(UIKit)
+        /// L'écran de partage du système pour ce dossier. `nil` si le partage n'est pas disponible.
+        @MainActor func sharingController(forSpace id: UUID, title: String) async -> UIViewController?
+    #endif
+
+    /// Quitte un dossier reçu : il disparaît d'ici avec ce qu'il contient, les autres le gardent.
+    func leave(spaceId: UUID) async -> Bool
+
     /// Quitte une note reçue : elle disparaît de cet iPhone seulement, les autres personnes la gardent (décision D113, B).
     /// Renvoie `false` si le départ n'a pas pu avoir lieu, par exemple sans réseau.
     func leave(noteId: UUID) async -> Bool
@@ -29,4 +37,8 @@ public struct NoSharing: SharingControlling {
         @MainActor public func sharingController(forNote id: UUID, title: String) async -> UIViewController? { nil }
     #endif
     public func leave(noteId: UUID) async -> Bool { false }
+    public func leave(spaceId: UUID) async -> Bool { false }
+    #if canImport(UIKit)
+        @MainActor public func sharingController(forSpace id: UUID, title: String) async -> UIViewController? { nil }
+    #endif
 }

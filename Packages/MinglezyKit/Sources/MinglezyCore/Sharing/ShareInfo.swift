@@ -30,7 +30,7 @@ public struct SharedPerson: Codable, Sendable, Equatable, Hashable, Identifiable
 /// L'état de partage d'un élément. Sans ligne, l'élément n'est pas partagé.
 public struct ShareInfo: Codable, Sendable, Equatable, Identifiable {
     public var itemId: UUID
-    /// La sorte d'élément, pour l'instant « note ».
+    /// La sorte de racine du partage : « note » ou « space » (un dossier).
     public var kind: String
     public var role: ShareRole
     /// D'où vient l'élément. Vide pour ce qui est à soi. Opaque hors de la couche de transport.
@@ -41,9 +41,13 @@ public struct ShareInfo: Codable, Sendable, Equatable, Identifiable {
 
     public var id: UUID { itemId }
 
+    /// Les deux sortes de racine d'un partage.
+    public static let noteKind = "note"
+    public static let spaceKind = "space"
+
     public init(
         itemId: UUID,
-        kind: String = "note",
+        kind: String = ShareInfo.noteKind,
         role: ShareRole,
         origin: String? = nil,
         shareToken: String? = nil,
@@ -74,6 +78,11 @@ public enum ShareBlocker: Sendable, Equatable {
     case linkedTasks
     /// La note appartient à quelqu'un d'autre : seul le propriétaire gère les personnes.
     case received
+    /// La note est dans un dossier partagé : elle est déjà partagée avec lui.
+    case inSharedFolder
+    /// Le dossier est dans un dossier partagé, ou contient un dossier ou une note déjà partagés à part : un élément n'appartient
+    /// qu'à un partage.
+    case containsShared
     /// La note est à la corbeille.
     case trashed
 
@@ -82,8 +91,10 @@ public enum ShareBlocker: Sendable, Equatable {
         switch self {
         case .locked: "Cette note est verrouillée. Déverrouille-la pour la partager."
         case .linkedTasks: "Cette note contient des tâches. Retire leur lien pour la partager."
-        case .received: "Cette note t'a été partagée. Seule la personne qui l'a créée peut gérer son partage."
-        case .trashed: "Cette note est dans les supprimées récemment."
+        case .received: "Cet élément t'a été partagé. Seule la personne qui l'a créé peut gérer son partage."
+        case .inSharedFolder: "Cette note fait déjà partie d'un dossier partagé. Partage ou quitte plutôt ce dossier."
+        case .containsShared: "Ce dossier contient déjà un partage à part, ou se trouve dans un dossier partagé. Arrête ce partage d'abord."
+        case .trashed: "Cet élément est dans les supprimées récemment."
         }
     }
 }

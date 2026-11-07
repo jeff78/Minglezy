@@ -69,6 +69,16 @@ public final class SpaceRepository: Sendable {
             if let parentId = space.parentId, let parent = tree.space(id: parentId), !tree.canMove(space, into: parent) {
                 throw SpaceError.invalidParent
             }
+            if let current = try Space.fetchOne(db, key: space.id), current.parentId != space.parentId {
+                let from = try ShareResolver.info(forSpace: space.id, in: db)
+                let into = try ShareResolver.info(forSpace: space.parentId, in: db)
+                if from?.isReceived == true || into?.isReceived == true { throw SharedStructureError() }
+            }
+            // Un dossier partagé en lecture seule ne se modifie pas. Le propriétaire y range ce qu'il veut, les autres n'y déplacent rien.
+            try ShareResolver.requireEditable(try ShareResolver.info(forSpace: space.id, in: db))
+            if let parent = try ShareResolver.info(forSpace: space.parentId, in: db), parent.isReceived {
+                try ShareResolver.requireEditable(parent)
+            }
             try space.save(db)
         }
     }
@@ -110,6 +120,12 @@ public final class SpaceRepository: Sendable {
             guard parentId == nil || parent != nil, tree.canMove(space, into: parent) else {
                 throw SpaceError.invalidParent
             }
+            // Le rangement d'un dossier partagé est au propriétaire, et on ne met pas son dossier dans celui de quelqu'un d'autre.
+            let current = try ShareResolver.info(forSpace: id, in: db)
+            let target = try ShareResolver.info(forSpace: parentId, in: db)
+            if current?.isReceived == true || target?.isReceived == true { throw SharedStructureError() }
+            // Un dossier déjà partagé à part ne peut pas entrer dans un dossier partagé.
+            if try ShareInfo.fetchOne(db, key: id) != nil, target != nil { throw ShareConflictError() }
             space.parentId = parentId
             space.updatedAt = now
             try space.update(db)
@@ -128,11 +144,16 @@ public final class SpaceRepository: Sendable {
         }
     }
 
+    /// Les dossiers qu'on peut mettre à la corbeille : ceux qui sont à soi. Un dossier reçu se quitte (`SharingControlling.leave`).
+    static func trashableIds(_ ids: [UUID], in db: Database) throws -> [UUID] {
+        try ids.filter { try ShareResolver.removalOfSpace(id: $0, try ShareResolver.info(forSpace: $0, in: db)) == .trash }
+    }
+
     public func trash(id: UUID, now: Date = .now) async throws {
         try await database.writer.write { db in
             _ =
                 try Space
-                .filter(key: id)
+                .filter(keys: try Self.trashableIds([id], in: db))
                 .updateAll(db, Column("deletedAt").set(to: now), Column("updatedAt").set(to: now))
         }
     }
@@ -143,7 +164,7 @@ public final class SpaceRepository: Sendable {
         try await database.writer.write { db in
             _ =
                 try Space
-                .filter(keys: ids)
+                .filter(keys: try Self.trashableIds(ids, in: db))
                 .filter(Column("deletedAt") == nil)
                 .updateAll(db, Column("deletedAt").set(to: now), Column("updatedAt").set(to: now))
         }

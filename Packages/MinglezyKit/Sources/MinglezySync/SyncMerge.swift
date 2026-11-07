@@ -22,7 +22,7 @@ enum SyncMerge {
     ///   - base: la dernière version synchronisée, sous forme compacte, ou `nil` si on ne l'a jamais vue.
     ///   - local: la version de cet appareil.
     ///   - remote: la version du serveur.
-    static func merge(kind: SyncKind, base: SyncFields?, local: SyncFields, remote: SyncFields) -> Outcome {
+    static func merge(kind: SyncKind, base: SyncFields?, local: SyncFields, remote: SyncFields, baseBlocks: String? = nil) -> Outcome {
         let localUpdated = local.updatedAtMilliseconds
         let remoteUpdated = remote.updatedAtMilliseconds
         let names = Set(local.keys).union(remote.keys).subtracting(metadata)
@@ -54,7 +54,23 @@ enum SyncMerge {
             case (true, false):
                 merged[name] = mine
             case (true, true):
-                if kind.contentFields.contains(name) {
+                if kind == .note, let baseBlocks, name == "title" || name == "blocks" {
+                    // Une note partagée est fusionnée bloc par bloc à partir de sa version commune : deux personnes qui écrivent en même
+                    // temps gardent chacune leur texte, sans copie en conflit (décision D113).
+                    if name == "title" {
+                        merged[name] = lastWriteWins(mine, theirs, localUpdated: localUpdated, remoteUpdated: remoteUpdated)
+                    } else if let mineText = mine?.textValue, let theirsText = theirs?.textValue {
+                        let result = NoteMerge.merge(
+                            base: NoteContent.decode(baseBlocks),
+                            local: NoteContent.decode(mineText),
+                            remote: NoteContent.decode(theirsText)
+                        )
+                        merged[name] = .text(NoteContent.encode(NoteContent.normalized(result)))
+                    } else {
+                        hasContentConflict = true
+                        merged[name] = theirs
+                    }
+                } else if kind.contentFields.contains(name) {
                     hasContentConflict = true
                     merged[name] = theirs
                 } else {

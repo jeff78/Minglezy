@@ -12,6 +12,8 @@ public struct ApplyReport: Sendable, Equatable {
     public var conflictCopies: [UUID] = []
     /// Les fichiers des pièces jointes d'une note reçue qui vient de disparaître, à effacer.
     var purgedFiles: [UUID] = []
+    /// Ce que d'autres personnes ont fait dans ce qui est partagé, à signaler à l'utilisateur (décision D113, jalon 4).
+    public var activities: [ShareActivity] = []
 
     public init() {}
 }
@@ -24,7 +26,7 @@ public struct ApplyReport: Sendable, Equatable {
 public final class SyncStore: Sendable {
     let database: AppDatabase
     let attachments: AttachmentStore
-    private let reminders: any ReminderScheduling
+    let reminders: any ReminderScheduling
 
     public init(
         database: AppDatabase,
@@ -57,10 +59,11 @@ public final class SyncStore: Sendable {
             for key in keys {
                 guard var fields = try Self.loadFields(key, in: db) else { continue }
                 let origin = try Self.origin(of: key, in: db)
-                // Rangement et favori sont personnels : une note reçue ne les envoie jamais à son propriétaire (décision D113).
-                if key.kind == .note, origin != nil {
+                // Rangement, favori et rappel sont personnels : un élément reçu ne les envoie jamais à son propriétaire (décision D113).
+                if origin != nil {
                     let base = try Self.loadBase(key, in: db)
-                    for name in Self.personalFields { fields[name] = base?[name] }
+                    let structural = try Self.isStructural(key, in: db)
+                    for name in Self.personalFields(key.kind, structural: structural) { fields[name] = base?[name] }
                 }
                 var assetURL: URL?
                 if key.kind == .attachment {
@@ -86,15 +89,27 @@ public final class SyncStore: Sendable {
     /// Le serveur a accepté ces versions. Elles deviennent la dernière version synchronisée.
     /// Un élément modifié depuis l'envoi reste dans la file.
     public func didSave(_ records: [SyncRecord]) async throws {
-        try await database.writer.write { db in
+        let (files, tasks) = try await database.writer.write { db -> ([UUID], [TaskItem]) in
+            var files: [UUID] = []
+            var tasks: [TaskItem] = []
             for record in records {
                 try Self.storeBase(of: record, in: db)
                 let local = try Self.loadFields(record.key, in: db)
                 if local == nil || local == record.fields {
                     try Self.removePending(record.key, operation: .save, in: db)
                 }
+                // Une note ou une tâche d'un dossier partagé que l'utilisateur vient de supprimer : le serveur l'a, les autres la
+                // perdent, et elle ne reste pas dans sa corbeille, d'où elle reviendrait chez tout le monde en la restaurant.
+                if record.origin != nil, record.fields["deletedAt"] != nil, local == record.fields {
+                    let purged = try Self.purgeReceivedItem(record.key, in: db)
+                    files += purged.files
+                    tasks += purged.tasks
+                }
             }
+            return (files, tasks)
         }
+        files.forEach { attachments.remove(id: $0) }
+        for task in tasks { await reminders.sync(task) }
     }
 
     /// Le serveur a supprimé ces éléments.
@@ -179,23 +194,31 @@ public final class SyncStore: Sendable {
         let local = try Self.loadFields(key, in: db)
         var result = remote.fields
         var needsUpload = false
-        // Une note qui vient d'une autre personne : son rangement et son favori restent à soi (décision D113).
+        // Un élément qui vient d'une autre personne : son rangement, son favori et son rappel restent à soi (décision D113).
         var received = false
-        if key.kind == .note { received = try remote.origin != nil || Self.isReceived(key, in: db) }
+        var structural = false
+        if [.note, .task, .space].contains(key.kind) {
+            received = try remote.origin != nil || Self.isReceived(key, in: db)
+            // La racine d'un partage porte sa référence `share` : son rangement est celui du propriétaire, pas le nôtre.
+            // Ce qui est dedans fait partie de la structure partagée.
+            structural = remote.shareToken == nil
+        }
+        let personal = received ? Self.personalFields(key.kind, structural: structural) : []
 
         if let local, pending == .save {
             let base = try Self.loadBase(key, in: db)
-            let outcome = SyncMerge.merge(kind: key.kind, base: base, local: local, remote: remote.fields)
+            let outcome = SyncMerge.merge(
+                kind: key.kind, base: base, local: local, remote: remote.fields,
+                baseBlocks: key.kind == .note ? try Self.loadBaseBlocks(key, in: db) : nil
+            )
             result = outcome.fields
-            needsUpload = Self.withoutPersonal(result, if: received) != Self.withoutPersonal(remote.fields, if: received)
+            needsUpload = Self.without(personal, result) != Self.without(personal, remote.fields)
             if outcome.hasContentConflict {
                 let copy = try makeConflictCopy(ofNoteWith: local, in: db)
                 report.conflictCopies.append(copy)
             }
         }
-        if received {
-            for name in Self.personalFields { result[name] = local?[name] }
-        }
+        for name in personal { result[name] = local?[name] }
 
         if local != result {
             try writeRow(key, fields: result, in: db)
@@ -204,10 +227,17 @@ public final class SyncStore: Sendable {
             of: SyncRecord(key: key, fields: remote.fields, systemFields: remote.systemFields, origin: remote.origin),
             in: db
         )
-        if key.kind == .note { try Self.noteShare(from: remote, in: db) }
-        // Le propriétaire a supprimé la note : elle disparaît chez tout le monde, elle ne va pas dans la corbeille des autres.
-        if received, result["deletedAt"] != nil {
-            report.purgedFiles += try Self.purgeReceivedNote(key.id, in: db)
+        if key.kind == .note || key.kind == .space { try Self.rootShare(from: remote, in: db) }
+        if let activity = try Self.activity(of: key, by: remote.modifiedBy, before: local, after: result, personal: personal, in: db) {
+            try activity.insert(db)
+            report.activities.append(activity)
+        }
+        // Quelqu'un a supprimé l'élément : il disparaît chez tout le monde, il ne va pas dans la corbeille des autres. Un dossier
+        // reçu part avec tout ce qu'il contient. Un sous-dossier supprimé reste, comme une corbeille : il est au propriétaire.
+        if received, result["deletedAt"] != nil, key.kind != .space || !structural {
+            let purged = try Self.purgeReceivedItem(key, in: db)
+            report.purgedFiles += purged.files
+            tasks += purged.tasks
             report.deleted.append(key)
             return
         }
@@ -225,7 +255,7 @@ public final class SyncStore: Sendable {
             return
         }
         try deleteRow(key, in: db)
-        if key.kind == .note { _ = try ShareInfo.deleteOne(db, key: key.id) }
+        if key.kind == .note || key.kind == .space { _ = try ShareInfo.deleteOne(db, key: key.id) }
         try Self.removeBase(key, in: db)
         // La suppression vient du serveur : inutile de la lui renvoyer.
         try Self.removePending(key, operation: .delete, in: db)
@@ -248,13 +278,18 @@ public final class SyncStore: Sendable {
     /// Remet tous les éléments dans la file d'envoi, par exemple après un changement de compte iCloud.
     public func markEverythingPending() async throws {
         try await database.writer.write { db in
-            // Ce qui est à quelqu'un d'autre ne part jamais dans la zone de l'utilisateur (décision D113).
-            let received = "SELECT itemId FROM shareInfo WHERE role != 'owner'"
-            let filters = ["note": "WHERE id NOT IN (\(received))", "attachment": "WHERE noteId NOT IN (\(received))"]
             for table in ["note", "task", "space", "attachment", "smartFolder", "noteLock"] {
                 try db.execute(
-                    sql: "INSERT OR REPLACE INTO syncPending (kind, recordId, operation) SELECT '\(table)', id, 'save' FROM \(table) \(filters[table] ?? "")"
+                    sql: "INSERT OR REPLACE INTO syncPending (kind, recordId, operation) SELECT '\(table)', id, 'save' FROM \(table)"
                 )
+            }
+            // Ce qui est à quelqu'un d'autre ne part jamais dans la zone de l'utilisateur (décision D113).
+            for row in try Row.fetchAll(db, sql: "SELECT kind, recordId FROM syncPending WHERE kind IN ('note', 'task', 'space', 'attachment')") {
+                let kindName: String = row["kind"]
+                let id: UUID = row["recordId"]
+                if let kind = SyncKind(rawValue: kindName), try Self.isReceived(RecordKey(kind, id), in: db) {
+                    try db.execute(sql: "DELETE FROM syncPending WHERE recordId = ?", arguments: [id])
+                }
             }
             // Ce que le serveur n'a plus ne se supprime pas.
             try db.execute(sql: "DELETE FROM syncPending WHERE operation = 'delete'")
@@ -332,12 +367,28 @@ extension SyncStore {
 
     private static func storeBase(of record: SyncRecord, in db: Database) throws {
         let json = try JSONEncoder().encode(record.fields.compact)
+        // Le contenu entier d'une note partagée : c'est la version commune de la fusion bloc par bloc (décision D113).
+        var baseBlocks: String?
+        if record.key.kind == .note, let blocks = record.fields.text("blocks"), !NoteCipher.isSealed(blocks) {
+            var isShared = record.origin != nil || record.shareToken != nil
+            if !isShared { isShared = try shareInfo(of: record.key, in: db) != nil }
+            if isShared { baseBlocks = blocks }
+        }
         try db.execute(
-            sql: "INSERT OR REPLACE INTO syncRecord (kind, recordId, systemFields, base, origin) VALUES (?, ?, ?, ?, ?)",
+            sql: "INSERT OR REPLACE INTO syncRecord (kind, recordId, systemFields, base, origin, baseBlocks) VALUES (?, ?, ?, ?, ?, ?)",
             arguments: [
                 record.key.kind.rawValue, record.key.id, record.systemFields, String(bytes: json, encoding: .utf8) ?? "{}",
-                record.origin,
+                record.origin, baseBlocks,
             ]
+        )
+    }
+
+    /// Le contenu entier de la dernière version synchronisée d'une note partagée, `nil` si on ne l'a pas gardé.
+    static func loadBaseBlocks(_ key: RecordKey, in db: Database) throws -> String? {
+        try String.fetchOne(
+            db,
+            sql: "SELECT baseBlocks FROM syncRecord WHERE kind = ? AND recordId = ?",
+            arguments: [key.kind.rawValue, key.id]
         )
     }
 

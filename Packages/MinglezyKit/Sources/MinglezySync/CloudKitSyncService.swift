@@ -22,6 +22,8 @@ public actor CloudKitSyncService: SyncControlling, CKSyncEngineDelegate {
 
     let container: CKContainer
     let store: SyncStore
+    /// Prévient de ce que d'autres font dans ce qui est partagé (décision D113).
+    let notifier: any ShareNotifying
     nonisolated let broadcaster = SyncStatusBroadcaster(initial: .syncing)
     let logger = Logger(subsystem: "com.minglezy.app", category: "sync")
 
@@ -48,8 +50,10 @@ public actor CloudKitSyncService: SyncControlling, CKSyncEngineDelegate {
         database: AppDatabase,
         attachments: AttachmentStore,
         reminders: any ReminderScheduling,
+        notifier: any ShareNotifying = NoShareNotifier(),
         containerIdentifier: String = "iCloud.com.minglezy.app"
     ) {
+        self.notifier = notifier
         self.container = CKContainer(identifier: containerIdentifier)
         self.store = SyncStore(database: database, attachments: attachments, reminders: reminders)
     }

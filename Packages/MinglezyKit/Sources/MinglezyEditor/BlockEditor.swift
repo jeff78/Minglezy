@@ -27,13 +27,39 @@ public final class EditorController {
         didSet { engine?.isReadOnly = isReadOnly }
     }
 
+    /// Les paragraphes que d'autres ont modifiés depuis qu'on a vu la note, à surligner (décision D113, jalon 4).
+    public private(set) var highlights: Set<String> = []
+
+    /// Surligne ces paragraphes. L'affichage seul change : la note n'est pas modifiée.
+    public func setHighlights(_ texts: Set<String>) {
+        guard texts != highlights else { return }
+        highlights = texts
+        engine?.highlightTexts = texts
+        engine?.applyHighlights()
+    }
+
+    /// Les personnes qu'on peut mentionner dans cette note : taper « @ » les propose (décision D113, jalon 5).
+    public var canMention = false {
+        didSet { engine?.canMention = canMention }
+    }
+    /// Appelé quand l'utilisateur tape « @ » au début d'un mot et que des personnes sont proposables.
+    @ObservationIgnored public var onRequestMention: (() -> Void)?
+
+    /// Insère la mention « @Nom » au curseur, à la place du « @ » qu'on vient de taper.
+    public func insertMention(id: String, name: String) {
+        engine?.insertMention(id: id, name: name)
+    }
+
     public init() {}
 
-    /// Remplace le contenu par `blocks`. Réservé à la lecture seule : dans une note qu'on édite, le texte d'une personne
-    /// qui tape ne doit jamais être remplacé sous ses doigts.
-    public func reload(_ blocks: [NoteBlock]) {
-        guard isReadOnly else { return }
-        engine?.load(blocks)
+    /// Remplace le contenu par `blocks`. En lecture seule, tout est remplacé. Dans une note qu'on édite, seul un contenu déjà fusionné avec
+    /// la frappe en cours doit arriver ici (`keepingCaret`) : le curseur et le défilement restent où ils sont.
+    public func reload(_ blocks: [NoteBlock], keepingCaret: Bool = false) {
+        if keepingCaret {
+            engine?.reloadKeepingCaret(blocks)
+        } else if isReadOnly {
+            engine?.load(blocks)
+        }
     }
 
     /// Le contenu actuel, ou `nil` si l'éditeur n'est plus à l'écran.
@@ -96,6 +122,8 @@ public final class EditorController {
             if self?.caretLinkedTaskId != taskId { self?.caretLinkedTaskId = taskId }
         }
         engine.onLinkedCheckboxToggle = { [weak self] taskId, done in self?.onLinkedCheckboxToggled?(taskId, done) }
+        engine.canMention = canMention
+        engine.onRequestMention = { [weak self] in self?.onRequestMention?() }
         isEmpty = engine.textView.textStorage.length == 0
     }
 }
@@ -129,6 +157,7 @@ public struct BlockEditor: UIViewRepresentable {
     public func makeUIView(context: Context) -> BlockTextView {
         let engine = context.coordinator.engine
         engine.isReadOnly = controller.isReadOnly
+        engine.highlightTexts = controller.highlights
         engine.load(blocks)
         controller.attach(engine)
         engine.textView.focusOnAppear = autofocus

@@ -18,6 +18,9 @@ public final class AppServices: Sendable {
     public let sync: any SyncControlling
     public let sharing: any SharingControlling
     public let shares: ShareRepository
+    public let activity: ShareActivityRepository
+    /// Les notes ouvertes à l'écran, pour ne pas prévenir de ce qu'on est en train de lire.
+    public let openItems = OpenItems.shared
     public let entitlements: any EntitlementProviding
 
     public init(
@@ -36,6 +39,7 @@ public final class AppServices: Sendable {
         // La synchronisation iCloud sait aussi partager : un seul objet pour les deux (décision D113).
         self.sharing = (sync as? any SharingControlling) ?? NoSharing()
         self.shares = ShareRepository(database: database)
+        self.activity = ShareActivityRepository(database: database)
         self.entitlements = entitlements
         let notes = NoteRepository(database: database, attachments: attachments)
         let tasks = TaskRepository(database: database, reminders: reminders)

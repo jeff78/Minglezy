@@ -75,6 +75,41 @@ final class NoteEditorModel {
 
     var noteId: Note.ID { note.id }
 
+    /// Une note partagée a changé ailleurs pendant qu'on l'écrit (décision D113, jalon 3). Ce que les autres ont écrit est fusionné
+    /// avec ce qu'on est en train de taper, bloc par bloc, et le curseur reste où il est. Si le résultat diffère de la version reçue,
+    /// il repart avec le prochain enregistrement. Sans effet pour notre propre enregistrement, vu en retour.
+    func receive(_ fresh: Note) {
+        guard fresh.id == note.id, !fresh.isLocked, !isLocked, !isDeleted else { return }
+        if let known, fresh.updatedAt.databaseMilliseconds == known.updatedAt.databaseMilliseconds { return }
+        captureContent()
+        // Notre propre enregistrement, vu avant qu'on ait fini de le suivre : rien n'a changé pour l'éditeur.
+        if fresh.title == note.title && fresh.blocks == note.blocks {
+            known = fresh
+            return
+        }
+        integrate(remote: fresh, base: known ?? fresh, stored: fresh)
+    }
+
+    /// Met dans l'éditeur la fusion de ce qu'on a tapé (`note`, relu de l'éditeur) avec `remote`, à partir de `base`.
+    private func integrate(remote: Note, base: Note, stored: Note) {
+        let merged = NoteMerge.merge(base: base.blockList, local: note.blockList, remote: remote.blockList)
+        let mergedTitle = NoteMerge.mergeTitle(base: base.title, local: note.title, remote: remote.title, localIsNewer: true)
+        var next = remote
+        next.setBlocks(merged)
+        next.title = mergedTitle
+        let editorChanges = next.blocks != note.blocks
+        showsReceivedChange = true
+        title = mergedTitle
+        showsReceivedChange = false
+        known = stored
+        note = next
+        isFavorite = next.isFavorite
+        spaceId = next.spaceId
+        if editorChanges { controller.reload(merged, keepingCaret: true) }
+        // Ce qu'on a tapé et que les autres n'ont pas encore : à envoyer.
+        if next.blocks != remote.blocks || next.title != remote.title { requestSave() }
+    }
+
     /// Une note en lecture seule (partage, décision D113) a changé chez son propriétaire : on montre la nouvelle version.
     /// Ce n'est pas une modification de l'utilisateur, la note n'est pas réenregistrée. Sans effet si elle n'a pas changé.
     func showReceived(_ fresh: Note) {
@@ -100,8 +135,13 @@ final class NoteEditorModel {
     }
 
     func markDirty() {
-        isDirty = true
         hasEdited = true
+        requestSave()
+    }
+
+    /// Demande l'enregistrement dans une demi-seconde, sans que ce soit une modification de l'utilisateur.
+    private func requestSave() {
+        isDirty = true
         saveTask?.cancel()
         saveTask = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(500))
@@ -192,7 +232,13 @@ final class NoteEditorModel {
             known = saved
             isPersisted = true
             saveFailed = false
-            adopt(shown, sent: sent)
+            if saved.id == sent.id, lockKey == nil, shown.blocks != sent.blocks || shown.title != sent.title {
+                // Des changements d'autres personnes ont été fusionnés à l'enregistrement : l'éditeur les montre, avec la frappe d'entre-temps.
+                captureContent()
+                integrate(remote: shown, base: sent, stored: saved)
+            } else {
+                adopt(shown, sent: sent)
+            }
         } catch {
             isDirty = true
             saveFailed = true

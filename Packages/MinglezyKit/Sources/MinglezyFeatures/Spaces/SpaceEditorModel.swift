@@ -83,7 +83,7 @@ final class SpaceEditorModel {
         // Un enregistrement en cours se termine d'abord : l'espace qu'il vient de créer part aussi à la corbeille.
         await saves.drain()
         if isPersisted {
-            try? await services.spaces.trash(id: space.id)
+            await services.discardSpaces(ids: [space.id])
         }
     }
 }
