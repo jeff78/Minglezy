@@ -29,20 +29,23 @@ struct TaskRow: View {
 
     @AppStorage(TaskRowDensity.key) private var density = TaskRowDensity.standard
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.hidesTaskCheckbox) private var hidesCheckbox
 
     var body: some View {
         let isDone = task.status == .done
         HStack(spacing: 12) {
-            Button(action: onToggle) {
-                Image(systemName: isDone ? "checkmark.circle.fill" : "circle")
-                    .font(.title2)
-                    .foregroundStyle(isDone ? Color.accentColor : Color.secondary)
-                    .frame(minWidth: 44, minHeight: isCompact ? 34 : 44)
-                    .contentShape(Rectangle())
+            if !hidesCheckbox {
+                Button(action: onToggle) {
+                    Image(systemName: isDone ? "checkmark.circle.fill" : "circle")
+                        .font(.title2)
+                        .foregroundStyle(isDone ? Color.accentColor : Color.secondary)
+                        .frame(minWidth: 44, minHeight: isCompact ? 34 : 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(isDone ? Text("Rouvrir la tâche", bundle: .module) : Text("Terminer la tâche", bundle: .module))
+                .sensoryFeedback(.success, trigger: isDone)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(isDone ? Text("Rouvrir la tâche", bundle: .module) : Text("Terminer la tâche", bundle: .module))
-            .sensoryFeedback(.success, trigger: isDone)
 
             Button(action: onOpen) {
                 HStack(spacing: 8) {

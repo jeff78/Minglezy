@@ -64,6 +64,8 @@ struct TaskCalendarView: View {
     /// L'espace choisi dans les puces de l'onglet : les points et la liste du jour ne montrent que ses tâches.
     let filter: TaskFolderFilter
     let tree: SpaceTree
+    /// Le choix de plusieurs tâches à supprimer, tenu par l'onglet (D110).
+    let selecting: TaskSelectionModel
     @State private var model = TaskCalendarModel()
     @State private var origins = OriginTitleModel()
     @State var selectedDay = Calendar.current.startOfDay(for: .now)
@@ -128,6 +130,12 @@ struct TaskCalendarView: View {
         }
         .background(Color(.systemGroupedBackground))
         .animation(.snappy, value: keyboardIsUp)
+        // Les tâches du jour touché sont celles que « Tout sélectionner » prend. Changer de jour ou de filtre vide le choix :
+        // on ne supprime jamais ce qu'on ne voit plus (D110).
+        .onChange(of: (openTasks + doneTasks).map(\.id), initial: true) { _, ids in
+            selecting.visibleIds = ids
+        }
+        .onChange(of: selectedDay) { _, _ in selecting.selection = [] }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in keyboardIsUp = true }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in keyboardIsUp = false }
         // Le style « Mois » s'ouvre toujours sur le mois entier, même si on l'a replié la dernière fois.
@@ -182,7 +190,13 @@ struct TaskCalendarView: View {
                 .foregroundStyle(.readableSecondary)
         }
         // Un appui long sur une tâche ouverte la soulève : on range les tâches du jour comme on veut (D101).
-        ForEach(openTasks) { task in row(for: task).draggableTask(task) }
+        ForEach(openTasks) { task in
+            if selecting.isSelecting {
+                row(for: task, selectable: true)
+            } else {
+                row(for: task).draggableTask(task)
+            }
+        }
             .onMove { source, destination in
                 TaskReordering.move(openTasks, from: source, to: destination, services: services)
             }
@@ -191,7 +205,10 @@ struct TaskCalendarView: View {
             }
         // Les prochaines fois d'une tâche qui se répète : pas de case, pas de glissement, on ouvre la tâche d'origine (D109).
         ForEach(projected) { task in projectedRow(for: task) }
+        // Grisée pendant le choix, mais gardée : retirer la ligne alors qu'elle a le clavier fait planter la liste.
         QuickAddTaskRow(spaceId: filter.spaceId, dueAt: selectedDay, identifier: "calendar.quickAdd", services: services)
+            .disabled(selecting.isSelecting)
+            .opacity(selecting.isSelecting ? 0.4 : 1)
     }
 
     /// Les tâches du jour touché : les ouvertes, la ligne d'ajout, puis les terminées. Seule cette partie défile.
@@ -211,7 +228,7 @@ struct TaskCalendarView: View {
             // parmi les autres dès qu'on la rouvre (D100).
             if !doneTasks.isEmpty {
                 Section {
-                    ForEach(doneTasks) { task in row(for: task) }
+                    ForEach(doneTasks) { task in row(for: task, selectable: selecting.isSelecting) }
                 } header: {
                     Text("Terminées", bundle: .module)
                 }
@@ -371,15 +388,20 @@ struct TaskCalendarView: View {
 
     // MARK: - Tâches du jour
 
-    private func row(for task: TaskItem) -> some View {
-        TaskRow(
+    @ViewBuilder
+    private func row(for task: TaskItem, selectable: Bool = false) -> some View {
+        let row = TaskRow(
             task: task,
             showsDue: false,
             originTitle: origins.title(for: task),
             onToggle: { Task { try? await services.tasks.setDone(task.status == .todo, id: task.id) } },
             onOpen: { editing = Editing(task: task, isNew: false) }
         )
-        .taskActions(task, services: services, moving: $moving)
+        if selectable {
+            row.selectableTask(task.id, in: selecting)
+        } else {
+            row.taskActions(task, services: services, moving: $moving)
+        }
     }
 
     /// Une prochaine fois d'une tâche qui se répète, d'un jour où elle n'existe pas encore en base (D109). Elle ne se coche pas :

@@ -168,6 +168,22 @@ public final class TaskRepository: Sendable {
         if let updated { await reminders.sync(updated) }
     }
 
+    /// Plusieurs tâches à la fois, pour la sélection dans une liste (D110). Chacune ne sonne plus.
+    public func trash(ids: [UUID], now: Date = .now) async throws {
+        let trashed = try await database.writer.write { db -> [TaskItem] in
+            var trashed: [TaskItem] = []
+            for id in ids {
+                guard var task = try TaskItem.fetchOne(db, key: id), task.deletedAt == nil else { continue }
+                task.deletedAt = now
+                task.updatedAt = now
+                try task.update(db)
+                trashed.append(task)
+            }
+            return trashed
+        }
+        for task in trashed { await reminders.sync(task) }
+    }
+
     /// Range la tâche dans un espace, ou la sort de son espace quand `spaceId` est `nil`.
     public func move(id: UUID, to spaceId: UUID?, now: Date = .now) async throws {
         try await database.writer.write { db in

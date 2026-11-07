@@ -621,6 +621,54 @@ extension TasksTests {
         XCTAssertTrue(field("task.title", in: app).waitForExistence(timeout: 5), "Un toucher ouvre la vraie tâche")
     }
 
+    /// Ajoute des tâches une à une par la ligne « Ajouter une tâche » de la liste, en attendant chacune.
+    private func addQuickTasks(_ titles: [String], in app: XCUIApplication) {
+        for title in titles {
+            let quickAdd = field("tasks.quickAdd", in: app)
+            XCTAssertTrue(quickAdd.waitForExistence(timeout: 5))
+            quickAdd.tap()
+            quickAdd.typeText(title + "\n")
+            XCTAssertTrue(taskRow(title, in: app).waitForExistence(timeout: 5), "« \(title) » est ajoutée")
+        }
+    }
+
+    /// D110 : choisir plusieurs tâches puis les supprimer d'un coup.
+    func testSelectingSeveralTasksDeletesThemTogether() {
+        let app = launch()
+        app.tabBars.buttons["Tâches"].tap()
+        addQuickTasks(["Un", "Deux", "Trois"], in: app)
+
+        app.buttons["tasks.options"].tap()
+        app.buttons["tasks.select"].tap()
+        XCTAssertTrue(app.buttons["tasks.selection.done"].waitForExistence(timeout: 5), "Le mode de choix remplace la barre")
+        XCTAssertFalse(app.buttons["tasks.selection.delete"].isEnabled, "Rien n'est choisi : rien à supprimer")
+
+        taskRow("Un", in: app).tap()
+        taskRow("Deux", in: app).tap()
+        let delete = app.buttons["tasks.selection.delete"]
+        XCTAssertTrue(delete.isEnabled)
+        XCTAssertTrue(delete.label.contains("2"), "Le bouton dit combien de tâches partent")
+        shot("selection-taches")
+        delete.tap()
+
+        XCTAssertTrue(waitUntilGone(taskRow("Un", in: app)))
+        XCTAssertTrue(waitUntilGone(taskRow("Deux", in: app)))
+        XCTAssertTrue(taskRow("Trois", in: app).exists, "La tâche non choisie reste")
+        XCTAssertTrue(app.buttons["tasks.options"].waitForExistence(timeout: 5), "On sort du mode de choix")
+    }
+
+    func testSelectAllThenDeleteEmptiesTheList() {
+        let app = launch()
+        app.tabBars.buttons["Tâches"].tap()
+        addQuickTasks(["Un", "Deux"], in: app)
+
+        app.buttons["tasks.options"].tap()
+        app.buttons["tasks.select"].tap()
+        app.buttons["tasks.selection.all"].tap()
+        app.buttons["tasks.selection.delete"].tap()
+        XCTAssertTrue(app.staticTexts["Les tâches que tu crées apparaîtront ici avec leur échéance."].waitForExistence(timeout: 5))
+    }
+
     func testCalendarJumpsToAnotherYearAndMonth() {
         let app = launch()
         openCalendar(in: app)

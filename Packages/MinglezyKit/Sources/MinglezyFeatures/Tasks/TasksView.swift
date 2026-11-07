@@ -39,6 +39,8 @@ public struct TasksView: View {
     @State private var editing: Editing?
     @State private var moving: MoveTarget?
     @State private var showsSettings = false
+    /// Le choix de plusieurs tâches à supprimer (D110).
+    @State private var selecting = TaskSelectionModel()
     /// Liste ou calendrier, retenu d'un lancement à l'autre.
     @AppStorage(TasksViewMode.key) private var showsCalendar = TasksViewMode.standardShowsCalendar
     /// Le filtre ne se retient pas : un filtre oublié cacherait des tâches au prochain lancement.
@@ -67,7 +69,7 @@ public struct TasksView: View {
         let ordered = TaskGrouping.folderOrder(for: open)
         Group {
             if showsCalendar {
-                TaskCalendarView(services: services, filter: filter, tree: tree)
+                TaskCalendarView(services: services, filter: filter, tree: tree, selecting: selecting)
             } else if !model.hasLoaded {
                 // Une vue vide n'exécuterait jamais le chargement ci-dessous : on garde toujours un contenu.
                 Color.clear
@@ -77,7 +79,11 @@ public struct TasksView: View {
                     // Un appui long sur une tâche ouverte la soulève, et on la dépose où l'on veut (D101).
                     Section {
                         ForEach(ordered) { task in
-                            row(for: task).draggableTask(task)
+                            if selecting.isSelecting {
+                                row(for: task, selectable: true)
+                            } else {
+                                row(for: task).draggableTask(task)
+                            }
                         }
                         .onMove { source, destination in
                             TaskReordering.move(ordered, from: source, to: destination, services: services)
@@ -88,7 +94,10 @@ public struct TasksView: View {
                     }
                     // Toujours là, même sans tâche : le clavier reste ouvert d'une tâche ajoutée à la suivante.
                     Section {
+                        // Grisée pendant le choix, mais gardée : retirer la ligne alors qu'elle a le clavier fait planter la liste.
                         QuickAddTaskRow(spaceId: filter.spaceId, identifier: "tasks.quickAdd", services: services)
+                            .disabled(selecting.isSelecting)
+                            .opacity(selecting.isSelecting ? 0.4 : 1)
                     } footer: {
                         if ordered.isEmpty && done.isEmpty {
                             emptyDescription(for: filter)
@@ -97,7 +106,7 @@ public struct TasksView: View {
                     if !done.isEmpty {
                         Section {
                             ForEach(done) { task in
-                                row(for: task)
+                                row(for: task, selectable: selecting.isSelecting)
                             }
                         } header: {
                             Text("Terminées", bundle: .module)
@@ -111,28 +120,55 @@ public struct TasksView: View {
         .onChange(of: filter, initial: true) { _, chosen in
             context?.folderId = chosen.spaceId
         }
+        // Les tâches qu'on voit, pour « Tout sélectionner » et pour ne supprimer que celles-là (D110). Le calendrier tient la
+        // même liste pour le jour touché.
+        .onChange(of: ordered.map(\.id) + done.map(\.id), initial: true) { _, ids in
+            if !showsCalendar { selecting.visibleIds = ids }
+        }
+        .onChange(of: showsCalendar) { _, _ in selecting.stop() }
+        .toolbarVisibility(selecting.isSelecting ? .hidden : .automatic, for: .tabBar)
         .navigationTitle(Text("Tâches", bundle: .module))
         // Le calendrier garde son titre en haut et petit : la grille fixe a besoin de la place.
         .navigationBarTitleDisplayMode(showsCalendar ? .inline : .large)
         .toolbar {
-            // Dans le calendrier, le filtre par dossier est dans la barre : la grille et la liste du jour gardent la place (D103).
-            if showsCalendar && chips.isVisible {
-                ToolbarItem(placement: .topBarLeading) {
-                    TaskFolderFilterBar(chips: chips, selection: $folderFilter)
+            if selecting.isSelecting {
+                TaskSelectionToolbar(model: selecting, services: services)
+            } else {
+                // Dans le calendrier, le filtre par dossier est dans la barre : la grille et la liste du jour gardent la place (D103).
+                if showsCalendar && chips.isVisible {
+                    ToolbarItem(placement: .topBarLeading) {
+                        TaskFolderFilterBar(chips: chips, selection: $folderFilter)
+                    }
                 }
-            }
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    showsCalendar.toggle()
-                } label: {
-                    Image(systemName: showsCalendar ? "list.bullet" : "calendar")
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    Button {
+                        showsCalendar.toggle()
+                    } label: {
+                        Image(systemName: showsCalendar ? "list.bullet" : "calendar")
+                    }
+                    .accessibilityLabel(
+                        showsCalendar ? Text("Afficher la liste", bundle: .module) : Text("Afficher le calendrier", bundle: .module)
+                    )
+                    .accessibilityIdentifier("tasks.viewMode")
+                    Menu {
+                        Button {
+                            selecting.start()
+                        } label: {
+                            Label {
+                                Text("Sélectionner", bundle: .module)
+                            } icon: {
+                                Image(systemName: "checkmark.circle")
+                            }
+                        }
+                        .accessibilityIdentifier("tasks.select")
+                    } label: {
+                        Image(systemName: "ellipsis.circle")
+                    }
+                    .accessibilityLabel(Text("Options", bundle: .module))
+                    .accessibilityIdentifier("tasks.options")
                 }
-                .accessibilityLabel(
-                    showsCalendar ? Text("Afficher la liste", bundle: .module) : Text("Afficher le calendrier", bundle: .module)
-                )
-                .accessibilityIdentifier("tasks.viewMode")
+                SettingsToolbarItem(isPresented: $showsSettings)
             }
-            SettingsToolbarItem(isPresented: $showsSettings)
         }
         .settingsSheet(isPresented: $showsSettings, services: services)
         .task { await model.observe(services.tasks) }
@@ -158,14 +194,19 @@ public struct TasksView: View {
         }
     }
 
-    private func row(for task: TaskItem) -> some View {
-        TaskRow(
+    @ViewBuilder
+    private func row(for task: TaskItem, selectable: Bool = false) -> some View {
+        let row = TaskRow(
             task: task,
             originTitle: origins.title(for: task),
             onToggle: { toggle(task) },
             onOpen: { editing = Editing(task: task, isNew: false) }
         )
-        .taskActions(task, services: services, moving: $moving)
+        if selectable {
+            row.selectableTask(task.id, in: selecting)
+        } else {
+            row.taskActions(task, services: services, moving: $moving)
+        }
     }
 
     /// Ce que dit l'écran vide : le message d'origine, ou celui de l'espace choisi dans les puces.

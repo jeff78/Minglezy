@@ -1201,6 +1201,20 @@ Ce que Jeff demande contredit D61 : toutes les occurrences visibles dans le cale
 - **Non vérifié.** Le ressenti d'une longue série (une tâche quotidienne met un point dans chaque case du mois), VoiceOver sur la ligne grisée, l'aspect des titres de la liste du jour avec le grand texte.
 - **Tests.** Cœur (11) : les 16, 23 et 30 pour une tâche hebdomadaire du 9, rien pour une tâche terminée, jetée, unique ou sans échéance, une tâche en retard qui repart de demain, la période qui commence après l'échéance, le 31 qui ne glisse pas, le rappel qui avance, le tri des dossiers (nom, création, modification, égalité, JSON). Interface (1) : une tâche quotidienne apparaît le lendemain dans la case et dans la liste, et s'ouvre.
 
+### D110. Supprimer plusieurs tâches d'un coup
+
+*Demandé par Jeff le 7 novembre 2026 : faciliter la suppression d'une ou de plusieurs tâches.*
+
+- **Le geste.** Onglet Tâches, liste comme calendrier : le menu « Options » (les trois points, à droite de la barre) propose **Sélectionner**. Chaque ligne prend un rond, on touche les tâches voulues, **Tout sélectionner** (à gauche) les prend toutes, la **corbeille** en bas les supprime, **OK** sort du mode. La case à cocher de la tâche laisse sa place au rond pendant le choix, sinon il y en aurait deux.
+- **Dans le calendrier, « toutes » veut dire celles du jour touché.** Changer de jour vide le choix, et on ne supprime jamais que ce qui est à l'écran (`TaskSelectionModel.chosen`). Les prochaines fois d'une tâche qui se répète ne sont pas choisissables : les supprimer supprimerait la série, ce qui se fait depuis la vraie tâche.
+- **Corbeille, pas effacement.** Comme pour les notes, les tâches vont dans « Supprimées récemment » et leurs rappels s'éteignent. Pas de demande de confirmation : la corbeille la remplace.
+- **Ce qui existait déjà et reste :** le balayage vers la gauche sur une ligne, et « Supprimer la tâche » au bas de la fiche.
+- **La ligne d'ajout reste, grisée.** La retirer pendant que le clavier est dessus fait planter la liste (assertion de `UICollectionView` quand une cellule qui a le focus disparaît) : constaté, d'où le gris. Le clavier se ferme au début du choix.
+- **Code.** `TaskSelection.swift` (`TaskSelectionModel`, `selectableTask`, `TaskSelectionToolbar`), `TaskRepository.trash(ids:)`.
+- **Non vérifié.** VoiceOver (chaque ligne est un bouton « sélectionné » ou non, mais pas essayé), l'essai au doigt sur un iPhone. La corbeille du bas n'écrit pas « Supprimer (2) » à l'écran, seulement pour VoiceOver : c'est le comportement des boutons de la barre du bas.
+- **Pas fait.** Un choix dans les dossiers (la liste des tâches d'un dossier) : la sélection n'existe que dans l'onglet Tâches.
+- **Tests.** Cœur (1) : `trash(ids:)` ne touche que les tâches données et éteint leurs rappels. Interface (2) : choisir deux tâches sur trois et les supprimer, tout sélectionner puis supprimer.
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.

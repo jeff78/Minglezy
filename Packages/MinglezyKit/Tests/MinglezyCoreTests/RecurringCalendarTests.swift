@@ -109,3 +109,23 @@ struct SpaceSortTests {
         #expect(try JSONDecoder().decode(SpaceSort.self, from: JSONEncoder().encode(sort)) == sort)
     }
 }
+
+@Suite("Supprimer plusieurs tâches d'un coup (D110)")
+struct TrashManyTasksTests {
+    @Test("Les tâches choisies partent à la corbeille, les autres restent, et leurs rappels s'éteignent")
+    func trashesChosenOnly() async throws {
+        let spy = SpyScheduler()
+        let services = try AppServices.inMemory(reminders: spy)
+        let first = TaskItem(title: "Une", reminderAt: date(2026, 11, 9, hour: 9))
+        let second = TaskItem(title: "Deux")
+        let kept = TaskItem(title: "Gardée")
+        for task in [first, second, kept] { try await services.tasks.save(task) }
+
+        try await services.tasks.trash(ids: [first.id, second.id], now: now)
+
+        #expect(try await services.tasks.task(id: first.id)?.deletedAt == now)
+        #expect(try await services.tasks.task(id: second.id)?.deletedAt == now)
+        #expect(try await services.tasks.task(id: kept.id)?.deletedAt == nil)
+        #expect(spy.calls.contains { $0.id == first.id && $0.deletedAt != nil })
+    }
+}
