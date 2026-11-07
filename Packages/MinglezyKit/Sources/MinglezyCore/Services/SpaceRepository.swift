@@ -137,6 +137,18 @@ public final class SpaceRepository: Sendable {
         }
     }
 
+    /// Plusieurs dossiers à la fois, pour la sélection dans la liste des dossiers (D111). Comme pour un seul, leur contenu n'est
+    /// pas touché.
+    public func trash(ids: [UUID], now: Date = .now) async throws {
+        try await database.writer.write { db in
+            _ =
+                try Space
+                .filter(keys: ids)
+                .filter(Column("deletedAt") == nil)
+                .updateAll(db, Column("deletedAt").set(to: now), Column("updatedAt").set(to: now))
+        }
+    }
+
     // MARK: - Observation
 
     /// Les espaces et leurs effectifs, remis à jour à chaque changement de la base.

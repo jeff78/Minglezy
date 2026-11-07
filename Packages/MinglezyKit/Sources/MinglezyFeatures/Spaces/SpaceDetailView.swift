@@ -43,6 +43,8 @@ struct SpaceDetailView: View {
     @State private var editing: Space?
     @State private var editingTask: TaskItem?
     @State private var moving: MoveTarget?
+    /// Le choix de plusieurs dossiers, tâches et notes à supprimer (D111).
+    @State private var selecting = SelectionModel()
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -77,7 +79,16 @@ struct SpaceDetailView: View {
             }
         }
         .navigationTitle(model.contents?.space?.name ?? "")
-        .toolbar { toolbar }
+        .toolbarVisibility(selecting.isSelecting ? .hidden : .automatic, for: .tabBar)
+        // Ce qu'on voit dans le dossier : « Tout sélectionner » le prend, et rien d'autre n'est supprimé (D111).
+        .onChange(of: visibleIds, initial: true) { _, ids in selecting.visibleIds = ids }
+        .toolbar {
+            if selecting.isSelecting {
+                SelectionToolbar(model: selecting, prefix: "space") { ids in await deleteChosen(ids) }
+            } else {
+                toolbar
+            }
+        }
 
         .navigationDestination(for: Note.self) { note in
             NoteEditorView(note: note, services: services)
@@ -99,6 +110,24 @@ struct SpaceDetailView: View {
         }
     }
 
+    /// Les sous-dossiers, les tâches ouvertes, les notes puis les tâches terminées, dans l'ordre de l'écran.
+    private var visibleIds: [UUID] {
+        guard let contents = model.contents else { return [] }
+        return contents.children.map(\.id) + contents.tasks.map(\.id) + contents.notes.map(\.id) + contents.doneTasks.map(\.id)
+    }
+
+    /// Chaque élément choisi part à la corbeille par le dépôt qui lui correspond.
+    private func deleteChosen(_ ids: [UUID]) async {
+        guard let contents = model.contents else { return }
+        let chosen = Set(ids)
+        let spaces = contents.children.map(\.id).filter(chosen.contains)
+        let tasks = (contents.tasks + contents.doneTasks).map(\.id).filter(chosen.contains)
+        let notes = contents.notes.map(\.id).filter(chosen.contains)
+        if !spaces.isEmpty { try? await services.spaces.trash(ids: spaces) }
+        if !tasks.isEmpty { try? await services.tasks.trash(ids: tasks) }
+        if !notes.isEmpty { try? await services.notes.trash(ids: notes) }
+    }
+
     private func content(of contents: SpaceContents, space: Space) -> some View {
         List {
             childrenSection(of: contents)
@@ -106,7 +135,13 @@ struct SpaceDetailView: View {
             notesSection(of: contents)
             if !contents.doneTasks.isEmpty {
                 Section {
-                    ForEach(contents.doneTasks) { task in taskRow(task) }
+                    ForEach(contents.doneTasks) { task in
+                        if selecting.isSelecting {
+                            taskRow(task).selectable(task.id, in: selecting)
+                        } else {
+                            taskRow(task)
+                        }
+                    }
                 } header: {
                     Text("Terminées", bundle: .module)
                 }
@@ -121,14 +156,23 @@ struct SpaceDetailView: View {
         if !contents.tasks.isEmpty || !contents.doneTasks.isEmpty {
             Section {
                 // Un appui long sur une tâche ouverte la soulève, et on la dépose où l'on veut (D101).
-                ForEach(contents.tasks) { task in taskRow(task).draggableTask(task) }
+                ForEach(contents.tasks) { task in
+                    if selecting.isSelecting {
+                        taskRow(task).selectable(task.id, in: selecting)
+                    } else {
+                        taskRow(task).draggableTask(task)
+                    }
+                }
                     .onMove { source, destination in
                         TaskReordering.move(contents.tasks, from: source, to: destination, services: services)
                     }
                     .dropDestination(for: TaskDragItem.self) { items, destination in
                         TaskReordering.drop(items, into: contents.tasks, at: destination, services: services)
                     }
+                // Grisée pendant le choix, mais gardée : retirer la ligne alors qu'elle a le clavier fait planter la liste (D110).
                 QuickAddTaskRow(spaceId: spaceId, services: services)
+                    .disabled(selecting.isSelecting)
+                    .opacity(selecting.isSelecting ? 0.4 : 1)
             } header: {
                 Text("Tâches", bundle: .module)
             }
@@ -140,12 +184,15 @@ struct SpaceDetailView: View {
         if !contents.children.isEmpty {
             Section {
                 ForEach(contents.children) { child in
-                    NavigationLink(value: SpaceRoute(id: child.id)) {
-                        SpaceRow(
-                            space: child,
-                            noteCount: contents.noteCounts[child.id] ?? 0,
-                            taskCount: contents.taskCounts[child.id] ?? 0
-                        )
+                    let row = SpaceRow(
+                        space: child,
+                        noteCount: contents.noteCounts[child.id] ?? 0,
+                        taskCount: contents.taskCounts[child.id] ?? 0
+                    )
+                    if selecting.isSelecting {
+                        row.selectable(child.id, in: selecting)
+                    } else {
+                        NavigationLink(value: SpaceRoute(id: child.id)) { row }
                     }
                 }
             } header: {
@@ -159,10 +206,14 @@ struct SpaceDetailView: View {
         if !contents.notes.isEmpty {
             Section {
                 ForEach(contents.notes) { note in
-                    NavigationLink(value: note) {
-                        NoteRow(note: note)
+                    if selecting.isSelecting {
+                        NoteRow(note: note).selectable(note.id, in: selecting)
+                    } else {
+                        NavigationLink(value: note) {
+                            NoteRow(note: note)
+                        }
+                        .noteActions(note, services: services, moving: $moving)
                     }
-                    .noteActions(note, services: services, moving: $moving)
                 }
             } header: {
                 Text("Notes", bundle: .module)
@@ -232,6 +283,18 @@ struct SpaceDetailView: View {
                         } icon: {
                             Image(systemName: "pencil")
                         }
+                    }
+                    if !(model.contents?.isEmpty ?? true) {
+                        Button {
+                            selecting.start()
+                        } label: {
+                            Label {
+                                Text("Sélectionner", bundle: .module)
+                            } icon: {
+                                Image(systemName: "checkmark.circle")
+                            }
+                        }
+                        .accessibilityIdentifier("space.select")
                     }
                     Button(role: .destructive) {
                         Task {

@@ -222,6 +222,82 @@ final class SpacesTests: XCTestCase {
         shot("dossier-taches")
     }
 
+    /// D111 : choisir plusieurs dossiers dans la liste puis les supprimer d'un coup.
+    func testSelectingSeveralFoldersDeletesThemTogether() {
+        let app = launch()
+        for name in ["Alpha", "Bravo", "Gamma"] { createSpace(named: name, in: app) }
+
+        app.buttons["spaces.options"].tap()
+        app.buttons["spaces.select"].tap()
+        XCTAssertTrue(app.buttons["spaces.selection.done"].waitForExistence(timeout: 5), "Le mode de choix remplace la barre")
+        XCTAssertFalse(app.buttons["spaces.selection.delete"].isEnabled, "Rien n'est choisi : rien à supprimer")
+
+        row("Alpha", in: app).tap()
+        row("Bravo", in: app).tap()
+        let delete = app.buttons["spaces.selection.delete"]
+        XCTAssertTrue(delete.isEnabled)
+        XCTAssertTrue(delete.label.contains("2"), "Le bouton dit combien de dossiers partent")
+        shot("dossiers-selection")
+        delete.tap()
+
+        XCTAssertTrue(app.buttons["spaces.options"].waitForExistence(timeout: 5), "On sort du mode de choix")
+        XCTAssertFalse(row("Alpha", in: app).exists)
+        XCTAssertFalse(row("Bravo", in: app).exists)
+        XCTAssertTrue(row("Gamma", in: app).exists, "Le dossier non choisi reste")
+    }
+
+    /// D111 : dans un dossier, une note, une tâche et un sous-dossier se choisissent ensemble.
+    func testSelectingEverythingInAFolderEmptiesIt() {
+        let app = launch()
+        createSpace(named: "Mariage", in: app)
+        row("Mariage", in: app).tap()
+
+        let plus = app.buttons["space.add"]
+        XCTAssertTrue(plus.waitForExistence(timeout: 5))
+        plus.tap()
+        app.buttons["Note"].tap()
+        let body = app.textViews["note.body"]
+        XCTAssertTrue(body.waitForExistence(timeout: 5))
+        body.typeText("Liste des invités")
+        app.buttons["note.done"].tap()
+
+        plus.tap()
+        app.buttons["Tâche"].tap()
+        let title = field("task.title", in: app)
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        title.typeText("Réserver la salle")
+        app.buttons["task.done"].tap()
+
+        plus.tap()
+        app.buttons["Dossier"].tap()
+        let name = field("space.name", in: app)
+        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        name.typeText("Traiteur")
+        app.buttons["space.done"].tap()
+        XCTAssertTrue(row("Traiteur", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(row("Réserver la salle", in: app).waitForExistence(timeout: 5))
+
+        app.buttons["Plus d'actions"].tap()
+        app.buttons["space.select"].tap()
+        XCTAssertTrue(app.buttons["space.selection.done"].waitForExistence(timeout: 5))
+        // Un seul élément d'abord : la tâche. La note et le sous-dossier restent.
+        row("Réserver la salle", in: app).tap()
+        let delete = app.buttons["space.selection.delete"]
+        XCTAssertTrue(delete.label.contains("1"))
+        delete.tap()
+        XCTAssertTrue(app.buttons["Plus d'actions"].waitForExistence(timeout: 5), "On sort du mode de choix")
+        XCTAssertFalse(row("Réserver la salle", in: app).waitForExistence(timeout: 2), "La tâche choisie est partie")
+        XCTAssertTrue(row("Traiteur", in: app).exists, "Le sous-dossier reste")
+
+        // Puis tout le reste d'un coup.
+        app.buttons["Plus d'actions"].tap()
+        app.buttons["space.select"].tap()
+        app.buttons["space.selection.all"].tap()
+        shot("dossier-tout-selectionne")
+        app.buttons["space.selection.delete"].tap()
+        XCTAssertTrue(app.staticTexts["Ce dossier est vide"].waitForExistence(timeout: 5))
+    }
+
     func testFavoriteNoteAppearsInNotes() {
         let app = launch()
         createNote("Ma note préférée", in: app)

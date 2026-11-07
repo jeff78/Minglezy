@@ -14,6 +14,8 @@ public struct SpacesView: View {
     @State private var showsSettings = false
     /// Le tri des dossiers, retenu d'un lancement à l'autre (D109).
     @State private var sort = SpaceListPreferences.sort
+    /// Le choix de plusieurs dossiers à supprimer (D111).
+    @State private var selecting = SelectionModel()
 
     public init(services: AppServices) {
         self.services = services
@@ -53,8 +55,11 @@ public struct SpacesView: View {
             } else {
                 List {
                     pinnedSection
-                    tagsSection
-                    smartFoldersSection
+                    // Pendant le choix, seuls les dossiers comptent : un toucher sur une étiquette ou un dossier intelligent ouvrirait autre chose.
+                    if !selecting.isSelecting {
+                        tagsSection
+                        smartFoldersSection
+                    }
                     if !tree.roots.isEmpty {
                         Section {
                             ForEach(sort.sorted(tree.roots)) { space in row(for: space) }
@@ -67,33 +72,17 @@ public struct SpacesView: View {
             }
         }
         .navigationTitle(Text("Dossiers", bundle: .module))
+        .toolbarVisibility(selecting.isSelecting ? .hidden : .automatic, for: .tabBar)
+        // Les dossiers qu'on voit : « Tout sélectionner » les prend, et rien d'autre n'est supprimé (D111).
+        .onChange(of: sort.sorted(tree.roots).map(\.id), initial: true) { _, ids in
+            selecting.visibleIds = ids
+        }
         .toolbar {
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                Menu {
-                    Button {
-                        showsSmartFolderCreation = true
-                    } label: {
-                        Label {
-                            Text("Nouveau dossier intelligent", bundle: .module)
-                        } icon: {
-                            Image(systemName: "folder.badge.gearshape")
-                        }
-                    }
-                    .accessibilityIdentifier("spaces.newSmartFolder")
-                    Divider()
-                    sortMenu
-                } label: {
-                    Image(systemName: "ellipsis.circle")
-                }
-                .accessibilityLabel(Text("Options", bundle: .module))
-                .accessibilityIdentifier("spaces.options")
-                NavigationLink(value: TrashRoute()) {
-                    Image(systemName: "trash")
-                }
-                .accessibilityLabel(Text("Supprimées récemment", bundle: .module))
-                .accessibilityIdentifier("spaces.trash")
+            if selecting.isSelecting {
+                SelectionToolbar(model: selecting, prefix: "spaces") { ids in try? await services.spaces.trash(ids: ids) }
+            } else {
+                normalToolbar
             }
-            SettingsToolbarItem(isPresented: $showsSettings)
         }
         .settingsSheet(isPresented: $showsSettings, services: services)
         .navigationDestination(for: SpaceRoute.self) { route in
@@ -122,6 +111,47 @@ public struct SpacesView: View {
         .sheet(item: $editing) { target in
             SpaceEditorScreen(space: target.space, services: services, isNew: target.isNew)
         }
+    }
+
+    @ToolbarContentBuilder
+    private var normalToolbar: some ToolbarContent {
+        ToolbarItemGroup(placement: .topBarTrailing) {
+            Menu {
+                Button {
+                    showsSmartFolderCreation = true
+                } label: {
+                    Label {
+                        Text("Nouveau dossier intelligent", bundle: .module)
+                    } icon: {
+                        Image(systemName: "folder.badge.gearshape")
+                    }
+                }
+                .accessibilityIdentifier("spaces.newSmartFolder")
+                Button {
+                    selecting.start()
+                } label: {
+                    Label {
+                        Text("Sélectionner", bundle: .module)
+                    } icon: {
+                        Image(systemName: "checkmark.circle")
+                    }
+                }
+                .accessibilityIdentifier("spaces.select")
+                Divider()
+                sortMenu
+            } label: {
+                Image(systemName: "ellipsis.circle")
+            }
+            .accessibilityLabel(Text("Options", bundle: .module))
+            .accessibilityIdentifier("spaces.options")
+            NavigationLink(value: TrashRoute()) {
+                Image(systemName: "trash")
+            }
+            .accessibilityLabel(Text("Supprimées récemment", bundle: .module))
+            .accessibilityIdentifier("spaces.trash")
+        }
+        SettingsToolbarItem(isPresented: $showsSettings)
+    
     }
 
     /// Les dossiers épinglés, en tête. Ils restent aussi à leur place dans la liste des dossiers, qui garde son rangement.
@@ -253,7 +283,22 @@ public struct SpacesView: View {
         }
     }
 
+    @ViewBuilder
     private func row(for space: Space) -> some View {
+        if selecting.isSelecting {
+            SpaceRow(
+                space: space,
+                noteCount: model.overview.noteCounts[space.id] ?? 0,
+                taskCount: model.overview.taskCounts[space.id] ?? 0,
+                isPinned: space.isPinned
+            )
+            .selectable(space.id, in: selecting)
+        } else {
+            normalRow(for: space)
+        }
+    }
+
+    private func normalRow(for space: Space) -> some View {
         NavigationLink(value: SpaceRoute(id: space.id)) {
             SpaceRow(
                 space: space,

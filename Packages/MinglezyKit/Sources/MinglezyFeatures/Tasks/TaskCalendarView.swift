@@ -65,7 +65,7 @@ struct TaskCalendarView: View {
     let filter: TaskFolderFilter
     let tree: SpaceTree
     /// Le choix de plusieurs tâches à supprimer, tenu par l'onglet (D110).
-    let selecting: TaskSelectionModel
+    let selecting: SelectionModel
     @State private var model = TaskCalendarModel()
     @State private var origins = OriginTitleModel()
     @State var selectedDay = Calendar.current.startOfDay(for: .now)
@@ -398,7 +398,7 @@ struct TaskCalendarView: View {
             onOpen: { editing = Editing(task: task, isNew: false) }
         )
         if selectable {
-            row.selectableTask(task.id, in: selecting)
+            row.selectable(task.id, in: selecting)
         } else {
             row.taskActions(task, services: services, moving: $moving)
         }

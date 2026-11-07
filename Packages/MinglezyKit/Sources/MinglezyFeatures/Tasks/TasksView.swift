@@ -40,7 +40,7 @@ public struct TasksView: View {
     @State private var moving: MoveTarget?
     @State private var showsSettings = false
     /// Le choix de plusieurs tâches à supprimer (D110).
-    @State private var selecting = TaskSelectionModel()
+    @State private var selecting = SelectionModel()
     /// Liste ou calendrier, retenu d'un lancement à l'autre.
     @AppStorage(TasksViewMode.key) private var showsCalendar = TasksViewMode.standardShowsCalendar
     /// Le filtre ne se retient pas : un filtre oublié cacherait des tâches au prochain lancement.
@@ -132,7 +132,7 @@ public struct TasksView: View {
         .navigationBarTitleDisplayMode(showsCalendar ? .inline : .large)
         .toolbar {
             if selecting.isSelecting {
-                TaskSelectionToolbar(model: selecting, services: services)
+                SelectionToolbar(model: selecting, prefix: "tasks") { ids in try? await services.tasks.trash(ids: ids) }
             } else {
                 // Dans le calendrier, le filtre par dossier est dans la barre : la grille et la liste du jour gardent la place (D103).
                 if showsCalendar && chips.isVisible {
@@ -203,7 +203,7 @@ public struct TasksView: View {
             onOpen: { editing = Editing(task: task, isNew: false) }
         )
         if selectable {
-            row.selectableTask(task.id, in: selecting)
+            row.selectable(task.id, in: selecting)
         } else {
             row.taskActions(task, services: services, moving: $moving)
         }

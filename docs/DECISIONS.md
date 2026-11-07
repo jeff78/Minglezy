@@ -1210,10 +1210,24 @@ Ce que Jeff demande contredit D61 : toutes les occurrences visibles dans le cale
 - **Corbeille, pas effacement.** Comme pour les notes, les tâches vont dans « Supprimées récemment » et leurs rappels s'éteignent. Pas de demande de confirmation : la corbeille la remplace.
 - **Ce qui existait déjà et reste :** le balayage vers la gauche sur une ligne, et « Supprimer la tâche » au bas de la fiche.
 - **La ligne d'ajout reste, grisée.** La retirer pendant que le clavier est dessus fait planter la liste (assertion de `UICollectionView` quand une cellule qui a le focus disparaît) : constaté, d'où le gris. Le clavier se ferme au début du choix.
-- **Code.** `TaskSelection.swift` (`TaskSelectionModel`, `selectableTask`, `TaskSelectionToolbar`), `TaskRepository.trash(ids:)`.
+- **Code.** `TaskRepository.trash(ids:)`. Le mécanisme de choix est partagé depuis D111 (`Shared/Selection.swift`).
 - **Non vérifié.** VoiceOver (chaque ligne est un bouton « sélectionné » ou non, mais pas essayé), l'essai au doigt sur un iPhone. La corbeille du bas n'écrit pas « Supprimer (2) » à l'écran, seulement pour VoiceOver : c'est le comportement des boutons de la barre du bas.
 - **Pas fait.** Un choix dans les dossiers (la liste des tâches d'un dossier) : la sélection n'existe que dans l'onglet Tâches.
 - **Tests.** Cœur (1) : `trash(ids:)` ne touche que les tâches données et éteint leurs rappels. Interface (2) : choisir deux tâches sur trois et les supprimer, tout sélectionner puis supprimer.
+
+### D111. Supprimer plusieurs dossiers, notes et tâches d'un coup dans l'onglet Dossiers
+
+*Demandé par Jeff le 7 novembre 2026, dans le prolongement de D110.*
+
+- **La liste des dossiers.** Menu « Options » (les trois points), **Sélectionner** : chaque dossier prend un rond, **Tout sélectionner** à gauche, **OK** à droite, la corbeille en bas supprime. Les étiquettes et les dossiers intelligents disparaissent pendant le choix, car un toucher dessus ouvrirait autre chose. Un dossier épinglé se coche aussi bien dans « Épinglés » que dans « Dossiers » (c'est le même).
+- **Dans un dossier.** Menu « Plus d'actions », **Sélectionner** : les sous-dossiers, les tâches (ouvertes et terminées) et les notes se choisissent **ensemble**, et chacun part par son propre dépôt (`spaces`, `tasks`, `notes`). « Tout sélectionner » vide le dossier. Le choix n'est proposé que si le dossier n'est pas vide.
+- **Supprimer un dossier ne supprime pas son contenu.** C'est la règle de toujours (`SpaceRepository.trash`) : les notes, tâches et sous-dossiers qu'il contient s'affichent sans dossier tant qu'il est à la corbeille, et reviennent avec lui s'il est restauré. Choisir un dossier **et** ce qu'il contient dans une même liste n'arrive pas (on ne voit pas le contenu d'un dossier dans la liste des dossiers), mais choisir un sous-dossier avec ses frères, oui.
+- **Corbeille, sans confirmation**, comme D110 : tout se récupère dans « Supprimées récemment ».
+- **Les dossiers intelligents ne sont pas dans le choix.** Leur suppression est définitive (`smartFolders.delete`, pas de corbeille) : le geste de masse serait trop risqué sans confirmation. Ils se suppriment toujours par un balayage.
+- **Mécanisme partagé.** `SelectionModel`, `selectable(_:in:)` et `SelectionToolbar` (`Shared/Selection.swift`) servent l'onglet Tâches (D110), la liste des dossiers et le contenu d'un dossier. Un préfixe donne leurs identifiants aux tests (`tasks.`, `spaces.`, `space.`).
+- **Piège rencontré.** Une ligne dont les touchers sont coupés (pour ne pas ouvrir son lien) n'est sensible que sur la largeur de son contenu : une ligne de dossier s'arrêtait après son texte et ne réagissait pas au milieu. La zone sensible prend maintenant toute la largeur (`frame(maxWidth: .infinity)`) et un bouton transparent est posé sur la ligne.
+- **Non vérifié.** L'essai au doigt, VoiceOver, la liste « Notes » (l'onglet Notes avait déjà sa sélection, D80, et n'a pas changé), le contenu d'un dossier très rempli.
+- **Tests.** Cœur (1) : `SpaceRepository.trash(ids:)` ne retire que les dossiers donnés et laisse leur contenu. Interface (2) : choisir deux dossiers sur trois et les supprimer, choisir une tâche puis tout le reste (note, sous-dossier) dans un dossier. Les deux parcours de D110 passent toujours.
 
 ## Leçons d'interface à retenir
 

@@ -180,6 +180,24 @@ struct SpaceRepositoryTests {
         #expect(restored.tree.roots.map(\.id) == [folder.id])
         #expect(restored.noteCounts[folder.id] == 1)
     }
+
+    @Test("Supprimer plusieurs espaces d'un coup (D111) : seuls ceux demandés partent, leur contenu reste")
+    func trashSeveralSpaces() async throws {
+        let services = try AppServices.inMemory()
+        let first = Space(name: "Un", now: now)
+        let second = Space(name: "Deux", now: now)
+        let kept = Space(name: "Gardé", now: now)
+        let item = note("Reste là", spaceId: first.id)
+        for space in [first, second, kept] { try await services.spaces.save(space) }
+        try await services.notes.save(item)
+
+        try await services.spaces.trash(ids: [first.id, second.id], now: now)
+
+        var overview = services.spaces.observeOverview().makeAsyncIterator()
+        #expect(try #require(try await overview.next()).tree.roots.map(\.id) == [kept.id])
+        #expect(try await services.spaces.space(id: first.id)?.deletedAt == now)
+        #expect(try await services.notes.note(id: item.id)?.deletedAt == nil)
+    }
 }
 
 @Suite("Favoris")
