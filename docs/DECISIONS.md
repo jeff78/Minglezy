@@ -1113,6 +1113,8 @@ Ce que Jeff demande contredit D61 : toutes les occurrences visibles dans le cale
 
 ### D103. Le calendrier a trois styles : semaine puis mois, mois, feuille
 
+*Le style « Feuille » a été retiré par D105. Les puces ci-dessous le concernant sont gardées pour mémoire.*
+
 *Demandé par Jeff le 7 novembre 2026 : la liste du jour était écrasée sous la grille de D102 (trois maquettes, il a voulu les trois et un choix de l'utilisateur). Fait en deux jalons : A (semaine puis mois, mois), B (la feuille).*
 
 - **Le choix.** Réglages, section « Calendrier », « Affichage » : **Semaine puis mois** (par défaut), **Mois** ou **Feuille**. Retenu d'un lancement à l'autre (`calendarStyle`), comme l'état ouvert ou fermé du mois (`calendarMonthExpanded`). `-reset-data` les remet à zéro.
@@ -1139,6 +1141,19 @@ Ce que Jeff demande contredit D61 : toutes les occurrences visibles dans le cale
 - **Comment.** Un `UIPanGestureRecognizer` est posé sur le `UIScrollView` de la liste, qui mesure le doigt sans gêner le défilement. Un défilement SwiftUI (`onScrollGeometryChange`) ne convenait pas : il ne dit rien quand la liste est trop courte pour défiler, et il ne donne que la position de la liste, pas celle du doigt. La liste est retrouvée parmi les vues voisines du fond de la liste, au même haut et à la même largeur (elle peut être plus haute, car elle passe sous la barre d'onglets) : une première version prenait la liste plein écran d'un autre écran. Le geste est ignoré tant qu'une tâche est soulevée (`hasActiveDrag`), car changer la mise en page en plein glissement l'annule (D102). Au repos, la grille repliée n'affiche que la semaine : les autres jours n'existent plus pour VoiceOver.
 - **Pas vérifié.** L'essai au doigt sur un iPhone, surtout le ressenti (le seuil de la moitié, le poids de la vitesse) et le défilement qui part d'une ligne (les tests partent d'une zone vide, car XCUITest fabrique sur un bouton un balayage trop court). L'état intermédiaire a été vu sur une capture du simulateur. VoiceOver n'a pas de geste pour replier le mois : le bouton « Mois » reste dans « Semaine puis mois », mais pas dans « Mois ».
 - **Tests.** Interface (2) : le défilement referme puis rouvre le mois dans « Semaine puis mois » et dans « Mois ». Les 10 autres parcours du calendrier passent toujours.
+
+### D105. Points ou titres dans les cases du calendrier, et fin du style « Feuille »
+
+*Demandé par Jeff le 7 novembre 2026 : séparer ce que la Feuille mélangeait. Il a choisi de supprimer la Feuille et son panneau coulissant, et d'ajouter un réglage pour voir les tâches en points ou en texte.*
+
+- **Le réglage.** Réglages, section « Calendrier » : « Affichage » (Semaine puis mois, Mois) et **« Tâches dans les cases » : Points ou Titres** (`calendarTaskDisplay`, points par défaut). Il vaut pour les deux styles, dans la semaine comme dans le mois. `-reset-data` le remet aux points.
+- **Points.** Un point par tâche, trois au plus (bleu à faire, rouge en retard, gris fait), cases de 44 points.
+- **Titres.** Le titre des tâches sur de petites étiquettes colorées, avec « +n » au-delà de deux, cases de **60 points**. Le repli du mois au doigt (D104) suit : sa distance se calcule sur la hauteur des cases.
+- **Ce qui disparaît.** Le style « Feuille » : le panneau et ses trois hauteurs, la poignée, la liste qui monte et descend le panneau, et les trois tests qui le visaient. Un iPhone qui avait retenu « Feuille » retombe sur « Semaine puis mois » (valeur inconnue). Le mot « feuille » ne désigne plus que les fenêtres du système.
+- **Contrepartie.** Avec les titres, le mois entier occupe 360 points au lieu de 264 : la liste du jour est plus courte tant que le mois est ouvert. Le repli au doigt sert à cela.
+- **Code.** `CalendarTaskDisplay` (dans `CalendarStyle.swift`), `TaskCalendarView` (`cellHeight`, choix point ou titre dans la case), `TaskCalendarCells`. `TaskCalendarSheet.swift` est supprimé.
+- **Non vérifié.** L'aspect des titres sur un petit iPhone et en grand texte (la taille du texte est plafonnée dans les cases), VoiceOver (les titres sont cachés, la case annonce le nombre de tâches comme avant).
+- **Tests.** Interface (1) : les titres rendent les cases plus hautes, le mois se replie et se rouvre avec eux, et les points rendent leur hauteur aux cases.
 
 ## Leçons d'interface à retenir
 

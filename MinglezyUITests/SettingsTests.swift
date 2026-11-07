@@ -20,6 +20,15 @@ final class SettingsTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Réglages"].waitForExistence(timeout: 5))
     }
 
+    /// Les réglages sont une liste : une ligne hors de l'écran n'existe pas encore. On fait défiler jusqu'à elle.
+    private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
+        var swipes = 0
+        while !element.exists, swipes < 5 {
+            app.collectionViews.firstMatch.swipeUp()
+            swipes += 1
+        }
+    }
+
     private func syncStatus(in app: XCUIApplication) -> XCUIElement {
         app.descendants(matching: .any)["settings.sync.status"]
     }
@@ -28,6 +37,7 @@ final class SettingsTests: XCTestCase {
         let app = launch(reset: true)
         openSettings(in: app)
 
+        reveal(syncStatus(in: app), in: app)
         XCTAssertTrue(app.staticTexts["iCloud"].exists || app.otherElements["iCloud"].exists || app.switches["settings.sync.toggle"].exists)
         XCTAssertTrue(syncStatus(in: app).waitForExistence(timeout: 5))
         // Les tests d'interface n'utilisent pas iCloud.
@@ -53,7 +63,9 @@ final class SettingsTests: XCTestCase {
 
         openSettings(in: app)
         let toggle = app.switches["settings.sync.toggle"]
+        reveal(toggle, in: app)
         XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+        reveal(syncStatus(in: app), in: app)
         XCTAssertTrue(syncStatus(in: app).waitForExistence(timeout: 5))
 
         let attachment = XCTAttachment(screenshot: app.screenshot())
@@ -67,6 +79,7 @@ final class SettingsTests: XCTestCase {
         openSettings(in: app)
         // Avec le vrai service, le bouton est actif : il demande confirmation avant d'effacer quoi que ce soit.
         let delete = app.buttons["settings.sync.delete"]
+        reveal(delete, in: app)
         XCTAssertTrue(delete.waitForExistence(timeout: 5))
         delete.tap()
         let confirm = app.buttons["Supprimer de iCloud"]

@@ -78,6 +78,8 @@ struct ListFoldDriver: UIViewRepresentable {
         /// la ramène : on retient donc qu'elle est partie du haut, au lieu de relire sa position à chaque fois.
         private var holdsTop = false
         private var consumedSomething = false
+        /// Vrai si la liste était tout en haut quand le doigt s'est posé, avant que UIKit ne la fasse bouger.
+        private var touchStartedAtTop = false
 
         /// Cherche le `UIScrollView` de la liste parmi les voisins de la vue : on remonte jusqu'au premier parent qui en contient un
         /// qui commence au même endroit et a la même largeur que la vue, derrière la liste. Une autre commence ailleurs : c'est un autre écran.
@@ -125,7 +127,7 @@ struct ListFoldDriver: UIViewRepresentable {
                 let top = -scrollView.adjustedContentInset.top
                 if pan.state == .began {
                     current = progress
-                    holdsTop = scrollView.contentOffset.y <= top + 1
+                    holdsTop = touchStartedAtTop || scrollView.contentOffset.y <= top + 1
                     consumedSomething = false
                 }
                 // On ne garde que le déplacement depuis le dernier passage. Le premier événement n'en a pas.
@@ -167,6 +169,15 @@ struct ListFoldDriver: UIViewRepresentable {
             shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer
         ) -> Bool {
             true
+        }
+
+        /// Le doigt se pose : on retient où est la liste. Quand elle est assez longue pour défiler, UIKit l'a déjà fait bouger de
+        /// quelques points quand ce geste commence, et la position lue alors ne dit plus d'où elle partait.
+        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+            if let scrollView {
+                touchStartedAtTop = scrollView.contentOffset.y <= -scrollView.adjustedContentInset.top + 1
+            }
+            return true
         }
 
         /// Un balayage nettement de côté sur une ligne reste aux actions de la ligne. Tout le reste compte, même un geste très lent

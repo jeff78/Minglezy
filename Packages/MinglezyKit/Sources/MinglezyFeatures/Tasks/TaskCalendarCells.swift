@@ -1,7 +1,7 @@
 import MinglezyCore
 import SwiftUI
 
-/// Les cases du mois : numéros, points et titres des tâches (D71, D103).
+/// Les cases du mois : numéros, points et titres des tâches (D71, D105).
 extension TaskCalendarView {
     /// Le nombre de lignes de titres dans une case. Au-delà, la dernière devient « +n ».
     static let visibleTitles = 2

@@ -4,10 +4,8 @@ import SwiftUI
 public enum CalendarStyle: String, CaseIterable, Identifiable {
     /// La semaine du jour touché, avec un bouton pour ouvrir le mois : la liste du jour garde presque tout l'écran.
     case weekThenMonth
-    /// Le mois toujours ouvert, en cases compactes.
+    /// Le mois ouvert au départ, sans bouton.
     case month
-    /// Le mois en grande grille avec les titres, et la liste du jour dans une feuille qu'on monte ou qu'on descend.
-    case sheet
 
     public var id: String { rawValue }
 
@@ -19,23 +17,46 @@ public enum CalendarStyle: String, CaseIterable, Identifiable {
     public static func reset(defaults: UserDefaults = .standard) {
         defaults.removeObject(forKey: key)
         defaults.removeObject(forKey: expandedKey)
+        defaults.removeObject(forKey: CalendarTaskDisplay.key)
     }
 }
 
-/// Le choix du style du calendrier, dans les réglages.
+/// La façon dont les tâches apparaissent dans les cases du calendrier (D105), quel que soit le style.
+public enum CalendarTaskDisplay: String, CaseIterable, Identifiable {
+    /// Un point par tâche : les cases restent basses.
+    case dots
+    /// Le titre des tâches, écrit dans la case : elle est plus haute.
+    case titles
+
+    public var id: String { rawValue }
+
+    public static let key = "calendarTaskDisplay"
+
+    /// La hauteur d'une case du calendrier.
+    var cellHeight: CGFloat { self == .titles ? 60 : 44 }
+}
+
+/// Le choix du style du calendrier et de la façon d'y voir les tâches, dans les réglages.
 struct CalendarStyleSection: View {
     @AppStorage(CalendarStyle.key) private var style = CalendarStyle.weekThenMonth
+    @AppStorage(CalendarTaskDisplay.key) private var display = CalendarTaskDisplay.dots
 
     var body: some View {
         Section {
             Picker(selection: $style) {
                 Text("Semaine puis mois", bundle: .module).tag(CalendarStyle.weekThenMonth)
                 Text("Mois", bundle: .module).tag(CalendarStyle.month)
-                Text("Feuille", bundle: .module).tag(CalendarStyle.sheet)
             } label: {
                 Text("Affichage", bundle: .module)
             }
             .accessibilityIdentifier("settings.calendarStyle")
+            Picker(selection: $display) {
+                Text("Points", bundle: .module).tag(CalendarTaskDisplay.dots)
+                Text("Titres", bundle: .module).tag(CalendarTaskDisplay.titles)
+            } label: {
+                Text("Tâches dans les cases", bundle: .module)
+            }
+            .accessibilityIdentifier("settings.calendarTasks")
         } header: {
             Text("Calendrier", bundle: .module)
         } footer: {
@@ -43,8 +64,8 @@ struct CalendarStyleSection: View {
                 """
                 Avec la semaine, la liste du jour garde presque tout l'écran et tu ouvres le mois quand tu en as besoin. \
                 Avec le mois, il est ouvert au départ. Dans les deux cas, faire défiler la liste replie le mois sur la semaine, \
-                et la tirer vers le bas le rouvre. Avec la feuille, le mois montre le titre des tâches et la liste du jour \
-                se monte et se descend en bas de l'écran.
+                et la tirer vers le bas le rouvre. Les points montrent les tâches du jour, les titres les écrivent dans la case, \
+                qui devient plus haute.
                 """,
                 bundle: .module
             )

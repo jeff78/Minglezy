@@ -51,15 +51,13 @@ struct TaskCalendarView: View {
     @State private var moving: MoveTarget?
     @AppStorage(CalendarStyle.key) var style = CalendarStyle.weekThenMonth
     @AppStorage(CalendarStyle.expandedKey) var monthExpanded = false
+    @AppStorage(CalendarTaskDisplay.key) var display = CalendarTaskDisplay.dots
     /// Vrai tant que le clavier est ouvert, par exemple pour la saisie rapide : la grille se réduit à la semaine, sinon elle
     /// cacherait toute la liste du jour.
     @State var keyboardIsUp = false
     /// L'avancée de la grille pendant que le doigt la replie ou l'ouvre (0 le mois entier, 1 la semaine). Absente au repos : la
     /// grille suit alors `monthExpanded`.
     @State var liveFold: CGFloat?
-    /// La hauteur de la feuille du style « Feuille », et le glissement en cours (D103).
-    @State var sheetDetent = SheetDetent.half
-    @State var sheetDrag: CGFloat = 0
     @Environment(TasksContext.self) private var context: TasksContext?
 
     /// Le filtre et les espaces vont ensemble : l'un ou l'autre qui change refait les jours.
@@ -77,6 +75,9 @@ struct TaskCalendarView: View {
 
     var calendar: Calendar { .current }
 
+    /// La hauteur d'une case : plus haute avec les titres des tâches, plus basse avec les points (D105).
+    var cellHeight: CGFloat { display.cellHeight }
+
     /// La police des dates du calendrier : le mois et le jour choisi.
     static let dateFont = Font.title3.weight(.semibold)
 
@@ -86,28 +87,22 @@ struct TaskCalendarView: View {
         let tasks = model.tasksByDay[selectedDay] ?? []
         let openTasks = tasks.filter { $0.status == .todo }
         let doneTasks = tasks.filter { $0.status == .done }
-        Group {
-            if style == .sheet {
-                sheetLayout(shownDays: days, open: openTasks, done: doneTasks, isEmpty: tasks.isEmpty)
-            } else {
-                VStack(spacing: 0) {
-                    monthCard(days)
-                    dayList(open: openTasks, done: doneTasks, isEmpty: tasks.isEmpty)
-                        // Le doigt qui fait défiler la liste replie ou ouvre la grille au fil de son mouvement (D104).
-                        .background(
-                            ListFoldDriver(
-                                distance: CGFloat(max(days.count / 7 - 1, 0)) * cellHeight,
-                                progress: foldProgress,
-                                isEnabled: !keyboardIsUp,
-                                onChange: { liveFold = $0 },
-                                onEnd: { open in
-                                    withAnimation(.snappy) {
-                                        monthExpanded = open
-                                        liveFold = nil
-                                    }
-                                }))
-                }
-            }
+        VStack(spacing: 0) {
+            monthCard(days)
+            dayList(open: openTasks, done: doneTasks, isEmpty: tasks.isEmpty)
+                // Le doigt qui fait défiler la liste replie ou ouvre la grille au fil de son mouvement (D104).
+                .background(
+                    ListFoldDriver(
+                        distance: CGFloat(max(days.count / 7 - 1, 0)) * cellHeight,
+                        progress: foldProgress,
+                        isEnabled: !keyboardIsUp,
+                        onChange: { liveFold = $0 },
+                        onEnd: { open in
+                            withAnimation(.snappy) {
+                                monthExpanded = open
+                                liveFold = nil
+                            }
+                        }))
         }
         .background(Color(.systemGroupedBackground))
         .animation(.snappy, value: keyboardIsUp)
@@ -176,24 +171,16 @@ struct TaskCalendarView: View {
     }
 
     /// Les tâches du jour touché : les ouvertes, la ligne d'ajout, puis les terminées. Seule cette partie défile.
-    /// Le titre du jour est omis quand la feuille le porte déjà dans son entête.
-    func dayList(open openTasks: [TaskItem], done doneTasks: [TaskItem], isEmpty: Bool, showsDayTitle: Bool = true) -> some View {
+    func dayList(open openTasks: [TaskItem], done doneTasks: [TaskItem], isEmpty: Bool) -> some View {
         List {
-            // Sans titre de jour, la section n'a pas d'entête : sinon un vide s'ouvre sous l'entête de la feuille.
-            if showsDayTitle {
-                Section {
-                    dayRows(open: openTasks, isEmpty: isEmpty)
-                } header: {
-                    // La même taille que le mois au-dessus : c'est le même genre d'information.
-                    Text(selectedDay.formatted(.dateTime.weekday(.wide).day().month(.wide)))
-                        .font(Self.dateFont)
-                        .foregroundStyle(.primary)
-                        .textCase(nil)
-                }
-            } else {
-                Section {
-                    dayRows(open: openTasks, isEmpty: isEmpty)
-                }
+            Section {
+                dayRows(open: openTasks, isEmpty: isEmpty)
+            } header: {
+                // La même taille que le mois au-dessus : c'est le même genre d'information.
+                Text(selectedDay.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+                    .font(Self.dateFont)
+                    .foregroundStyle(.primary)
+                    .textCase(nil)
             }
 
             // Comme dans la liste et dans les dossiers : une tâche terminée passe sous « Terminées », barrée, et revient
@@ -300,9 +287,7 @@ struct TaskCalendarView: View {
     @ViewBuilder
     private func foldingGrid(of days: [Date]) -> some View {
         let progress = foldProgress
-        if style == .sheet {
-            grid(of: days)
-        } else if progress >= 1 {
+        if progress >= 1 {
             grid(of: week(in: days))
         } else {
             let rows = max(days.count / 7, 1)
@@ -337,7 +322,7 @@ struct TaskCalendarView: View {
                         }
                     }
                 Group {
-                    if style == .sheet { taskTitles(for: tasks, day: day) } else { taskDots(for: tasks, day: day) }
+                    if display == .titles { taskTitles(for: tasks, day: day) } else { taskDots(for: tasks, day: day) }
                 }
                 .opacity(isInMonth ? 1 : 0.45)
                 Spacer(minLength: 0)

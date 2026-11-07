@@ -176,7 +176,7 @@
     "Avec des tableaux" : {
 
     },
-    "Avec la semaine, la liste du jour garde presque tout l'écran et tu ouvres le mois quand tu en as besoin. Avec le mois, il est ouvert au départ. Dans les deux cas, faire défiler la liste replie le mois sur la semaine, et la tirer vers le bas le rouvre. Avec la feuille, le mois montre le titre des tâches et la liste du jour se monte et se descend en bas de l'écran." : {
+    "Avec la semaine, la liste du jour garde presque tout l'écran et tu ouvres le mois quand tu en as besoin. Avec le mois, il est ouvert au départ. Dans les deux cas, faire défiler la liste replie le mois sur la semaine, et la tirer vers le bas le rouvre. Les points montrent les tâches du jour, les titres les écrivent dans la case, qui devient plus haute." : {
 
     },
     "Basse" : {
@@ -482,9 +482,6 @@
     "Fermer" : {
 
     },
-    "Feuille" : {
-
-    },
     "Fichier" : {
 
     },
@@ -746,6 +743,9 @@
     "Pour recevoir ce rappel, autorise les notifications pour Minglezy dans les réglages de ton iPhone." : {
 
     },
+    "Points" : {
+
+    },
     "Prendre une photo ou une vidéo" : {
 
     },
@@ -792,9 +792,6 @@
 
     },
     "Recommencer l'enregistrement" : {
-
-    },
-    "Réduite" : {
 
     },
     "Réglages" : {
@@ -941,6 +938,9 @@
     "Tâches" : {
 
     },
+    "Tâches dans les cases" : {
+
+    },
     "Tâches de la note" : {
 
     },
@@ -989,9 +989,6 @@
     "Ton stockage iCloud est plein. Libère de la place dans les réglages iCloud pour reprendre la synchronisation. Tes notes restent sur cet iPhone." : {
 
     },
-    "Touche deux fois pour monter ou descendre la liste" : {
-
-    },
     "Touche pour modifier" : {
 
     },
@@ -1011,6 +1008,9 @@
 
     },
     "Tout supprimer" : {
+
+    },
+    "Titres" : {
 
     },
     "Toutes" : {
