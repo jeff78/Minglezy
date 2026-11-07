@@ -396,7 +396,7 @@ final class TasksTests: XCTestCase {
         let charlie = taskRow("Charlie", in: app)
         let bravo = taskRow("Bravo", in: app)
         let top = taskRow("Alpha", in: app).coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.05))
-        charlie.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).press(forDuration: 1.0, thenDragTo: top)
+        charlie.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).press(forDuration: 0.6, thenDragTo: top)
         let moved = NSPredicate { _, _ in charlie.frame.minY < bravo.frame.minY }
         let reordered = XCTNSPredicateExpectation(predicate: moved, object: nil)
         XCTAssertEqual(XCTWaiter().wait(for: [reordered], timeout: 8), .completed, "Charlie est passée devant Bravo")
@@ -666,6 +666,22 @@ extension TasksTests {
         app.buttons["tasks.select"].tap()
         app.buttons["tasks.selection.all"].tap()
         app.buttons["tasks.selection.delete"].tap()
+        XCTAssertTrue(app.staticTexts["Les tâches que tu crées apparaîtront ici avec leur échéance."].waitForExistence(timeout: 5))
+    }
+
+    /// D112 : l'appui long sur une tâche ouverte propose le menu, avec Supprimer.
+    func testLongPressOnAnOpenTaskOffersDelete() {
+        let app = launch()
+        createTask(titled: "À jeter", in: app)
+        app.tabBars.buttons["Tâches"].tap()
+
+        let row = taskRow("À jeter", in: app)
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.press(forDuration: 1.0)
+        XCTAssertTrue(app.buttons["Supprimer"].waitForExistence(timeout: 5), "Le menu de l'appui long propose Supprimer")
+        XCTAssertTrue(app.buttons["Terminer"].exists)
+        shot("appui-long-tache")
+        app.buttons["Supprimer"].tap()
         XCTAssertTrue(app.staticTexts["Les tâches que tu crées apparaîtront ici avec leur échéance."].waitForExistence(timeout: 5))
     }
 
@@ -944,7 +960,7 @@ extension TasksTests {
 
         // Un appui long sur la ligne la soulève : on lâche Bravo en haut de la liste du jour.
         let top = alpha.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.05))
-        bravo.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).press(forDuration: 1.0, thenDragTo: top)
+        bravo.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).press(forDuration: 0.6, thenDragTo: top)
         let moved = NSPredicate { _, _ in bravo.frame.minY < alpha.frame.minY }
         let reordered = XCTNSPredicateExpectation(predicate: moved, object: nil)
         XCTAssertEqual(XCTWaiter().wait(for: [reordered], timeout: 8), .completed, "Bravo est passée devant Alpha")
@@ -971,7 +987,7 @@ extension TasksTests {
         XCTAssertTrue(row.waitForExistence(timeout: 5))
         let drop = target.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
         row.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5))
-            .press(forDuration: 1.0, thenDragTo: drop, withVelocity: .slow, thenHoldForDuration: 1.0)
+            .press(forDuration: 0.6, thenDragTo: drop, withVelocity: .slow, thenHoldForDuration: 1.0)
 
         XCTAssertTrue(waitForLabel(of: target, toContain: "1 tâche", timeout: 8), "Le jour de dépôt annonce la tâche")
         XCTAssertFalse(today.label.contains("tâche"), "Aujourd'hui l'a perdue")

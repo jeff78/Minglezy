@@ -219,13 +219,22 @@ private struct TaskActionsModifier: ViewModifier {
                 }
                 .tint(.yellow)
             }
-            // Sur une tâche ouverte, l'appui long sert à la glisser (D101) : le menu ferait double emploi avec les glissements
-            // latéraux et se disputerait le geste. Les tâches terminées, qui ne se déplacent pas, gardent leur menu.
-            .contextMenu { if isDone { doneMenu } }
+            // L'appui long propose le menu, pour une tâche ouverte comme pour une terminée (D112). Sur une tâche ouverte, il garde aussi son
+            // premier rôle : le doigt qui bouge après la levée de la ligne la glisse (D101).
+            .contextMenu { menu }
     }
 
     @ViewBuilder
-    private var doneMenu: some View {
+    private var menu: some View {
+        Button {
+            toggleDone()
+        } label: {
+            Label {
+                isDone ? Text("Rouvrir", bundle: .module) : Text("Terminer", bundle: .module)
+            } icon: {
+                Image(systemName: isDone ? "arrow.uturn.backward" : "checkmark")
+            }
+        }
         Button {
             moving = .task(task)
         } label: {

@@ -185,7 +185,7 @@ final class SpacesTests: XCTestCase {
 
         // Un appui long sur la ligne suffit, sans passer par un mode. On lâche Pommes en haut de la liste.
         let top = row("Lait", in: app).coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.05))
-        row("Pommes", in: app).coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).press(forDuration: 1.0, thenDragTo: top)
+        row("Pommes", in: app).coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).press(forDuration: 0.6, thenDragTo: top)
 
         let moved = NSPredicate { _, _ in self.row("Pommes", in: app).frame.minY < self.row("Pain", in: app).frame.minY }
         let reordered = XCTNSPredicateExpectation(predicate: moved, object: nil)

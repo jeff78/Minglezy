@@ -1229,6 +1229,15 @@ Ce que Jeff demande contredit D61 : toutes les occurrences visibles dans le cale
 - **Non vérifié.** L'essai au doigt, VoiceOver, la liste « Notes » (l'onglet Notes avait déjà sa sélection, D80, et n'a pas changé), le contenu d'un dossier très rempli.
 - **Tests.** Cœur (1) : `SpaceRepository.trash(ids:)` ne retire que les dossiers donnés et laisse leur contenu. Interface (2) : choisir deux dossiers sur trois et les supprimer, choisir une tâche puis tout le reste (note, sous-dossier) dans un dossier. Les deux parcours de D110 passent toujours.
 
+### D112. L'appui long sur une tâche propose aussi un menu
+
+*Demandé par Jeff le 7 novembre 2026 : l'appui long sur une tâche doit proposer la suppression, comme pour une tâche terminée.*
+
+- **Le menu.** Un appui long sur n'importe quelle tâche (ouverte ou terminée) ouvre : **Terminer** (ou **Rouvrir**), **Ranger dans**, **Ajouter aux favoris** (ou **Retirer des favoris**) et **Supprimer**. Il vaut partout où `taskActions` sert : onglet Tâches, calendrier, dossiers. Avant, seules les tâches terminées l'avaient.
+- **Cela corrige D101** (« l'appui long sert à glisser, le menu se disputerait le geste »). Les deux coexistent maintenant : on **lève la ligne et on bouge tout de suite** pour la glisser, on **la laisse en place** pour voir le menu. Dans le simulateur, la ligne se soulève avant le menu : un appui de 0,6 s suivi d'un glissement déplace la tâche, un appui de 1 s qui reste en place ouvre le menu. En tenant le doigt 1 s avant de bouger, le menu était déjà ouvert et le doigt lâché dessus choisissait une entrée (constaté : « Supprimer » supprimait la tâche déplacée).
+- **Tests.** Les cinq parcours de glissement (liste, calendrier, dépôt sur un jour, dossier, et ceux déjà en place) appuient 0,6 s au lieu de 1 s. Interface (1) : l'appui long propose Supprimer et Terminer, et Supprimer supprime.
+- **Non vérifié.** Le ressenti au doigt sur un iPhone : le délai entre la levée de la ligne et l'apparition du menu, et la facilité à ne pas ouvrir le menu quand on veut juste glisser. Si le menu s'ouvre trop souvent pendant un glissement, la piste est de ne le proposer que sur l'appui qui reste en place, ou de le déplacer dans les balayages seuls.
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.
