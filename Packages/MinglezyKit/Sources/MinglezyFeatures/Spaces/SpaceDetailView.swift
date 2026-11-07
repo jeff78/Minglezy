@@ -43,8 +43,6 @@ struct SpaceDetailView: View {
     @State private var editing: Space?
     @State private var editingTask: TaskItem?
     @State private var moving: MoveTarget?
-    /// Vrai pendant « Réorganiser » : les tâches ouvertes ont une poignée pour les glisser (D101).
-    @State private var isReordering = false
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -80,10 +78,7 @@ struct SpaceDetailView: View {
         }
         .navigationTitle(model.contents?.space?.name ?? "")
         .toolbar { toolbar }
-        // Avec moins de deux tâches ouvertes, il n'y a plus rien à ranger.
-        .onChange(of: model.contents?.tasks.count ?? 0) { _, count in
-            if count < 2 { isReordering = false }
-        }
+
         .navigationDestination(for: Note.self) { note in
             NoteEditorView(note: note, services: services)
         }
@@ -117,7 +112,6 @@ struct SpaceDetailView: View {
                 }
             }
         }
-        .environment(\.editMode, .constant(isReordering ? .active : .inactive))
     }
 
     /// La partie « Tâches » n'existe qu'à partir de la première tâche : un dossier neuf n'affiche pas de section vide.
@@ -126,8 +120,14 @@ struct SpaceDetailView: View {
     private func tasksSection(of contents: SpaceContents) -> some View {
         if !contents.tasks.isEmpty || !contents.doneTasks.isEmpty {
             Section {
-                ForEach(contents.tasks) { task in taskRow(task) }
-                    .onMove { source, destination in move(contents.tasks, from: source, to: destination) }
+                // Un appui long sur une tâche ouverte la soulève, et on la dépose où l'on veut (D101).
+                ForEach(contents.tasks) { task in taskRow(task).draggableTask(task) }
+                    .onMove { source, destination in
+                        TaskReordering.move(contents.tasks, from: source, to: destination, services: services)
+                    }
+                    .dropDestination(for: TaskDragItem.self) { items, destination in
+                        TaskReordering.drop(items, into: contents.tasks, at: destination, services: services)
+                    }
                 QuickAddTaskRow(spaceId: spaceId, services: services)
             } header: {
                 Text("Tâches", bundle: .module)
@@ -179,33 +179,8 @@ struct SpaceDetailView: View {
         .taskActions(task, services: services, moving: $moving)
     }
 
-    /// Glisse une tâche ouverte à sa nouvelle place et l'enregistre (D101).
-    private func move(_ tasks: [TaskItem], from source: IndexSet, to destination: Int) {
-        guard let first = source.first, tasks.indices.contains(first) else { return }
-        var ordered = tasks
-        ordered.move(fromOffsets: source, toOffset: destination)
-        let moved = tasks[first].id
-        Task { try? await services.tasks.reorder(orderedIds: ordered.map(\.id), moved: moved) }
-    }
-
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
-        if isReordering {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    isReordering = false
-                } label: {
-                    Text("OK", bundle: .module)
-                }
-                .accessibilityIdentifier("space.reorder.done")
-            }
-        } else {
-            addAndMoreToolbar
-        }
-    }
-
-    @ToolbarContentBuilder
-    private var addAndMoreToolbar: some ToolbarContent {
         ToolbarItem(placement: .topBarTrailing) {
             if let space = model.contents?.space {
                 Menu {
@@ -257,18 +232,6 @@ struct SpaceDetailView: View {
                         } icon: {
                             Image(systemName: "pencil")
                         }
-                    }
-                    if (model.contents?.tasks.count ?? 0) > 1 {
-                        Button {
-                            isReordering = true
-                        } label: {
-                            Label {
-                                Text("Réorganiser les tâches", bundle: .module)
-                            } icon: {
-                                Image(systemName: "arrow.up.arrow.down")
-                            }
-                        }
-                        .accessibilityIdentifier("space.reorder")
                     }
                     Button(role: .destructive) {
                         Task {

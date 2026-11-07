@@ -39,8 +39,6 @@ public struct TasksView: View {
     @State private var editing: Editing?
     @State private var moving: MoveTarget?
     @State private var showsSettings = false
-    /// Vrai pendant « Réorganiser » : les tâches ouvertes ont une poignée pour les glisser dans leur groupe (D101).
-    @State private var isReordering = false
     /// Liste ou calendrier, retenu d'un lancement à l'autre.
     @AppStorage(TasksViewMode.key) private var showsCalendar = false
     /// Le filtre ne se retient pas : un filtre oublié cacherait des tâches au prochain lancement.
@@ -65,7 +63,8 @@ public struct TasksView: View {
         let chips = TaskFolderChips(openTasks: model.lists.open, in: tree, keeping: filter)
         let open = model.lists.open.filter { filter.includes($0, in: tree) }
         let done = model.lists.done.filter { filter.includes($0, in: tree) }
-        let sections = TaskGrouping.sections(for: open)
+        // Une seule liste, comme dans un dossier : les tâches placées à la main d'abord, les autres dans l'ordre des échéances (D101).
+        let ordered = TaskGrouping.folderOrder(for: open)
         Group {
             if showsCalendar {
                 TaskCalendarView(services: services, filter: filter, tree: tree, filterRow: AnyView(filterRow(chips)))
@@ -75,21 +74,23 @@ public struct TasksView: View {
             } else {
                 List {
                     filterRow(chips)
-                    ForEach(sections) { section in
-                        Section {
-                            ForEach(section.tasks) { task in
-                                row(for: task)
-                            }
-                            .onMove { source, destination in move(section.tasks, from: source, to: destination) }
-                        } header: {
-                            header(for: section.kind)
+                    // Un appui long sur une tâche ouverte la soulève, et on la dépose où l'on veut (D101).
+                    Section {
+                        ForEach(ordered) { task in
+                            row(for: task).draggableTask(task)
+                        }
+                        .onMove { source, destination in
+                            TaskReordering.move(ordered, from: source, to: destination, services: services)
+                        }
+                        .dropDestination(for: TaskDragItem.self) { items, destination in
+                            TaskReordering.drop(items, into: ordered, at: destination, services: services)
                         }
                     }
                     // Toujours là, même sans tâche : le clavier reste ouvert d'une tâche ajoutée à la suivante.
                     Section {
                         QuickAddTaskRow(spaceId: filter.spaceId, identifier: "tasks.quickAdd", services: services)
                     } footer: {
-                        if sections.isEmpty && done.isEmpty {
+                        if ordered.isEmpty && done.isEmpty {
                             emptyDescription(for: filter)
                         }
                     }
@@ -104,12 +105,7 @@ public struct TasksView: View {
                     }
                 }
                 .contentMargins(.bottom, 80, for: .scrollContent)
-                .environment(\.editMode, .constant(isReordering ? .active : .inactive))
             }
-        }
-        // Le calendrier n'a pas de poignées, et sans deux tâches dans un groupe il n'y a rien à ranger.
-        .onChange(of: showsCalendar) { _, shown in
-            if shown { isReordering = false }
         }
         // Le bouton plus range la tâche neuve dans l'espace choisi, sinon elle disparaîtrait de la liste filtrée.
         .onChange(of: filter, initial: true) { _, chosen in
@@ -117,19 +113,6 @@ public struct TasksView: View {
         }
         .navigationTitle(Text("Tâches", bundle: .module))
         .toolbar {
-            if !showsCalendar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        isReordering.toggle()
-                    } label: {
-                        Image(systemName: isReordering ? "checkmark" : "arrow.up.arrow.down")
-                    }
-                    .accessibilityLabel(
-                        isReordering ? Text("Terminer la réorganisation", bundle: .module) : Text("Réorganiser", bundle: .module)
-                    )
-                    .accessibilityIdentifier("tasks.reorder")
-                }
-            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     showsCalendar.toggle()
@@ -185,25 +168,6 @@ public struct TasksView: View {
         case .unfiled: Text("Les tâches sans dossier apparaîtront ici.", bundle: .module)
         case .space: Text("Les tâches rangées dans ce dossier apparaîtront ici.", bundle: .module)
         }
-    }
-
-    @ViewBuilder
-    private func header(for kind: TaskSection.Kind) -> some View {
-        switch kind {
-        case .overdue: Text("En retard", bundle: .module).foregroundStyle(.red)
-        case .today: Text("Aujourd'hui", bundle: .module)
-        case .upcoming: Text("À venir", bundle: .module)
-        case .noDate: Text("Sans date", bundle: .module)
-        }
-    }
-
-    /// Glisse une tâche ouverte à sa nouvelle place, dans son groupe, et l'enregistre (D101).
-    private func move(_ tasks: [TaskItem], from source: IndexSet, to destination: Int) {
-        guard let first = source.first, tasks.indices.contains(first) else { return }
-        var ordered = tasks
-        ordered.move(fromOffsets: source, toOffset: destination)
-        let moved = tasks[first].id
-        Task { try? await services.tasks.reorder(orderedIds: ordered.map(\.id), moved: moved) }
     }
 
     private func toggle(_ task: TaskItem) {

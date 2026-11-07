@@ -96,7 +96,14 @@ struct TaskCalendarView: View {
                     Text("Aucune tâche ce jour-là.", bundle: .module)
                         .foregroundStyle(.readableSecondary)
                 }
-                ForEach(openTasks) { task in row(for: task) }
+                // Un appui long sur une tâche ouverte la soulève : on range les tâches du jour comme on veut (D101).
+                ForEach(openTasks) { task in row(for: task).draggableTask(task) }
+                    .onMove { source, destination in
+                        TaskReordering.move(openTasks, from: source, to: destination, services: services)
+                    }
+                    .dropDestination(for: TaskDragItem.self) { items, destination in
+                        TaskReordering.drop(items, into: openTasks, at: destination, services: services)
+                    }
                 QuickAddTaskRow(spaceId: filter.spaceId, dueAt: selectedDay, identifier: "calendar.quickAdd", services: services)
             } header: {
                 // La même taille que le mois au-dessus : c'est le même genre d'information.

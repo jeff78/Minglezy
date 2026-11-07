@@ -219,21 +219,25 @@ private struct TaskActionsModifier: ViewModifier {
                 }
                 .tint(.yellow)
             }
+            // Sur une tâche ouverte, l'appui long sert à la glisser (D101) : le menu ferait double emploi avec les glissements
+            // latéraux et se disputerait le geste. Les tâches terminées, qui ne se déplacent pas, gardent leur menu.
             .contextMenu {
-                Button {
-                    moving = .task(task)
-                } label: {
-                    moveLabel
-                }
-                Button {
-                    Task { try? await services.tasks.setFavorite(!task.isFavorite, id: task.id) }
-                } label: {
-                    favoriteLabel(task.isFavorite)
-                }
-                Button(role: .destructive) {
-                    Task { try? await services.tasks.trash(id: task.id) }
-                } label: {
-                    deleteLabel
+                if isDone {
+                    Button {
+                        moving = .task(task)
+                    } label: {
+                        moveLabel
+                    }
+                    Button {
+                        Task { try? await services.tasks.setFavorite(!task.isFavorite, id: task.id) }
+                    } label: {
+                        favoriteLabel(task.isFavorite)
+                    }
+                    Button(role: .destructive) {
+                        Task { try? await services.tasks.trash(id: task.id) }
+                    } label: {
+                        deleteLabel
+                    }
                 }
             }
     }

@@ -183,14 +183,8 @@ final class SpacesTests: XCTestCase {
         quickAdd.typeText("Pommes\n")
         XCTAssertTrue(row("Pommes", in: app).waitForExistence(timeout: 5))
 
-        app.buttons["Plus d'actions"].tap()
-        XCTAssertTrue(app.buttons["space.reorder"].waitForExistence(timeout: 5), "Le menu propose de réorganiser")
-        app.buttons["space.reorder"].tap()
-        let handle = app.cells.containing(NSPredicate(format: "label BEGINSWITH %@", "Pommes")).firstMatch
-            .buttons.matching(NSPredicate(format: "label CONTAINS[c] 'organ' OR label CONTAINS[c] 'order'")).firstMatch
-        XCTAssertTrue(handle.waitForExistence(timeout: 5), "Chaque tâche a sa poignée")
-        handle.press(forDuration: 0.6, thenDragTo: row("Lait", in: app))
-        app.buttons["space.reorder.done"].tap()
+        // Un appui long sur la ligne suffit, sans passer par un mode.
+        row("Pommes", in: app).press(forDuration: 1.0, thenDragTo: row("Lait", in: app))
 
         XCTAssertTrue(row("Pommes", in: app).waitForExistence(timeout: 5))
         XCTAssertLessThan(row("Pommes", in: app).frame.minY, row("Lait", in: app).frame.minY, "Pommes est passée devant Lait")

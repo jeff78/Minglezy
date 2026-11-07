@@ -126,7 +126,7 @@ final class TasksTests: XCTestCase {
 
         XCTAssertTrue(taskRow("Ranger le bureau", in: app).waitForExistence(timeout: 5))
         XCTAssertTrue(taskRow("Payer le loyer", in: app).waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["Sans date"].exists, "Une tâche ajoutée ainsi n'a pas d'échéance")
+        XCTAssertFalse(taskRow("Ranger le bureau", in: app).label.contains("Aujourd'hui"), "Une tâche ajoutée ainsi n'a pas d'échéance")
         XCTAssertLessThan(
             taskRow("Ranger le bureau", in: app).frame.minY, taskRow("Payer le loyer", in: app).frame.minY,
             "Les tâches sans date gardent l'ordre de saisie"
@@ -152,7 +152,7 @@ final class TasksTests: XCTestCase {
         app.tabBars.buttons["Tâches"].tap()
         shot("due-2-taches")
         XCTAssertTrue(taskRow("Payer le loyer", in: app).waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["Aujourd'hui"].firstMatch.exists)
+        XCTAssertTrue(waitForLabel(of: taskRow("Payer le loyer", in: app), toContain: "Aujourd'hui"), "La ligne montre son échéance")
     }
 
     func testCompleteTaskMovesItToDone() {
@@ -297,29 +297,21 @@ final class TasksTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Quand"].waitForExistence(timeout: 5), "Le choix de l'heure apparaît une fois le rappel activé")
     }
 
-    /// La poignée de déplacement de la ligne d'une tâche, visible pendant « Réorganiser ».
-    private func reorderHandle(of title: String, in app: XCUIApplication) -> XCUIElement {
-        app.cells.containing(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
-            .buttons.matching(NSPredicate(format: "label CONTAINS[c] 'organ' OR label CONTAINS[c] 'order'")).firstMatch
-    }
-
     func testDraggingATaskChangesItsPlaceAndKeepsIt() {
         let app = launch()
         for title in ["Alpha", "Bravo", "Charlie"] { createTask(titled: title, in: app) }
         app.tabBars.buttons["Tâches"].tap()
         XCTAssertTrue(taskRow("Charlie", in: app).waitForExistence(timeout: 5))
-        let before = taskRow("Alpha", in: app).frame.minY < taskRow("Charlie", in: app).frame.minY
-        XCTAssertTrue(before, "Au départ, Alpha est avant Charlie")
+        XCTAssertLessThan(taskRow("Bravo", in: app).frame.minY, taskRow("Charlie", in: app).frame.minY, "Au départ, Bravo est avant Charlie")
 
-        app.buttons["tasks.reorder"].tap()
-        let handle = reorderHandle(of: "Charlie", in: app)
-        XCTAssertTrue(handle.waitForExistence(timeout: 5), "Chaque tâche a sa poignée")
-        shot("reorganiser")
-        handle.press(forDuration: 0.6, thenDragTo: taskRow("Alpha", in: app))
-        app.buttons["tasks.reorder"].tap()
-
-        XCTAssertTrue(taskRow("Charlie", in: app).waitForExistence(timeout: 5))
-        XCTAssertLessThan(taskRow("Charlie", in: app).frame.minY, taskRow("Alpha", in: app).frame.minY, "Charlie est passée devant")
+        // Un appui long sur la ligne suffit, sans passer par un mode. On lâche Charlie en haut de la liste.
+        let charlie = taskRow("Charlie", in: app)
+        let bravo = taskRow("Bravo", in: app)
+        let top = taskRow("Alpha", in: app).coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.05))
+        charlie.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).press(forDuration: 1.0, thenDragTo: top)
+        let moved = NSPredicate { _, _ in charlie.frame.minY < bravo.frame.minY }
+        let reordered = XCTNSPredicateExpectation(predicate: moved, object: nil)
+        XCTAssertEqual(XCTWaiter().wait(for: [reordered], timeout: 8), .completed, "Charlie est passée devant Bravo")
 
         // La place est gardée quand on relance l'app.
         app.terminate()
@@ -328,7 +320,7 @@ final class TasksTests: XCTestCase {
         again.launch()
         again.tabBars.buttons["Tâches"].tap()
         XCTAssertTrue(taskRow("Charlie", in: again).waitForExistence(timeout: 10))
-        XCTAssertLessThan(taskRow("Charlie", in: again).frame.minY, taskRow("Alpha", in: again).frame.minY)
+        XCTAssertLessThan(taskRow("Charlie", in: again).frame.minY, taskRow("Bravo", in: again).frame.minY)
     }
 
     func testTasksTour() {
@@ -391,7 +383,8 @@ extension TasksTests {
 
         app.buttons["tasks.viewMode"].tap()
         XCTAssertTrue(taskRow("Appeler le dentiste", in: app).waitForExistence(timeout: 5), "La tâche est aussi dans la liste")
-        XCTAssertTrue(app.staticTexts["Aujourd'hui"].waitForExistence(timeout: 5), "Elle garde l'échéance du jour touché")
+        XCTAssertTrue(
+            waitForLabel(of: taskRow("Appeler le dentiste", in: app), toContain: "Aujourd'hui"), "Elle garde l'échéance du jour touché")
     }
 
     func testCalendarJumpsToAnotherYearAndMonth() {
@@ -631,7 +624,8 @@ extension TasksTests {
         app.buttons["task.done"].tap()
 
         XCTAssertTrue(taskRow("Ranger les papiers", in: app).waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["Sans date"].exists, "Revenu à la liste, le bouton plus ne donne plus de jour")
+        XCTAssertFalse(
+            taskRow("Ranger les papiers", in: app).label.contains("Aujourd'hui"), "Revenu à la liste, le bouton plus ne donne plus de jour")
     }
 
     func testListOrCalendarChoiceIsRememberedAcrossLaunches() {
@@ -651,6 +645,33 @@ extension TasksTests {
         XCTAssertTrue(again.buttons["Afficher le calendrier"].waitForExistence(timeout: 5))
     }
 
+    func testDraggingATaskInTheCalendarDayListChangesItsPlace() {
+        let app = launch()
+        openCalendar(in: app)
+        // Le bouton plus crée la tâche au jour touché, et le clavier se ferme comme pour un utilisateur.
+        for title in ["Alpha", "Bravo", "Charlie"] {
+            app.buttons["Nouvelle tâche"].tap()
+            XCTAssertTrue(field("task.title", in: app).waitForExistence(timeout: 5))
+            field("task.title", in: app).typeText(title)
+            app.buttons["task.done"].tap()
+        }
+        let charlie = taskRow("Charlie", in: app)
+        let bravo = taskRow("Bravo", in: app)
+        // La liste du jour est sous la grille du mois : on la fait défiler jusqu'à voir les trois tâches.
+        for _ in 1...3 where !(charlie.exists && charlie.isHittable && taskRow("Alpha", in: app).isHittable) {
+            app.swipeUp()
+        }
+        XCTAssertTrue(charlie.waitForExistence(timeout: 5))
+        XCTAssertLessThan(bravo.frame.minY, charlie.frame.minY, "Au départ, Bravo est avant Charlie")
+
+        // Un appui long sur la ligne la soulève : on lâche Charlie en haut de la liste du jour.
+        let top = taskRow("Alpha", in: app).coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.05))
+        charlie.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).press(forDuration: 1.0, thenDragTo: top)
+        let moved = NSPredicate { _, _ in charlie.frame.minY < bravo.frame.minY }
+        let reordered = XCTNSPredicateExpectation(predicate: moved, object: nil)
+        XCTAssertEqual(XCTWaiter().wait(for: [reordered], timeout: 8), .completed, "Charlie est passée devant Bravo")
+    }
+
     func testFinishedTaskGoesToDoneInTheCalendarAndTheListThenComesBack() {
         let app = launch()
         openCalendar(in: app)
@@ -668,7 +689,8 @@ extension TasksTests {
         app.buttons["tasks.viewMode"].tap()
         XCTAssertTrue(app.staticTexts["Terminées"].waitForExistence(timeout: 5), "La liste aussi")
         app.buttons["Rouvrir la tâche"].firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["Aujourd'hui"].waitForExistence(timeout: 5), "Rouverte, elle retrouve sa place du jour")
+        XCTAssertTrue(
+            waitForLabel(of: taskRow("Appeler le dentiste", in: app), toContain: "Aujourd'hui"), "Rouverte, elle retrouve sa place du jour")
         XCTAssertFalse(app.staticTexts["Terminées"].exists)
     }
 

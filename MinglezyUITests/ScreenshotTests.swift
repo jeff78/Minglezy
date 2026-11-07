@@ -35,7 +35,8 @@ final class ScreenshotTests: XCTestCase {
         snapshot("1-notes", app)
 
         app.tabBars.buttons["Tâches"].tap()
-        XCTAssertTrue(app.staticTexts["En retard"].waitForExistence(timeout: 5))
+        let firstTask = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Rendre le chapitre 2")).firstMatch
+        XCTAssertTrue(firstTask.waitForExistence(timeout: 5))
         snapshot("2-taches", app)
 
         app.tabBars.buttons["Dossiers"].tap()
