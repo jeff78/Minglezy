@@ -293,7 +293,13 @@
     "Commencer" : {
 
     },
+    "Compact" : {
+
+    },
     "Confirme le mot de passe" : {
+
+    },
+    "Confortable" : {
 
     },
     "Contenu" : {
@@ -348,6 +354,9 @@
 
     },
     "Demain" : {
+
+    },
+    "Déplacer l'élément" : {
 
     },
     "Des dossiers pour la maison, la santé et les loisirs." : {
@@ -432,6 +441,9 @@
 
     },
     "Elle a été verrouillée avec un autre mot de passe." : {
+
+    },
+    "En compact, chaque tâche tient sur une seule ligne. Son échéance est à droite du titre et la note d'où elle vient n'est plus écrite." : {
 
     },
     "Enregistrement" : {
@@ -740,10 +752,10 @@
     "Plus d'actions" : {
 
     },
-    "Pour recevoir ce rappel, autorise les notifications pour Minglezy dans les réglages de ton iPhone." : {
+    "Points" : {
 
     },
-    "Points" : {
+    "Pour recevoir ce rappel, autorise les notifications pour Minglezy dans les réglages de ton iPhone." : {
 
     },
     "Prendre une photo ou une vidéo" : {
@@ -759,6 +771,9 @@
 
     },
     "Priorité moyenne" : {
+
+    },
+    "Prochaine fois d'une tâche qui se répète. Ouvre la tâche." : {
 
     },
     "Projets" : {
@@ -893,6 +908,9 @@
     "Supprimer" : {
 
     },
+    "Supprimer (%lld)" : {
+
+    },
     "Supprimer %lld éléments pour de bon" : {
 
     },
@@ -947,6 +965,9 @@
     "Tâches faites" : {
 
     },
+    "Taille des tâches" : {
+
+    },
     "Terminé" : {
 
     },
@@ -983,6 +1004,9 @@
     "Titre" : {
 
     },
+    "Titres" : {
+
+    },
     "Ton enregistrement est prêt. Tu peux le refaire ou l'ajouter à ta note." : {
 
     },
@@ -998,6 +1022,9 @@
     "Tout commence ici" : {
 
     },
+    "Tout désélectionner" : {
+
+    },
     "Tout est à jour." : {
 
     },
@@ -1008,9 +1035,6 @@
 
     },
     "Tout supprimer" : {
-
-    },
-    "Titres" : {
 
     },
     "Toutes" : {

@@ -27,6 +27,9 @@ struct TaskRow: View {
     let onToggle: () -> Void
     let onOpen: () -> Void
 
+    @AppStorage(TaskRowDensity.key) private var density = TaskRowDensity.standard
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
         let isDone = task.status == .done
         HStack(spacing: 12) {
@@ -34,7 +37,7 @@ struct TaskRow: View {
                 Image(systemName: isDone ? "checkmark.circle.fill" : "circle")
                     .font(.title2)
                     .foregroundStyle(isDone ? Color.accentColor : Color.secondary)
-                    .frame(minWidth: 44, minHeight: 44)
+                    .frame(minWidth: 44, minHeight: isCompact ? 34 : 44)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -43,37 +46,10 @@ struct TaskRow: View {
 
             Button(action: onOpen) {
                 HStack(spacing: 8) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(task.title)
-                            .strikethrough(isDone)
-                            .foregroundStyle(isDone ? .secondary : .primary)
-                            .adaptiveLineLimit(2)
-                            .multilineTextAlignment(.leading)
-                        if showsDue, let due = task.dueAt {
-                            // La même taille que le titre : la date se lit aussi vite que la tâche.
-                            Text(TaskDueText.text(for: due))
-                                .foregroundStyle(TaskDueText.isOverdue(task) ? Color.red : .readableSecondary)
-                        }
-                        if !task.checklist.isEmpty {
-                            let progress = task.checklist.progress
-                            Label {
-                                Text("\(progress.done) sur \(progress.total)", bundle: .module)
-                            } icon: {
-                                Image(systemName: "checklist")
-                            }
-                            .font(.caption)
-                            .foregroundStyle(.readableSecondary)
-                        }
-                        if let originTitle {
-                            Label {
-                                Text(originTitle)
-                            } icon: {
-                                Image(systemName: "note.text")
-                            }
-                            .font(.caption)
-                            .foregroundStyle(.readableSecondary)
-                            .adaptiveLineLimit(1)
-                        }
+                    if isCompact {
+                        compactText(isDone: isDone)
+                    } else {
+                        comfortableText(isDone: isDone)
                     }
                     Spacer(minLength: 0)
                     if task.isFavorite {
@@ -98,6 +74,75 @@ struct TaskRow: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+        }
+    }
+
+    /// Vrai en réglage compact, sauf en très grand texte : une seule ligne y serait illisible.
+    private var isCompact: Bool { density == .compact && !dynamicTypeSize.isAccessibilitySize }
+
+    private func comfortableText(isDone: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(task.title)
+                .strikethrough(isDone)
+                .foregroundStyle(isDone ? .secondary : .primary)
+                .adaptiveLineLimit(2)
+                .multilineTextAlignment(.leading)
+            if showsDue, let due = task.dueAt {
+                // La même taille que le titre : la date se lit aussi vite que la tâche.
+                Text(TaskDueText.text(for: due))
+                    .foregroundStyle(TaskDueText.isOverdue(task) ? Color.red : .readableSecondary)
+            }
+            if !task.checklist.isEmpty {
+                let progress = task.checklist.progress
+                Label {
+                    Text("\(progress.done) sur \(progress.total)", bundle: .module)
+                } icon: {
+                    Image(systemName: "checklist")
+                }
+                .font(.caption)
+                .foregroundStyle(.readableSecondary)
+            }
+            if let originTitle {
+                Label {
+                    Text(originTitle)
+                } icon: {
+                    Image(systemName: "note.text")
+                }
+                .font(.caption)
+                .foregroundStyle(.readableSecondary)
+                .adaptiveLineLimit(1)
+            }
+        }
+    }
+
+    /// Le titre sur une ligne, l'échéance et l'avancement de la liste à sa droite (D106).
+    private func compactText(isDone: Bool) -> some View {
+        HStack(spacing: 8) {
+            Text(task.title)
+                .strikethrough(isDone)
+                .foregroundStyle(isDone ? .secondary : .primary)
+                .lineLimit(1)
+                .truncationMode(.tail)
+            Spacer(minLength: 0)
+            if showsDue, let due = task.dueAt {
+                Text(TaskDueText.text(for: due))
+                    .font(.subheadline)
+                    .foregroundStyle(TaskDueText.isOverdue(task) ? Color.red : .readableSecondary)
+                    .lineLimit(1)
+                    .fixedSize()
+            }
+            if !task.checklist.isEmpty {
+                let progress = task.checklist.progress
+                Label {
+                    Text("\(progress.done) sur \(progress.total)", bundle: .module)
+                } icon: {
+                    Image(systemName: "checklist")
+                }
+                .font(.caption)
+                .foregroundStyle(.readableSecondary)
+                .lineLimit(1)
+                .fixedSize()
+            }
         }
     }
 

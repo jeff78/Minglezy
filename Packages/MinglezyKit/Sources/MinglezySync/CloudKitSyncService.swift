@@ -129,8 +129,9 @@ public actor CloudKitSyncService: SyncControlling, CKSyncEngineDelegate {
     // MARK: - Démarrage et arrêt
 
     func isEnabled() async -> Bool {
-        guard let data = try? await store.meta(MetaKey.isEnabled) else { return true }
-        return String(bytes: data, encoding: .utf8) != "0"
+        // Tant que l'utilisateur n'a pas allumé l'interrupteur, rien ne part vers iCloud (D108).
+        guard let data = try? await store.meta(MetaKey.isEnabled) else { return false }
+        return String(bytes: data, encoding: .utf8) == "1"
     }
 
     /// Crée le moteur si un compte iCloud est connecté. Sinon l'app reste en local et affiche pourquoi.

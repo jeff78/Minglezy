@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// La façon dont le calendrier des tâches se présente (D103). Le choix est dans les réglages et retenu d'un lancement à l'autre.
-public enum CalendarStyle: String, CaseIterable, Identifiable {
+public enum CalendarStyle: String, CaseIterable, Identifiable, Sendable {
     /// La semaine du jour touché, avec un bouton pour ouvrir le mois : la liste du jour garde presque tout l'écran.
     case weekThenMonth
     /// Le mois ouvert au départ, sans bouton.
@@ -10,6 +10,8 @@ public enum CalendarStyle: String, CaseIterable, Identifiable {
     public var id: String { rawValue }
 
     public static let key = "calendarStyle"
+    /// Le style de départ (D108) : le mois, que le défilement de la liste replie sur la semaine.
+    public static let standard = CalendarStyle.month
     /// Vrai quand le mois est ouvert dans le style « Semaine puis mois ». Retenu lui aussi.
     public static let expandedKey = "calendarMonthExpanded"
 
@@ -18,11 +20,12 @@ public enum CalendarStyle: String, CaseIterable, Identifiable {
         defaults.removeObject(forKey: key)
         defaults.removeObject(forKey: expandedKey)
         defaults.removeObject(forKey: CalendarTaskDisplay.key)
+        defaults.removeObject(forKey: TaskRowDensity.key)
     }
 }
 
 /// La façon dont les tâches apparaissent dans les cases du calendrier (D105), quel que soit le style.
-public enum CalendarTaskDisplay: String, CaseIterable, Identifiable {
+public enum CalendarTaskDisplay: String, CaseIterable, Identifiable, Sendable {
     /// Un point par tâche : les cases restent basses.
     case dots
     /// Le titre des tâches, écrit dans la case : elle est plus haute.
@@ -31,6 +34,8 @@ public enum CalendarTaskDisplay: String, CaseIterable, Identifiable {
     public var id: String { rawValue }
 
     public static let key = "calendarTaskDisplay"
+    /// L'affichage de départ (D108) : le titre des tâches dans les cases.
+    public static let standard = CalendarTaskDisplay.titles
 
     /// La hauteur d'une case du calendrier.
     var cellHeight: CGFloat { self == .titles ? 60 : 44 }
@@ -38,8 +43,8 @@ public enum CalendarTaskDisplay: String, CaseIterable, Identifiable {
 
 /// Le choix du style du calendrier et de la façon d'y voir les tâches, dans les réglages.
 struct CalendarStyleSection: View {
-    @AppStorage(CalendarStyle.key) private var style = CalendarStyle.weekThenMonth
-    @AppStorage(CalendarTaskDisplay.key) private var display = CalendarTaskDisplay.dots
+    @AppStorage(CalendarStyle.key) private var style = CalendarStyle.standard
+    @AppStorage(CalendarTaskDisplay.key) private var display = CalendarTaskDisplay.standard
 
     var body: some View {
         Section {

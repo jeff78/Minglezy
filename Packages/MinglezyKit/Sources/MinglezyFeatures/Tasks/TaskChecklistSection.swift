@@ -1,9 +1,19 @@
+import CoreTransferable
 import MinglezyCore
 import MinglezyUI
 import SwiftUI
 
+/// Ce qu'on porte avec le doigt quand on glisse un élément de la liste : son identifiant, rien d'autre (D107).
+struct ChecklistDragItem: Codable, Transferable {
+    let id: UUID
+
+    static var transferRepresentation: some TransferRepresentation {
+        CodableRepresentation(contentType: .json)
+    }
+}
+
 /// La liste d'éléments d'une tâche dans son éditeur (D65) : on coche, on corrige, on glisse pour retirer,
-/// et la ligne du bas ajoute l'élément suivant sans fermer le clavier.
+/// on les range avec la poignée à droite de chaque ligne (D107), et la ligne du bas ajoute l'élément suivant sans fermer le clavier.
 struct TaskChecklistSection: View {
     @Bindable var model: TaskEditorModel
 
@@ -31,6 +41,7 @@ struct TaskChecklistSection: View {
                         .strikethrough(item.isDone)
                         .foregroundStyle(item.isDone ? .secondary : .primary)
                         .accessibilityIdentifier("task.checklist.item")
+                    handle(for: item)
                 }
                 .swipeActions(edge: .trailing) {
                     Button(role: .destructive) {
@@ -43,6 +54,13 @@ struct TaskChecklistSection: View {
                         }
                     }
                 }
+            }
+            .onMove { source, destination in
+                model.moveChecklistItems(from: source, to: destination)
+            }
+            .dropDestination(for: ChecklistDragItem.self) { items, destination in
+                guard let item = items.first else { return }
+                model.dropChecklistItem(item.id, at: destination)
             }
             HStack(spacing: 12) {
                 Image(systemName: "plus.circle")
@@ -61,6 +79,21 @@ struct TaskChecklistSection: View {
         } header: {
             header
         }
+    }
+
+    /// La poignée de déplacement. Un appui long sur le texte sert à placer le curseur, c'est pourquoi on glisse par la poignée.
+    private func handle(for item: ChecklistItem) -> some View {
+        Image(systemName: "line.3.horizontal")
+            .foregroundStyle(.readableSecondary)
+            .frame(minWidth: 44, minHeight: 44)
+            .contentShape(Rectangle())
+            .draggable(ChecklistDragItem(id: item.id)) {
+                Text(item.title)
+                    .padding(8)
+                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
+            }
+            .accessibilityLabel(Text("Déplacer l'élément", bundle: .module))
+            .accessibilityIdentifier("task.checklist.handle")
     }
 
     @ViewBuilder

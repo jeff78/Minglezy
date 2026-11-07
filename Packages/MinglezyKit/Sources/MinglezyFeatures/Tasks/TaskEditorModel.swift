@@ -83,6 +83,17 @@ final class TaskEditorModel {
         checklist[index].isDone = done
     }
 
+    /// Déplace des éléments à la position `destination`, comme `onMove` l'attend (D107).
+    func moveChecklistItems(from source: IndexSet, to destination: Int) {
+        checklist.move(fromOffsets: source, toOffset: destination)
+    }
+
+    /// Un élément lâché à la position `destination` de la liste. Ce qui n'en vient pas est ignoré.
+    func dropChecklistItem(_ id: UUID, at destination: Int) {
+        guard let index = checklist.firstIndex(where: { $0.id == id }) else { return }
+        moveChecklistItems(from: IndexSet(integer: index), to: destination)
+    }
+
     func removeChecklistItem(_ id: UUID) {
         checklist.removeAll { $0.id == id }
     }

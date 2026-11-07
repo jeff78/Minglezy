@@ -26,8 +26,10 @@ public final class TasksContext {
 /// L'affichage de l'onglet Tâches (liste ou calendrier), retenu d'un lancement à l'autre.
 public enum TasksViewMode {
     public static let key = "tasksShowsCalendar"
+    /// L'onglet Tâches s'ouvre d'abord sur le calendrier (D108).
+    public static let standardShowsCalendar = true
 
-    /// Revient à la liste. Les tests d'interface (`-reset-data`) repartent toujours de là.
+    /// Revient à l'affichage de départ. Les tests d'interface (`-reset-data`) le fixent à la liste (voir `DisplayDefaults`).
     public static func reset(defaults: UserDefaults = .standard) {
         defaults.removeObject(forKey: key)
         CalendarStyle.reset(defaults: defaults)

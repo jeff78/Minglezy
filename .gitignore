@@ -10,3 +10,6 @@ build/
 .build/
 .swiftpm/
 Packages/MinglezyKit/.swiftpm/
+
+# Enregistrements vidéo
+*.mov

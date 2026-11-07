@@ -47,8 +47,8 @@ struct MinglezyApp: App {
         // Les tests d'interface repartent d'une base vide, et ne touchent pas à iCloud. Jamais dans l'app publiée.
         let arguments = TestLaunch.arguments
         let resetData = arguments.contains("-reset-data")
-        // L'affichage liste ou calendrier est retenu d'un lancement à l'autre : les tests repartent de la liste.
-        if resetData { TasksViewMode.reset() }
+        // L'affichage des tâches et des notes est retenu d'un lancement à l'autre : les tests repartent toujours du même (D108).
+        if resetData { DisplayDefaults.resetForTests(factory: arguments.contains("-factory-settings")) }
         services = Result {
             try AppServices.live(
                 resetData: resetData,

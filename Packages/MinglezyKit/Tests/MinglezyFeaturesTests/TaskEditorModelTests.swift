@@ -96,4 +96,34 @@ struct TaskEditorModelTests {
         #expect(stored.dueAt == nil)
         #expect(stored.recurrence == nil)
     }
+
+    @Test("Déplacer un élément de la liste change l'ordre et l'ordre est enregistré (D107)")
+    func movedChecklistItemKeepsItsPlace() async throws {
+        let services = try AppServices.inMemory()
+        var task = TaskItem(title: "Courses")
+        task.checklist = ["Pain", "Lait", "Oeufs"].map { ChecklistItem(title: $0) }
+        let (model, known) = try await open(task, in: services)
+
+        // Le premier élément est lâché tout en bas, puis le dernier est lâché tout en haut.
+        model.dropChecklistItem(model.checklist[0].id, at: 3)
+        #expect(model.checklist.map(\.title) == ["Lait", "Oeufs", "Pain"])
+        model.moveChecklistItems(from: IndexSet(integer: 2), to: 0)
+        #expect(model.checklist.map(\.title) == ["Pain", "Lait", "Oeufs"])
+        model.dropChecklistItem(model.checklist[0].id, at: 2)
+        await model.flush()
+
+        let stored = try #require(try await services.tasks.task(id: known.id))
+        #expect(stored.checklist.map(\.title) == ["Lait", "Pain", "Oeufs"])
+    }
+
+    @Test("Lâcher un élément qui n'est pas de la liste ne change rien")
+    func foreignChecklistDropIsIgnored() async throws {
+        let services = try AppServices.inMemory()
+        var task = TaskItem(title: "Courses")
+        task.checklist = ["Pain", "Lait"].map { ChecklistItem(title: $0) }
+        let (model, _) = try await open(task, in: services)
+
+        model.dropChecklistItem(UUID(), at: 0)
+        #expect(model.checklist.map(\.title) == ["Pain", "Lait"])
+    }
 }

@@ -130,6 +130,7 @@ public struct SettingsView: View {
         NavigationStack {
             List {
                 plusSection
+                TaskRowDensitySection()
                 CalendarStyleSection()
                 lockSection
                 exportSection

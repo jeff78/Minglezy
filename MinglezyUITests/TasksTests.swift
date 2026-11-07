@@ -220,6 +220,94 @@ final class TasksTests: XCTestCase {
         shot("tache-liste")
     }
 
+    func testFactorySettingsStartWithTheCalendarInMonthTitlesAndCompactRows() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-reset-data", "-factory-settings"]
+        app.launch()
+        app.buttons["settings.open"].tap()
+        func choice(_ identifier: String) -> String {
+            let picker = app.buttons[identifier]
+            XCTAssertTrue(picker.waitForExistence(timeout: 5), identifier)
+            return "\(picker.label) \(picker.value as? String ?? "")"
+        }
+        let style = choice("settings.calendarStyle")
+        XCTAssertTrue(style.contains("Mois") && !style.contains("Semaine"), "Le calendrier part en mois : \(style)")
+        XCTAssertTrue(choice("settings.calendarTasks").contains("Titres"), "Les cases montrent les titres")
+        XCTAssertTrue(choice("settings.taskDensity").contains("Compact"), "Les lignes sont compactes")
+        app.buttons["settings.done"].tap()
+
+        // L'onglet Tâches s'ouvre directement sur le calendrier, avec le mois ouvert et sans bouton pour le déplier.
+        app.tabBars.buttons["Tâches"].tap()
+        XCTAssertTrue(app.buttons["Afficher la liste"].waitForExistence(timeout: 10), "L'onglet s'ouvre sur le calendrier")
+        XCTAssertFalse(app.buttons["calendar.expand"].exists, "Le mois est ouvert d'office")
+    }
+
+    func testCompactSettingMakesTaskRowsShorterAndComesBack() {
+        let app = launch()
+        createTask(titled: "Courses", in: app) {
+            let add = field("task.checklist.add", in: app)
+            reveal(add, in: app)
+            add.tap()
+            add.typeText("Lait\n")
+            add.typeText("Pain\n")
+        }
+        createTask(titled: "Bravo", in: app)
+        app.tabBars.buttons["Tâches"].tap()
+        XCTAssertTrue(taskRow("Bravo", in: app).waitForExistence(timeout: 5))
+        func pitch() -> CGFloat { abs(taskRow("Courses", in: app).frame.minY - taskRow("Bravo", in: app).frame.minY) }
+        let comfortable = pitch()
+
+        app.buttons["settings.open"].tap()
+        let picker = app.buttons["settings.taskDensity"]
+        XCTAssertTrue(picker.waitForExistence(timeout: 5), "Le réglage de la taille des tâches est dans les réglages")
+        picker.tap()
+        app.buttons["Compact"].tap()
+        app.buttons["settings.done"].tap()
+        XCTAssertTrue(taskRow("Bravo", in: app).waitForExistence(timeout: 5))
+        XCTAssertLessThan(pitch(), comfortable - 5, "En compact, une ligne prend moins de place")
+        XCTAssertTrue(app.staticTexts["0 sur 2"].exists, "L'avancement de la liste reste visible, à droite du titre")
+
+        app.buttons["settings.open"].tap()
+        app.buttons["settings.taskDensity"].tap()
+        app.buttons["Confortable"].tap()
+        app.buttons["settings.done"].tap()
+        XCTAssertTrue(taskRow("Bravo", in: app).waitForExistence(timeout: 5))
+        XCTAssertEqual(pitch(), comfortable, accuracy: 1, "Le confortable rend aux lignes leur hauteur")
+    }
+
+    func testDraggingAChecklistItemByItsHandleChangesItsPlaceAndKeepsIt() {
+        let app = launch()
+        createTask(titled: "Courses", in: app) {
+            let add = field("task.checklist.add", in: app)
+            reveal(add, in: app)
+            add.tap()
+            add.typeText("Lait\n")
+            add.typeText("Pain\n")
+            add.typeText("Oeufs\n")
+        }
+        app.tabBars.buttons["Tâches"].tap()
+        taskRow("Courses", in: app).tap()
+        XCTAssertTrue(app.textFields["Oeufs"].waitForExistence(timeout: 5))
+        XCTAssertLessThan(app.textFields["Lait"].frame.minY, app.textFields["Oeufs"].frame.minY, "Au départ, Lait est avant Oeufs")
+
+        // On lâche Lait vers le bas de la liste. Dans le simulateur, l'endroit exact du dépôt varie d'une ligne (comme en D101) :
+        // on vérifie que Lait a quitté la tête de liste, pas sa place précise.
+        let handles = app.descendants(matching: .any).matching(identifier: "task.checklist.handle")
+        XCTAssertEqual(handles.count, 3)
+        let bottom = handles.element(boundBy: 2).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9))
+        handles.element(boundBy: 0).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 1.0, thenDragTo: bottom)
+        let moved = NSPredicate { _, _ in app.textFields["Lait"].frame.minY > app.textFields["Pain"].frame.minY }
+        let reordered = XCTNSPredicateExpectation(predicate: moved, object: nil)
+        XCTAssertEqual(XCTWaiter().wait(for: [reordered], timeout: 8), .completed, "Lait est passé après Pain")
+        app.buttons["task.done"].tap()
+
+        // L'ordre est gardé quand on rouvre la tâche.
+        XCTAssertTrue(taskRow("Courses", in: app).waitForExistence(timeout: 5))
+        taskRow("Courses", in: app).tap()
+        XCTAssertTrue(app.textFields["Oeufs"].waitForExistence(timeout: 5))
+        XCTAssertGreaterThan(app.textFields["Lait"].frame.minY, app.textFields["Pain"].frame.minY)
+    }
+
     func testTaskCanGetANoteAndLoseIt() {
         let app = launch()
         createTask(titled: "Préparer le voyage", in: app) {

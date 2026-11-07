@@ -40,7 +40,7 @@ public struct TasksView: View {
     @State private var moving: MoveTarget?
     @State private var showsSettings = false
     /// Liste ou calendrier, retenu d'un lancement à l'autre.
-    @AppStorage(TasksViewMode.key) private var showsCalendar = false
+    @AppStorage(TasksViewMode.key) private var showsCalendar = TasksViewMode.standardShowsCalendar
     /// Le filtre ne se retient pas : un filtre oublié cacherait des tâches au prochain lancement.
     @State private var folderFilter: TaskFolderFilter = .all
     @Environment(TasksContext.self) private var context: TasksContext?

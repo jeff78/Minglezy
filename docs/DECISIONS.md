@@ -1155,6 +1155,39 @@ Ce que Jeff demande contredit D61 : toutes les occurrences visibles dans le cale
 - **Non vérifié.** L'aspect des titres sur un petit iPhone et en grand texte (la taille du texte est plafonnée dans les cases), VoiceOver (les titres sont cachés, la case annonce le nombre de tâches comme avant).
 - **Tests.** Interface (1) : les titres rendent les cases plus hautes, le mois se replie et se rouvre avec eux, et les points rendent leur hauteur aux cases.
 
+### D106. Des lignes de tâche compactes, au choix dans les réglages
+
+*Demandé par Jeff le 7 novembre 2026 : pouvoir réduire la place que prend une tâche.*
+
+- **Le réglage.** Réglages, section « Tâches » : **« Taille des tâches » : Confortable ou Compact** (`TaskRowDensity`, confortable par défaut). Il vaut partout où `TaskRow` sert : onglet Tâches, dossiers, liste du jour du calendrier, tâches d'une note. `-reset-data` le remet à confortable.
+- **Compact.** Le titre sur une seule ligne, l'échéance et l'avancement de la liste (« 2 sur 5 ») à sa droite, la note d'origine n'est plus écrite, et la zone de la case à cocher passe de 44 à 34 points de haut. Les drapeaux, l'étoile, le rappel et la répétition restent à droite.
+- **En très grand texte, la ligne redevient confortable** : une seule ligne y serait illisible.
+- **Contrepartie.** La zone de la case fait 34 points de haut au lieu des 44 recommandés par Apple (elle reste large de 44). À rouvrir si le doigt la rate.
+- **Code.** `TaskRowDensity.swift` (le choix et sa section de réglages), `TaskRow` (`compactText` et `comfortableText`).
+- **Non vérifié.** L'aspect sur un petit iPhone avec une échéance longue et plusieurs indicateurs (le titre se coupe d'abord), et au doigt la zone de la case.
+- **Tests.** Interface (1) : en compact la ligne est plus courte et garde l'avancement, et le confortable lui rend sa hauteur.
+
+### D107. Ranger les éléments d'une liste de tâche
+
+*Demandé par Jeff le 7 novembre 2026 : changer l'ordre des « sous-tâches », comme celui des tâches. Ce sont les éléments de la liste de D65, pas de vraies sous-tâches.*
+
+- **Le geste : une poignée à droite de chaque élément, on la glisse** (`draggable` sur la poignée, `dropDestination` sur la liste). Un appui long sur la ligne elle-même, comme pour les tâches (D101), n'est pas possible ici : il sert à placer le curseur dans le texte. L'aperçu qu'on porte est le titre de l'élément. `onMove` reste pour l'accessibilité.
+- **Données.** Rien de nouveau : la liste est un tableau (D65), son ordre est celui du tableau et se synchronise avec la tâche. `TaskEditorModel.moveChecklistItems` et `dropChecklistItem`. Un élément qui n'est pas de la liste est ignoré.
+- **La poignée est lue par VoiceOver** (« Déplacer l'élément ») plutôt que cachée, car le glisser-déposer s'y fait par une action.
+- **Non vérifié.** L'essai au doigt, VoiceOver, et l'endroit exact du dépôt : dans le simulateur, l'élément lâché tout en haut ou tout en bas s'arrête une place avant, comme l'avait noté D101. Le test vérifie donc que l'élément quitte sa place et que l'ordre est gardé, pas la place précise.
+- **Tests.** Cœur (2) : le déplacement et son enregistrement, un élément étranger ignoré. Interface (1) : glisser par la poignée change l'ordre et il est gardé à la réouverture.
+
+### D108. Les choix de départ : mois, titres, compact, galerie, iCloud éteint
+
+*Demandé par Jeff le 7 novembre 2026.*
+
+- **Au premier lancement :** l'onglet Tâches s'ouvre **directement sur le calendrier**, en **Mois** (réglage « Affichage », D103), **Titres** dans les cases (D105), tâches **Compact** (D106), notes en **galerie** dans la page Notes (D80), et **iCloud éteint**.
+- **Où c'est écrit.** `CalendarStyle.standard`, `CalendarTaskDisplay.standard`, `TaskRowDensity.standard`, `NoteListPreferences.standardLayout` : une seule valeur par réglage, lue par la vue et par les réglages. Pour iCloud, `CloudKitSyncService.isEnabled()` rend faux tant que l'interrupteur n'a jamais été allumé.
+- **Ce que ça ne touche pas.** Un choix déjà fait n'est pas écrasé : celui qui a réglé l'affichage garde le sien. Jeff a précisé que l'onglet Tâches doit s'ouvrir sur le calendrier : `TasksViewMode.standardShowsCalendar`. Celui qui a déjà choisi la liste ou le calendrier garde son choix.
+- **iCloud : un iPhone qui n'a jamais touché l'interrupteur s'éteint.** Avant, l'absence de choix voulait dire « allumé ». Un appareil de test qui synchronisait sans qu'on ait jamais touché l'interrupteur doit le rallumer dans Réglages, iCloud. Ses données restent sur l'iPhone, rien n'est effacé d'iCloud. Un appareil dont l'interrupteur a été allumé ou éteint garde son choix.
+- **Tests.** Les tests d'interface lancés avec `-reset-data` repartent de l'ancien affichage (onglet Tâches en liste, semaine puis mois, points, confortable, notes en liste), écrit par `DisplayDefaults.resetForTests`, pour ne pas dépendre de ce que le simulateur a retenu. Avec `-reset-data -factory-settings`, ils repartent des vrais choix de départ. Cœur (3) : les choix, la galerie sans rien d'enregistré, la remise à zéro. Interface (1) : les réglages d'usine montrent Mois, Titres et Compact, et l'onglet Tâches s'ouvre sur le calendrier.
+- **Non vérifié.** iCloud éteint au premier lancement : pas de test, car le service CloudKit ne se crée pas sans le droit iCloud de l'app. À essayer sur un iPhone neuf : l'interrupteur est éteint et rien n'est envoyé. La galerie par défaut n'est pas non plus vérifiée dans un parcours d'interface.
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.

@@ -11,7 +11,9 @@ enum NoteLayout: String, CaseIterable {
 /// filtre oublié cacherait des notes sans que l'utilisateur sache pourquoi (même raison que D59).
 enum NoteListPreferences {
     private static let sortKey = "notesSort"
-    private static let layoutKey = "notesLayout"
+    static let layoutKey = "notesLayout"
+    /// L'affichage de départ (D108) : la galerie.
+    static let standardLayout = NoteLayout.gallery
 
     static var sort: NoteSort {
         get {
@@ -21,7 +23,7 @@ enum NoteListPreferences {
     }
 
     static var layout: NoteLayout {
-        get { UserDefaults.standard.string(forKey: layoutKey).flatMap(NoteLayout.init(rawValue:)) ?? .list }
+        get { UserDefaults.standard.string(forKey: layoutKey).flatMap(NoteLayout.init(rawValue:)) ?? standardLayout }
         set { UserDefaults.standard.set(newValue.rawValue, forKey: layoutKey) }
     }
 }

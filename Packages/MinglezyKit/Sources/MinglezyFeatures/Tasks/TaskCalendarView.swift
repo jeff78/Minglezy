@@ -49,9 +49,9 @@ struct TaskCalendarView: View {
     @State var showsMonthPicker = false
     @State private var editing: Editing?
     @State private var moving: MoveTarget?
-    @AppStorage(CalendarStyle.key) var style = CalendarStyle.weekThenMonth
+    @AppStorage(CalendarStyle.key) var style = CalendarStyle.standard
     @AppStorage(CalendarStyle.expandedKey) var monthExpanded = false
-    @AppStorage(CalendarTaskDisplay.key) var display = CalendarTaskDisplay.dots
+    @AppStorage(CalendarTaskDisplay.key) var display = CalendarTaskDisplay.standard
     /// Vrai tant que le clavier est ouvert, par exemple pour la saisie rapide : la grille se réduit à la semaine, sinon elle
     /// cacherait toute la liste du jour.
     @State var keyboardIsUp = false
