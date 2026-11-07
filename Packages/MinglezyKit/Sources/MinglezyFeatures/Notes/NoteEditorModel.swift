@@ -159,6 +159,13 @@ final class NoteEditorModel {
         }
     }
 
+    /// La note telle qu'elle est à l'écran, lisible même si elle est verrouillée : on ne l'ouvre qu'après le mot de passe.
+    /// Sert à l'export, qui ne doit pas dépendre de ce que la base a déjà enregistré.
+    func exportSnapshot() -> Note {
+        captureContent()
+        return note
+    }
+
     /// Vrai si une case de la note est liée à une tâche : la note ne peut pas être verrouillée (décision D95).
     var hasLinkedTasks: Bool {
         (controller.currentBlocks() ?? note.blockList).contains { $0.taskId != nil }

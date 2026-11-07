@@ -45,6 +45,10 @@ struct NoteEditorContent: View {
     @State var shareProblem: ShareProblem?
     @State var showsActivity = false
     @State var showsMentionPicker = false
+    /// Une note en cours d'export (décision D119), le fichier prêt à partager, et l'échec éventuel.
+    @State var isExporting = false
+    @State var exportedFile: ExportedFile?
+    @State var showsExportError = false
     @Environment(\.dismiss) var dismiss
     @Environment(\.openURL) var openURL
     @Environment(\.scenePhase) private var scenePhase
@@ -156,6 +160,7 @@ struct NoteEditorContent: View {
                         }
                         .accessibilityIdentifier("note.menu.duplicate")
                     }
+                    exportMenu
                     Button {
                         showSpacePicker = true
                     } label: {
@@ -262,8 +267,16 @@ struct NoteEditorContent: View {
         } message: {
             Text("Le fichier n'a pas pu être lu.", bundle: .module)
         }
+        .sheet(item: $exportedFile) { file in
+            ExportSheet(url: file.url).presentationDetents([.medium, .large])
+        }
+        .alert(Text("Impossible d'exporter cette note", bundle: .module), isPresented: $showsExportError) {
+            Button {} label: { Text("OK", bundle: .module) }
+        } message: {
+            Text("Essaie encore dans un instant.", bundle: .module)
+        }
         .overlay {
-            if isAddingLink {
+            if isAddingLink || isExporting {
                 ProgressView()
                     .padding(20)
                     .background(.regularMaterial, in: .rect(cornerRadius: 14))

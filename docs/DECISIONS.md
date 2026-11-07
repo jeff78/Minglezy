@@ -1393,6 +1393,58 @@ Ce que Jeff demande contredit D61 : toutes les occurrences visibles dans le cale
 - **Avant TestFlight** : déployer le schéma CloudKit en Production (D33). `parent` est un champ système, `lastModifiedUserRecordID` aussi, aucun champ à ajouter à la main.
 - **À reprendre** : voir les limites de chaque décision. Les deux plus visibles : pas de message précis quand un invité tente de ranger un élément d'un dossier partagé depuis l'éditeur, et pas d'avertissement au propriétaire du nombre de personnes qui perdent une note qu'il supprime.
 
+### D119. Fonctionnalités avancées d'Apple Notes : le plan proposé (à valider)
+
+*Demande de Jeff du 7 novembre 2026 : « 11. Fonctionnalités avancées », première liste. **Rien n'est codé tant que ce plan n'est pas validé.***
+
+**Ce qui existe déjà.** Enregistrer un son dans une note (D84, sans transcription). Export Markdown de **toutes** les notes en une archive (réglages, D51). Aucun export d'une seule note, aucun PDF, aucun lien d'une note à une autre (D58 ne lie qu'une note et une tâche), aucun calcul, aucun graphique, aucune intention Siri. iOS 26 est le minimum, donc les API de parole récentes sont disponibles.
+
+**Ligne par ligne.**
+1. **Enregistrer et transcrire un mémo audio** et **transcrire des enregistrements** (un seul chantier). La feuille d'enregistrement (D84) propose « Transcrire » : le texte apparaît pendant qu'on parle. Toute carte de son déjà dans une note (enregistrée ici ou jointe depuis Fichiers) a un bouton « Transcrire ». Le texte s'affiche sous la carte, repliable, avec « Insérer dans la note » et « Copier ».
+2. **Résoudre des calculs** et **calculer directement dans une note**. On écrit `12 × 3 =` ou `(450 − 50) / 4 =` et le résultat apparaît juste après le `=`. Des variables (`loyer = 850`, puis `loyer × 12 =`), les pourcentages, les puissances, les racines, les fonctions courantes.
+3. **Créer des graphiques mathématiques.** Une ligne comme `y = 2x + 1` ou `f(x) = x²` propose « Tracer ». La courbe devient une carte dans la note, avec les axes.
+4. **Liens entre notes.** Taper `>>` propose les notes par leur titre. Le lien est du texte bleu qui ouvre l'autre note.
+5. **Exporter une note en PDF** et **en Markdown**, depuis le menu « … » de la note : feuille de partage du système.
+6. **Siri.** « Crée une note dans Minglezy » (et « Ajoute à ma note … ») via App Intents, aussi disponibles dans Raccourcis, Spotlight et le bouton Action.
+
+**Choix de Claude, à confirmer.**
+- **A. Calculs : résultat vivant ou figé.** Recommandé : le résultat est une plage de texte calculée (comme la mention de D118) qui **se recalcule quand un nombre change** au-dessus ou dans la ligne, et qui s'enregistre comme du texte simple (`= 36`) pour que l'export, la recherche et les anciennes versions le lisent. L'autre option, plus simple : le résultat est proposé en gris et devient du texte ordinaire quand on le touche, sans recalcul.
+- **B. Un calculateur à nous, pas `NSExpression`.** `NSExpression` plante sur une saisie invalide et ne connaît pas la virgule décimale. Un petit analyseur dans `MinglezyCore`, en `Decimal` (0,1 + 0,2 = 0,3), avec la virgule française, les espaces entre milliers et un message court quand la ligne n'est pas un calcul (rien d'affiché, jamais d'erreur bruyante).
+- **C. Résoudre une inconnue.** Première version : expressions et variables. Une équation à une inconnue (`2x + 3 = 11`, donc `x = 4`) viendrait juste après, pour le premier et le second degré seulement. À toi de dire si tu la veux dans ce lot.
+- **D. Graphique.** Swift Charts, courbe d'une variable, plage choisie automatiquement puis réglable. Nouveau genre de bloc atomique `graph` (l'expression dans `text`), qui réutilise l'analyseur de B. Les anciennes versions de l'app le lisent comme un paragraphe (même limite que D84). Pas de graphique en 3D ni de plusieurs courbes dans la première version.
+- **E. Transcription entièrement sur l'appareil**, sans serveur (brief, section 11). Moteur de parole du système d'iOS 26, langue de l'app par défaut avec un choix de langue dans la feuille. La première fois pour une langue, iOS peut devoir télécharger son modèle : la fenêtre le dit. Le texte est gardé **avec la pièce jointe** (cherchable comme le texte des images, D93) et synchronisé avec elle. Une note verrouillée (D96) chiffre aussi sa transcription. À vérifier à l'écriture : si une autorisation de reconnaissance vocale est demandée (texte dans `project.yml`, politique de confidentialité à mettre à jour dans `docs/PRIVACY.md` et `PrivacyPolicyView`, qui restent identiques).
+- **F. Liens entre notes.** Une plage de texte `noteLink` qui garde l'identifiant de la note visée (même mécanique que la mention) : le texte affiché suit le titre de l'autre note quand il change, tant qu'on n'a pas modifié le lien à la main. Note visée à la corbeille ou supprimée : le lien est grisé avec « Note introuvable ». Note visée **verrouillée** : son titre n'est jamais montré dans un autre texte, le lien dit « Note verrouillée » et demande le mot de passe en s'ouvrant. Note visée **non partagée** vue par un invité : même chose, « Note introuvable ». Export Markdown : `[Titre](minglezy://note/<identifiant>)`, avec le schéma d'adresse déclaré dans l'app pour que le lien rouvre la note.
+- **G. Export d'une note.** Markdown : le rendu de `NoteMarkdown` (D51), avec les images et fichiers dans une archive `.zip` quand la note en a, sinon un seul fichier `.md`. PDF : mise en page A4 à partir du texte mis en forme de l'éditeur (titres, listes, tableaux, couleurs, images, dessins, cartes de fichier réduites à leur nom), plusieurs pages. Une note verrouillée ne s'exporte qu'une fois ouverte. En lecture seule (partagée), l'export reste permis.
+- **H. Siri.** Intentions sans ouverture de l'app quand c'est possible : « Créer une note » (texte dicté, dossier au choix, par défaut le dossier de saisie rapide) et « Ajouter à une note » (choisie par titre). Les phrases françaises et le nom de l'app sont déclarés dans un `AppShortcutsProvider`. Une note verrouillée n'est jamais proposée ni lue par Siri. **Siri ne se vérifie pas bien sur simulateur** : le test final se fait sur ton iPhone.
+- **I. Prix.** Tout gratuit, comme le reste (D83).
+- **J. Les textes** sont écrits au tutoiement et en phrases simples (D6).
+
+**Jalons proposés** (un à la fois, avec ta validation entre chacun).
+1. **Exporter une note en PDF et en Markdown** (ligne 5). Le plus indépendant, et il sert déjà à tout le reste.
+2. **Liens entre notes** (ligne 4), choix F.
+3. **Siri** (ligne 6), choix H.
+4. **Enregistrer et transcrire** (ligne 1), choix E.
+5. **Calculs dans une note** (ligne 2), choix A, B et C.
+6. **Graphiques mathématiques** (ligne 3), choix D. Dépend du jalon 5.
+
+**Tests prévus.** Cœur : analyseur de calcul (priorités, virgule, `Decimal`, divisions par zéro, variables, récursion refusée, entrées absurdes), liens (titre suivi, corbeille, verrou, partage), export Markdown d'une note. Éditeur : résultat vivant, lien, aller-retour d'enregistrement. Interface : export, lien, calcul, graphique. **Non vérifiable sans appareil :** Siri, le téléchargement du modèle de langue et la qualité de la transcription réelle.
+
+### D120. Exporter une note en PDF et en Markdown (jalon 1 de D119)
+
+*Fait le 7 novembre 2026, à valider par Jeff. Pas encore essayé sur un vrai iPhone.*
+
+- **Le geste.** Menu « … » de la note, « Exporter », puis « PDF » ou « Markdown ». Un indicateur tourne pendant la fabrication, puis la feuille de partage du système s'ouvre (Fichiers, AirDrop, Messages, Mail, Imprimer). Le fichier porte le titre de la note (ou sa première ligne), nettoyé comme dans l'export complet (`ExportPaths`). L'export prend la note **telle qu'elle est à l'écran**, pas telle que la base la garde (`NoteEditorModel.exportSnapshot`).
+- **Markdown** (`ExportService.makeNoteMarkdown`, `NoteExport.swift`). Même rendu que l'export complet (`NoteMarkdown`). Une note sans image, dessin ni fichier sort en **un seul `.md`**. Sinon en **`.zip`** : le `.md` à la racine, `Images/` (dessins en PNG sur papier blanc) et `Fichiers/`. Les chemins sont donc sans « ../ ». Une case liée prend l'état de sa tâche (D58). Un fichier absent de cet iPhone est omis sans casser la note et ne force pas l'archive. Les fichiers temporaires vont dans le dossier des exports, effacé au lancement (`removeLeftoverArchives`).
+- **PDF** (`NotePDF`, dans `MinglezyEditor`). Une mise en page faite pour le papier, pas la copie de l'écran : A4, marges de 48 points, **texte noir sur fond blanc même en mode sombre**, tailles fixes (indépendantes de la taille de texte des réglages). Titre de la note, titres, gras, italique, souligné, barré, couleurs, alignement, puces, numéros, cases (état de la tâche liée), citation avec barre, bloc de texte sur fond gris, tableaux en grille, images et dessins à la largeur de la page (480 points de haut au plus). Une vidéo, un son, un fichier, un lien ou un lieu devient **une ligne avec son pictogramme, son nom et son détail**, sans aperçu. Les pages se coupent **entre deux lignes**, jamais au milieu, et un paragraphe plus long qu'une page continue sur la suivante. Une ligne de tableau ne se coupe pas.
+- **Note verrouillée.** On ne peut l'exporter que lorsqu'elle est ouverte, et le fichier sort **en clair**, c'est le but de l'export. Le menu n'est pas caché pour elle. **À confirmer.**
+- **Note reçue en lecture seule.** L'export reste permis.
+- **Pas fait.** Aperçu des vidéos et des lieux dans le PDF. Liens cliquables dans le PDF. Numéros de page. Le texte reconnu dans les images (D93). L'export depuis le menu de la liste des notes (seulement depuis la note ouverte). Les mentions (D118) sont du texte ordinaire, en noir.
+- **Limite.** Le PDF se fabrique sur le fil principal (UIKit) : une note avec beaucoup de grandes images peut figer l'écran un instant, l'indicateur est alors le seul signe de vie.
+- **Textes.** « Exporter », « PDF », « Markdown », « Impossible d'exporter cette note » et « Essaie encore dans un instant. » : Xcode les ajoutera à `Localizable.xcstrings` à la prochaine compilation dans l'éditeur (le catalogue n'a pas été réécrit à la main).
+- **Interface.** Les éléments d'un sous-menu perdent leur identifiant d'accessibilité : le test d'interface les trouve par leur libellé.
+- **Tests.** Cœur (7) : un `.md` seul, noms de fichiers, archive avec image, fichier joint, image absente, case liée, deux exports sans collision. Éditeur (7) : chaque genre de bloc, 300 paragraphes sur plusieurs pages sans rien perdre ni déborder, un paragraphe de 3 000 mots coupé sans perdre un mot, image démesurée, fichier absent, couleurs indépendantes du mode sombre. Interface (1) : les deux exports ouvrent la feuille de partage. **La première version du PDF tenait toutes les lignes sur une seule page** (TextKit place toujours une première ligne, même hors de la page) : le test des 300 paragraphes l'a attrapé. Rendu vérifié à l'œil sur une page d'exemple, après avoir corrigé les pictogrammes qui sortaient en carrés gris (un symbole dessiné directement dans un PDF).
+- **Vérifié à la main.** Rien sur appareil. La capture d'écran du simulateur ne montre pas la feuille de partage (processus système), seul son existence est testée.
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.

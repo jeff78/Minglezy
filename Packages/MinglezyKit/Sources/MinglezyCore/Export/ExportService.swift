@@ -62,10 +62,10 @@ enum ExportPaths {
 /// Taches.csv
 /// ```
 public final class ExportService: Sendable {
-    private let database: AppDatabase
-    private let attachments: AttachmentStore
+    let database: AppDatabase
+    let attachments: AttachmentStore
     /// Le dossier temporaire qui reçoit les archives, une par export.
-    private let archivesDirectory: URL
+    let archivesDirectory: URL
 
     public init(
         database: AppDatabase,
@@ -196,7 +196,7 @@ public final class ExportService: Sendable {
     }
 
     /// Le chemin d'une image depuis le fichier d'une note, `nil` si son fichier manque.
-    private func imagePath(prefix: String) -> (UUID) -> String? {
+    func imagePath(prefix: String) -> (UUID) -> String? {
         { id in
             guard self.attachments.fileExists(id: id) else { return nil }
             return "\(prefix)Images/\(self.attachments.fileName(for: id))"

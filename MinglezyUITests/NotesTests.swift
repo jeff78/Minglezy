@@ -375,3 +375,34 @@ extension NotesTests {
         snapshot("couleur-libre", app: app)
     }
 }
+
+/// Exporter une note en PDF ou en Markdown (décision D119).
+extension NotesTests {
+    @MainActor
+    func testNoteCanBeExportedAsPDFAndMarkdown() {
+        let app = launch(reset: true)
+        let body = openNewNote(in: app)
+        app.textFields["note.title"].tap()
+        app.textFields["note.title"].typeText("Plan du week-end")
+        body.tap()
+        body.typeText("Samedi, marché puis cinéma")
+
+        for (format, label) in [("pdf", "PDF"), ("markdown", "Markdown")] {
+            app.buttons["Plus d'actions"].tap()
+            let export = app.buttons["note.menu.export"]
+            XCTAssertTrue(export.waitForExistence(timeout: 5), "Le menu « Exporter » manque")
+            export.tap()
+            // Les éléments d'un sous-menu ne gardent que leur libellé pour le système.
+            let item = app.buttons[label]
+            XCTAssertTrue(item.waitForExistence(timeout: 5))
+            item.tap()
+
+            // La feuille de partage du système s'ouvre avec le fichier, nommé d'après la note.
+            let sheet = app.otherElements["ActivityListView"]
+            XCTAssertTrue(sheet.waitForExistence(timeout: 15), "La feuille de partage ne s'est pas ouverte (\(format))")
+            if format == "pdf" { snapshot("export-note-pdf", app: app) }
+            app.buttons["Fermer"].firstMatch.tap()
+            XCTAssertTrue(body.waitForExistence(timeout: 5))
+        }
+    }
+}
