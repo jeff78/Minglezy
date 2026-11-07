@@ -130,6 +130,7 @@ public struct SettingsView: View {
         NavigationStack {
             List {
                 plusSection
+                CalendarStyleSection()
                 lockSection
                 exportSection
                 syncSection

@@ -35,23 +35,25 @@ final class TaskCalendarModel {
     }
 }
 
-/// Le calendrier des tâches : un mois en grille avec le titre des tâches dans chaque case, comme un agenda,
-/// et sous la grille les tâches du jour touché. La grille est fixe en haut et seule la liste du jour défile : c'est ce qui permet
-/// de déposer une tâche sur un jour (D102), car une case posée dans une liste ne reçoit pas les dépôts.
+/// Le calendrier des tâches : une grille fixe en haut, la semaine ou le mois selon le style choisi (D103), et dessous les tâches
+/// du jour touché. Seule la liste du jour défile : c'est ce qui permet de déposer une tâche sur un jour (D102), car une case
+/// posée dans une liste ne reçoit pas les dépôts.
 struct TaskCalendarView: View {
     let services: AppServices
     /// L'espace choisi dans les puces de l'onglet : les points et la liste du jour ne montrent que ses tâches.
     let filter: TaskFolderFilter
     let tree: SpaceTree
-    /// Le filtre par dossier, au-dessus de la grille, sous le titre.
-    var filterRow = AnyView(EmptyView())
-
     @State private var model = TaskCalendarModel()
     @State private var origins = OriginTitleModel()
-    @State private var selectedDay = Calendar.current.startOfDay(for: .now)
-    @State private var showsMonthPicker = false
+    @State var selectedDay = Calendar.current.startOfDay(for: .now)
+    @State var showsMonthPicker = false
     @State private var editing: Editing?
     @State private var moving: MoveTarget?
+    @AppStorage(CalendarStyle.key) var style = CalendarStyle.weekThenMonth
+    @AppStorage(CalendarStyle.expandedKey) var monthExpanded = false
+    /// Vrai tant que le clavier est ouvert, par exemple pour la saisie rapide : la grille se réduit à la semaine, sinon elle
+    /// cacherait toute la liste du jour.
+    @State var keyboardIsUp = false
     @Environment(TasksContext.self) private var context: TasksContext?
 
     /// Le filtre et les espaces vont ensemble : l'un ou l'autre qui change refait les jours.
@@ -67,24 +69,25 @@ struct TaskCalendarView: View {
         var id: UUID { task.id }
     }
 
-    private var calendar: Calendar { .current }
+    var calendar: Calendar { .current }
 
     /// La police des dates du calendrier : le mois et le jour choisi.
-    private static let dateFont = Font.title3.weight(.semibold)
+    static let dateFont = Font.title3.weight(.semibold)
 
     var body: some View {
+        // Les tâches sont lues pour tout le mois affiché, même quand seule la semaine l'est : ouvrir le mois est instantané.
         let days = TaskCalendar.gridDays(containing: selectedDay, calendar: calendar)
+        let shownDays = showsMonth ? days : week(in: days)
         let tasks = model.tasksByDay[selectedDay] ?? []
         let openTasks = tasks.filter { $0.status == .todo }
         let doneTasks = tasks.filter { $0.status == .done }
         VStack(spacing: 0) {
-            filterRow
-                .padding(.horizontal, 20)
             VStack(spacing: 6) {
                 header
                     .padding(.horizontal, 16)
                 weekdayNames
-                grid(of: days)
+                grid(of: shownDays)
+                if style == .weekThenMonth { expandButton }
             }
             .padding(.vertical, 4)
             .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 26))
@@ -94,6 +97,9 @@ struct TaskCalendarView: View {
             dayList(open: openTasks, done: doneTasks, isEmpty: tasks.isEmpty)
         }
         .background(Color(.systemGroupedBackground))
+        .animation(.snappy, value: keyboardIsUp)
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in keyboardIsUp = true }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in keyboardIsUp = false }
         .onChange(of: Scope(filter: filter, tree: tree), initial: true) { _, scope in
             model.apply(filter: scope.filter, tree: scope.tree)
         }
@@ -193,14 +199,18 @@ struct TaskCalendarView: View {
                 .controlSize(.small)
                 .accessibilityIdentifier("calendar.today")
             }
-            monthButton(-1, symbol: "chevron.left", label: Text("Mois précédent", bundle: .module))
-            monthButton(1, symbol: "chevron.right", label: Text("Mois suivant", bundle: .module))
+            monthButton(
+                -1, symbol: "chevron.left",
+                label: showsMonth ? Text("Mois précédent", bundle: .module) : Text("Semaine précédente", bundle: .module))
+            monthButton(
+                1, symbol: "chevron.right",
+                label: showsMonth ? Text("Mois suivant", bundle: .module) : Text("Semaine suivante", bundle: .module))
         }
     }
 
     private func monthButton(_ delta: Int, symbol: String, label: Text) -> some View {
         Button {
-            shiftMonth(by: delta)
+            shift(by: delta)
         } label: {
             Image(systemName: symbol)
                 .frame(minWidth: Metrics.minimumTapTarget, minHeight: Metrics.minimumTapTarget)
@@ -209,30 +219,6 @@ struct TaskCalendarView: View {
         .buttonStyle(.plain)
         .foregroundStyle(Color.accentColor)
         .accessibilityLabel(label)
-    }
-
-    /// Un balayage horizontal change de mois. Un geste surtout vertical reste celui de la liste.
-    private var monthSwipe: some Gesture {
-        DragGesture(minimumDistance: 30)
-            .onEnded { value in
-                guard abs(value.translation.width) > abs(value.translation.height) * 2 else { return }
-                shiftMonth(by: value.translation.width < 0 ? 1 : -1)
-            }
-    }
-
-    /// Passe au mois voisin et choisit le jour affiché : aujourd'hui s'il est dans ce mois, sinon le premier.
-    private func shiftMonth(by delta: Int) {
-        guard let target = calendar.date(byAdding: .month, value: delta, to: selectedDay) else { return }
-        goTo(month: target)
-    }
-
-    /// Affiche le mois de `target`, avec la même règle que les flèches pour le jour choisi.
-    private func goTo(month target: Date) {
-        if calendar.isDate(target, equalTo: .now, toGranularity: .month) {
-            selectedDay = calendar.startOfDay(for: .now)
-        } else {
-            selectedDay = calendar.dateInterval(of: .month, for: target)?.start ?? calendar.startOfDay(for: target)
-        }
     }
 
     // MARK: - Grille
@@ -281,7 +267,7 @@ struct TaskCalendarView: View {
                             Circle().fill(Color.accentColor.opacity(0.18))
                         }
                     }
-                taskTitles(for: tasks, day: day)
+                taskDots(for: tasks, day: day)
                     .opacity(isInMonth ? 1 : 0.45)
                 Spacer(minLength: 0)
             }
@@ -314,64 +300,5 @@ struct TaskCalendarView: View {
             onOpen: { editing = Editing(task: task, isNew: false) }
         )
         .taskActions(task, services: services, moving: $moving)
-    }
-}
-
-extension TaskCalendarView {
-    private static let cellHeight: CGFloat = 64
-    /// Le nombre de lignes de titres dans une case. Au-delà, la dernière devient « +n ».
-    private static let visibleTitles = 2
-
-    private func numberStyle(isSelected: Bool, isToday: Bool, isInMonth: Bool) -> Color {
-        if isToday { return .white }
-        if isSelected { return .accentColor }
-        return isInMonth ? .primary : .readableSecondary
-    }
-
-    /// Les titres des tâches du jour sur de petites étiquettes : bleu pour une tâche à faire, rouge si elle est en
-    /// retard, gris et barré si elle est faite. Les cases en disent assez pour ne pas avoir à ouvrir chaque jour.
-    private func taskTitles(for tasks: [TaskItem], day: Date) -> some View {
-        let isPast = day < calendar.startOfDay(for: .now)
-        let overflows = tasks.count > Self.visibleTitles
-        let shown = overflows ? Array(tasks.prefix(Self.visibleTitles - 1)) : tasks
-        return VStack(spacing: 2) {
-            ForEach(shown, id: \.id) { task in
-                let tint = color(of: task, isPast: isPast)
-                Text(task.title)
-                    .font(.system(size: 10, weight: .medium))
-                    .strikethrough(task.status == .done)
-                    .lineLimit(1)
-                    .foregroundStyle(tint)
-                    .padding(.horizontal, 3)
-                    .frame(maxWidth: .infinity, minHeight: 14, alignment: .leading)
-                    .background(tint.opacity(0.16), in: RoundedRectangle(cornerRadius: 3))
-            }
-            if overflows {
-                Text("+\(tasks.count - shown.count)")
-                    .font(.system(size: 10, weight: .semibold))
-                    .foregroundStyle(.readableSecondary)
-                    .frame(maxWidth: .infinity, minHeight: 14)
-            }
-        }
-        .accessibilityHidden(true)
-    }
-
-    private func color(of task: TaskItem, isPast: Bool) -> Color {
-        if task.status == .done { return .gray }
-        return isPast ? .red : .accentColor
-    }
-
-    private func accessibilityLabel(for day: Date, tasks: [TaskItem], isToday: Bool) -> Text {
-        var label = day.formatted(.dateTime.weekday(.wide).day().month(.wide))
-        if isToday { label += ", " + String(localized: "Aujourd'hui", bundle: .module) }
-        let openCount = tasks.filter { $0.status == .todo }.count
-        if let summary = SpaceCountText.summary(notes: 0, tasks: openCount) { label += ", " + summary }
-        return Text(label)
-    }
-
-    /// « 2026-11-05 » : sert d'identifiant aux tests d'interface.
-    static func identifier(of day: Date, calendar: Calendar) -> String {
-        let parts = calendar.dateComponents([.year, .month, .day], from: day)
-        return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
     }
 }

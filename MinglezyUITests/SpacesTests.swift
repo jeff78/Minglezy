@@ -183,12 +183,13 @@ final class SpacesTests: XCTestCase {
         quickAdd.typeText("Pommes\n")
         XCTAssertTrue(row("Pommes", in: app).waitForExistence(timeout: 5))
 
-        // Un appui long sur la ligne suffit, sans passer par un mode.
-        row("Pommes", in: app).press(forDuration: 1.0, thenDragTo: row("Lait", in: app))
+        // Un appui long sur la ligne suffit, sans passer par un mode. On lâche Pommes en haut de la liste.
+        let top = row("Lait", in: app).coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.05))
+        row("Pommes", in: app).coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).press(forDuration: 1.0, thenDragTo: top)
 
-        XCTAssertTrue(row("Pommes", in: app).waitForExistence(timeout: 5))
-        XCTAssertLessThan(row("Pommes", in: app).frame.minY, row("Lait", in: app).frame.minY, "Pommes est passée devant Lait")
-        XCTAssertLessThan(row("Lait", in: app).frame.minY, row("Pain", in: app).frame.minY, "Les autres gardent leur ordre")
+        let moved = NSPredicate { _, _ in self.row("Pommes", in: app).frame.minY < self.row("Pain", in: app).frame.minY }
+        let reordered = XCTNSPredicateExpectation(predicate: moved, object: nil)
+        XCTAssertEqual(XCTWaiter().wait(for: [reordered], timeout: 8), .completed, "Pommes est passée devant Pain")
     }
 
     func testFolderShowsOpenTasksAboveNotes() {

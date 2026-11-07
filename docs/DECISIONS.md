@@ -1111,6 +1111,21 @@ Ce que Jeff demande contredit D61 : toutes les occurrences visibles dans le cale
 - **Non vérifié.** L'essai au doigt sur un iPhone, VoiceOver (les cases ne proposent pas d'action « déposer »), et l'aspect de la liste du jour sur un iPhone SE ou en grand texte.
 - **Tests.** Cœur (5) : échéance et rappel, place effacée, même jour sans effet, terminée ou jetée ignorée, sans échéance. Interface (2) : déposer sur un autre jour de la grille et ranger les tâches du jour par glissement.
 
+### D103. Le calendrier a plusieurs styles : semaine puis mois, mois, feuille (jalon A : les deux premiers)
+
+*Demandé par Jeff le 7 novembre 2026 : la liste du jour était écrasée sous la grille de D102 (trois maquettes, il a voulu les trois et un choix de l'utilisateur). Fait en deux jalons : A ici, B (la feuille glissante) à valider ensuite.*
+
+- **Le choix.** Réglages, section « Calendrier », « Affichage » : **Semaine puis mois** (par défaut) ou **Mois**. Retenu d'un lancement à l'autre (`calendarStyle`), comme l'état ouvert ou fermé du mois (`calendarMonthExpanded`). `-reset-data` les remet à zéro. Le style « Feuille » vient au jalon B.
+- **Semaine puis mois.** La grille montre la semaine du jour touché, une seule ligne. Le bouton « Mois » sous la grille, ou un balayage vers le bas, ouvre le mois, « Semaine » ou un balayage vers le haut le referme. Les flèches avancent d'une semaine (d'un mois quand le mois est ouvert), un balayage horizontal aussi. La liste du jour garde alors presque tout l'écran.
+- **Mois.** Le mois est toujours ouvert, sans bouton.
+- **Cases compactes.** Hauteur 44 points au lieu de 64, et **un point par tâche** (trois au plus : bleu à faire, rouge en retard, gris fait) à la place des titres. **Cela annule D71 (les titres dans les cases) pour ces deux styles.** Le code des titres reste pour le jalon B.
+- **Le filtre par dossier passe dans la barre**, à gauche, quand le calendrier est affiché : 50 points de gagnés. Dans la liste des tâches, il reste en première ligne.
+- **Le clavier referme le mois.** Tant que le clavier est ouvert (saisie rapide « Ajouter une tâche »), la grille se réduit à la semaine : sinon, avec le mois ouvert, le clavier cache toute la liste du jour (constaté sur une capture). Elle se rouvre à la fermeture du clavier.
+- **Le dépôt sur un jour (D102) marche dans la semaine comme dans le mois.** Pour viser un jour d'une autre semaine, il faut ouvrir le mois avant de glisser.
+- **Code.** `CalendarStyle` (le choix et sa section de réglages), `TaskCalendarView`, `TaskCalendarNavigation` (semaine, mois, jour), `TaskCalendarCells` (cases, points, titres).
+- **Non vérifié.** L'essai au doigt, VoiceOver sur le bouton « Mois » (hauteur de 36 points, sous les 44 recommandés : un audit d'accessibilité peut s'en plaindre), l'aspect sur un petit iPhone et en grand texte.
+- **Tests.** Interface (2) : le calendrier s'ouvre sur la semaine et le mois s'ouvre à la demande, le style « Mois » garde le mois ouvert sans bouton. Les parcours existants ouvrent le mois d'abord (`openCalendar`).
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.

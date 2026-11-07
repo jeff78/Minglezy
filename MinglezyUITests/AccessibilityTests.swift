@@ -90,18 +90,18 @@ final class AccessibilityTests: XCTestCase {
     func testTasks() throws {
         let app = launch()
         app.tabBars.buttons["Tâches"].tap()
+        // Le calendrier s'ouvre sur la semaine (D103). La tâche créée par le bouton plus y prend le jour touché.
+        XCTAssertTrue(app.buttons["tasks.viewMode"].waitForExistence(timeout: 5))
+        app.buttons["tasks.viewMode"].tap()
+        XCTAssertTrue(app.buttons["calendar.month"].waitForExistence(timeout: 5))
         app.buttons["Nouvelle tâche"].tap()
         let title = app.textFields["task.title"]
         XCTAssertTrue(title.waitForExistence(timeout: 5))
         title.typeText("Payer la facture")
-        app.buttons["Terminé"].tap()
+        app.buttons["task.done"].tap()
         let paid = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Payer la facture'")).firstMatch
         XCTAssertTrue(paid.waitForExistence(timeout: 5))
-        // La grille est plus haute que l'écran : toucher la ligne d'ajout fait défiler la liste, et le haut de la grille
-        // passe sous la barre translucide, qui brouille la mesure du contraste. On remonte avant d'auditer.
-        app.swipeDown()
-        XCTAssertTrue(app.buttons["calendar.month"].waitForExistence(timeout: 5))
-        // On n'audite que le haut : les mois et la grille. La liste du jour, plus bas, passe sous le verre de la barre
+        // On n'audite que le haut : la grille. La liste du jour, plus bas, passe sous le verre de la barre
         // d'onglets (voir `testTasksWithFolderFilter`).
         try audit("Calendrier des tâches", in: app, onlyAbove: paid)
     }

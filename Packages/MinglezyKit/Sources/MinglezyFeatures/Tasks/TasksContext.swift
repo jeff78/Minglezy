@@ -30,5 +30,6 @@ public enum TasksViewMode {
     /// Revient à la liste. Les tests d'interface (`-reset-data`) repartent toujours de là.
     public static func reset(defaults: UserDefaults = .standard) {
         defaults.removeObject(forKey: key)
+        CalendarStyle.reset(defaults: defaults)
     }
 }

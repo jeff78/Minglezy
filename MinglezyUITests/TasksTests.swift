@@ -352,11 +352,52 @@ extension TasksTests {
         return app.buttons[identifier]
     }
 
-    private func openCalendar(in app: XCUIApplication) {
+    /// Ouvre le calendrier. Il s'ouvre sur la semaine (D103) : par défaut le test ouvre aussi le mois, que la plupart des parcours utilisent.
+    private func openCalendar(in app: XCUIApplication, expandMonth: Bool = true) {
         app.tabBars.buttons["Tâches"].tap()
         XCTAssertTrue(app.buttons["tasks.viewMode"].waitForExistence(timeout: 5), "Le bouton du calendrier est dans la barre")
         app.buttons["tasks.viewMode"].tap()
         XCTAssertTrue(app.buttons["Afficher la liste"].waitForExistence(timeout: 5), "Le bouton propose de revenir à la liste")
+        guard expandMonth else { return }
+        let expand = app.buttons["calendar.expand"]
+        XCTAssertTrue(expand.waitForExistence(timeout: 5), "Le bouton ouvre le mois sous la semaine")
+        expand.tap()
+        XCTAssertTrue(app.buttons["Afficher la semaine"].waitForExistence(timeout: 5))
+    }
+
+    func testCalendarOpensOnTheWeekAndTheMonthOpensOnDemand() {
+        let app = launch()
+        openCalendar(in: app, expandMonth: false)
+        XCTAssertTrue(dayButton(.now, in: app).waitForExistence(timeout: 5), "La semaine du jour est là")
+        let calendar = Calendar.current
+        guard let farDay = calendar.date(byAdding: .day, value: 14, to: .now) else { return XCTFail("Un jour deux semaines plus tard") }
+        XCTAssertFalse(dayButton(farDay, in: app).exists, "Les autres semaines ne sont pas affichées")
+
+        app.buttons["calendar.expand"].tap()
+        XCTAssertTrue(dayButton(farDay, in: app).waitForExistence(timeout: 5), "Le mois s'ouvre")
+        app.buttons["calendar.expand"].tap()
+        let closed = NSPredicate { _, _ in !self.dayButton(farDay, in: app).exists }
+        XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: closed, object: nil)], timeout: 5), .completed)
+
+        // Les flèches avancent d'une semaine.
+        app.buttons["Semaine suivante"].tap()
+        XCTAssertTrue(dayButton(farDay, in: app).waitForExistence(timeout: 5) || !dayButton(.now, in: app).exists)
+    }
+
+    func testMonthStyleKeepsTheMonthOpenWithoutTheButton() {
+        let app = launch()
+        app.buttons["settings.open"].tap()
+        let picker = app.buttons["settings.calendarStyle"]
+        XCTAssertTrue(picker.waitForExistence(timeout: 5), "Le réglage du calendrier est dans les réglages")
+        picker.tap()
+        app.buttons["Mois"].tap()
+        app.buttons["settings.done"].tap()
+
+        openCalendar(in: app, expandMonth: false)
+        let calendar = Calendar.current
+        guard let farDay = calendar.date(byAdding: .day, value: 14, to: .now) else { return XCTFail("Un jour deux semaines plus tard") }
+        XCTAssertTrue(dayButton(farDay, in: app).waitForExistence(timeout: 5), "Le mois est ouvert d'office")
+        XCTAssertFalse(app.buttons["calendar.expand"].exists, "Pas de bouton quand le mois reste ouvert")
     }
 
     /// Attend qu'un élément ait un intitulé qui contient (ou non) un texte.

@@ -53,13 +53,22 @@
     "Adresse du site" : {
 
     },
+    "Affichage" : {
+
+    },
     "Afficher en" : {
 
     },
     "Afficher la liste" : {
 
     },
+    "Afficher la semaine" : {
+
+    },
     "Afficher le calendrier" : {
+
+    },
+    "Afficher le mois" : {
 
     },
     "Ajouter" : {
@@ -167,10 +176,16 @@
     "Avec des tableaux" : {
 
     },
+    "Avec la semaine, la liste du jour garde presque tout l'écran et tu ouvres le mois quand tu en as besoin. Avec le mois, il reste toujours ouvert." : {
+
+    },
     "Basse" : {
 
     },
     "Bienvenue sur Minglezy" : {
+
+    },
+    "Calendrier" : {
 
     },
     "Ce dessin n'est pas sur cet iPhone" : {
@@ -629,6 +644,9 @@
     "Modifier les critères" : {
 
     },
+    "Mois" : {
+
+    },
     "Mois précédent" : {
 
     },
@@ -846,6 +864,18 @@
 
     },
     "Sélectionner" : {
+
+    },
+    "Semaine" : {
+
+    },
+    "Semaine précédente" : {
+
+    },
+    "Semaine puis mois" : {
+
+    },
+    "Semaine suivante" : {
 
     },
     "Si tu l'oublies, tes notes verrouillées resteront illisibles pour toujours." : {
