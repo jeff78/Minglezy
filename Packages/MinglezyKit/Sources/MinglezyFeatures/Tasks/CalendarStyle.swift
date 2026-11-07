@@ -6,6 +6,8 @@ public enum CalendarStyle: String, CaseIterable, Identifiable {
     case weekThenMonth
     /// Le mois toujours ouvert, en cases compactes.
     case month
+    /// Le mois en grande grille avec les titres, et la liste du jour dans une feuille qu'on monte ou qu'on descend.
+    case sheet
 
     public var id: String { rawValue }
 
@@ -29,6 +31,7 @@ struct CalendarStyleSection: View {
             Picker(selection: $style) {
                 Text("Semaine puis mois", bundle: .module).tag(CalendarStyle.weekThenMonth)
                 Text("Mois", bundle: .module).tag(CalendarStyle.month)
+                Text("Feuille", bundle: .module).tag(CalendarStyle.sheet)
             } label: {
                 Text("Affichage", bundle: .module)
             }
@@ -39,7 +42,9 @@ struct CalendarStyleSection: View {
             Text(
                 """
                 Avec la semaine, la liste du jour garde presque tout l'écran et tu ouvres le mois quand tu en as besoin. \
-                Avec le mois, il reste toujours ouvert.
+                Avec le mois, il est ouvert au départ. Dans les deux cas, faire défiler la liste replie le mois sur la semaine, \
+                et la tirer vers le bas le rouvre. Avec la feuille, le mois montre le titre des tâches et la liste du jour \
+                se monte et se descend en bas de l'écran.
                 """,
                 bundle: .module
             )

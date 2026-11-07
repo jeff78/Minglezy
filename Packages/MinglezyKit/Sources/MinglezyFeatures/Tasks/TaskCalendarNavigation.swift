@@ -3,21 +3,29 @@ import SwiftUI
 
 /// Changer de semaine, de mois ou de jour dans le calendrier (D103).
 extension TaskCalendarView {
-    /// Un balayage horizontal change de semaine ou de mois. Dans le style « Semaine puis mois », un balayage vertical ouvre
+    /// Un balayage horizontal change de semaine ou de mois. Sauf avec la feuille, un balayage vertical sur la grille ouvre
     /// ou ferme le mois.
     var monthSwipe: some Gesture {
         DragGesture(minimumDistance: 30)
             .onEnded { value in
                 if abs(value.translation.width) > abs(value.translation.height) * 2 {
                     shift(by: value.translation.width < 0 ? 1 : -1)
-                } else if style == .weekThenMonth, abs(value.translation.height) > abs(value.translation.width) * 2 {
+                } else if style != .sheet, abs(value.translation.height) > abs(value.translation.width) * 2 {
                     withAnimation(.snappy) { monthExpanded = value.translation.height > 0 }
                 }
             }
     }
 
-    /// Vrai quand la grille montre le mois entier.
-    var showsMonth: Bool { (style == .month || monthExpanded) && !keyboardIsUp }
+    /// Vrai quand la grille montre le mois entier au repos. Le style « Feuille » le montre toujours.
+    var showsMonth: Bool { (style == .sheet || monthExpanded) && !keyboardIsUp }
+
+    /// Où en est la grille : 0 le mois entier, 1 la semaine, entre les deux pendant que le doigt la replie ou l'ouvre (D104).
+    /// Le clavier ouvert la replie sur la semaine, et le style « Feuille » ne se replie jamais.
+    var foldProgress: CGFloat {
+        if style == .sheet { return 0 }
+        if keyboardIsUp { return 1 }
+        return liveFold ?? (monthExpanded ? 0 : 1)
+    }
 
     /// La ligne de la grille qui contient le jour touché.
     func week(in days: [Date]) -> [Date] {

@@ -176,7 +176,7 @@
     "Avec des tableaux" : {
 
     },
-    "Avec la semaine, la liste du jour garde presque tout l'écran et tu ouvres le mois quand tu en as besoin. Avec le mois, il reste toujours ouvert." : {
+    "Avec la semaine, la liste du jour garde presque tout l'écran et tu ouvres le mois quand tu en as besoin. Avec le mois, il est ouvert au départ. Dans les deux cas, faire défiler la liste replie le mois sur la semaine, et la tirer vers le bas le rouvre. Avec la feuille, le mois montre le titre des tâches et la liste du jour se monte et se descend en bas de l'écran." : {
 
     },
     "Basse" : {
@@ -480,6 +480,9 @@
 
     },
     "Fermer" : {
+
+    },
+    "Feuille" : {
 
     },
     "Fichier" : {
@@ -791,6 +794,9 @@
     "Recommencer l'enregistrement" : {
 
     },
+    "Réduite" : {
+
+    },
     "Réglages" : {
 
     },
@@ -981,6 +987,9 @@
 
     },
     "Ton stockage iCloud est plein. Libère de la place dans les réglages iCloud pour reprendre la synchronisation. Tes notes restent sur cet iPhone." : {
+
+    },
+    "Touche deux fois pour monter ou descendre la liste" : {
 
     },
     "Touche pour modifier" : {

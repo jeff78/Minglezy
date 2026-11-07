@@ -384,6 +384,115 @@ extension TasksTests {
         XCTAssertTrue(dayButton(farDay, in: app).waitForExistence(timeout: 5) || !dayButton(.now, in: app).exists)
     }
 
+    func testScrollingTheDayListClosesTheMonthAndPullingItDownOpensItAgain() {
+        let app = launch()
+        openCalendar(in: app)
+        app.buttons["Nouvelle tâche"].tap()
+        XCTAssertTrue(field("task.title", in: app).waitForExistence(timeout: 5))
+        field("task.title", in: app).typeText("Rendre les clés")
+        app.buttons["task.done"].tap()
+        XCTAssertTrue(taskRow("Rendre les clés", in: app).waitForExistence(timeout: 5))
+        guard let farDay = Calendar.current.date(byAdding: .day, value: 14, to: .now) else { return XCTFail("Un jour deux semaines plus tard") }
+        XCTAssertTrue(dayButton(farDay, in: app).waitForExistence(timeout: 5), "Le mois est ouvert au départ")
+
+        // Comme dans TickTick : faire défiler la liste vers le haut referme le mois sur la semaine. Le geste part d'une zone vide.
+        let blank = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8))
+        blank.press(forDuration: 0.05, thenDragTo: blank.withOffset(CGVector(dx: 0, dy: -200)), withVelocity: .slow, thenHoldForDuration: 0)
+        let closed = NSPredicate { _, _ in !self.dayButton(farDay, in: app).exists }
+        XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: closed, object: nil)], timeout: 5), .completed)
+        XCTAssertTrue(dayButton(.now, in: app).exists, "La semaine reste visible pour y déposer une tâche")
+        shot("calendrier-semaine-par-defilement")
+
+        // La tirer vers le bas depuis son début rouvre le mois.
+        blank.press(forDuration: 0.05, thenDragTo: blank.withOffset(CGVector(dx: 0, dy: 220)), withVelocity: .slow, thenHoldForDuration: 0)
+        XCTAssertTrue(dayButton(farDay, in: app).waitForExistence(timeout: 5), "Le mois se rouvre")
+    }
+
+    /// Choisit le style du calendrier dans les réglages, puis ouvre le calendrier.
+    private func openCalendar(style: String, in app: XCUIApplication) {
+        app.buttons["settings.open"].tap()
+        let picker = app.buttons["settings.calendarStyle"]
+        XCTAssertTrue(picker.waitForExistence(timeout: 5))
+        picker.tap()
+        app.buttons[style].tap()
+        app.buttons["settings.done"].tap()
+        openCalendar(in: app, expandMonth: false)
+    }
+
+    func testSheetStyleListIsAPanelYouRaiseAndLower() {
+        let app = launch()
+        openCalendar(style: "Feuille", in: app)
+        let handle = app.descendants(matching: .any)["calendar.sheet.handle"].firstMatch
+        XCTAssertTrue(handle.waitForExistence(timeout: 5), "La feuille a sa poignée")
+        XCTAssertFalse(app.buttons["calendar.expand"].exists, "Pas de bouton Mois : le mois est toujours là")
+
+        app.buttons["Nouvelle tâche"].tap()
+        XCTAssertTrue(field("task.title", in: app).waitForExistence(timeout: 5))
+        field("task.title", in: app).typeText("Rendre les clés")
+        app.buttons["task.done"].tap()
+        let task = taskRow("Rendre les clés", in: app)
+        XCTAssertTrue(task.waitForExistence(timeout: 5), "À mi-hauteur, la liste montre la tâche")
+        XCTAssertEqual(handle.value as? String, "Moyenne")
+        shot("feuille-moyenne")
+
+        handle.tap()
+        XCTAssertEqual(handle.value as? String, "Haute", "Un toucher monte la feuille d'un cran")
+        shot("feuille-haute")
+        handle.tap()
+        XCTAssertEqual(handle.value as? String, "Réduite", "Puis elle redescend tout en bas")
+        shot("feuille-reduite")
+        handle.tap()
+        XCTAssertEqual(handle.value as? String, "Moyenne")
+    }
+
+    func testSheetStyleListDragsThePanelUpAndDown() {
+        let app = launch()
+        openCalendar(style: "Feuille", in: app)
+        let handle = app.descendants(matching: .any)["calendar.sheet.handle"].firstMatch
+        XCTAssertTrue(handle.waitForExistence(timeout: 5))
+        app.buttons["Nouvelle tâche"].tap()
+        XCTAssertTrue(field("task.title", in: app).waitForExistence(timeout: 5))
+        field("task.title", in: app).typeText("Rendre les clés")
+        app.buttons["task.done"].tap()
+        let task = taskRow("Rendre les clés", in: app)
+        XCTAssertTrue(task.waitForExistence(timeout: 5))
+        XCTAssertEqual(handle.value as? String, "Moyenne")
+
+        // Faire défiler la liste vers le haut monte la feuille, sans passer par la poignée. Le geste part d'une zone vide de la liste :
+        // un balayage fabriqué par XCUITest sur le bouton d'une ligne ouvre la tâche au lieu de défiler.
+        let blank = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.72))
+        blank.press(forDuration: 0.05, thenDragTo: blank.withOffset(CGVector(dx: 0, dy: -200)), withVelocity: .slow, thenHoldForDuration: 0)
+        let raised = NSPredicate { _, _ in handle.value as? String == "Haute" }
+        XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: raised, object: nil)], timeout: 5), .completed)
+
+        // La tirer vers le bas, depuis son début, la redescend.
+        blank.press(forDuration: 0.05, thenDragTo: blank.withOffset(CGVector(dx: 0, dy: 220)), withVelocity: .slow, thenHoldForDuration: 0)
+        let lowered = NSPredicate { _, _ in handle.value as? String == "Moyenne" }
+        XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: lowered, object: nil)], timeout: 5), .completed)
+    }
+
+    func testSheetStyleAcceptsATaskDroppedOnADay() {
+        let app = launch()
+        openCalendar(style: "Feuille", in: app)
+        app.buttons["Nouvelle tâche"].tap()
+        XCTAssertTrue(field("task.title", in: app).waitForExistence(timeout: 5))
+        field("task.title", in: app).typeText("Rendre les clés")
+        app.buttons["task.done"].tap()
+        let today = dayButton(.now, in: app)
+        XCTAssertTrue(waitForLabel(of: today, toContain: "1 tâche"))
+
+        // Le jour visé doit être au-dessus de la feuille : on prend un jour de la semaine suivante.
+        guard let other = Calendar.current.date(byAdding: .day, value: 3, to: .now) else { return XCTFail("Un jour plus tard") }
+        let target = dayButton(other, in: app)
+        XCTAssertTrue(target.waitForExistence(timeout: 5))
+        let row = taskRow("Rendre les clés", in: app)
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        let drop = target.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
+        row.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5))
+            .press(forDuration: 1.0, thenDragTo: drop, withVelocity: .slow, thenHoldForDuration: 1.0)
+        XCTAssertTrue(waitForLabel(of: target, toContain: "1 tâche", timeout: 8), "Le jour de dépôt annonce la tâche")
+    }
+
     func testMonthStyleKeepsTheMonthOpenWithoutTheButton() {
         let app = launch()
         app.buttons["settings.open"].tap()
@@ -398,6 +507,14 @@ extension TasksTests {
         guard let farDay = calendar.date(byAdding: .day, value: 14, to: .now) else { return XCTFail("Un jour deux semaines plus tard") }
         XCTAssertTrue(dayButton(farDay, in: app).waitForExistence(timeout: 5), "Le mois est ouvert d'office")
         XCTAssertFalse(app.buttons["calendar.expand"].exists, "Pas de bouton quand le mois reste ouvert")
+
+        // Le doigt qui fait défiler la liste replie le mois aussi dans ce style (D104), même sans tâche, et le rouvre en la tirant.
+        let blank = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8))
+        blank.press(forDuration: 0.05, thenDragTo: blank.withOffset(CGVector(dx: 0, dy: -200)), withVelocity: .slow, thenHoldForDuration: 0)
+        let closed = NSPredicate { _, _ in !self.dayButton(farDay, in: app).exists }
+        XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: closed, object: nil)], timeout: 5), .completed)
+        blank.press(forDuration: 0.05, thenDragTo: blank.withOffset(CGVector(dx: 0, dy: 220)), withVelocity: .slow, thenHoldForDuration: 0)
+        XCTAssertTrue(dayButton(farDay, in: app).waitForExistence(timeout: 5), "Le mois se rouvre")
     }
 
     /// Attend qu'un élément ait un intitulé qui contient (ou non) un texte.

@@ -3,7 +3,6 @@ import SwiftUI
 
 /// Les cases du mois : numéros, points et titres des tâches (D71, D103).
 extension TaskCalendarView {
-    static let cellHeight: CGFloat = 44
     /// Le nombre de lignes de titres dans une case. Au-delà, la dernière devient « +n ».
     static let visibleTitles = 2
 
