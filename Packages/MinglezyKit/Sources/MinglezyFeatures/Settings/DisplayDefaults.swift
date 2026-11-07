@@ -7,6 +7,7 @@ import Foundation
 public enum DisplayDefaults {
     public static func resetForTests(factory: Bool, defaults: UserDefaults = .standard) {
         TasksViewMode.reset(defaults: defaults)
+        defaults.removeObject(forKey: SpaceListPreferences.sortKey)
         if factory {
             for key in [CalendarStyle.key, CalendarTaskDisplay.key, TaskRowDensity.key, NoteListPreferences.layoutKey] {
                 defaults.removeObject(forKey: key)

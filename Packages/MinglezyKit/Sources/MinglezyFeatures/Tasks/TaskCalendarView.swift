@@ -7,14 +7,19 @@ import SwiftUI
 @MainActor
 @Observable
 final class TaskCalendarModel {
+    /// Les tâches de chaque jour, à leur échéance.
     private(set) var tasksByDay: [Date: [TaskItem]] = [:]
+    /// Les prochaines fois des tâches qui se répètent, calculées jour par jour (D109). Ce ne sont pas des tâches en base.
+    private(set) var projectedByDay: [Date: [TaskItem]] = [:]
     private var scheduled: [TaskItem] = []
     private var filter: TaskFolderFilter = .all
     private var tree = SpaceTree()
     private var calendar = Calendar.current
+    private var window: (start: Date, end: Date)?
 
     func observe(_ repository: TaskRepository, from start: Date, to end: Date, calendar: Calendar) async {
         self.calendar = calendar
+        window = (start, end)
         do {
             for try await tasks in repository.observeScheduled(from: start, to: end) {
                 scheduled = tasks
@@ -30,8 +35,24 @@ final class TaskCalendarModel {
         rebuild()
     }
 
+    /// Les tâches et les prochaines fois d'un jour, pour les points et les titres des cases.
+    func everything(on day: Date) -> [TaskItem] {
+        (tasksByDay[day] ?? []) + (projectedByDay[day] ?? [])
+    }
+
+    /// La vraie tâche derrière une prochaine fois : c'est elle qu'on ouvre.
+    func task(id: UUID) -> TaskItem? {
+        scheduled.first { $0.id == id }
+    }
+
     private func rebuild() {
-        tasksByDay = TaskCalendar.tasksByDay(scheduled.filter { filter.includes($0, in: tree) }, calendar: calendar)
+        let kept = scheduled.filter { filter.includes($0, in: tree) }
+        tasksByDay = TaskCalendar.tasksByDay(kept, calendar: calendar)
+        if let window {
+            projectedByDay = TaskCalendar.projectedOccurrences(of: kept, from: window.start, to: window.end, calendar: calendar)
+        } else {
+            projectedByDay = [:]
+        }
     }
 }
 
@@ -85,11 +106,12 @@ struct TaskCalendarView: View {
         // Les tâches sont lues pour tout le mois affiché, même quand seule la semaine l'est : ouvrir le mois est instantané.
         let days = TaskCalendar.gridDays(containing: selectedDay, calendar: calendar)
         let tasks = model.tasksByDay[selectedDay] ?? []
+        let projected = model.projectedByDay[selectedDay] ?? []
         let openTasks = tasks.filter { $0.status == .todo }
         let doneTasks = tasks.filter { $0.status == .done }
         VStack(spacing: 0) {
             monthCard(days)
-            dayList(open: openTasks, done: doneTasks, isEmpty: tasks.isEmpty)
+            dayList(open: openTasks, projected: projected, done: doneTasks, isEmpty: tasks.isEmpty && projected.isEmpty)
                 // Le doigt qui fait défiler la liste replie ou ouvre la grille au fil de son mouvement (D104).
                 .background(
                     ListFoldDriver(
@@ -154,7 +176,7 @@ struct TaskCalendarView: View {
 
     /// Les tâches ouvertes du jour, glissables, puis la ligne d'ajout rapide.
     @ViewBuilder
-    private func dayRows(open openTasks: [TaskItem], isEmpty: Bool) -> some View {
+    private func dayRows(open openTasks: [TaskItem], projected: [TaskItem], isEmpty: Bool) -> some View {
         if isEmpty {
             Text("Aucune tâche ce jour-là.", bundle: .module)
                 .foregroundStyle(.readableSecondary)
@@ -167,14 +189,16 @@ struct TaskCalendarView: View {
             .dropDestination(for: TaskDragItem.self) { items, destination in
                 TaskReordering.drop(items, into: openTasks, at: destination, services: services)
             }
+        // Les prochaines fois d'une tâche qui se répète : pas de case, pas de glissement, on ouvre la tâche d'origine (D109).
+        ForEach(projected) { task in projectedRow(for: task) }
         QuickAddTaskRow(spaceId: filter.spaceId, dueAt: selectedDay, identifier: "calendar.quickAdd", services: services)
     }
 
     /// Les tâches du jour touché : les ouvertes, la ligne d'ajout, puis les terminées. Seule cette partie défile.
-    func dayList(open openTasks: [TaskItem], done doneTasks: [TaskItem], isEmpty: Bool) -> some View {
+    func dayList(open openTasks: [TaskItem], projected: [TaskItem], done doneTasks: [TaskItem], isEmpty: Bool) -> some View {
         List {
             Section {
-                dayRows(open: openTasks, isEmpty: isEmpty)
+                dayRows(open: openTasks, projected: projected, isEmpty: isEmpty)
             } header: {
                 // La même taille que le mois au-dessus : c'est le même genre d'information.
                 Text(selectedDay.formatted(.dateTime.weekday(.wide).day().month(.wide)))
@@ -301,7 +325,7 @@ struct TaskCalendarView: View {
 
     /// Une case du mois, à la façon d'un agenda : le numéro du jour, puis le titre des tâches du jour (D71).
     private func cell(for day: Date) -> some View {
-        let tasks = model.tasksByDay[day] ?? []
+        let tasks = model.everything(on: day)
         let isSelected = day == selectedDay
         let isToday = calendar.isDateInToday(day)
         let isInMonth = calendar.isDate(day, equalTo: selectedDay, toGranularity: .month)
@@ -356,5 +380,22 @@ struct TaskCalendarView: View {
             onOpen: { editing = Editing(task: task, isNew: false) }
         )
         .taskActions(task, services: services, moving: $moving)
+    }
+
+    /// Une prochaine fois d'une tâche qui se répète, d'un jour où elle n'existe pas encore en base (D109). Elle ne se coche pas :
+    /// terminer la tâche fait passer la vraie à sa prochaine échéance. Un toucher ouvre la vraie tâche.
+    private func projectedRow(for occurrence: TaskItem) -> some View {
+        TaskRow(task: occurrence, showsDue: false, originTitle: origins.title(for: occurrence), onToggle: {}, onOpen: {})
+            .allowsHitTesting(false)
+            .opacity(0.6)
+            .contentShape(Rectangle())
+            .onTapGesture {
+                if let real = model.task(id: occurrence.id) { editing = Editing(task: real, isNew: false) }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(occurrence.title))
+            .accessibilityAddTraits(.isButton)
+            .accessibilityHint(Text("Prochaine fois d'une tâche qui se répète. Ouvre la tâche.", bundle: .module))
+            .accessibilityIdentifier("calendar.projected.\(occurrence.id.uuidString)")
     }
 }

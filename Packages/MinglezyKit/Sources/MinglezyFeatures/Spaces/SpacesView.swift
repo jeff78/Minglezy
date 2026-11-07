@@ -12,6 +12,8 @@ public struct SpacesView: View {
     @State private var openedTag: TagRoute?
     @State private var showsAllTags = false
     @State private var showsSettings = false
+    /// Le tri des dossiers, retenu d'un lancement à l'autre (D109).
+    @State private var sort = SpaceListPreferences.sort
 
     public init(services: AppServices) {
         self.services = services
@@ -55,7 +57,7 @@ public struct SpacesView: View {
                     smartFoldersSection
                     if !tree.roots.isEmpty {
                         Section {
-                            ForEach(tree.roots) { space in row(for: space) }
+                            ForEach(sort.sorted(tree.roots)) { space in row(for: space) }
                         } header: {
                             Text("Dossiers", bundle: .module)
                         }
@@ -78,6 +80,8 @@ public struct SpacesView: View {
                         }
                     }
                     .accessibilityIdentifier("spaces.newSmartFolder")
+                    Divider()
+                    sortMenu
                 } label: {
                     Image(systemName: "ellipsis.circle")
                 }
@@ -107,6 +111,7 @@ public struct SpacesView: View {
         .navigationDestination(item: $openedTag) { route in
             NoteCollectionView(services: services, mode: .tag(route.tag))
         }
+        .onChange(of: sort) { _, sort in SpaceListPreferences.sort = sort }
         .task { await model.observe(services.spaces) }
         .task { await library.observeNotes(services.notes) }
         .task { await library.observeSmartFolders(services.smartFolders) }
@@ -120,9 +125,34 @@ public struct SpacesView: View {
     }
 
     /// Les dossiers épinglés, en tête. Ils restent aussi à leur place dans la liste des dossiers, qui garde son rangement.
+    /// Les mêmes choix que pour les notes : le critère, puis le sens.
+    @ViewBuilder
+    private var sortMenu: some View {
+        Picker(selection: Binding(get: { sort.key }, set: { sort = SpaceSort(key: $0) })) {
+            Text("Date de modification", bundle: .module).tag(SpaceSort.Key.modified)
+            Text("Date de création", bundle: .module).tag(SpaceSort.Key.created)
+            Text("Nom", bundle: .module).tag(SpaceSort.Key.name)
+        } label: {
+            Text("Trier par", bundle: .module)
+        }
+        .accessibilityIdentifier("spaces.sort.key")
+        Picker(selection: Binding(get: { sort.ascending }, set: { sort.ascending = $0 })) {
+            if sort.key == .name {
+                Text("De A à Z", bundle: .module).tag(true)
+                Text("De Z à A", bundle: .module).tag(false)
+            } else {
+                Text("Du plus récent", bundle: .module).tag(false)
+                Text("Du plus ancien", bundle: .module).tag(true)
+            }
+        } label: {
+            Text("Ordre", bundle: .module)
+        }
+        .accessibilityIdentifier("spaces.sort.order")
+    }
+
     @ViewBuilder
     private var pinnedSection: some View {
-        let pinned = model.overview.tree.flattened.map(\.space).filter(\.isPinned)
+        let pinned = sort.sorted(model.overview.tree.flattened.map(\.space).filter(\.isPinned))
         if !pinned.isEmpty {
             Section {
                 ForEach(pinned) { space in row(for: space) }
@@ -276,6 +306,18 @@ public struct SpacesView: View {
                 }
             }
         }
+    }
+}
+
+/// Ce qui est retenu d'un lancement à l'autre pour la liste des dossiers : son tri (D109).
+enum SpaceListPreferences {
+    static let sortKey = "spacesSort"
+
+    static var sort: SpaceSort {
+        get {
+            UserDefaults.standard.data(forKey: sortKey).flatMap { try? JSONDecoder().decode(SpaceSort.self, from: $0) } ?? SpaceSort()
+        }
+        set { UserDefaults.standard.set(try? JSONEncoder().encode(newValue), forKey: sortKey) }
     }
 }
 

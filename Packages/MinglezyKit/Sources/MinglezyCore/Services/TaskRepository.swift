@@ -213,12 +213,18 @@ public final class TaskRepository: Sendable {
     }
 
     /// Les tâches, ouvertes ou terminées, dont l'échéance tombe dans `[start, end[`. Sert au calendrier, qui montre
-    /// aussi ce qui est fait. La liste se met à jour à chaque changement de la base.
+    /// aussi ce qui est fait, et les tâches ouvertes qui se répètent depuis plus tôt, dont les prochaines fois peuvent tomber dans
+    /// la période (D109). La liste se met à jour à chaque changement de la base.
     public func observeScheduled(from start: Date, to end: Date) -> AsyncValueObservation<[TaskItem]> {
         ValueObservation
             .tracking { db in
                 try TaskItem
-                    .filter(Column("deletedAt") == nil && Column("dueAt") >= start && Column("dueAt") < end)
+                    .filter(
+                        Column("deletedAt") == nil
+                            && ((Column("dueAt") >= start && Column("dueAt") < end)
+                                // Une tâche qui se répète et dont l'échéance précède la période revient peut-être dedans (D109).
+                                || (Column("recurrence") != nil && Column("status") == TaskItem.Status.todo.rawValue
+                                    && Column("dueAt") < start)))
                     .fetchAll(db)
             }
             .values(in: database.reader)

@@ -593,6 +593,34 @@ extension TasksTests {
             waitForLabel(of: taskRow("Appeler le dentiste", in: app), toContain: "Aujourd'hui"), "Elle garde l'échéance du jour touché")
     }
 
+    /// D109 : une tâche qui se répète est montrée aux jours où elle reviendra, pas seulement à sa prochaine échéance.
+    func testARecurringTaskShowsOnItsNextDaysInTheCalendar() throws {
+        let calendar = Calendar.current
+        let tomorrow = try XCTUnwrap(calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: .now)))
+        try XCTSkipUnless(calendar.isDate(tomorrow, equalTo: .now, toGranularity: .month), "Le lendemain sort du mois affiché")
+        let app = launch()
+        createTask(titled: "Arroser les plantes", in: app) {
+            flip("Échéance", in: app)
+            XCTAssertTrue(app.buttons["task.repeat"].waitForExistence(timeout: 10))
+            app.buttons["task.repeat"].tap()
+            XCTAssertTrue(app.buttons["Chaque jour"].waitForExistence(timeout: 5))
+            app.buttons["Chaque jour"].tap()
+        }
+        openCalendar(in: app)
+
+        let next = dayButton(tomorrow, in: app)
+        XCTAssertTrue(next.waitForExistence(timeout: 5))
+        XCTAssertTrue(waitForLabel(of: next, toContain: "1 tâche"), "La case du lendemain annonce la tâche qui revient")
+        next.tap()
+        let projected = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'calendar.projected.'")).firstMatch
+        XCTAssertTrue(projected.waitForExistence(timeout: 5), "La liste du lendemain montre la prochaine fois")
+        XCTAssertTrue(projected.label.contains("Arroser les plantes"))
+        shot("calendrier-recurrente")
+
+        projected.tap()
+        XCTAssertTrue(field("task.title", in: app).waitForExistence(timeout: 5), "Un toucher ouvre la vraie tâche")
+    }
+
     func testCalendarJumpsToAnotherYearAndMonth() {
         let app = launch()
         openCalendar(in: app)
