@@ -45,9 +45,18 @@ extension NoteEditorContent {
         share?.participants.first { $0.role == .owner }?.name ?? String(localized: "quelqu'un", bundle: .module)
     }
 
-    /// Ouvre l'écran de partage du système. Une note verrouillée, avec des tâches liées, ou reçue d'une autre personne
-    /// ne peut pas être partagée, et on dit pourquoi.
+    /// Ouvre l'écran de partage du système. **Commencer** un partage est une fonction Plus quand elle est réservée (décision D127) :
+    /// voir un partage qui existe déjà reste libre, comme y écrire.
     func openSharing() {
+        if share == nil {
+            plusGate.perform(.collaboration, entitlements: services.entitlements) { presentSharing() }
+        } else {
+            presentSharing()
+        }
+    }
+
+    /// Une note verrouillée, avec des tâches liées, ou reçue d'une autre personne ne peut pas être partagée, et on dit pourquoi.
+    private func presentSharing() {
         Task {
             guard await model.persistedSnapshot() != nil else {
                 shareProblem = .empty

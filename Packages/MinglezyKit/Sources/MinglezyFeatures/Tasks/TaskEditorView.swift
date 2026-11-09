@@ -10,6 +10,8 @@ public struct TaskEditorScreen: View {
     @State private var space: Space?
     @State private var newNote: Note?
     @State private var showsNotePicker = false
+    /// La porte des fonctions Plus de l'écran : rappels en plus et heure de la tâche (D128).
+    @State private var plusGate = PlusGate()
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
@@ -63,6 +65,7 @@ public struct TaskEditorScreen: View {
                             Text("Répéter", bundle: .module)
                         }
                         .accessibilityIdentifier("task.repeat")
+                        TaskTimeBlockSection(model: model, plusGate: plusGate, services: services)
                     }
                     Picker(selection: $model.priority) {
                         Text("Aucune", bundle: .module).tag(TaskItem.Priority.unset)
@@ -75,19 +78,7 @@ public struct TaskEditorScreen: View {
                     .pickerStyle(.segmented)
                 }
 
-                Section {
-                    Toggle(isOn: Binding(get: { model.reminderDate != nil }, set: { setReminder($0) })) {
-                        Text("Rappel", bundle: .module)
-                    }
-                    if model.reminderDate != nil {
-                        DatePicker(
-                            selection: Binding(get: { model.reminderDate ?? .now }, set: { model.reminderDate = $0 }),
-                            displayedComponents: [.date, .hourAndMinute]
-                        ) {
-                            Text("Quand", bundle: .module)
-                        }
-                    }
-                }
+                TaskRemindersSection(model: model, plusGate: plusGate, services: services)
 
                 TaskChecklistSection(model: model)
 
@@ -172,6 +163,7 @@ public struct TaskEditorScreen: View {
                 )
             }
         }
+        .plusGated(by: plusGate, services: services)
         .sheet(isPresented: $showsNotePicker) {
             TaskNotePickerSheet(services: services) { model.sourceNoteId = $0.id }
         }
@@ -194,9 +186,5 @@ public struct TaskEditorScreen: View {
             guard phase != .active else { return }
             Task { await model.flush() }
         }
-    }
-
-    private func setReminder(_ enabled: Bool) {
-        Task { await model.setReminderEnabled(enabled) }
     }
 }

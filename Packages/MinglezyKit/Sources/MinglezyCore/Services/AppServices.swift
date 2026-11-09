@@ -9,6 +9,7 @@ public final class AppServices: Sendable {
     public let tasks: TaskRepository
     public let spaces: SpaceRepository
     public let smartFolders: SmartFolderRepository
+    public let smartTaskLists: SmartTaskListRepository
     public let trash: TrashRepository
     public let search: SearchRepository
     public let attachmentText: AttachmentTextIndexer
@@ -24,6 +25,8 @@ public final class AppServices: Sendable {
     public let entitlements: any EntitlementProviding
     /// Transcrit un son en texte, sur l'appareil (décision D119).
     public let transcriber: any AudioTranscribing
+    /// Les événements du Calendrier d'Apple, montrés dans l'agenda des tâches (décision D128).
+    public let calendarEvents: any CalendarEventsProviding
 
     public init(
         database: AppDatabase,
@@ -33,10 +36,12 @@ public final class AppServices: Sendable {
         entitlements: any EntitlementProviding = NoEntitlements(),
         lockIterations: Int = NoteLockService.defaultIterations,
         biometrics: any BiometricKeyStoring = NoBiometrics(),
-        transcriber: any AudioTranscribing = SystemAudioTranscriber()
+        transcriber: any AudioTranscribing = SystemAudioTranscriber(),
+        calendarEvents: any CalendarEventsProviding = NoCalendarEvents()
     ) {
         self.database = database
         self.transcriber = transcriber
+        self.calendarEvents = calendarEvents
         self.attachments = attachments
         self.reminders = reminders
         self.sync = sync
@@ -51,6 +56,7 @@ public final class AppServices: Sendable {
         self.tasks = tasks
         self.spaces = SpaceRepository(database: database)
         self.smartFolders = SmartFolderRepository(database: database)
+        self.smartTaskLists = SmartTaskListRepository(database: database)
         self.search = SearchRepository(database: database)
         self.attachmentText = AttachmentTextIndexer(database: database, attachments: attachments)
         self.suggestions = SuggestionService(database: database, notes: notes, tasks: tasks)
@@ -67,6 +73,7 @@ public final class AppServices: Sendable {
         entitlements: any EntitlementProviding = NoEntitlements(),
         biometrics: any BiometricKeyStoring = NoBiometrics(),
         transcriber: any AudioTranscribing = SystemAudioTranscriber(),
+        calendarEvents: any CalendarEventsProviding = SystemCalendarEvents(),
         makeSync: (AppDatabase, AttachmentStore, any ReminderScheduling) -> any SyncControlling = { _, _, _ in NoSync() }
     ) throws -> AppServices {
         let fileManager = FileManager.default
@@ -93,7 +100,8 @@ public final class AppServices: Sendable {
             sync: makeSync(database, attachments, reminders),
             entitlements: entitlements,
             biometrics: biometrics,
-            transcriber: transcriber
+            transcriber: transcriber,
+            calendarEvents: calendarEvents
         )
     }
 
@@ -104,7 +112,8 @@ public final class AppServices: Sendable {
         entitlements: any EntitlementProviding = NoEntitlements(),
         lockIterations: Int = 1_000,
         biometrics: any BiometricKeyStoring = NoBiometrics(),
-        transcriber: any AudioTranscribing = FakeAudioTranscriber()
+        transcriber: any AudioTranscribing = FakeAudioTranscriber(),
+        calendarEvents: any CalendarEventsProviding = NoCalendarEvents()
     ) throws -> AppServices {
         let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
         return AppServices(
@@ -115,7 +124,8 @@ public final class AppServices: Sendable {
             entitlements: entitlements,
             lockIterations: lockIterations,
             biometrics: biometrics,
-            transcriber: transcriber
+            transcriber: transcriber,
+            calendarEvents: calendarEvents
         )
     }
 }

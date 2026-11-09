@@ -241,11 +241,11 @@ struct TaskExportTests {
 
         let csv = TaskExport.csv([done, open], spaceName: { $0 == space.id ? space.name : nil }, noteTitle: { _ in nil })
         let lines = csv.components(separatedBy: "\r\n")
-        let header = "titre,details,echeance,rappel,priorite,statut,termine_le,dossier,note_d_origine,favori,repetition,liste"
+        let header = "titre,details,echeance,rappel,priorite,statut,termine_le,dossier,note_d_origine,favori,repetition,liste,rappels_en_plus,heure,duree_minutes"
         #expect(csv.hasPrefix("\u{FEFF}" + header + "\r\n"))
         #expect(lines[1].hasPrefix("\"Réserver, vite\",\"Train \"\"direct\"\"\",,,haute,terminee,"))
-        #expect(lines[1].hasSuffix(",Voyage,,oui,,"))
-        #expect(lines[2] == "Valise,,\(ExportDates.day(fixed)),,aucune,a_faire,,,,non,,")
+        #expect(lines[1].hasSuffix(",Voyage,,oui,,,,,"))
+        #expect(lines[2] == "Valise,,\(ExportDates.day(fixed)),,aucune,a_faire,,,,non,,,,,")
     }
 
     @Test("Le Markdown sépare les tâches à faire et terminées")

@@ -159,7 +159,7 @@ struct RecurrenceExportTests {
 
         let csv = TaskExport.csv([weekly, plain], spaceName: { _ in nil }, noteTitle: { _ in nil })
         let lines = csv.components(separatedBy: "\r\n")
-        #expect(lines[1].hasSuffix(",hebdomadaire,"))
-        #expect(lines[2].hasSuffix(",non,,"))
+        #expect(lines[1].contains(",hebdomadaire,"), "La colonne de répétition")
+        #expect(lines[2].contains(",non,,"), "Une tâche simple a une répétition vide")
     }
 }

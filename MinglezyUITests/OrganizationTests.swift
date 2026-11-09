@@ -11,7 +11,8 @@ final class OrganizationTests: XCTestCase {
     @MainActor
     private func launchWithDemoData() -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-reset-data", "-demo-data"]
+        // Les dossiers intelligents sont une fonction Plus (D127) : ces parcours testent le filtre, pas l'abonnement.
+        app.launchArguments = ["-reset-data", "-demo-data", "-fake-plus"]
         app.launch()
         XCTAssertTrue(row("Itinéraire Lisbonne", in: app).waitForExistence(timeout: 20), "Les données d'exemple doivent arriver")
         return app

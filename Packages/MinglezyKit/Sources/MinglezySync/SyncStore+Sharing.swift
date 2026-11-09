@@ -10,7 +10,7 @@ extension SyncStore {
     static func personalFields(_ kind: SyncKind, structural: Bool) -> [String] {
         switch kind {
         case .note: ["isFavorite"] + (structural ? [] : ["spaceId"])
-        case .task: ["isFavorite", "reminderAt"] + (structural ? [] : ["spaceId"])
+        case .task: ["isFavorite", "reminderAt", "extraReminders"] + (structural ? [] : ["spaceId"])
         case .space: ["isPinned"] + (structural ? [] : ["parentId"])
         default: []
         }

@@ -278,7 +278,7 @@ public final class SyncStore: Sendable {
     /// Remet tous les éléments dans la file d'envoi, par exemple après un changement de compte iCloud.
     public func markEverythingPending() async throws {
         try await database.writer.write { db in
-            for table in ["note", "task", "space", "attachment", "smartFolder", "noteLock"] {
+            for table in ["note", "task", "space", "attachment", "smartFolder", "smartTaskList", "noteLock"] {
                 try db.execute(
                     sql: "INSERT OR REPLACE INTO syncPending (kind, recordId, operation) SELECT '\(table)', id, 'save' FROM \(table)"
                 )
@@ -406,6 +406,7 @@ extension SyncStore {
         case .space: try Space.fetchOne(db, key: key.id).map(SyncCodec.fields(of:))
         case .attachment: try Attachment.fetchOne(db, key: key.id).map(SyncCodec.fields(of:))
         case .smartFolder: try SmartFolder.fetchOne(db, key: key.id).map(SyncCodec.fields(of:))
+        case .smartTaskList: try SmartTaskList.fetchOne(db, key: key.id).map(SyncCodec.fields(of:))
         case .noteLock: try NoteLockRecord.fetchOne(db, key: key.id).map(SyncCodec.fields(of:))
         }
     }
@@ -416,6 +417,7 @@ extension SyncStore {
         case .task: try SyncCodec.task(id: key.id, fields: fields).save(db)
         case .space: try SyncCodec.space(id: key.id, fields: fields).save(db)
         case .smartFolder: try SyncCodec.smartFolder(id: key.id, fields: fields).save(db)
+        case .smartTaskList: try SyncCodec.smartTaskList(id: key.id, fields: fields).save(db)
         case .noteLock: try SyncCodec.noteLock(id: key.id, fields: fields).save(db)
         case .attachment:
             try SyncCodec.attachment(id: key.id, fields: fields, fileName: attachments.fileName(for: key.id)).save(db)
@@ -429,6 +431,7 @@ extension SyncStore {
         case .space: _ = try Space.deleteOne(db, key: key.id)
         case .attachment: _ = try Attachment.deleteOne(db, key: key.id)
         case .smartFolder: _ = try SmartFolder.deleteOne(db, key: key.id)
+        case .smartTaskList: _ = try SmartTaskList.deleteOne(db, key: key.id)
         case .noteLock: _ = try NoteLockRecord.deleteOne(db, key: key.id)
         }
     }

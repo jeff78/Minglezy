@@ -34,6 +34,10 @@ struct RootView: View {
             _ = try? await services.trash.purgeExpired()
         }
         .task {
+            // iOS ne garde que 64 notifications : au lancement, on remet les 64 rappels les plus proches (D128).
+            await services.tasks.refreshReminders()
+        }
+        .task {
             // Une archive d'export déjà partagée est une copie complète des notes : elle ne reste pas sur l'iPhone.
             await services.export.removeLeftoverArchives()
         }

@@ -52,7 +52,16 @@ extension SpaceDetailView {
     }
 
     /// Ouvre l'écran de partage du système. Un dossier reçu montre ses personnes et se quitte depuis cet écran.
+    /// **Commencer** un partage est une fonction Plus quand elle est réservée (décision D127) : voir un partage existant reste libre.
     func openSharing() {
+        if share == nil {
+            plusGate.perform(.collaboration, entitlements: services.entitlements) { presentSharing() }
+        } else {
+            presentSharing()
+        }
+    }
+
+    private func presentSharing() {
         Task {
             if share?.isReceived != true, let blocker = try? await services.shares.blocker(forSpace: spaceId) {
                 shareProblem = .blocked(blocker)

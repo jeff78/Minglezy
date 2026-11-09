@@ -69,6 +69,17 @@ public enum TaskGrouping {
         return isOrderedBefore(lhs, rhs)
     }
 
+    /// Un même jour, les tâches qui ont une heure passent d'abord, dans l'ordre de leur heure (D128). `nil` quand l'heure ne départage pas.
+    private static func isOrderedByTime(_ lhs: TaskItem, _ rhs: TaskItem) -> Bool? {
+        guard let left = lhs.dueAt, left == rhs.dueAt else { return nil }
+        switch (lhs.startMinute, rhs.startMinute) {
+        case (let first?, let second?) where first != second: return first < second
+        case (.some, nil): return true
+        case (nil, .some): return false
+        default: return nil
+        }
+    }
+
     private static func isOrderedBefore(_ lhs: TaskItem, _ rhs: TaskItem) -> Bool {
         // Une place choisie à la main l'emporte sur tout le reste, et celles-ci passent avant les tâches jamais déplacées.
         switch (lhs.sortOrder, rhs.sortOrder) {
@@ -77,6 +88,7 @@ public enum TaskGrouping {
         case (nil, .some): return false
         default: break
         }
+        if let byTime = isOrderedByTime(lhs, rhs) { return byTime }
         if lhs.priority != rhs.priority { return lhs.priority > rhs.priority }
         switch (lhs.dueAt, rhs.dueAt) {
         case (let left?, let right?) where left != right: return left < right

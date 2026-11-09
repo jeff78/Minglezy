@@ -54,6 +54,15 @@ public struct TaskItem: Codable, Sendable, Identifiable, Equatable, Hashable {
     /// La place choisie à la main en glissant la tâche (D101). `nil` tant qu'on ne l'a pas déplacée : l'ordre est alors
     /// celui de D15. Les tâches placées à la main passent avant les autres, dans l'ordre de ce nombre.
     public var sortOrder: Double?
+    /// Les rappels en plus du premier (`reminderAt`), quatre au plus (D128). Vide la plupart du temps. Ajouter le deuxième rappel
+    /// et les suivants est réservé à Minglezy Plus, mais ceux qui existent sonnent toujours quand l'abonnement s'arrête.
+    public var extraReminders: [Date]
+    /// L'heure de début d'un bloc de temps (D128), en minutes depuis minuit **le jour de l'échéance**. `nil` pour une tâche sans
+    /// heure. Comptée depuis minuit plutôt qu'enregistrée comme une date, elle suit l'échéance : déposer la tâche sur un autre
+    /// jour du calendrier ou la voir revenir (D61) garde la même heure. Sans échéance, elle n'a pas de sens.
+    public var startMinute: Int?
+    /// La durée du bloc de temps, en minutes. `nil` pour un bloc sans durée, ou une tâche sans heure.
+    public var durationMinutes: Int?
 
     public init(
         id: UUID = UUID(),
@@ -69,6 +78,9 @@ public struct TaskItem: Codable, Sendable, Identifiable, Equatable, Hashable {
         recurrence: Recurrence? = nil,
         checklist: [ChecklistItem] = [],
         sortOrder: Double? = nil,
+        extraReminders: [Date] = [],
+        startMinute: Int? = nil,
+        durationMinutes: Int? = nil,
         now: Date = .now
     ) {
         self.id = id
@@ -88,6 +100,9 @@ public struct TaskItem: Codable, Sendable, Identifiable, Equatable, Hashable {
         self.recurrence = recurrence
         self.checklist = checklist
         self.sortOrder = sortOrder
+        self.extraReminders = extraReminders
+        self.startMinute = startMinute
+        self.durationMinutes = durationMinutes
     }
 }
 

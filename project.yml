@@ -73,6 +73,7 @@ targets:
         NSMicrophoneUsageDescription: Minglezy utilise le micro pour enregistrer un son ou le son d'une vidéo dans tes notes.
         NSFaceIDUsageDescription: Minglezy utilise Face ID pour ouvrir tes notes verrouillées.
         NSLocationWhenInUseUsageDescription: Minglezy utilise ta position seulement quand tu ajoutes l'endroit où tu es à une note.
+        NSCalendarsFullAccessUsageDescription: Minglezy lit tes événements pour les montrer avec tes tâches. Il n'en modifie aucun.
         # Les autres apps peuvent proposer Minglezy pour ouvrir un document (feuille de partage, « Ouvrir dans »).
         # Le fichier est copié dans une nouvelle note, jamais ouvert sur place.
         LSSupportsOpeningDocumentsInPlace: false

@@ -57,7 +57,8 @@ struct MinglezyApp: App {
                 entitlements: Self.makeEntitlements(arguments),
                 biometrics: Self.makeBiometrics(arguments),
                 // Le moteur de parole n'existe pas sur le simulateur : les tests d'interface en prennent un faux (décision D119).
-                transcriber: Self.makeTranscriber(arguments)
+                transcriber: Self.makeTranscriber(arguments),
+                calendarEvents: Self.makeCalendar(arguments)
             ) { database, attachments, reminders in
                 if resetData { return NoSync() }
                 return CloudKitSyncService(
@@ -87,6 +88,22 @@ struct MinglezyApp: App {
         if arguments.contains("-fake-plus") { return ManualEntitlements(active: true) }
         if arguments.contains("-fake-plus-off") { return ManualEntitlements(active: false) }
         return EntitlementService()
+    }
+
+    /// Le Calendrier d'Apple. `-fake-calendar` en prend un faux, avec deux événements aujourd'hui et un accès à accorder en touchant le bouton,
+    /// pour les tests d'interface : le simulateur n'a pas d'événements (décision D128).
+    private static func makeCalendar(_ arguments: [String]) -> any CalendarEventsProviding {
+        guard arguments.contains("-fake-calendar") else { return SystemCalendarEvents() }
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: .now)
+        func at(_ hour: Int) -> Date { calendar.date(byAdding: .hour, value: hour, to: today) ?? today }
+        return ManualCalendarEvents(
+            access: .notDetermined,
+            events: [
+                CalendarEvent(id: "fake-allday", title: "Anniversaire de Léa", start: today, end: at(24), isAllDay: true),
+                CalendarEvent(id: "fake-meeting", title: "Réunion d'équipe", start: at(10), end: at(11)),
+            ]
+        )
     }
 
     private static func makeTranscriber(_ arguments: [String]) -> any AudioTranscribing {

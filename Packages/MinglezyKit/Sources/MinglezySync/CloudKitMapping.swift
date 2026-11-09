@@ -24,6 +24,7 @@ enum CloudKitMapping {
             "title": .text, "details": .text, "dueAt": .date, "reminderAt": .date, "priority": .integer,
             "status": .text, "completedAt": .date, "spaceId": .id, "sourceNoteId": .id, "isFavorite": .flag, "recurrence": .text,
             "checklist": .text, "sortOrder": .real,
+            "extraReminders": .text, "startMinute": .integer, "durationMinutes": .integer,
             "createdAt": .date, "updatedAt": .date, "deletedAt": .date,
         ],
         .space: [
@@ -31,6 +32,10 @@ enum CloudKitMapping {
             "createdAt": .date, "updatedAt": .date, "deletedAt": .date,
         ],
         .smartFolder: [
+            "name": .text, "rules": .text, "sortOrder": .real,
+            "createdAt": .date, "updatedAt": .date, "deletedAt": .date,
+        ],
+        .smartTaskList: [
             "name": .text, "rules": .text, "sortOrder": .real,
             "createdAt": .date, "updatedAt": .date, "deletedAt": .date,
         ],

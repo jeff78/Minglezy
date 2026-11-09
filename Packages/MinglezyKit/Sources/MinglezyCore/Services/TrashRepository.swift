@@ -213,7 +213,8 @@ public final class TrashRepository: Sendable {
                 spaceIds: try Space.filter(expired).fetchAll(db).map(\.id)
             )
             let smartFolders = try SmartFolder.filter(expired).deleteAll(db)
-            return (erased.count + smartFolders, erased.imageIds)
+            let smartTaskLists = try SmartTaskList.filter(expired).deleteAll(db)
+            return (erased.count + smartFolders + smartTaskLists, erased.imageIds)
         }
         for id in imageIds {
             attachments.remove(id: id)

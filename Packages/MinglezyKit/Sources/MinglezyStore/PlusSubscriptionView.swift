@@ -57,17 +57,111 @@ public struct PlusSubscriptionView: View {
                 .font(.largeTitle.bold())
             Text(
                 """
-                Tout le reste reste gratuit pour toujours, tes notes, tes tâches, la synchronisation iCloud et \
-                l'export. Si ton abonnement s'arrête, tu gardes tout ce que tu as créé.
+                Plus ajoute des fonctions en plus. Tout le reste reste gratuit pour toujours, tes notes, tes tâches, \
+                la synchronisation iCloud et l'export.
                 """,
                 bundle: .module
             )
             .font(.footnote)
             .multilineTextAlignment(.center)
             .foregroundStyle(.primary.opacity(0.72))
+            VStack(alignment: .leading, spacing: 14) {
+                // Seules les fonctions vraiment réservées sont montrées : on ne vend pas ce qui est encore gratuit.
+                ForEach(PlusFeature.allCases.filter(PlusFeature.enforced.contains), id: \.self) { feature in
+                    FeatureRow(feature: feature)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityIdentifier("plus.features")
+            Text(endOfSubscriptionPromise, bundle: .module)
+                .font(.footnote)
+                .multilineTextAlignment(.center)
+                .foregroundStyle(.primary.opacity(0.72))
+                .accessibilityIdentifier("plus.promise")
         }
         .padding(.horizontal, 24)
         .padding(.top, 8)
+    }
+
+    /// Ce qui reste quand l'abonnement s'arrête (brief, section 12) : rien de ce que l'utilisateur a créé ne disparaît.
+    private var endOfSubscriptionPromise: LocalizedStringKey {
+        if PlusFeature.enforced.contains(.collaboration) {
+            """
+            Si ton abonnement s'arrête, rien ne disparaît. Tes notes verrouillées s'ouvrent toujours avec ton mot de passe, \
+            tes dossiers et tes listes intelligents restent là, tes rappels sonnent encore et tes partages continuent.
+            """
+        } else {
+            """
+            Si ton abonnement s'arrête, rien ne disparaît. Tes notes verrouillées s'ouvrent toujours avec ton mot de passe, \
+            tes dossiers et tes listes intelligents restent là et tes rappels sonnent encore.
+            """
+        }
+    }
+}
+
+/// Une fonction de Plus : un pictogramme, ce qu'elle fait en quelques mots et une phrase pour la comprendre.
+private struct FeatureRow: View {
+    let feature: PlusFeature
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: symbol)
+                .font(.title3)
+                .foregroundStyle(.tint)
+                .frame(width: 30)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                title.font(.subheadline.weight(.semibold))
+                detail
+                    .font(.footnote)
+                    .foregroundStyle(.primary.opacity(0.72))
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("plus.feature.\(feature.rawValue)")
+    }
+
+    private var symbol: String {
+        switch feature {
+        case .collaboration: "person.2"
+        case .noteLock: "lock"
+        case .smartFolders: "folder.badge.gearshape"
+        case .attachmentTextSearch: "text.viewfinder"
+        case .extraReminders: "bell.badge"
+        case .smartTaskFilters: "line.3.horizontal.decrease.circle"
+        case .timeBlocks: "clock"
+        }
+    }
+
+    private var title: Text {
+        switch feature {
+        case .collaboration: Text("Partage et écris à plusieurs", bundle: .module)
+        case .noteLock: Text("Verrouille tes notes", bundle: .module)
+        case .smartFolders: Text("Dossiers intelligents", bundle: .module)
+        case .attachmentTextSearch: Text("Cherche dans tes images et tes PDF", bundle: .module)
+        case .extraReminders: Text("Plusieurs rappels par tâche", bundle: .module)
+        case .smartTaskFilters: Text("Listes de tâches intelligentes", bundle: .module)
+        case .timeBlocks: Text("Blocs de temps", bundle: .module)
+        }
+    }
+
+    private var detail: Text {
+        switch feature {
+        case .collaboration:
+            Text("Invite des personnes à lire ou à modifier une note ou un dossier. Elles n'ont pas besoin de Plus.", bundle: .module)
+        case .noteLock:
+            Text("Protège une note avec un mot de passe, Face ID ou Touch ID.", bundle: .module)
+        case .smartFolders:
+            Text("Un dossier qui se remplit tout seul selon les critères que tu choisis.", bundle: .module)
+        case .attachmentTextSearch:
+            Text("Retrouve une note grâce au texte d'une photo, d'un scan ou d'un PDF.", bundle: .module)
+        case .extraReminders:
+            Text("Pose jusqu'à cinq rappels sur une tâche, pour ne plus rien oublier.", bundle: .module)
+        case .smartTaskFilters:
+            Text("Une liste qui se remplit toute seule selon la priorité, le dossier ou l'échéance.", bundle: .module)
+        case .timeBlocks:
+            Text("Donne une heure et une durée à une tâche, et reçois un rappel avant qu'elle commence.", bundle: .module)
+        }
     }
 }
 

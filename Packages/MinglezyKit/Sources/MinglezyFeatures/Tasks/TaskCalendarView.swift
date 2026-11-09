@@ -68,6 +68,8 @@ struct TaskCalendarView: View {
     let selecting: SelectionModel
     @State private var model = TaskCalendarModel()
     @State private var origins = OriginTitleModel()
+    /// Les événements du Calendrier d'Apple pour le jour touché (D128).
+    @State private var events = DayEventsModel()
     @State var selectedDay = Calendar.current.startOfDay(for: .now)
     @State var showsMonthPicker = false
     @State private var editing: Editing?
@@ -154,6 +156,7 @@ struct TaskCalendarView: View {
             CalendarMonthPickerSheet(current: selectedDay) { goTo(month: $0) }
         }
         .task { await origins.observe(services.notes) }
+        .task(id: selectedDay) { events.load(day: selectedDay, provider: services.calendarEvents) }
         .task(id: days.first) {
             guard let first = days.first, let last = days.last,
                 let end = calendar.date(byAdding: .day, value: 1, to: last)
@@ -222,6 +225,10 @@ struct TaskCalendarView: View {
                     .font(Self.dateFont)
                     .foregroundStyle(.primary)
                     .textCase(nil)
+            }
+
+            CalendarEventsSection(model: events) {
+                Task { await events.requestAccess(day: selectedDay, provider: services.calendarEvents) }
             }
 
             // Comme dans la liste et dans les dossiers : une tâche terminée passe sous « Terminées », barrée, et revient

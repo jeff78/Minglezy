@@ -38,6 +38,9 @@ struct AppDatabaseTests {
                 "v14-partage",
                 "v15-version-commune-des-notes",
                 "v16-activite-du-partage",
+                "v17-rappels-supplementaires",
+                "v18-blocs-de-temps",
+                "v19-listes-intelligentes-de-taches",
             ])
     }
 

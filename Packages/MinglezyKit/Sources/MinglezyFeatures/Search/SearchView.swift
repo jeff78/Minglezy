@@ -11,19 +11,30 @@ final class SearchModel {
     private(set) var results: [SearchResult] = []
     /// Le texte auquel correspondent les résultats affichés.
     private(set) var resultsQuery = ""
+    /// Combien de notes de plus seraient trouvées avec Plus, par le texte d'une image ou d'un PDF (décision D127).
+    private(set) var hiddenMediaMatches = 0
 
-    func run(_ text: String, repository: SearchRepository) async {
+    func run(_ text: String, repository: SearchRepository, includingMediaText: Bool) async {
         let query = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else {
             results = []
             resultsQuery = ""
+            hiddenMediaMatches = 0
             return
         }
         try? await Task.sleep(for: .milliseconds(150))
         guard !Task.isCancelled else { return }
-        let found = (try? await repository.search(query)) ?? []
+        let found = (try? await repository.search(query, includingMediaText: includingMediaText)) ?? []
+        // Sans Plus, on compte ce qui serait trouvé en plus, pour le dire sans le montrer.
+        var hidden = 0
+        if !includingMediaText {
+            let all = (try? await repository.search(query, includingMediaText: true)) ?? []
+            let shown = Set(found.map(\.id))
+            hidden = all.filter { !shown.contains($0.id) }.count
+        }
         guard !Task.isCancelled else { return }
         results = found
+        hiddenMediaMatches = hidden
         resultsQuery = query
     }
 }
@@ -32,6 +43,8 @@ final class SearchModel {
 private struct SearchKey: Equatable {
     let text: String
     let refresh: Int
+    /// Vrai avec Plus : la recherche se relance quand l'abonnement change.
+    let includesMediaText: Bool
 }
 
 /// Recherche plein texte dans les notes et les tâches, sans connexion, sans tenir compte des accents.
@@ -45,6 +58,7 @@ public struct SearchView: View {
     @State private var tags: [TagCount] = []
     @State private var library = AttachmentLibrary()
     @State private var showsAllTags = false
+    @State private var plusGate = PlusGate()
 
     public init(services: AppServices) {
         self.services = services
@@ -68,11 +82,31 @@ public struct SearchView: View {
                     browseList
                 }
             } else if model.resultsQuery == trimmed, model.results.isEmpty {
-                ContentUnavailableView.search(text: trimmed)
+                if model.hiddenMediaMatches > 0 {
+                    ContentUnavailableView {
+                        Label {
+                            Text("Aucun résultat pour « \(trimmed) »", bundle: .module)
+                        } icon: {
+                            Image(systemName: "magnifyingglass")
+                        }
+                    } description: {
+                        MediaMatchesHint()
+                    } actions: {
+                        MediaMatchesButton(gate: plusGate)
+                    }
+                } else {
+                    ContentUnavailableView.search(text: trimmed)
+                }
             } else {
                 List {
                     section(Text("Notes", bundle: .module), results: model.results.filter(\.isNote))
                     section(Text("Tâches", bundle: .module), results: model.results.filter { !$0.isNote })
+                    if model.hiddenMediaMatches > 0 {
+                        Section {
+                            MediaMatchesHint()
+                            MediaMatchesButton(gate: plusGate)
+                        }
+                    }
                 }
             }
         }
@@ -104,9 +138,10 @@ public struct SearchView: View {
         .navigationDestination(for: Note.self) { note in
             NoteEditorView(note: note, services: services)
         }
-        .task(id: SearchKey(text: query, refresh: refresh)) {
-            await model.run(query, repository: services.search)
+        .task(id: SearchKey(text: query, refresh: refresh, includesMediaText: plusGate.allows(.attachmentTextSearch))) {
+            await model.run(query, repository: services.search, includingMediaText: plusGate.allows(.attachmentTextSearch))
         }
+        .plusGated(by: plusGate, services: services)
         .sheet(
             item: $editingTask,
             onDismiss: { refresh += 1 },

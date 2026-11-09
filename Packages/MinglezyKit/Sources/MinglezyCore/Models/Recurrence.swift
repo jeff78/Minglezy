@@ -40,6 +40,8 @@ extension TaskItem {
         var rolled = self
         rolled.dueAt = next
         rolled.reminderAt = reminderAt.flatMap { calendar.date(byAdding: recurrence.component, value: steps, to: $0) }
+        // Tous les rappels avancent du même nombre de périodes, à la même heure (D128).
+        rolled.extraReminders = extraReminders.compactMap { calendar.date(byAdding: recurrence.component, value: steps, to: $0) }
         rolled.status = .todo
         // Une nouvelle occurrence repart d'une liste à refaire.
         for index in rolled.checklist.indices { rolled.checklist[index].isDone = false }

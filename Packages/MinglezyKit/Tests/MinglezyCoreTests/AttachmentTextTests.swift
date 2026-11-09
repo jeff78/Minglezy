@@ -222,4 +222,61 @@ struct AttachmentTextSearchTests {
         #expect(try await services.search.search("#papiers facture").count == 1)
         #expect(try await services.search.search("#autre facture").isEmpty)
     }
+
+    // MARK: - Réservé à Plus (décision D127)
+
+    @Test("Sans Plus, le texte d'une image ou d'un PDF ne fait pas trouver la note, avec Plus il la fait trouver")
+    func mediaTextNeedsPlus() async throws {
+        let services = try AppServices.inMemory()
+        let (image, _) = try await addImage(imageData(lines: ["Facture électricité"]), to: services, title: "Maison")
+        var scan = Note(title: "Papiers")
+        let imported = try #require(try await services.notes.addAttachment(fileAt: write(textPDF("Bail commercial"), named: "a.pdf"), noteId: scan.id))
+        scan.setBlocks([imported.block])
+        try await services.notes.save(scan)
+        #expect(await services.attachmentText.indexPending() == 2)
+
+        #expect(try await services.search.search("electricite", includingMediaText: false).isEmpty)
+        #expect(try await services.search.search("bail", includingMediaText: false).isEmpty)
+        #expect(try await services.search.search("electricite", includingMediaText: true).map(\.id) == [image.id])
+        #expect(try await services.search.search("bail").map(\.id) == [scan.id], "Par défaut, tout est cherché")
+    }
+
+    @Test("Sans Plus, une note se trouve toujours par son propre texte, même si elle a une image qui dit la même chose")
+    func ownTextStillFoundWithoutPlus() async throws {
+        let services = try AppServices.inMemory()
+        let (note, id) = try await addImage(imageData(lines: ["Facture électricité"]), to: services, title: "Facture du mois")
+        var edited = note
+        edited.setBlocks([NoteBlock(kind: .paragraph, text: "Une facture à payer"), NoteBlock(kind: .image, attachmentId: id)])
+        try await services.notes.save(edited)
+        await services.attachmentText.indexPending()
+
+        let results = try await services.search.search("facture", includingMediaText: false)
+        #expect(results.map(\.id) == [note.id])
+        #expect(results.first?.foundIn == nil)
+    }
+
+    @Test("Sans Plus, les étiquettes se cherchent toujours, mais sans le texte de l'image")
+    func tagsWithoutPlus() async throws {
+        let services = try AppServices.inMemory()
+        var note = Note(title: "Maison #papiers")
+        let id = try #require(try await services.notes.addImage(imageData(lines: ["Facture électricité"]), noteId: note.id))
+        note.setBlocks([NoteBlock(kind: .image, attachmentId: id)])
+        try await services.notes.save(note)
+        await services.attachmentText.indexPending()
+
+        #expect(try await services.search.search("#papiers", includingMediaText: false).map(\.id) == [note.id])
+        #expect(try await services.search.search("#papiers facture", includingMediaText: false).isEmpty)
+        #expect(try await services.search.search("#papiers facture", includingMediaText: true).count == 1)
+    }
+
+    @Test("Le texte lu continue d'être gardé sans Plus : il sert dès l'abonnement")
+    func textIsStillReadWithoutPlus() async throws {
+        let services = try AppServices.inMemory()
+        try await addImage(imageData(lines: ["Facture électricité"]), to: services)
+        #expect(await services.attachmentText.indexPending() == 1)
+        #expect(try await services.search.search("electricite", includingMediaText: false).isEmpty)
+        // L'abonnement arrive : la même note est trouvée aussitôt, sans nouvelle lecture.
+        #expect(await services.attachmentText.indexPending() == 0)
+        #expect(try await services.search.search("electricite", includingMediaText: true).count == 1)
+    }
 }

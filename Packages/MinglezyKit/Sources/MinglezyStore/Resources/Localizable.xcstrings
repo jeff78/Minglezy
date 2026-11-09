@@ -31,7 +31,10 @@
     "Minglezy Plus" : {
 
     },
-    "Minglezy te demande d'autoriser les notifications seulement quand tu ajoutes ton premier rappel, et les rappels sont programmés sur ton iPhone. L'appareil photo, le micro, tes photos et ta position ne servent que quand tu ajoutes une photo, une vidéo, un son ou un lieu à une note. Quand tu cherches un lieu, ta recherche est envoyée à Plans d'Apple. Quand tu ajoutes un lien, Minglezy demande son titre au site concerné." : {
+    "Minglezy te demande d'autoriser les notifications seulement quand tu ajoutes ton premier rappel, que tu partages pour la première fois ou que tu acceptes une première invitation. Les rappels et les notifications de partage sont programmés sur ton iPhone. L'appareil photo, le micro, tes photos et ta position ne servent que quand tu ajoutes une photo, une vidéo, un son ou un lieu à une note. Quand tu cherches un lieu, ta recherche est envoyée à Plans d'Apple. Quand tu ajoutes un lien, Minglezy demande son titre au site concerné." : {
+
+    },
+    "Quand tu partages" : {
 
     },
     "Si tu es connecté à iCloud, Minglezy envoie tes données dans ton espace iCloud privé pour que tu les retrouves sur tes autres appareils. Le texte de tes notes et de tes tâches et le nom de tes dossiers sont chiffrés de bout en bout, seuls tes appareils peuvent les lire. Minglezy n'a pas de serveur et n'a aucun accès à tes données. Tu peux couper la synchronisation ou supprimer tes données iCloud à tout moment dans les réglages de l'app. Tes notes restent alors sur chaque appareil. Les fichiers joints voyagent aussi, jusqu'à 100 Mo chacun : un fichier plus gros reste sur l'iPhone qui l'a ajouté." : {
@@ -47,6 +50,9 @@
 
     },
     "Tout le reste reste gratuit pour toujours, tes notes, tes tâches, la synchronisation iCloud et l'export. Si ton abonnement s'arrête, tu gardes tout ce que tu as créé." : {
+
+    },
+    "Tu peux partager une note ou un dossier avec d'autres personnes, depuis la feuille de partage d'iCloud. Ces personnes ont un compte iCloud et Minglezy. Elles voient ce que tu partages, et le modifient seulement si tu leur en donnes le droit. Leur nom vient d'iCloud, et Minglezy ne le garde que sur ton iPhone pour te dire qui a fait quoi. Les notifications de modification sont créées sur ton iPhone, jamais par un serveur. Tu peux retirer quelqu'un ou arrêter le partage à tout moment, ce qui retire le contenu partagé de l'iPhone de cette personne. Tes notes verrouillées ne se partagent pas." : {
 
     }
   },

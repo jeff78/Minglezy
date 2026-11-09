@@ -9,6 +9,7 @@ public struct SpacesView: View {
     @State private var library = SpaceLibraryModel()
     @State private var editing: SpaceEditing?
     @State private var showsSmartFolderCreation = false
+    @State private var plusGate = PlusGate()
     @State private var openedTag: TagRoute?
     @State private var showsAllTags = false
     @State private var showsSettings = false
@@ -111,6 +112,7 @@ public struct SpacesView: View {
         }
         .task { await library.observeNotes(services.notes) }
         .task { await library.observeSmartFolders(services.smartFolders) }
+        .plusGated(by: plusGate, services: services)
         .onChange(of: tree) { _, tree in library.update(tree: tree) }
         .sheet(isPresented: $showsSmartFolderCreation) {
             SmartFolderCreationSheet(services: services, tags: library.allTags, tree: tree)
@@ -125,7 +127,8 @@ public struct SpacesView: View {
         ToolbarItemGroup(placement: .topBarTrailing) {
             Menu {
                 Button {
-                    showsSmartFolderCreation = true
+                    // Créer un dossier intelligent est une fonction Plus. Ceux qui existent déjà restent ouverts sans abonnement.
+                    plusGate.perform(.smartFolders, entitlements: services.entitlements) { showsSmartFolderCreation = true }
                 } label: {
                     Label {
                         Text("Nouveau dossier intelligent", bundle: .module)

@@ -13,6 +13,45 @@ public protocol EntitlementProviding: Sendable {
     func restorePurchases() async throws
 }
 
+/// Les fonctions réservées à Minglezy Plus (décision D127). Chaque fonction se gate par une **nouvelle action** : une chose déjà
+/// créée reste lisible, ouvrable et exportable quand l'abonnement s'arrête (brief, section 12).
+public enum PlusFeature: String, CaseIterable, Sendable, Hashable {
+    /// Commencer à partager une note ou un dossier. Voir un partage existant, y écrire et mentionner restent libres, et une
+    /// personne invitée n'a jamais besoin de Plus.
+    case collaboration
+    /// Verrouiller une nouvelle note. Ouvrir, reverrouiller, retirer le verrou, changer le mot de passe et Face ID restent libres.
+    case noteLock
+    /// Créer un dossier intelligent et changer ses critères. Un dossier intelligent existant s'ouvre, se renomme et se supprime.
+    case smartFolders
+    /// Retrouver une note par le texte lu dans une image, un scan ou un PDF. Le texte continue d'être lu sans Plus,
+    /// pour qu'il serve dès l'abonnement.
+    case attachmentTextSearch
+    /// Poser un deuxième rappel sur une tâche, jusqu'à cinq (D128). Le premier rappel reste libre, et les rappels déjà posés
+    /// sonnent, se modifient et se retirent sans abonnement.
+    case extraReminders
+    /// Créer une liste intelligente de tâches et changer ses critères (D128). Une liste existante s'ouvre, se renomme et se supprime.
+    case smartTaskFilters
+    /// Donner une heure de début et une durée à une tâche, et poser un rappel « avant » (D128). Voir les événements du Calendrier d'Apple
+    /// dans l'agenda reste libre. Une tâche qui a déjà une heure garde sa lecture et sa modification.
+    case timeBlocks
+
+    /// Les fonctions réellement réservées à Plus. **`collaboration` n'y est pas encore** : elle n'a jamais été essayée avec deux
+    /// iPhone (D113), et on ne fait pas payer une fonction qu'on n'a pas vérifiée. L'ajouter ici suffit à la réserver, à la
+    /// montrer sur l'écran d'abonnement et à faire passer ses tests.
+    public static let enforced: Set<PlusFeature> = [
+        .noteLock, .smartFolders, .attachmentTextSearch, .extraReminders, .smartTaskFilters, .timeBlocks,
+    ]
+}
+
+extension EntitlementProviding {
+    /// Vrai si la fonction est ouverte à cet utilisateur : elle n'est pas réservée, ou Plus est actif.
+    /// - Parameter enforced: les fonctions réservées. Seuls les tests en changent la valeur.
+    public func canUse(_ feature: PlusFeature, enforcing enforced: Set<PlusFeature> = PlusFeature.enforced) async -> Bool {
+        guard enforced.contains(feature) else { return true }
+        return await isPlusActive()
+    }
+}
+
 /// Sans abonnement. Valeur par défaut des aperçus et des tests.
 public struct NoEntitlements: EntitlementProviding {
     public init() {}

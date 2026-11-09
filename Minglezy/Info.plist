@@ -61,6 +61,8 @@
 	<string>Minglezy utilise l'appareil photo pour ajouter une photo, une vidéo ou du texte à tes notes.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Minglezy utilise Face ID pour ouvrir tes notes verrouillées.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Minglezy lit tes événements pour les montrer avec tes tâches. Il n'en modifie aucun.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Minglezy utilise ta position seulement quand tu ajoutes l'endroit où tu es à une note.</string>
 	<key>NSMicrophoneUsageDescription</key>

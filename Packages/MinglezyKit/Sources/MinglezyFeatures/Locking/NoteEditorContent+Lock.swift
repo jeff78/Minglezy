@@ -44,11 +44,17 @@ extension NoteEditorContent {
     }
 
     /// Verrouille la note si elle peut l'être. Sans mot de passe sur l'appareil, il est créé d'abord.
+    /// Verrouiller une nouvelle note est une fonction Plus (décision D127) : sans abonnement, l'écran d'abonnement s'ouvre,
+    /// et la note se verrouille si l'utilisateur s'abonne. Ouvrir une note déjà verrouillée n'y est jamais soumis.
     func startLocking() {
         guard !model.hasLinkedTasks else {
             showsLockBlocked = true
             return
         }
+        plusGate.perform(.noteLock, entitlements: services.entitlements) { lockAfterAccess() }
+    }
+
+    private func lockAfterAccess() {
         if let key = services.noteLock.key {
             model.lock(with: key)
             return

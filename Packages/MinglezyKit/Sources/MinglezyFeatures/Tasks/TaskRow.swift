@@ -17,6 +17,17 @@ enum TaskDueText {
     }
 }
 
+/// L'heure d'une tâche qui a un bloc de temps : « 9:00 » ou « 9:00 à 10:30 » (D128).
+enum TaskTimeText {
+    static func text(for task: TaskItem, calendar: Calendar = .current) -> String? {
+        guard let start = task.startDate(calendar: calendar) else { return nil }
+        let startText = start.formatted(date: .omitted, time: .shortened)
+        guard let end = task.endDate(calendar: calendar) else { return startText }
+        let endText = end.formatted(date: .omitted, time: .shortened)
+        return String(localized: "\(startText) à \(endText)", bundle: .module)
+    }
+}
+
 /// Une ligne de tâche : case à cocher, titre, échéance et indicateurs.
 struct TaskRow: View {
     let task: TaskItem
@@ -68,7 +79,7 @@ struct TaskRow: View {
                             .foregroundStyle(.readableSecondary)
                             .accessibilityLabel(Text("Se répète", bundle: .module))
                     }
-                    if task.reminderAt != nil, !isDone {
+                    if !task.reminders.isEmpty, !isDone {
                         Image(systemName: "bell")
                             .foregroundStyle(.readableSecondary)
                             .accessibilityLabel(Text("Rappel programmé", bundle: .module))
@@ -94,6 +105,16 @@ struct TaskRow: View {
                 // La même taille que le titre : la date se lit aussi vite que la tâche.
                 Text(TaskDueText.text(for: due))
                     .foregroundStyle(TaskDueText.isOverdue(task) ? Color.red : .readableSecondary)
+            }
+            if let time = TaskTimeText.text(for: task) {
+                Label {
+                    Text(time)
+                } icon: {
+                    Image(systemName: "clock")
+                }
+                .font(.caption)
+                .foregroundStyle(.readableSecondary)
+                .accessibilityIdentifier("task.row.time")
             }
             if !task.checklist.isEmpty {
                 let progress = task.checklist.progress
@@ -127,6 +148,13 @@ struct TaskRow: View {
                 .lineLimit(1)
                 .truncationMode(.tail)
             Spacer(minLength: 0)
+            if let time = TaskTimeText.text(for: task) {
+                Text(time)
+                    .font(.subheadline)
+                    .foregroundStyle(.readableSecondary)
+                    .lineLimit(1)
+                    .fixedSize()
+            }
             if showsDue, let due = task.dueAt {
                 Text(TaskDueText.text(for: due))
                     .font(.subheadline)

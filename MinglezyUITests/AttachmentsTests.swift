@@ -199,7 +199,8 @@ final class AttachmentsTests: XCTestCase {
     @MainActor
     func testSearchFindsTextInsideAnImage() {
         let app = XCUIApplication()
-        app.launchArguments = ["-reset-data", "-demo-attachments"]
+        // La recherche dans le texte des images est une fonction Plus (D127).
+        app.launchArguments = ["-reset-data", "-demo-attachments", "-fake-plus"]
         app.launch()
         app.tabBars.buttons["Recherche"].tap()
         let field = app.searchFields.firstMatch

@@ -50,6 +50,9 @@
     "Actions" : {
 
     },
+    "Activité" : {
+
+    },
     "Adresse du site" : {
 
     },
@@ -152,6 +155,9 @@
     "Aucune note ne correspond" : {
 
     },
+    "Aucune note ne correspond." : {
+
+    },
     "Aucune pièce jointe" : {
 
     },
@@ -215,10 +221,19 @@
     "Ce que tu supprimes reste ici 30 jours, au cas où." : {
 
     },
+    "Ce son n'est pas sur cet iPhone." : {
+
+    },
     "Cet identifiant Apple n'a pas d'abonnement Minglezy Plus actif." : {
 
     },
     "Cette adresse n'est pas valide" : {
+
+    },
+    "Cette langue n'est pas prise en charge sur cet iPhone. Essaie-en une autre." : {
+
+    },
+    "Cette note a été supprimée, ou elle n'est pas sur cet iPhone." : {
 
     },
     "Cette note a été verrouillée sur un autre appareil. Vérifie que la synchronisation iCloud est active, puis essaie encore." : {
@@ -305,6 +320,9 @@
     "Contenu" : {
 
     },
+    "Copier" : {
+
+    },
     "Crée un dossier dans l'onglet Dossiers pour y ranger tes notes et tes tâches." : {
 
     },
@@ -327,6 +345,9 @@
 
     },
     "Dans un document" : {
+
+    },
+    "Dans un enregistrement" : {
 
     },
     "Dans une image" : {
@@ -431,10 +452,16 @@
     "Écris tout de suite, Minglezy t'aide à tout ranger sans complication." : {
 
     },
+    "Écris une fonction d'une seule variable, par exemple y = 2x + 1, f(x) = x² ou √x." : {
+
+    },
     "Écris une note pour pouvoir la lier à une tâche." : {
 
     },
     "Effacer" : {
+
+    },
+    "Effacer la transcription" : {
 
     },
     "Effacer les critères" : {
@@ -485,6 +512,9 @@
     "Études" : {
 
     },
+    "Exporter" : {
+
+    },
     "Exporter mes notes et mes tâches" : {
 
     },
@@ -509,6 +539,9 @@
     "Gérer l'abonnement" : {
 
     },
+    "Graphique" : {
+
+    },
     "Haute" : {
 
     },
@@ -527,6 +560,12 @@
     "Impossible d'ajouter ce fichier" : {
 
     },
+    "Impossible d'exporter cette note" : {
+
+    },
+    "Insérer dans la note" : {
+
+    },
     "Insérer un PDF" : {
 
     },
@@ -534,6 +573,15 @@
 
     },
     "Jamais" : {
+
+    },
+    "Je n'ai reconnu aucune parole dans ce son." : {
+
+    },
+    "Je ne sais pas tracer ça." : {
+
+    },
+    "Je ne sais pas tracer cette fonction" : {
 
     },
     "Joindre un fichier" : {
@@ -551,7 +599,16 @@
     "La synchronisation n'est pas disponible dans cette version." : {
 
     },
+    "La transcription n'a pas marché. Essaie encore." : {
+
+    },
+    "La transcription se fait sur ton iPhone. Rien n'est envoyé nulle part." : {
+
+    },
     "Lancer l'enregistrement" : {
+
+    },
+    "Langue" : {
 
     },
     "Le dessin n'a pas pu être gardé" : {
@@ -602,7 +659,13 @@
     "Lien" : {
 
     },
+    "Lien vers une note" : {
+
+    },
     "Liens" : {
+
+    },
+    "Lier à une note" : {
 
     },
     "Lier une note" : {
@@ -621,6 +684,15 @@
 
     },
     "Ma position" : {
+
+    },
+    "Markdown" : {
+
+    },
+    "Me prévenir des changements" : {
+
+    },
+    "Mentionner" : {
 
     },
     "Mes données" : {
@@ -665,6 +737,9 @@
     "Mois suivant" : {
 
     },
+    "morceau" : {
+
+    },
     "Mot de passe" : {
 
     },
@@ -675,6 +750,9 @@
 
     },
     "Note" : {
+
+    },
+    "Note introuvable" : {
 
     },
     "Note sans titre" : {
@@ -728,10 +806,43 @@
     "Par où veux-tu commencer ?" : {
 
     },
+    "Partagé" : {
+
+    },
+    "Partagé avec %lld personnes" : {
+
+    },
+    "Partagé avec 1 personne" : {
+
+    },
+    "Partage impossible" : {
+
+    },
+    "Partagé par %@" : {
+
+    },
+    "Partagée" : {
+
+    },
+    "Partagée avec %lld personnes" : {
+
+    },
+    "Partagée avec 1 personne" : {
+
+    },
+    "Partagée par %@" : {
+
+    },
+    "Partager" : {
+
+    },
     "Pas de réseau pour le moment. Tes modifications partiront dès que la connexion reviendra." : {
 
     },
     "Pas maintenant" : {
+
+    },
+    "PDF" : {
 
     },
     "Personnel" : {
@@ -782,6 +893,15 @@
     "Quand" : {
 
     },
+    "quelqu'un" : {
+
+    },
+    "Quitter la note" : {
+
+    },
+    "Quitter le dossier" : {
+
+    },
     "Range tes notes et tes tâches dans des dossiers." : {
 
     },
@@ -801,6 +921,9 @@
 
     },
     "Recommencer l'enregistrement" : {
+
+    },
+    "Réessayer" : {
 
     },
     "Réglages" : {
@@ -849,6 +972,9 @@
 
     },
     "Rien n'a été supprimé récemment" : {
+
+    },
+    "Rien pour l'instant. Ce que les autres feront ici apparaîtra dans cette liste." : {
 
     },
     "Rouvrir" : {
@@ -962,6 +1088,9 @@
     "Taille des tâches" : {
 
     },
+    "Téléchargement de la langue en cours." : {
+
+    },
     "Terminé" : {
 
     },
@@ -1040,6 +1169,21 @@
     "Toutes les étiquettes (%lld)" : {
 
     },
+    "Transcription" : {
+
+    },
+    "Transcription en cours." : {
+
+    },
+    "Transcrire" : {
+
+    },
+    "Transcrire de nouveau" : {
+
+    },
+    "Transcrire ensuite" : {
+
+    },
     "Transformer" : {
 
     },
@@ -1058,10 +1202,19 @@
     "Trier par" : {
 
     },
+    "Tu es prévenu quand quelqu'un modifie ce qui est partagé avec toi. La notification peut arriver avec un peu de retard." : {
+
+    },
     "Tu ne pourras pas revenir en arrière." : {
 
     },
     "Tu ne pourras plus les récupérer." : {
+
+    },
+    "Tu peux lire ce dossier, pas le modifier." : {
+
+    },
+    "Tu peux lire cette note, pas la modifier." : {
 
     },
     "Tu pourras ouvrir tes notes verrouillées sans taper ton mot de passe." : {
@@ -1101,6 +1254,18 @@
 
     },
     "Voir la tâche liée" : {
+
+    },
+    "Voir le partage" : {
+
+    },
+    "x" : {
+
+    },
+    "y" : {
+
+    },
+    "y = 2x + 1" : {
 
     }
   },

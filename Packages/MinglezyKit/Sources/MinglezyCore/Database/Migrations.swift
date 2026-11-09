@@ -319,6 +319,36 @@ extension AppDatabase {
             )
         }
 
+        // Plusieurs rappels par tâche (D128). Le premier garde sa colonne `reminderAt`, pour que les anciennes versions de l'app
+        // et l'export continuent de la lire. Les autres sont une liste JSON de dates, vide par défaut. Comme pour la récurrence,
+        // les déclencheurs de synchronisation couvrent la table entière.
+        migrator.registerMigration("v17-rappels-supplementaires") { db in
+            try db.alter(table: "task") { table in
+                table.add(column: "extraReminders", .text).notNull().defaults(to: "[]")
+            }
+        }
+
+        // Blocs de temps (D128). L'heure de début est comptée en minutes depuis minuit le jour de l'échéance : elle suit l'échéance
+        // quand la tâche change de jour. Deux nombres facultatifs, vides pour toutes les tâches existantes.
+        migrator.registerMigration("v18-blocs-de-temps") { db in
+            try db.alter(table: "task") { table in
+                table.add(column: "startMinute", .integer)
+                table.add(column: "durationMinutes", .integer)
+            }
+        }
+
+        // Listes intelligentes de tâches (D128) : un nom et des critères enregistrés en JSON, comme les dossiers intelligents (D81).
+        // Elles voyagent comme le reste.
+        migrator.registerMigration("v19-listes-intelligentes-de-taches") { db in
+            try db.create(table: "smartTaskList") { table in
+                table.syncedColumns()
+                table.column("name", .text).notNull().defaults(to: "")
+                table.column("rules", .text).notNull().defaults(to: "{}")
+                table.column("sortOrder", .double).notNull().defaults(to: 0)
+            }
+            try db.execute(sql: SyncSource(table: "smartTaskList", kind: "smartTaskList").triggersAndBackfill)
+        }
+
         return migrator
     }
 }

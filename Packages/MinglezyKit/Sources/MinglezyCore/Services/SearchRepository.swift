@@ -20,6 +20,11 @@ public struct SearchResult: Identifiable, Sendable, Equatable {
         case image, document
         /// Le texte d'une transcription (décision D119).
         case recording
+
+        /// D'après le type de la pièce jointe : un PDF est un document, un son une transcription, le reste une image.
+        init(mimeType: String) {
+            self = mimeType == "application/pdf" ? .document : mimeType.hasPrefix("audio/") ? .recording : .image
+        }
     }
 
     public let item: Item
@@ -58,17 +63,24 @@ public final class SearchRepository: Sendable {
     ///
     /// Un mot précédé d'un dièse (`#voyage`) cherche une étiquette (décision D91) : seules les notes qui la portent sont
     /// renvoyées, les tâches n'ont pas d'étiquettes. Les autres mots se cherchent comme avant, et tout se cumule.
-    public func search(_ text: String, limit: Int = 50) async throws -> [SearchResult] {
+    ///
+    /// - Parameter includingMediaText: faux pour ne pas retrouver une note par le texte lu dans ses images, scans et PDF
+    ///   (réservé à Minglezy Plus, décision D127). Le texte d'un son transcrit reste cherché.
+    public func search(_ text: String, limit: Int = 50, includingMediaText: Bool = true) async throws -> [SearchResult] {
         let query = SearchQuery(text)
         if query.tags.isEmpty {
             guard let pattern = Self.matchPattern(for: text) else { return [] }
-            return try await database.reader.read { db in try Self.fullText(db, pattern: pattern, limit: limit) }
+            return try await database.reader.read { db in
+                try Self.fullText(db, pattern: pattern, limit: limit, includingMediaText: includingMediaText)
+            }
         }
         return try await database.reader.read { db in
             if let pattern = Self.matchPattern(for: query.words) {
                 // Le texte est cherché partout, puis on garde les notes qui portent les étiquettes : on en lit plus que
                 // `limit`, sinon les premières ne seraient pas forcément celles qui ont l'étiquette.
-                let found = try Self.fullText(db, pattern: pattern, limit: Self.tagCandidateLimit)
+                let found = try Self.fullText(
+                    db, pattern: pattern, limit: Self.tagCandidateLimit, includingMediaText: includingMediaText
+                )
                 return Array(found.filter { result in
                     guard case .note(let note) = result.item else { return false }
                     return query.accepts(note)
@@ -100,7 +112,7 @@ public final class SearchRepository: Sendable {
     /// Combien de résultats du texte on lit avant de garder ceux qui ont l'étiquette demandée.
     private static let tagCandidateLimit = 1000
 
-    private static func fullText(_ db: Database, pattern: String, limit: Int) throws -> [SearchResult] {
+    private static func fullText(_ db: Database, pattern: String, limit: Int, includingMediaText: Bool) throws -> [SearchResult] {
         // On lit un peu plus que `limit` : un texte de pièce jointe dont la note est déjà dans les résultats ne compte pas.
         let rows = try Row.fetchAll(
             db,
@@ -146,10 +158,11 @@ public final class SearchRepository: Sendable {
                 // Le texte d'une pièce jointe ne compte que si sa note est vivante et la montre encore : retirer une image
                 // d'une note ne supprime pas son fichier (on peut annuler), son texte ne doit pas la faire trouver.
                 guard let text = attachmentTexts[itemId], let note = notes[text.noteId], note.deletedAt == nil,
-                    note.blocks.contains(itemId.uuidString), seenNotes.insert(note.id).inserted
+                    note.blocks.contains(itemId.uuidString)
                 else { continue }
-                let mimeType = files[itemId]?.mimeType ?? ""
-                let foundIn: SearchResult.FoundIn = mimeType == "application/pdf" ? .document : mimeType.hasPrefix("audio/") ? .recording : .image
+                let foundIn = SearchResult.FoundIn(mimeType: files[itemId]?.mimeType ?? "")
+                // Sans Plus, le texte des images et des PDF ne fait pas trouver la note. Un autre texte de la même note le pourra.
+                guard includingMediaText || foundIn == .recording, seenNotes.insert(note.id).inserted else { continue }
                 results.append(SearchResult(item: .note(note), title: note.title, snippet: row["snippet"], foundIn: foundIn))
             default:
                 continue

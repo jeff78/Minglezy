@@ -1,10 +1,64 @@
 {
   "sourceLanguage" : "fr",
   "strings" : {
+    "%@" : {
+
+    },
+    "Ajoute du texte à la fin d'une note de Minglezy." : {
+
+    },
+    "Ajouter ${text} à ${note}" : {
+
+    },
+    "Ajouter à une note" : {
+
+    },
+    "C'est fait, j'ai ajouté le texte à « %@ »." : {
+
+    },
+    "C'est fait, la note « %@ » est créée." : {
+
+    },
+    "C'est fait, la note est créée." : {
+
+    },
+    "Cette note est verrouillée. Ouvre Minglezy pour l'écrire." : {
+
+    },
+    "Crée une note dans Minglezy avec le texte que tu donnes." : {
+
+    },
+    "Créer une note" : {
+
+    },
+    "Créer une note ${text}" : {
+
+    },
+    "Dans quelle note ?" : {
+
+    },
+    "Dossier" : {
+
+    },
     "Dossiers" : {
 
     },
+    "Il n'y a rien à écrire." : {
+
+    },
+    "Invitation impossible" : {
+
+    },
+    "Je ne trouve plus cette note." : {
+
+    },
+    "La note n'a pas pu être enregistrée." : {
+
+    },
     "Minglezy n'arrive pas à ouvrir tes données" : {
+
+    },
+    "Minglezy n'est pas prête. Essaie encore dans un instant." : {
 
     },
     "Note" : {
@@ -22,6 +76,15 @@
     "Nouvelle tâche" : {
 
     },
+    "OK" : {
+
+    },
+    "Que veux-tu ajouter ?" : {
+
+    },
+    "Que veux-tu écrire dans la note ?" : {
+
+    },
     "Recherche" : {
 
     },
@@ -31,7 +94,19 @@
     "Tâches" : {
 
     },
+    "Terminé" : {
+
+    },
     "Tes notes sont toujours sur cet iPhone. Ferme l'app puis rouvre-la, et redémarre l'iPhone si le problème continue." : {
+
+    },
+    "Texte" : {
+
+    },
+    "Titre" : {
+
+    },
+    "Tu peux lire cet endroit, pas y écrire." : {
 
     }
   },

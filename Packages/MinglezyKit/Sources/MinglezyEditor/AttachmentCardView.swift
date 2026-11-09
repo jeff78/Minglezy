@@ -80,7 +80,8 @@ final class CardView: UIView, UIContextMenuInteractionDelegate {
         for view in [previewView, symbolView, badgeView, titleLabel, subtitleLabel, progressView] { addSubview(view) }
         apply(content)
 
-        if isWide, kind != .drawing, !content.isUnavailable {
+        // Seuls la vidéo et le lieu ont un badge. Un dessin et un graphique montrent leur aperçu seul.
+        if (kind == .video || kind == .place), !content.isUnavailable {
             badgeView.isHidden = false
             badgeView.image = UIImage(systemName: kind == .video ? "play.circle.fill" : "mappin.circle.fill")
         }

@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		043A929F2043AA168EC397E1 /* SharingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF35B2A5FF1FDC4F518B8732 /* SharingTests.swift */; };
+		508BCB4C5CDC5E5B59F2DA85 /* TasksPlusTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2B6C26CB90039DA7CE42D57 /* TasksPlusTests.swift */; };
 		2E60C2A66288EB552D876B3E /* ShareInvitations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FC7B1B2CC192B8AF5D1E49F /* ShareInvitations.swift */; };
 		D0A6759B79E6111F7A635D76 /* NoteIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13118FC3B300526017645ED8 /* NoteIntents.swift */; };
 		06F1B35D103AFCC344AAA75A /* MinglezyUI in Frameworks */ = {isa = PBXBuildFile; productRef = 77A9194B7BFBC48F913E13C2 /* MinglezyUI */; };
@@ -60,6 +61,7 @@
 
 /* Begin PBXFileReference section */
 		DF35B2A5FF1FDC4F518B8732 /* SharingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharingTests.swift; sourceTree = "<group>"; };
+		F2B6C26CB90039DA7CE42D57 /* TasksPlusTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TasksPlusTests.swift; sourceTree = "<group>"; };
 		7FC7B1B2CC192B8AF5D1E49F /* ShareInvitations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareInvitations.swift; sourceTree = "<group>"; };
 		13118FC3B300526017645ED8 /* NoteIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteIntents.swift; sourceTree = "<group>"; };
 		1589B565CFE3F178A06C29EF /* EntitlementServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntitlementServiceTests.swift; sourceTree = "<group>"; };
@@ -132,6 +134,7 @@
 				B943D3D58414E6B8D5EC8835 /* ScreenshotTests.swift */,
 				E87FA4AC24240CA13F2033AA /* SearchTests.swift */,
 				DF35B2A5FF1FDC4F518B8732 /* SharingTests.swift */,
+				F2B6C26CB90039DA7CE42D57 /* TasksPlusTests.swift */,
 				DFE7B3E769FE854B8C11F608 /* SettingsTests.swift */,
 				871008DC28ABCFE5C7AAE224 /* SpacesTests.swift */,
 				49F411B28C824F07BE3BCC24 /* TasksTests.swift */,
@@ -393,6 +396,7 @@
 				492CDBCE2443FAF59567CB17 /* ScreenshotTests.swift in Sources */,
 				B4FDE2B1F45F5C2E9F539646 /* SearchTests.swift in Sources */,
 				043A929F2043AA168EC397E1 /* SharingTests.swift in Sources */,
+				508BCB4C5CDC5E5B59F2DA85 /* TasksPlusTests.swift in Sources */,
 				56623AA5D7DDA6C8C284C7A4 /* SettingsTests.swift in Sources */,
 				983024F8F3015A1801DD29F5 /* SpacesTests.swift in Sources */,
 				DC486BE72141835A9ADD3AC6 /* TasksTests.swift in Sources */,

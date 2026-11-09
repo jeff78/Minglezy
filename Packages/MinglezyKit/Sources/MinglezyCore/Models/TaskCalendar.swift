@@ -52,6 +52,9 @@ public enum TaskCalendar {
                     var occurrence = task
                     occurrence.dueAt = date
                     occurrence.reminderAt = task.reminderAt.flatMap { calendar.date(byAdding: recurrence.component, value: steps, to: $0) }
+                    occurrence.extraReminders = task.extraReminders.compactMap {
+                        calendar.date(byAdding: recurrence.component, value: steps, to: $0)
+                    }
                     grouped[day, default: []].append(occurrence)
                 }
                 steps += 1

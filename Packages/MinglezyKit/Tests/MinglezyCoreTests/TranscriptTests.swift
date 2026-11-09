@@ -38,6 +38,17 @@ struct TranscriptTests {
         #expect(try await services.notes.transcript(attachmentId: audioId) == nil)
     }
 
+    @Test("Le texte transcrit se cherche aussi sans Plus : seules les images et les PDF sont réservés (D127)")
+    func transcriptSearchIsFree() async throws {
+        let services = try AppServices.inMemory()
+        let (note, audioId) = try await noteWithAudio(services)
+        try await services.notes.saveTranscript("Le budget du troisième trimestre est validé", attachmentId: audioId)
+
+        let results = try await services.search.search("trimestre", includingMediaText: false)
+        #expect(results.map(\.id) == [note.id])
+        #expect(results.first?.foundIn == .recording)
+    }
+
     @Test("Le texte transcrit fait trouver la note, avec « Dans un enregistrement »")
     func searchFindsTheNote() async throws {
         let services = try AppServices.inMemory()

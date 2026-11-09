@@ -39,6 +39,11 @@ public struct TasksView: View {
     @State private var editing: Editing?
     @State private var moving: MoveTarget?
     @State private var showsSettings = false
+    /// Les listes intelligentes de tâches (D128) et celle qu'on ouvre.
+    @State private var smartLists: [SmartTaskList] = []
+    @State private var openedList: SmartTaskListRoute?
+    @State private var showsNewSmartList = false
+    @State private var plusGate = PlusGate()
     /// Le choix de plusieurs tâches à supprimer (D110).
     @State private var selecting = SelectionModel()
     /// Liste ou calendrier, retenu d'un lancement à l'autre.
@@ -161,6 +166,8 @@ public struct TasksView: View {
                             }
                         }
                         .accessibilityIdentifier("tasks.select")
+                        Divider()
+                        smartListsMenu
                     } label: {
                         Image(systemName: "ellipsis.circle")
                     }
@@ -174,10 +181,49 @@ public struct TasksView: View {
         .task { await model.observe(services.tasks) }
         .task { await model.observeSpaces(services.spaces) }
         .task { await origins.observe(services.notes) }
+        .task {
+            do {
+                for try await lists in services.smartTaskLists.observeAll() { smartLists = lists }
+            } catch {}
+        }
+        .plusGated(by: plusGate, services: services)
+        .navigationDestination(item: $openedList) { route in
+            SmartTaskListView(services: services, listId: route.id)
+        }
+        .sheet(isPresented: $showsNewSmartList) {
+            SmartTaskListSheet(services: services)
+        }
         .moveSheet($moving, services: services)
         .sheet(item: $editing) { target in
             TaskEditorScreen(task: target.task, services: services, isNew: target.isNew)
         }
+    }
+
+    /// Les listes intelligentes dans le menu : celles qui existent s'ouvrent sans abonnement, en créer une est une fonction Plus (D128).
+    @ViewBuilder
+    private var smartListsMenu: some View {
+        ForEach(smartLists) { smartList in
+            Button {
+                openedList = SmartTaskListRoute(id: smartList.id)
+            } label: {
+                Label {
+                    Text(verbatim: smartList.name)
+                } icon: {
+                    Image(systemName: "line.3.horizontal.decrease.circle")
+                }
+            }
+            .accessibilityIdentifier("tasks.smartList.\(smartList.name)")
+        }
+        Button {
+            plusGate.perform(.smartTaskFilters, entitlements: services.entitlements) { showsNewSmartList = true }
+        } label: {
+            Label {
+                Text("Nouvelle liste intelligente", bundle: .module)
+            } icon: {
+                Image(systemName: "plus.circle")
+            }
+        }
+        .accessibilityIdentifier("tasks.newSmartList")
     }
 
     /// Le filtre par dossier, première ligne de la liste, sous le titre. Il défile avec le reste : on ne le garde pas

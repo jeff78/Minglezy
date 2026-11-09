@@ -16,12 +16,22 @@ final class TaskEditorModel {
         didSet {
             guard dueDate != oldValue else { return }
             // Une tâche qui revient a toujours une échéance : sans elle, il n'y a rien à faire avancer.
-            if dueDate == nil { recurrence = nil }
+            if dueDate == nil {
+                recurrence = nil
+                // Une heure sans jour ne dit rien (D128).
+                startMinute = nil
+                durationMinutes = nil
+            }
             markDirty()
         }
     }
     var recurrence: Recurrence? { didSet { if recurrence != oldValue { markDirty() } } }
     var reminderDate: Date? { didSet { if reminderDate != oldValue { markDirty() } } }
+    /// Les rappels en plus du premier, quatre au plus (D128).
+    var extraReminders: [Date] { didSet { if extraReminders != oldValue { markDirty() } } }
+    /// L'heure de début, en minutes depuis minuit le jour de l'échéance (D128).
+    var startMinute: Int? { didSet { if startMinute != oldValue { markDirty() } } }
+    var durationMinutes: Int? { didSet { if durationMinutes != oldValue { markDirty() } } }
     var isFavorite: Bool { didSet { if isFavorite != oldValue { markDirty() } } }
     /// Les éléments de la liste de la tâche (D65).
     var checklist: [ChecklistItem] { didSet { if checklist != oldValue { markDirty() } } }
@@ -57,7 +67,14 @@ final class TaskEditorModel {
         self.priority = task.priority
         self.dueDate = task.dueAt
         self.recurrence = task.recurrence
-        self.reminderDate = task.reminderAt
+        // Des rappels en plus sans premier rappel (deux appareils qui se sont croisés) : le premier de la liste prend la tête.
+        var extras = task.extraReminders
+        var first = task.reminderAt
+        if first == nil, !extras.isEmpty { first = extras.removeFirst() }
+        self.reminderDate = first
+        self.extraReminders = extras
+        self.startMinute = task.startMinute
+        self.durationMinutes = task.durationMinutes
         self.isFavorite = task.isFavorite
         self.spaceId = task.spaceId
         self.checklist = task.checklist
@@ -105,7 +122,9 @@ final class TaskEditorModel {
     /// Active ou coupe le rappel. La permission est demandée au premier rappel, jamais avant.
     func setReminderEnabled(_ enabled: Bool) async {
         guard enabled else {
+            // Couper « Rappel » coupe tous les rappels de la tâche, pas seulement le premier.
             reminderDate = nil
+            extraReminders = []
             return
         }
         guard await services.reminders.requestPermission() else {
@@ -113,6 +132,86 @@ final class TaskEditorModel {
             return
         }
         reminderDate = Self.defaultReminderDate(dueDate: dueDate)
+    }
+
+    // MARK: - Plusieurs rappels (D128)
+
+    /// Le nombre de rappels posés, le premier compris.
+    var reminderCount: Int {
+        (reminderDate == nil ? 0 : 1) + extraReminders.count
+    }
+
+    /// Vrai si l'on peut encore ajouter un rappel : le premier doit exister, et il y en a cinq au plus.
+    var canAddReminder: Bool {
+        reminderDate != nil && reminderCount < TaskItem.maximumReminders
+    }
+
+    /// Vrai si ajouter un rappel demande Minglezy Plus : le gratuit s'arrête au premier.
+    var addingReminderNeedsPlus: Bool {
+        reminderCount >= TaskItem.freeReminders
+    }
+
+    /// Ajoute un rappel, une heure après le dernier. Sans effet s'il n'y a pas de premier rappel ou si la tâche en a déjà cinq.
+    func addReminder(now: Date = .now) {
+        guard canAddReminder, let last = ([reminderDate] + extraReminders).compactMap({ $0 }).max() else { return }
+        extraReminders.append(max(last, now).addingTimeInterval(3_600))
+    }
+
+    func setExtraReminder(at index: Int, to date: Date) {
+        guard extraReminders.indices.contains(index) else { return }
+        extraReminders[index] = date
+    }
+
+    func removeExtraReminder(at index: Int) {
+        guard extraReminders.indices.contains(index) else { return }
+        extraReminders.remove(at: index)
+    }
+
+    // MARK: - Bloc de temps (D128)
+
+    /// Donne une heure de début et une durée à la tâche, ou les retire. Sans échéance, rien ne se passe.
+    func setTimeBlockEnabled(_ enabled: Bool) {
+        if enabled {
+            guard dueDate != nil else { return }
+            startMinute = TaskItem.defaultStartMinute
+            durationMinutes = TaskItem.defaultDurationMinutes
+        } else {
+            startMinute = nil
+            durationMinutes = nil
+        }
+    }
+
+    /// L'heure de début, ce jour-là.
+    func startDate(calendar: Calendar = .current) -> Date? {
+        guard let dueDate, let startMinute else { return nil }
+        return calendar.date(bySettingHour: startMinute / 60, minute: startMinute % 60, second: 0, of: dueDate)
+    }
+
+    func setStartTime(_ date: Date, calendar: Calendar = .current) {
+        let parts = calendar.dateComponents([.hour, .minute], from: date)
+        startMinute = (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
+    }
+
+    /// Le moment d'un rappel « avant », si le début est connu et que ce moment n'est pas déjà passé.
+    func reminderDate(before offset: ReminderOffset, now: Date = .now, calendar: Calendar = .current) -> Date? {
+        guard let start = startDate(calendar: calendar) else { return nil }
+        let date = offset.date(before: start)
+        return date > now ? date : nil
+    }
+
+    /// Pose un rappel avant le début de la tâche. Il devient le premier rappel s'il n'y en a pas encore, sinon un rappel de plus.
+    /// La permission est demandée au premier rappel, comme pour un rappel ordinaire.
+    func addReminder(before offset: ReminderOffset) async {
+        guard let date = reminderDate(before: offset) else { return }
+        if reminderDate == nil {
+            guard await services.reminders.requestPermission() else {
+                showsPermissionAlert = true
+                return
+            }
+            reminderDate = date
+        } else if canAddReminder {
+            extraReminders.append(date)
+        }
     }
 
     /// 9 h le jour de l'échéance si elle est à venir, sinon dans une heure.
@@ -150,6 +249,9 @@ final class TaskEditorModel {
         task.dueAt = dueDate
         task.recurrence = recurrence
         task.reminderAt = reminderDate
+        task.extraReminders = extraReminders
+        task.startMinute = dueDate == nil ? nil : startMinute
+        task.durationMinutes = dueDate == nil || startMinute == nil ? nil : durationMinutes
         task.isFavorite = isFavorite
         task.spaceId = spaceId
         task.checklist = checklist
@@ -172,16 +274,23 @@ final class TaskEditorModel {
     private func adopt(_ saved: TaskItem, sent: TaskItem) {
         isAdopting = true
         defer { isAdopting = false }
-        if saved.title != sent.title, title.trimmingCharacters(in: .whitespacesAndNewlines) == sent.title { title = saved.title }
-        if saved.details != sent.details, details == sent.details { details = saved.details }
-        if saved.priority != sent.priority, priority == sent.priority { priority = saved.priority }
-        if saved.dueAt != sent.dueAt, dueDate == sent.dueAt { dueDate = saved.dueAt }
-        if saved.recurrence != sent.recurrence, recurrence == sent.recurrence { recurrence = saved.recurrence }
-        if saved.reminderAt != sent.reminderAt, reminderDate == sent.reminderAt { reminderDate = saved.reminderAt }
-        if saved.isFavorite != sent.isFavorite, isFavorite == sent.isFavorite { isFavorite = saved.isFavorite }
-        if saved.spaceId != sent.spaceId, spaceId == sent.spaceId { spaceId = saved.spaceId }
-        if saved.checklist != sent.checklist, checklist == sent.checklist { checklist = saved.checklist }
-        if saved.sourceNoteId != sent.sourceNoteId, sourceNoteId == sent.sourceNoteId { sourceNoteId = saved.sourceNoteId }
+        // Un champ que l'utilisateur n'a pas retouché pendant l'écriture prend la valeur que la base garde.
+        func take<Value: Equatable>(_ field: KeyPath<TaskItem, Value>, current: Value, assign: (Value) -> Void) {
+            if saved[keyPath: field] != sent[keyPath: field], current == sent[keyPath: field] { assign(saved[keyPath: field]) }
+        }
+        take(\.title, current: title.trimmingCharacters(in: .whitespacesAndNewlines)) { title = $0 }
+        take(\.details, current: details) { details = $0 }
+        take(\.priority, current: priority) { priority = $0 }
+        take(\.dueAt, current: dueDate) { dueDate = $0 }
+        take(\.recurrence, current: recurrence) { recurrence = $0 }
+        take(\.reminderAt, current: reminderDate) { reminderDate = $0 }
+        take(\.extraReminders, current: extraReminders) { extraReminders = $0 }
+        take(\.startMinute, current: startMinute) { startMinute = $0 }
+        take(\.durationMinutes, current: durationMinutes) { durationMinutes = $0 }
+        take(\.isFavorite, current: isFavorite) { isFavorite = $0 }
+        take(\.spaceId, current: spaceId) { spaceId = $0 }
+        take(\.checklist, current: checklist) { checklist = $0 }
+        take(\.sourceNoteId, current: sourceNoteId) { sourceNoteId = $0 }
     }
 
     /// À la sortie de l'écran : enregistre, et met à la corbeille une tâche restée sans titre.

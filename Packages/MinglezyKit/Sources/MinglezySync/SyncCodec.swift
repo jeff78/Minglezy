@@ -46,6 +46,9 @@ enum SyncCodec {
         fields["recurrence"] = task.recurrence.map { .text($0.rawValue) }
         fields["checklist"] = task.checklist.syncText.map { .text($0) }
         fields["sortOrder"] = task.sortOrder.map { .real($0) }
+        fields["extraReminders"] = task.extraReminders.syncText.map { .text($0) }
+        fields["startMinute"] = task.startMinute.map { .integer(Int64($0)) }
+        fields["durationMinutes"] = task.durationMinutes.map { .integer(Int64($0)) }
         addDates(&fields, created: task.createdAt, updated: task.updatedAt, deleted: task.deletedAt)
         return fields
     }
@@ -66,6 +69,9 @@ enum SyncCodec {
         task.recurrence = fields.text("recurrence").flatMap(Recurrence.init(rawValue:))
         task.checklist = [ChecklistItem](syncText: fields.text("checklist"))
         task.sortOrder = fields.real("sortOrder")
+        task.extraReminders = [Date](syncText: fields.text("extraReminders"))
+        task.startMinute = fields.integer("startMinute").map { Int($0) }
+        task.durationMinutes = fields.integer("durationMinutes").map { Int($0) }
         readDates(fields, created: &task.createdAt, updated: &task.updatedAt, deleted: &task.deletedAt)
         return task
     }
@@ -112,6 +118,26 @@ enum SyncCodec {
         folder.sortOrder = fields.real("sortOrder") ?? 0
         readDates(fields, created: &folder.createdAt, updated: &folder.updatedAt, deleted: &folder.deletedAt)
         return folder
+    }
+
+    // MARK: - Listes intelligentes de tâches
+
+    static func fields(of list: SmartTaskList) -> SyncFields {
+        var fields = SyncFields()
+        fields["name"] = .text(list.name)
+        fields["rules"] = .text(list.rules)
+        fields["sortOrder"] = .real(list.sortOrder)
+        addDates(&fields, created: list.createdAt, updated: list.updatedAt, deleted: list.deletedAt)
+        return fields
+    }
+
+    static func smartTaskList(id: UUID, fields: SyncFields) -> SmartTaskList {
+        var list = SmartTaskList(id: id, name: "")
+        list.name = fields.text("name") ?? ""
+        list.rules = fields.text("rules") ?? "{}"
+        list.sortOrder = fields.real("sortOrder") ?? 0
+        readDates(fields, created: &list.createdAt, updated: &list.updatedAt, deleted: &list.deletedAt)
+        return list
     }
 
     // MARK: - Clés des notes verrouillées

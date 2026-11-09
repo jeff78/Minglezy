@@ -9,7 +9,8 @@ final class LockTests: XCTestCase {
     @MainActor
     private func launch(_ extra: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-reset-data"] + extra
+        // Verrouiller une nouvelle note est une fonction Plus (D127) : ces parcours testent le verrou, pas l'abonnement.
+        app.launchArguments = ["-reset-data", "-fake-plus"] + extra
         app.launch()
         return app
     }
@@ -155,6 +156,8 @@ final class LockTests: XCTestCase {
         let toggle = app.switches["settings.lock.biometrics"]
         XCTAssertTrue(toggle.waitForExistence(timeout: 5))
         XCTAssertEqual(toggle.value as? String, "1")
+        // Avec Plus actif, la section Plus a une ligne de plus : l'interrupteur peut être sous le bord de l'écran.
+        for _ in 0..<4 where toggle.frame.minY > app.windows.firstMatch.frame.height * 0.7 { app.swipeUp() }
         // L'interrupteur est à droite de la ligne.
         toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
         let off = NSPredicate(format: "value == '0'")

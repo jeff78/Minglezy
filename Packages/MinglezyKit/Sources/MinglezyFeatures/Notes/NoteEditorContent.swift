@@ -37,6 +37,8 @@ struct NoteEditorContent: View {
     @State var pdfWasAnnotated = false
     @State var duplicates = 0
     @State var lockPrompt: NoteLockPasswordSheet.Mode?
+    /// L'écran d'abonnement des fonctions Plus de la note : verrouiller, commencer un partage (décision D127).
+    @State var plusGate = PlusGate()
     @State var showsLockBlocked = false
     @State var offersBiometrics = false
     /// L'état de partage de la note, `nil` si elle n'est pas partagée (décision D113).
@@ -177,6 +179,7 @@ struct NoteEditorContent: View {
         .sheet(isPresented: $showSpacePicker) {
             SpacePickerSheet(services: services, currentSpaceId: model.spaceId) { model.setSpace($0) }
         }
+        .plusGated(by: plusGate, services: services)
         .modifier(
             NoteLockPresentations(
                 services: services,

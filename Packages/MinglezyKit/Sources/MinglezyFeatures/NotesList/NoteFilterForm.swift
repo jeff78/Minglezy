@@ -134,6 +134,10 @@ struct NoteFilterSheet: View {
     let tree: SpaceTree
     /// Propose d'enregistrer le filtre en dossier intelligent. `nil` quand la liste est déjà un dossier intelligent.
     let saveAsSmartFolder: ((String) -> Void)?
+    /// Dit si les dossiers intelligents sont ouverts à cet utilisateur (fonction Plus, décision D127). `nil` : toujours.
+    var isSmartFolderUnlocked: (@MainActor @Sendable () async -> Bool)?
+    /// Appelée après la fermeture de la feuille quand la fonction n'est pas ouverte : le parent montre l'écran d'abonnement.
+    var onSmartFolderLocked: @MainActor () -> Void = {}
 
     @State private var askingName = false
     @State private var name = ""
@@ -154,7 +158,14 @@ struct NoteFilterSheet: View {
                     }
                     if saveAsSmartFolder != nil {
                         Button {
-                            askingName = true
+                            Task {
+                                if await isSmartFolderUnlocked?() ?? true {
+                                    askingName = true
+                                } else {
+                                    dismiss()
+                                    onSmartFolderLocked()
+                                }
+                            }
                         } label: {
                             Text("Enregistrer comme dossier intelligent", bundle: .module)
                         }

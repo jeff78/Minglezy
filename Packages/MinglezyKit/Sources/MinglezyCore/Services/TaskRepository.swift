@@ -90,6 +90,9 @@ public final class TaskRepository: Sendable {
         follow(\.recurrence)
         follow(\.checklist)
         follow(\.sortOrder)
+        follow(\.extraReminders)
+        follow(\.startMinute)
+        follow(\.durationMinutes)
         // Le statut et la date de fin vont ensemble.
         if edited.status == known.status {
             merged.status = current.status
@@ -121,6 +124,20 @@ public final class TaskRepository: Sendable {
             return task
         }
         if let updated { await reminders.sync(updated) }
+    }
+
+    /// Reprogramme au lancement les rappels des tâches ouvertes : les 64 plus proches (D128). Les tâches terminées, supprimées ou sans
+    /// rappel à venir n'y entrent pas. Ne fait rien tant que la permission n'a pas été demandée.
+    public func refreshReminders(now: Date = .now) async {
+        let tasks =
+            (try? await database.reader.read { db in
+                try TaskItem
+                    .filter(
+                        Column("deletedAt") == nil && Column("status") == TaskItem.Status.todo.rawValue
+                            && Column("reminderAt") != nil)
+                    .fetchAll(db)
+            }) ?? []
+        await reminders.refreshAll(tasks)
     }
 
     /// Enregistre la place d'une tâche que l'utilisateur vient de glisser (D101).
@@ -170,9 +187,11 @@ public final class TaskRepository: Sendable {
             guard var task = try TaskItem.fetchOne(db, key: id), task.deletedAt == nil, task.status == .todo else { return nil }
             let target = calendar.startOfDay(for: day)
             if let due = task.dueAt, calendar.startOfDay(for: due) == target { return nil }
-            if let due = task.dueAt, let reminder = task.reminderAt {
+            if let due = task.dueAt {
                 let shift = calendar.dateComponents([.day], from: calendar.startOfDay(for: due), to: target).day ?? 0
-                task.reminderAt = calendar.date(byAdding: .day, value: shift, to: reminder) ?? reminder
+                func moved(_ reminder: Date) -> Date { calendar.date(byAdding: .day, value: shift, to: reminder) ?? reminder }
+                task.reminderAt = task.reminderAt.map(moved)
+                task.extraReminders = task.extraReminders.map(moved)
             }
             task.dueAt = target
             task.sortOrder = nil

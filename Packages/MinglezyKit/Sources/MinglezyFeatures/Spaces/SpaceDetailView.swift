@@ -47,6 +47,8 @@ struct SpaceDetailView: View {
     @State private var selecting = SelectionModel()
     /// Le partage dont fait partie le dossier, `nil` s'il n'est pas partagé (décision D113).
     @State var share: ShareInfo?
+    /// L'écran d'abonnement de la fonction Plus du dossier : commencer un partage (décision D127).
+    @State var plusGate = PlusGate()
     @State var sharePresentation: SharePresentation?
     @State var shareProblem: ShareProblem?
     @State var showsActivity = false
@@ -100,6 +102,7 @@ struct SpaceDetailView: View {
         }
         .task { await model.observe(services.spaces, spaceId: spaceId) }
         .task { await observeSharing() }
+        .plusGated(by: plusGate, services: services)
         .sheet(isPresented: $showsActivity) { ShareActivityView(itemId: spaceId, services: services) }
         .sheet(item: $sharePresentation) { presentation in
             ShareControllerHost(controller: presentation.controller)

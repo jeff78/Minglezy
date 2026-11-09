@@ -20,6 +20,10 @@ struct NoteCollectionView: View {
     @State private var model = NoteCollectionModel()
     @State private var moving: MoveTarget?
     @State private var showsFilter = false
+    /// L'écran d'abonnement de la fonction Plus des dossiers intelligents (décision D127).
+    @State private var plusGate = PlusGate()
+    /// Vrai quand la feuille de filtre s'est fermée parce que « Enregistrer comme dossier intelligent » demande Plus.
+    @State private var filterNeedsPlus = false
     @State private var showsSettings = false
     @State private var isSelecting = false
     @State private var selection = Set<UUID>()
@@ -55,14 +59,29 @@ struct NoteCollectionView: View {
                 if id == nil, isSelecting { stopSelecting() }
             }
             .moveSheet($moving, services: services)
-            .sheet(isPresented: $showsFilter) {
-                NoteFilterSheet(
-                    filter: $model.filter,
-                    tags: model.tags,
-                    tree: model.tree,
-                    saveAsSmartFolder: !isSmartFolder ? { name in saveNewSmartFolder(named: name) } : nil
-                )
-            }
+            .sheet(
+                isPresented: $showsFilter,
+                onDismiss: {
+                    // L'écran d'abonnement attend que la feuille de filtre soit fermée pour s'ouvrir.
+                    if filterNeedsPlus {
+                        filterNeedsPlus = false
+                        plusGate.present()
+                    }
+                },
+                content: {
+                    NoteFilterSheet(
+                        filter: $model.filter,
+                        tags: model.tags,
+                        tree: model.tree,
+                        saveAsSmartFolder: !isSmartFolder ? { name in saveNewSmartFolder(named: name) } : nil,
+                        isSmartFolderUnlocked: { [entitlements = services.entitlements] in
+                            await entitlements.canUse(.smartFolders)
+                        },
+                        onSmartFolderLocked: { filterNeedsPlus = true }
+                    )
+                }
+            )
+            .plusGated(by: plusGate, services: services)
             .settingsSheet(isPresented: $showsSettings, services: services)
             .alert(Text("Renommer le dossier intelligent", bundle: .module), isPresented: $renaming) {
                 TextField(text: $newName) { Text("Nom", bundle: .module) }
@@ -117,7 +136,7 @@ struct NoteCollectionView: View {
                 Text("Change les critères pour en voir plus.", bundle: .module)
             } actions: {
                 Button {
-                    if !isSmartFolder { model.filter = NoteFilter() } else { showsFilter = true }
+                    if !isSmartFolder { model.filter = NoteFilter() } else { openFilter() }
                 } label: {
                     !isSmartFolder ? Text("Effacer les critères", bundle: .module) : Text("Modifier les critères", bundle: .module)
                 }
@@ -278,7 +297,7 @@ extension NoteCollectionView {
         } else {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 Button {
-                    showsFilter = true
+                    openFilter()
                 } label: {
                     Label {
                         Text("Filtrer", bundle: .module)
@@ -441,6 +460,16 @@ extension NoteCollectionView {
     }
 
     // MARK: - Dossier intelligent
+
+    /// Ouvre le filtre. Changer les critères d'un dossier intelligent est une fonction Plus (décision D127) : il reste ouvert et
+    /// montre ses notes sans abonnement, mais ses critères ne se modifient plus.
+    private func openFilter() {
+        if isSmartFolder {
+            plusGate.perform(.smartFolders, entitlements: services.entitlements) { showsFilter = true }
+        } else {
+            showsFilter = true
+        }
+    }
 
     private func observeSmartFolder() async {
         guard case .smartFolder(let id) = mode else { return }

@@ -9,6 +9,8 @@ public enum SyncKind: String, Sendable, Codable, CaseIterable {
     case space
     case attachment
     case smartFolder
+    /// Les listes intelligentes de tâches (décision D128).
+    case smartTaskList
     /// Les clés des notes verrouillées, chiffrées par le mot de passe (décision D97). Un seul élément.
     case noteLock
 
@@ -20,6 +22,7 @@ public enum SyncKind: String, Sendable, Codable, CaseIterable {
         case .space: "Space"
         case .attachment: "Attachment"
         case .smartFolder: "SmartFolder"
+        case .smartTaskList: "SmartTaskList"
         case .noteLock: "NoteLock"
         }
     }
@@ -37,6 +40,7 @@ public enum SyncKind: String, Sendable, Codable, CaseIterable {
         case .space: ["name"]
         case .attachment: []
         case .smartFolder: ["name", "rules"]
+        case .smartTaskList: ["name", "rules"]
         // Déjà chiffrées par le mot de passe. Le chiffrement de bout en bout de CloudKit est une seconde couche.
         case .noteLock: ["keys"]
         }

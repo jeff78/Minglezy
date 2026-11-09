@@ -14,13 +14,8 @@ public enum TaskExport {
             lines.append("")
             for task in items {
                 var line = (task.status == .done ? "- [x] " : "- [ ] ") + task.title
-                var notes: [String] = []
-                if let due = task.dueAt { notes.append("échéance " + ExportDates.day(due)) }
-                if let recurrence = task.recurrence { notes.append("se répète " + recurrenceLabel(recurrence)) }
-                if let label = priorityLabel(task.priority) { notes.append("priorité " + label) }
-                if let spaceId = task.spaceId, let name = spaceName(spaceId) { notes.append("dossier " + name) }
-                if task.isFavorite { notes.append("favori") }
-                if !notes.isEmpty { line += " (" + notes.joined(separator: ", ") + ")" }
+                let remarks = notes(for: task, spaceName: spaceName)
+                if !remarks.isEmpty { line += " (" + remarks.joined(separator: ", ") + ")" }
                 lines.append(line)
                 for detail in task.details.split(separator: "\n", omittingEmptySubsequences: true) {
                     lines.append("  " + detail)
@@ -41,7 +36,7 @@ public enum TaskExport {
     public static func csv(_ tasks: [TaskItem], spaceName: (UUID) -> String?, noteTitle: (UUID) -> String?) -> String {
         let header = [
             "titre", "details", "echeance", "rappel", "priorite", "statut", "termine_le",
-            "dossier", "note_d_origine", "favori", "repetition", "liste",
+            "dossier", "note_d_origine", "favori", "repetition", "liste", "rappels_en_plus", "heure", "duree_minutes",
         ]
         var rows = [header.joined(separator: ",")]
         for task in tasks {
@@ -58,10 +53,37 @@ public enum TaskExport {
                 task.isFavorite ? "oui" : "non",
                 task.recurrence.map(recurrenceName) ?? "",
                 task.checklist.map { ($0.isDone ? "[x] " : "[ ] ") + $0.title }.joined(separator: "\n"),
+                task.extraReminders.map { ExportDates.moment($0) }.joined(separator: " / "),
+                task.dueAt != nil ? (task.startMinute.map(clock) ?? "") : "",
+                task.dueAt != nil ? (task.durationMinutes.map(String.init) ?? "") : "",
             ]
             rows.append(fields.map { quote(neutralized($0)) }.joined(separator: ","))
         }
         return "\u{FEFF}" + rows.joined(separator: "\r\n") + "\r\n"
+    }
+
+    /// Les précisions écrites entre parenthèses après le titre d'une tâche.
+    private static func notes(for task: TaskItem, spaceName: (UUID) -> String?) -> [String] {
+        var notes: [String] = []
+        if let due = task.dueAt { notes.append("échéance " + ExportDates.day(due)) }
+        if let start = task.startMinute, task.dueAt != nil {
+            var time = "à " + clock(start)
+            if let duration = task.durationMinutes { time += " pendant " + String(duration) + " min" }
+            notes.append(time)
+        }
+        if !task.extraReminders.isEmpty {
+            notes.append("rappels en plus " + task.extraReminders.map { ExportDates.moment($0) }.joined(separator: " et "))
+        }
+        if let recurrence = task.recurrence { notes.append("se répète " + recurrenceLabel(recurrence)) }
+        if let label = priorityLabel(task.priority) { notes.append("priorité " + label) }
+        if let spaceId = task.spaceId, let name = spaceName(spaceId) { notes.append("dossier " + name) }
+        if task.isFavorite { notes.append("favori") }
+        return notes
+    }
+
+    /// « 14:30 », pour une heure comptée en minutes depuis minuit.
+    private static func clock(_ minutes: Int) -> String {
+        String(format: "%02d:%02d", minutes / 60, minutes % 60)
     }
 
     private static func recurrenceLabel(_ recurrence: Recurrence) -> String {

@@ -8,7 +8,13 @@ import Testing
 final class SpyScheduler: ReminderScheduling, @unchecked Sendable {
     private let lock = NSLock()
     private var synced: [TaskItem] = []
+    private var refreshed: [[TaskItem]] = []
     var permission = true
+
+    /// Les listes reçues à chaque reprogrammation d'ensemble (D128).
+    var refreshes: [[TaskItem]] {
+        lock.withLock { refreshed }
+    }
 
     var calls: [TaskItem] {
         lock.withLock { synced }
@@ -18,6 +24,9 @@ final class SpyScheduler: ReminderScheduling, @unchecked Sendable {
     func isPermissionDenied() async -> Bool { !permission }
     func sync(_ task: TaskItem) async {
         lock.withLock { synced.append(task) }
+    }
+    func refreshAll(_ tasks: [TaskItem]) async {
+        lock.withLock { refreshed.append(tasks) }
     }
 }
 
