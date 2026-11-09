@@ -18,6 +18,9 @@ final class SpaceEditorModel {
     @ObservationIgnored private var isPersisted: Bool
     @ObservationIgnored private var isDirty = false
     @ObservationIgnored private var isDeleted = false
+    /// Vrai pour un dossier neuf tant qu'on n'a pas touché « Créer » : rien n'est écrit, et « Annuler » ne laisse aucune
+    /// trace (D131).
+    @ObservationIgnored private var defersSaving: Bool
     @ObservationIgnored private var saveTask: Task<Void, Never>?
     @ObservationIgnored private let saves = SaveQueue()
     @ObservationIgnored private let services: AppServices
@@ -26,11 +29,21 @@ final class SpaceEditorModel {
         self.space = space
         self.services = services
         self.isPersisted = !isNew
+        self.defersSaving = isNew
         self.name = space.name
         self.parentId = space.parentId
     }
 
     var canDelete: Bool { isPersisted }
+
+    /// Vrai quand un dossier neuf a un nom.
+    var canCreate: Bool { !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+    /// « Créer » : le dossier neuf est enregistré.
+    func create() async {
+        defersSaving = false
+        await finish()
+    }
 
     /// Les dossiers où cet espace peut être rangé. Un dossier qui en contient déjà ne peut pas descendre d'un niveau.
     var parentChoices: [Space] { overview.tree.parentChoices(for: space) }
@@ -43,6 +56,7 @@ final class SpaceEditorModel {
 
     func markDirty() {
         isDirty = true
+        guard !defersSaving else { return }
         saveTask?.cancel()
         saveTask = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(400))
@@ -57,7 +71,7 @@ final class SpaceEditorModel {
     }
 
     private func save() async {
-        guard isDirty, !isDeleted else { return }
+        guard isDirty, !isDeleted, !defersSaving else { return }
         isDirty = false
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }

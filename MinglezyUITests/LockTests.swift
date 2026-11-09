@@ -48,7 +48,7 @@ final class LockTests: XCTestCase {
 
         // Dans la liste : le titre, sans le contenu.
         XCTAssertFalse(app.secureTextFields["lock.password"].exists)
-        app.buttons["Terminé"].tap()
+        app.leaveNote()
         XCTAssertTrue(app.staticTexts["Coffre"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.staticTexts["Code 4821"].exists)
 
@@ -81,7 +81,7 @@ final class LockTests: XCTestCase {
         app.buttons["Plus d'actions"].tap()
         app.buttons["note.menu.lockNow"].tap()
         XCTAssertTrue(app.staticTexts["Cette note est verrouillée."].waitForExistence(timeout: 5))
-        app.buttons["Terminé"].tap()
+        app.leaveNote()
 
         // Dans les réglages, le mot de passe se change : l'actuel est demandé.
         app.buttons["settings.open"].firstMatch.tap()
@@ -149,7 +149,7 @@ final class LockTests: XCTestCase {
         XCTAssertTrue(app.textViews["note.body"].waitForExistence(timeout: 8))
         XCTAssertFalse(app.secureTextFields["lock.password"].exists)
         XCTAssertEqual(app.textViews["note.body"].value as? String, "Code 4821")
-        app.buttons["Terminé"].tap()
+        app.leaveNote()
 
         // Éteint dans les réglages, le mot de passe est de nouveau demandé.
         app.buttons["settings.open"].firstMatch.tap()

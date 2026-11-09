@@ -87,7 +87,7 @@ final class TasksTests: XCTestCase {
         openNewTask(in: app)
         field("task.title", in: app).typeText(title)
         configure()
-        app.buttons["Terminé"].tap()
+        app.buttons["task.done"].tap()
     }
 
     func testLongPressMenuOffersNoteAndTaskButNoPhoto() {
@@ -106,7 +106,7 @@ final class TasksTests: XCTestCase {
 
         XCTAssertTrue(field("task.title", in: app).waitForExistence(timeout: 5), "Un simple appui sur le bouton plus crée une tâche")
         field("task.title", in: app).typeText("Réserver le train")
-        app.buttons["Terminé"].tap()
+        app.buttons["task.done"].tap()
 
         XCTAssertTrue(taskRow("Réserver le train", in: app).waitForExistence(timeout: 5))
     }
@@ -136,7 +136,7 @@ final class TasksTests: XCTestCase {
     func testEmptyTaskIsNotKept() {
         let app = launch()
         openNewTask(in: app)
-        app.buttons["Terminé"].tap()
+        app.buttons["task.cancel"].tap()
 
         app.tabBars.buttons["Tâches"].tap()
         XCTAssertTrue(app.staticTexts["Les tâches que tu crées apparaîtront ici avec leur échéance."].waitForExistence(timeout: 5))
@@ -191,7 +191,7 @@ final class TasksTests: XCTestCase {
         XCTAssertTrue(title.waitForExistence(timeout: 5))
         title.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.5)).tap()
         title.typeText(" modifiée")
-        app.buttons["Terminé"].tap()
+        app.buttons["task.done"].tap()
 
         XCTAssertTrue(taskRow("Version un modifiée", in: app).waitForExistence(timeout: 5))
     }
@@ -342,7 +342,7 @@ final class TasksTests: XCTestCase {
         let body = app.textViews["note.body"]
         XCTAssertTrue(body.waitForExistence(timeout: 5))
         body.typeText("Liste du voyage")
-        app.buttons["note.done"].tap()
+        app.leaveNote()
 
         createTask(titled: "Faire les valises", in: app) {
             let add = field("task.note.add", in: app)
@@ -791,7 +791,7 @@ extension TasksTests {
         app.buttons["Nouvelle tâche"].tap()
         XCTAssertTrue(field("task.title", in: app).waitForExistence(timeout: 5))
         field("task.title", in: app).typeText("Vider le garage")
-        app.buttons["Terminé"].tap()
+        app.buttons["task.done"].tap()
         XCTAssertTrue(taskRow("Vider le garage", in: app).waitForExistence(timeout: 5), "La tâche neuve est dans le dossier choisi")
 
         chooseFilter("Sans dossier", in: app)

@@ -58,7 +58,7 @@ final class SettingsTests: XCTestCase {
         let body = app.textViews["note.body"]
         XCTAssertTrue(body.waitForExistence(timeout: 5))
         body.typeText("Écrite sans réseau")
-        app.buttons["Terminé"].tap()
+        app.leaveNote()
         XCTAssertTrue(app.staticTexts["Écrite sans réseau"].waitForExistence(timeout: 5))
 
         openSettings(in: app)
@@ -99,7 +99,7 @@ extension SettingsTests {
         let body = app.textViews["note.body"]
         XCTAssertTrue(body.waitForExistence(timeout: 5))
         body.typeText("À exporter")
-        app.buttons["Terminé"].tap()
+        app.leaveNote()
 
         openSettings(in: app)
         let export = app.buttons["settings.export"]

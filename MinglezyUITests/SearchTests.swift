@@ -37,7 +37,7 @@ final class SearchTests: XCTestCase {
         let body = app.textViews["note.body"]
         XCTAssertTrue(body.waitForExistence(timeout: 5))
         body.typeText(text)
-        app.buttons["note.done"].tap()
+        app.leaveNote()
     }
 
     private func createTask(_ title: String, in app: XCUIApplication) {

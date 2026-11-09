@@ -59,39 +59,3 @@ public struct NoteEditorView: View {
         }
     }
 }
-
-/// Écran de création : une note vide avec le clavier ouvert, présentée par-dessus l'app.
-public struct NewNoteScreen: View {
-    @Environment(\.dismiss) private var dismiss
-    private let note: Note
-    private let services: AppServices
-    private let startWithPhoto: Bool
-
-    public init(note: Note, services: AppServices, startWithPhoto: Bool = false) {
-        self.note = note
-        self.services = services
-        self.startWithPhoto = startWithPhoto
-    }
-
-    public var body: some View {
-        NavigationStack {
-            NoteEditorView(
-                note: note,
-                services: services,
-                isNew: true,
-                autofocus: !startWithPhoto,
-                startWithPhoto: startWithPhoto
-            )
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button {
-                        dismiss()
-                    } label: {
-                        Text("Terminé", bundle: .module)
-                    }
-                    .accessibilityIdentifier("note.done")
-                }
-            }
-        }
-    }
-}

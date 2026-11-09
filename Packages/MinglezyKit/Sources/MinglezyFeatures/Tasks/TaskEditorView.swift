@@ -12,6 +12,8 @@ public struct TaskEditorScreen: View {
     @State private var showsNotePicker = false
     /// La porte des fonctions Plus de l'écran : rappels en plus et heure de la tâche (D128).
     @State private var plusGate = PlusGate()
+    /// Vrai pendant qu'on demande s'il faut abandonner une tâche neuve déjà commencée.
+    @State private var confirmsDiscard = false
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
@@ -133,15 +135,19 @@ public struct TaskEditorScreen: View {
             }
             .navigationTitle(isNew ? Text("Nouvelle tâche", bundle: .module) : Text("Tâche", bundle: .module))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button {
-                        dismiss()
-                    } label: {
-                        Text("Terminé", bundle: .module)
-                    }
-                    .accessibilityIdentifier("task.done")
+            .toolbar { toolbar }
+            .confirmationDialog(
+                Text("Abandonner cette tâche ?", bundle: .module),
+                isPresented: $confirmsDiscard,
+                titleVisibility: .visible
+            ) {
+                Button(role: .destructive) {
+                    model.discard()
+                    dismiss()
+                } label: {
+                    Text("Ne pas l'ajouter", bundle: .module)
                 }
+                .accessibilityIdentifier("task.discard")
             }
             .alert(
                 Text("Les notifications sont désactivées", bundle: .module),
@@ -163,6 +169,8 @@ public struct TaskEditorScreen: View {
                 )
             }
         }
+        // Une tâche neuve déjà commencée ne se perd pas d'un geste : « Annuler » le demande d'abord.
+        .interactiveDismissDisabled(isNew && model.canAdd)
         .plusGated(by: plusGate, services: services)
         .sheet(isPresented: $showsNotePicker) {
             TaskNotePickerSheet(services: services) { model.sourceNoteId = $0.id }
@@ -185,6 +193,44 @@ public struct TaskEditorScreen: View {
         .onChange(of: scenePhase) { _, phase in
             guard phase != .active else { return }
             Task { await model.flush() }
+        }
+    }
+
+    /// Une tâche neuve se termine par « Annuler » ou « Ajouter », comme dans Rappels. Une tâche existante s'enregistre
+    /// toute seule et se ferme avec la coche (D131 et D133).
+    @ToolbarContentBuilder
+    private var toolbar: some ToolbarContent {
+        if isNew {
+            ToolbarItem(placement: .cancellationAction) {
+                Button(role: .cancel) {
+                    if model.canAdd {
+                        confirmsDiscard = true
+                    } else {
+                        model.discard()
+                        dismiss()
+                    }
+                }
+                .accessibilityIdentifier("task.cancel")
+            }
+            ToolbarItem(placement: .confirmationAction) {
+                Button(role: .confirm) {
+                    Task {
+                        await model.add()
+                        dismiss()
+                    }
+                } label: {
+                    Text("Ajouter", bundle: .module)
+                }
+                .disabled(!model.canAdd)
+                .accessibilityIdentifier("task.done")
+            }
+        } else {
+            ToolbarItem(placement: .confirmationAction) {
+                Button(role: .confirm) {
+                    dismiss()
+                }
+                .accessibilityIdentifier("task.done")
+            }
         }
     }
 }

@@ -31,19 +31,27 @@ final class LaunchTests: XCTestCase {
         }
     }
 
+    /// Le bouton de création est dans la barre du haut, à droite, comme dans les apps d'Apple (D131) : plus de bouton flottant.
     @MainActor
-    func testCreateButtonStaysInTheBottomRightCorner() {
+    func testCreateButtonIsInTheTopRightCorner() {
         let app = XCUIApplication()
         app.launchArguments = ["-reset-data"]
         app.launch()
 
-        for label in ["Notes", "Tâches", "Dossiers"] {
+        for (label, button) in [("Notes", "Nouvelle note"), ("Tâches", "Nouvelle tâche"), ("Dossiers", "Nouveau dossier")] {
             app.tabBars.buttons[label].tap()
-            let button = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Nouvel' OR label BEGINSWITH 'Nouveau'")).firstMatch
-            XCTAssertTrue(button.waitForExistence(timeout: 3))
+            let create = app.navigationBars.buttons[button]
+            XCTAssertTrue(create.waitForExistence(timeout: 3), "Bouton de création absent de la barre sur \(label)")
             let screen = app.windows.firstMatch.frame
-            XCTAssertGreaterThan(button.frame.midX, screen.width * 0.75, "Le bouton plus est à droite, à portée du pouce (\(label))")
-            XCTAssertGreaterThan(button.frame.midY, screen.height * 0.75, "Le bouton plus est en bas (\(label))")
+            XCTAssertGreaterThan(create.frame.midX, screen.width * 0.75, "Le bouton de création est à droite (\(label))")
+            XCTAssertLessThan(create.frame.midY, screen.height * 0.2, "Le bouton de création est en haut (\(label))")
         }
+    }
+}
+
+extension XCUIApplication {
+    /// Quitte la note ouverte par le bouton de retour : une note neuve s'ouvre dans la pile comme les autres (D131).
+    func leaveNote() {
+        navigationBars.buttons.element(boundBy: 0).tap()
     }
 }

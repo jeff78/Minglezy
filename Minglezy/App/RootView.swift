@@ -2,12 +2,12 @@ import MinglezyCore
 import MinglezyFeatures
 import SwiftUI
 
-/// Les quatre onglets de l'app (brief, section 10), avec le bouton de création toujours visible.
+/// Les quatre onglets de l'app (brief, section 10). Chaque écran racine a son bouton de création dans la barre du haut (D131).
 struct RootView: View {
     let services: AppServices
-    @State private var creation: Creation?
-    /// Une note ouverte par une adresse `minglezy://note/…` (décision D119).
-    @State private var linkedNote: Note?
+    /// La première note, une note ouverte par une adresse `minglezy://note/…` (D119) ou un document reçu : l'onglet Notes
+    /// la pousse dans sa pile.
+    @State private var noteOpener = NoteOpener()
     @State private var suggestions = SuggestionCenter()
     @State private var tasksContext = TasksContext()
     @State private var showsOnboarding: Bool
@@ -87,49 +87,26 @@ struct RootView: View {
         TabView(selection: $selectedTab) {
             Tab("Dossiers", systemImage: "folder", value: AppTab.spaces) {
                 NavigationStack {
-                    SpacesView(services: services)
-                        .createButton(for: .space, suggestions: suggestions, services: services) { creation = $0 }
+                    SpacesView(services: services).suggestionBanner(suggestions, services: services)
                 }
             }
             Tab("Notes", systemImage: "note.text", value: AppTab.notes) {
                 NavigationStack {
-                    NotesView(services: services).createButton(suggestions: suggestions, services: services) { creation = $0 }
+                    NotesView(services: services).suggestionBanner(suggestions, services: services)
                 }
             }
             Tab("Tâches", systemImage: "checklist", value: AppTab.tasks) {
                 NavigationStack {
-                    TasksView(services: services)
-                        .createButton(for: .task, suggestions: suggestions, services: services, tasksContext: tasksContext) {
-                            creation = $0
-                        }
+                    TasksView(services: services).suggestionBanner(suggestions, services: services)
                 }
             }
             Tab("Recherche", systemImage: "magnifyingglass", value: AppTab.search, role: .search) {
                 NavigationStack { SearchView(services: services) }
             }
         }
-        .fullScreenCover(item: $creation) { creation in
-            switch creation {
-            case .note(let note):
-                NewNoteScreen(note: note, services: services)
-            case .task(let task):
-                TaskEditorScreen(task: task, services: services, isNew: true)
-            case .space(let space):
-                SpaceEditorScreen(space: space, services: services, isNew: true)
-            }
-        }
         .environment(suggestions)
         .environment(tasksContext)
-        .sheet(item: $linkedNote) { note in
-            NavigationStack {
-                NoteEditorView(note: note, services: services)
-                    .toolbar {
-                        ToolbarItem(placement: .confirmationAction) {
-                            Button("Terminé") { linkedNote = nil }
-                        }
-                    }
-            }
-        }
+        .environment(noteOpener)
         .onOpenURL { url in
             Task { await openDocument(url) }
         }
@@ -140,7 +117,8 @@ struct RootView: View {
         guard !showsOnboarding, let id = NoteLink.noteId(in: url),
             let note = try? await services.notes.note(id: id), note.deletedAt == nil
         else { return }
-        linkedNote = note
+        selectedTab = .notes
+        noteOpener.open(note, isNew: false)
     }
 
     /// Un document envoyé par une autre app devient une note qui le contient (décision D84).
@@ -155,18 +133,15 @@ struct RootView: View {
             try? FileManager.default.removeItem(at: url)
         }
         selectedTab = .notes
-        creation = .note(note)
+        noteOpener.open(note, isNew: true)
     }
 
     /// Après la bienvenue, l'utilisateur arrive directement dans une note vide, clavier ouvert.
     private func finishOnboarding() {
         OnboardingState.markDone()
         showsOnboarding = false
-        Task {
-            // Le temps que les onglets soient en place avant de présenter la note.
-            try? await Task.sleep(for: .milliseconds(350))
-            creation = .note(Note())
-        }
+        selectedTab = .notes
+        noteOpener.open(Note(), isNew: true)
     }
 }
 
@@ -176,113 +151,6 @@ enum AppTab: Hashable {
     case notes
     case tasks
     case search
-}
-
-/// Ce que l'utilisateur veut créer avec le bouton plus.
-enum Creation: Identifiable {
-    case note(Note)
-    case task(TaskItem)
-    case space(Space)
-
-    var id: UUID {
-        switch self {
-        case .note(let note): note.id
-        case .task(let task): task.id
-        case .space(let space): space.id
-        }
-    }
-}
-
-/// Ce que le bouton plus propose, selon l'onglet où l'on se trouve.
-enum CreationTarget {
-    /// Un appui crée une note, un appui long propose aussi une tâche.
-    case note
-    /// Un appui crée une tâche, un appui long propose aussi une note.
-    case task
-    /// Un appui crée un dossier.
-    case space
-}
-
-extension View {
-    /// Bouton rond flottant dans le coin bas droit, à portée du pouce.
-    /// Le bandeau de suggestion se pose juste au-dessus du bouton plus, à portée du pouce.
-    /// Avec `tasksContext`, la tâche créée est posée là où l'utilisateur regarde : au jour touché du calendrier,
-    /// dans le dossier choisi par les puces.
-    fileprivate func createButton(
-        for target: CreationTarget = .note,
-        suggestions: SuggestionCenter,
-        services: AppServices,
-        tasksContext: TasksContext? = nil,
-        _ onCreate: @escaping (Creation) -> Void
-    ) -> some View {
-        overlay(alignment: .bottom) {
-            VStack(alignment: .trailing, spacing: 12) {
-                SuggestionBanner(center: suggestions, services: services)
-                CreateButton(target: target, tasksContext: tasksContext, onCreate: onCreate)
-                    .buttonStyle(.glassProminent)
-                    .buttonBorderShape(.circle)
-                    .controlSize(.large)
-            }
-            // Pleine largeur, sinon la pile se réduit au bouton seul et se centre quand il n'y a pas de bandeau.
-            .frame(maxWidth: .infinity, alignment: .trailing)
-            .padding(.horizontal, 16)
-            .padding(.bottom, 12)
-        }
-    }
-}
-
-private struct CreateButton: View {
-    let target: CreationTarget
-    let tasksContext: TasksContext?
-    let onCreate: (Creation) -> Void
-
-    /// Lue à l'appui, au moment où le jour et l'espace affichés comptent.
-    private func newTask() -> TaskItem {
-        tasksContext?.newTask() ?? TaskItem()
-    }
-
-    var body: some View {
-        switch target {
-        case .space:
-            Button {
-                onCreate(.space(Space(name: "")))
-            } label: {
-                plus
-            }
-        case .note, .task:
-            Menu {
-                Button {
-                    onCreate(.note(Note()))
-                } label: {
-                    Label("Note", systemImage: "note.text")
-                }
-                Button {
-                    onCreate(.task(newTask()))
-                } label: {
-                    Label("Tâche", systemImage: "checklist")
-                }
-            } label: {
-                plus
-            } primaryAction: {
-                onCreate(target == .task ? .task(newTask()) : .note(Note()))
-            }
-        }
-    }
-
-    private var plus: some View {
-        Label {
-            switch target {
-            case .note: Text("Nouvelle note")
-            case .task: Text("Nouvelle tâche")
-            case .space: Text("Nouveau dossier")
-            }
-        } icon: {
-            Image(systemName: "plus")
-        }
-        .labelStyle(.iconOnly)
-        .font(.title2.weight(.semibold))
-        .frame(width: 44, height: 44)
-    }
 }
 
 /// Affiché si la base locale ne peut pas être ouverte.

@@ -23,6 +23,14 @@ public struct SpaceEditorScreen: View {
                 Section {
                     TextField("", text: $model.name, prompt: Text("Nom", bundle: .module))
                         .focused($nameFocused)
+                        .submitLabel(.done)
+                        .onSubmit {
+                            guard isNew, model.canCreate else { return }
+                            Task {
+                                await model.create()
+                                dismiss()
+                            }
+                        }
                         .accessibilityIdentifier("space.name")
                 }
 
@@ -57,13 +65,33 @@ public struct SpaceEditorScreen: View {
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button {
-                        dismiss()
-                    } label: {
-                        Text("Terminé", bundle: .module)
+                if isNew {
+                    // Un dossier neuf se crée avec « Créer » ou s'abandonne avec « Annuler » (D131).
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(role: .cancel) {
+                            dismiss()
+                        }
+                        .accessibilityIdentifier("space.cancel")
                     }
-                    .accessibilityIdentifier("space.done")
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button(role: .confirm) {
+                            Task {
+                                await model.create()
+                                dismiss()
+                            }
+                        } label: {
+                            Text("Créer", bundle: .module)
+                        }
+                        .disabled(!model.canCreate)
+                        .accessibilityIdentifier("space.done")
+                    }
+                } else {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button(role: .confirm) {
+                            dismiss()
+                        }
+                        .accessibilityIdentifier("space.done")
+                    }
                 }
             }
             .task {

@@ -50,6 +50,8 @@ public struct TasksView: View {
     @AppStorage(TasksViewMode.key) private var showsCalendar = TasksViewMode.standardShowsCalendar
     /// Le filtre ne se retient pas : un filtre oublié cacherait des tâches au prochain lancement.
     @State private var folderFilter: TaskFolderFilter = .all
+    /// La note neuve, poussée dans la pile quand l'appui long du bouton de création la choisit (D131).
+    @State private var newNote: NoteOpening?
     @Environment(TasksContext.self) private var context: TasksContext?
 
     /// La tâche ouverte dans la feuille, existante ou toute neuve.
@@ -118,7 +120,6 @@ public struct TasksView: View {
                         }
                     }
                 }
-                .contentMargins(.bottom, 80, for: .scrollContent)
             }
         }
         // Le bouton plus range la tâche neuve dans l'espace choisi, sinon elle disparaîtrait de la liste filtrée.
@@ -175,8 +176,13 @@ public struct TasksView: View {
                     .accessibilityIdentifier("tasks.options")
                 }
                 SettingsToolbarItem(isPresented: $showsSettings)
+                NewTaskToolbarItem(
+                    onNote: { newNote = NoteOpening(note: Note(), isNew: true) },
+                    onTask: { editing = Editing(task: context?.newTask() ?? TaskItem(), isNew: true) }
+                )
             }
         }
+        .noteOpening($newNote, services: services)
         .settingsSheet(isPresented: $showsSettings, services: services)
         .task { await model.observe(services.tasks) }
         .task { await model.observeSpaces(services.spaces) }

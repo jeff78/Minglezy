@@ -241,7 +241,6 @@ struct TaskCalendarView: View {
                 }
             }
         }
-        .contentMargins(.bottom, 80, for: .scrollContent)
     }
 
     // MARK: - Mois

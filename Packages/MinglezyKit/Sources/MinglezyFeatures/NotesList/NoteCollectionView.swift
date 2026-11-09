@@ -31,7 +31,11 @@ struct NoteCollectionView: View {
     @State private var renaming = false
     @State private var newName = ""
     @State private var confirmingDelete = false
+    /// La note neuve poussée dans la pile, et la tâche neuve ouverte en feuille (D131).
+    @State private var newNote: NoteOpening?
+    @State private var newTask: TaskItem?
     @Environment(\.dismiss) private var dismiss
+    @Environment(NoteOpener.self) private var opener: NoteOpener?
 
     init(services: AppServices, mode: Mode = .all) {
         self.services = services
@@ -50,6 +54,15 @@ struct NoteCollectionView: View {
             .safeAreaInset(edge: .top, spacing: 0) { filterSummary }
             .navigationDestination(for: NoteRoute.self) { route in
                 NoteRouteView(id: route.id, services: services)
+            }
+            .noteOpening($newNote, services: services)
+            .sheet(item: $newTask) { task in
+                TaskEditorScreen(task: task, services: services, isNew: true)
+            }
+            // La première note, un lien vers une note ou un document reçu arrivent par l'onglet Notes.
+            .task(id: opener?.request) {
+                guard mode == .all, let request = opener?.take() else { return }
+                newNote = request
             }
             .task { await model.observeNotes(services.notes) }
             .task { await model.observeSpaces(services.spaces) }
@@ -123,7 +136,14 @@ struct NoteCollectionView: View {
                     Image(systemName: "note.text")
                 }
             } description: {
-                Text("Appuie sur le bouton plus pour écrire ta première note.", bundle: .module)
+                Text("Tes notes apparaîtront ici.", bundle: .module)
+            } actions: {
+                Button {
+                    createNote()
+                } label: {
+                    Text("Écrire une note", bundle: .module)
+                }
+                .accessibilityIdentifier("notes.empty.create")
             }
         } else if model.sections.isEmpty {
             ContentUnavailableView {
@@ -155,12 +175,10 @@ struct NoteCollectionView: View {
                 listSections
             }
             .environment(\.editMode, .constant(.active))
-            .contentMargins(.bottom, 80, for: .scrollContent)
         } else {
             List {
                 listSections
             }
-            .contentMargins(.bottom, 80, for: .scrollContent)
         }
     }
 
@@ -202,7 +220,6 @@ struct NoteCollectionView: View {
             }
             .padding(.horizontal, 16)
         }
-        .contentMargins(.bottom, 80, for: .scrollContent)
     }
 
     @ViewBuilder
@@ -320,7 +337,13 @@ extension NoteCollectionView {
             if mode == .all {
                 SettingsToolbarItem(isPresented: $showsSettings)
             }
+            NewNoteToolbarItem(onNote: createNote, onTask: { newTask = TaskItem() })
         }
+    }
+
+    /// Une note neuve, poussée dans la pile avec le clavier ouvert.
+    private func createNote() {
+        newNote = NoteOpening(note: Note(), isNew: true)
     }
 
     @ViewBuilder

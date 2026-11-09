@@ -42,7 +42,7 @@ final class OnboardingTests: XCTestCase {
         XCTAssertTrue(body.waitForExistence(timeout: 8), "La première note s'ouvre toute seule")
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
         body.typeText("Ma première note")
-        app.buttons["Terminé"].tap()
+        app.leaveNote()
 
         XCTAssertTrue(app.staticTexts["Ma première note"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Bienvenue dans Minglezy"].exists, "La note d'exemple du modèle est dans les récentes")
@@ -59,7 +59,7 @@ final class OnboardingTests: XCTestCase {
         chooseTemplate("empty", in: app)
 
         XCTAssertTrue(app.textViews["note.body"].waitForExistence(timeout: 8))
-        app.buttons["Terminé"].tap()
+        app.leaveNote()
 
         XCTAssertTrue(app.staticTexts["Tout commence ici"].waitForExistence(timeout: 5))
         app.tabBars.buttons["Dossiers"].tap()
@@ -70,7 +70,7 @@ final class OnboardingTests: XCTestCase {
         var app = launch(["-reset-data", "-first-launch"])
         chooseTemplate("empty", in: app)
         XCTAssertTrue(app.textViews["note.body"].waitForExistence(timeout: 8))
-        app.buttons["Terminé"].tap()
+        app.leaveNote()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 5))
 
         app.terminate()
@@ -87,7 +87,7 @@ final class OnboardingTests: XCTestCase {
         XCTAssertTrue(body.waitForExistence(timeout: 5))
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
         body.typeText(text)
-        app.buttons["Terminé"].tap()
+        app.leaveNote()
     }
 
     func testDateInTheNoteSuggestsATaskWithDueDate() {

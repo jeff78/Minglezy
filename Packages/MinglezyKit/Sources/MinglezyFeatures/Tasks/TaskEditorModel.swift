@@ -49,6 +49,11 @@ final class TaskEditorModel {
     @ObservationIgnored private var isPersisted: Bool
     @ObservationIgnored private var isDirty = false
     @ObservationIgnored private var isDeleted = false
+    /// Vrai pour une tâche neuve tant qu'on n'a pas touché « Ajouter » : rien n'est écrit en base, et « Annuler » ne laisse
+    /// aucune trace (D131).
+    @ObservationIgnored private var defersSaving: Bool
+    /// Vrai quand une tâche neuve a été abandonnée avec « Annuler ».
+    @ObservationIgnored private var isDiscarded = false
     /// Vrai pendant qu'on affiche ce qui a changé ailleurs : ce n'est pas une modification à enregistrer.
     @ObservationIgnored private var isAdopting = false
     @ObservationIgnored private var saveTask: Task<Void, Never>?
@@ -60,6 +65,7 @@ final class TaskEditorModel {
         self.known = isNew ? nil : task
         self.services = services
         self.isPersisted = !isNew
+        self.defersSaving = isNew
         // Une tâche neuve déjà remplie, par exemple depuis une note, doit être enregistrée même si on n'y touche pas.
         self.isDirty = isNew && !task.title.isEmpty
         self.title = task.title
@@ -82,6 +88,21 @@ final class TaskEditorModel {
     }
 
     var canDelete: Bool { isPersisted }
+
+    /// Vrai quand une tâche neuve a un titre : « Ajouter » est possible, et la fermer d'un geste demanderait confirmation.
+    var canAdd: Bool { !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+    /// « Ajouter » : la tâche neuve est enregistrée, puis l'écran se ferme.
+    func add() async {
+        defersSaving = false
+        await finish()
+    }
+
+    /// « Annuler » : la tâche neuve n'est pas enregistrée.
+    func discard() {
+        isDiscarded = true
+        saveTask?.cancel()
+    }
 
     /// La tâche telle que la base la garde, `nil` tant qu'elle n'y est pas (titre vide) ou si elle a été supprimée.
     var savedTask: TaskItem? {
@@ -225,6 +246,8 @@ final class TaskEditorModel {
     func markDirty() {
         guard !isAdopting else { return }
         isDirty = true
+        // Une tâche neuve attend « Ajouter » pour être écrite.
+        guard !defersSaving else { return }
         saveTask?.cancel()
         saveTask = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(400))
@@ -239,7 +262,7 @@ final class TaskEditorModel {
     }
 
     private func save() async {
-        guard isDirty, !isDeleted else { return }
+        guard isDirty, !isDeleted, !isDiscarded, !defersSaving else { return }
         isDirty = false
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard isPersisted || !trimmed.isEmpty else { return }

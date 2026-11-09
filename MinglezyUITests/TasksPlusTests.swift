@@ -128,7 +128,7 @@ final class TasksPlusTests: XCTestCase {
         for (title, isUrgent) in [("Appeler le médecin", true), ("Ranger le bureau", false)] {
             openNewTask(titled: title, in: app)
             if isUrgent { app.buttons["Haute"].tap() }
-            app.buttons["Terminé"].tap()
+            app.buttons["task.done"].tap()
         }
         app.tabBars.buttons["Tâches"].tap()
         XCTAssertTrue(taskRow("Appeler le médecin", in: app).waitForExistence(timeout: 5))
@@ -180,7 +180,7 @@ final class TasksPlusTests: XCTestCase {
         XCTAssertTrue(field("task.time.before", in: app).exists, "Le rappel avant s'affiche")
         shot("bloc-de-temps")
 
-        app.buttons["Terminé"].tap()
+        app.buttons["task.done"].tap()
         XCTAssertTrue(app.staticTexts["task.row.time"].firstMatch.waitForExistence(timeout: 5)
             || taskRow("Réunion", in: app).waitForExistence(timeout: 5), "La tâche est dans la liste avec son heure")
     }

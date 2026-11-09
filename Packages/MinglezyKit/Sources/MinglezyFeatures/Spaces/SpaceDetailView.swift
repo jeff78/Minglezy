@@ -18,15 +18,13 @@ final class SpaceDetailModel {
     }
 }
 
-/// Ce qu'on peut créer dans un espace.
+/// Ce qu'on crée dans un dossier et qui s'ouvre en feuille. Une note, elle, est poussée dans la pile (D131).
 private enum SpaceCreation: Identifiable {
-    case note(Note)
     case task(TaskItem)
     case space(Space)
 
     var id: UUID {
         switch self {
-        case .note(let note): note.id
         case .task(let task): task.id
         case .space(let space): space.id
         }
@@ -40,6 +38,7 @@ struct SpaceDetailView: View {
 
     @State var model = SpaceDetailModel()
     @State private var creation: SpaceCreation?
+    @State private var newNote: NoteOpening?
     @State private var editing: Space?
     @State private var editingTask: TaskItem?
     @State private var moving: MoveTarget?
@@ -66,7 +65,7 @@ struct SpaceDetailView: View {
                                 Image(systemName: "folder")
                             }
                         } description: {
-                            Text("Appuie sur le bouton plus pour ajouter une note ou une tâche.", bundle: .module)
+                            Text("Appuie sur le bouton plus en haut pour ajouter une note ou une tâche.", bundle: .module)
                         }
                     } else {
                         content(of: contents, space: space)
@@ -126,9 +125,9 @@ struct SpaceDetailView: View {
         .sheet(item: $editingTask) { task in
             TaskEditorScreen(task: task, services: services, isNew: false)
         }
-        .fullScreenCover(item: $creation) { creation in
+        .noteOpening($newNote, services: services)
+        .sheet(item: $creation) { creation in
             switch creation {
-            case .note(let note): NewNoteScreen(note: note, services: services)
             case .task(let task): TaskEditorScreen(task: task, services: services, isNew: true)
             case .space(let space): SpaceEditorScreen(space: space, services: services, isNew: true)
             }
@@ -267,12 +266,12 @@ struct SpaceDetailView: View {
             if let space = model.contents?.space, share?.canEdit ?? true {
                 Menu {
                     Button {
-                        creation = .note(Note(spaceId: spaceId))
+                        newNote = NoteOpening(note: Note(spaceId: spaceId), isNew: true)
                     } label: {
                         Label {
                             Text("Note", bundle: .module)
                         } icon: {
-                            Image(systemName: "note.text")
+                            Image(systemName: "square.and.pencil")
                         }
                     }
                     Button {

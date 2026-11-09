@@ -57,7 +57,7 @@ final class NotesTests: XCTestCase {
         let body = openNewNote(in: app)
 
         body.typeText("Idées pour le week-end")
-        app.buttons["Terminé"].tap()
+        app.leaveNote()
 
         XCTAssertTrue(app.staticTexts["Idées pour le week-end"].waitForExistence(timeout: 5))
     }
@@ -66,7 +66,7 @@ final class NotesTests: XCTestCase {
     func testEmptyNoteIsNotKept() {
         let app = launch(reset: true)
         _ = openNewNote(in: app)
-        app.buttons["Terminé"].tap()
+        app.leaveNote()
 
         XCTAssertTrue(app.staticTexts["Tout commence ici"].waitForExistence(timeout: 5))
     }
@@ -79,7 +79,7 @@ final class NotesTests: XCTestCase {
         XCTAssertTrue(title.waitForExistence(timeout: 5))
         title.tap()
         title.typeText("Rendez-vous dentiste")
-        app.buttons["Terminé"].tap()
+        app.leaveNote()
         XCTAssertTrue(app.staticTexts["Rendez-vous dentiste"].waitForExistence(timeout: 5))
 
         app.terminate()
@@ -92,7 +92,7 @@ final class NotesTests: XCTestCase {
         let app = launch(reset: true)
         var body = openNewNote(in: app)
         body.typeText("Première version")
-        app.buttons["Terminé"].tap()
+        app.leaveNote()
 
         app.staticTexts["Première version"].tap()
         body = app.textViews["note.body"]
@@ -114,7 +114,7 @@ final class NotesTests: XCTestCase {
         let app = launch(reset: true)
         let body = openNewNote(in: app)
         body.typeText("À supprimer")
-        app.buttons["Terminé"].tap()
+        app.leaveNote()
 
         let row = app.staticTexts["À supprimer"]
         XCTAssertTrue(row.waitForExistence(timeout: 5))
@@ -156,7 +156,7 @@ final class NotesTests: XCTestCase {
 
         app.buttons["Fermer le clavier"].tap()
         snapshot("3-clavier-ferme", app: app)
-        app.buttons["Terminé"].tap()
+        app.leaveNote()
         XCTAssertTrue(app.staticTexts["Courses"].waitForExistence(timeout: 5))
         snapshot("4-notes", app: app)
     }
@@ -234,7 +234,7 @@ final class NotesTests: XCTestCase {
         body.typeText("let a = 1")
         snapshot("blocs-riches", app: app)
 
-        app.buttons["Terminé"].tap()
+        app.leaveNote()
         // L'aperçu de la liste montre le début de la première ligne.
         XCTAssertTrue(app.staticTexts["Détails"].waitForExistence(timeout: 5))
     }
@@ -310,7 +310,7 @@ final class NotesTests: XCTestCase {
         body.typeText(" rouge")
         snapshot("titre-barre-couleur-alignement", app: app)
 
-        app.buttons["Terminé"].tap()
+        app.leaveNote()
         XCTAssertTrue(app.staticTexts["Mon projet"].waitForExistence(timeout: 5))
     }
 
@@ -333,7 +333,7 @@ final class NotesTests: XCTestCase {
         let body = openNewNote(in: app)
         body.typeText("Recette de crêpes")
         tapMenuItem("Dupliquer", in: app)
-        app.buttons["Terminé"].tap()
+        app.leaveNote()
 
         XCTAssertTrue(app.staticTexts["Recette de crêpes"].waitForExistence(timeout: 5))
         let copies = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Recette de crêpes"))
@@ -417,7 +417,7 @@ extension NotesTests {
         app.textFields["note.title"].typeText("Courses")
         body.tap()
         body.typeText("Pain et lait")
-        app.buttons["Terminé"].tap()
+        app.leaveNote()
 
         body = openNewNote(in: app)
         body.typeText("Voir >>")

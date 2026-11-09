@@ -59,7 +59,7 @@ final class SpacesTests: XCTestCase {
         let body = app.textViews["note.body"]
         XCTAssertTrue(body.waitForExistence(timeout: 5))
         body.typeText(text)
-        app.buttons["note.done"].tap()
+        app.leaveNote()
     }
 
     func testCreateFoldersFromThePlusButton() {
@@ -205,7 +205,7 @@ final class SpacesTests: XCTestCase {
         let body = app.textViews["note.body"]
         XCTAssertTrue(body.waitForExistence(timeout: 5))
         body.typeText("Liste des invités")
-        app.buttons["note.done"].tap()
+        app.leaveNote()
 
         plus.tap()
         app.buttons["Tâche"].tap()
@@ -259,7 +259,7 @@ final class SpacesTests: XCTestCase {
         let body = app.textViews["note.body"]
         XCTAssertTrue(body.waitForExistence(timeout: 5))
         body.typeText("Liste des invités")
-        app.buttons["note.done"].tap()
+        app.leaveNote()
 
         plus.tap()
         app.buttons["Tâche"].tap()
