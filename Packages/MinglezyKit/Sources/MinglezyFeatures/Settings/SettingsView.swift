@@ -190,7 +190,7 @@ public struct SettingsView: View {
                     Label {
                         Text("Découvrir Minglezy Plus", bundle: .module)
                     } icon: {
-                        Image(systemName: "sparkles")
+                        Image(systemName: "plus.circle.fill")
                     }
                 }
                 .accessibilityIdentifier("settings.plus.discover")

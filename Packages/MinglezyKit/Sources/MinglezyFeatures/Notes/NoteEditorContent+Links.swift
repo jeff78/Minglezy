@@ -40,11 +40,7 @@ extension NoteEditorContent {
         Button {
             plusGate.perform(.graphs, entitlements: services.entitlements) { graphSession = GraphSession(blockId: nil, text: "") }
         } label: {
-            Label {
-                Text("Graphique", bundle: .module)
-            } icon: {
-                Image(systemName: "chart.xyaxis.line")
-            }
+            plusGate.menuLabel(Text("Graphique", bundle: .module), symbol: "chart.xyaxis.line", for: .graphs)
         }
         .accessibilityIdentifier("note.attach.graph")
     }

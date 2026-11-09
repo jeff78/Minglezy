@@ -49,7 +49,8 @@ public struct PlusSubscriptionView: View {
 
     private var marketing: some View {
         VStack(spacing: 16) {
-            Image(systemName: "sparkles")
+            // Pas d'étincelles : sur iOS, elles annoncent Apple Intelligence, et Plus n'est pas une fonction d'IA (D138).
+            Image(systemName: "plus.circle.fill")
                 .font(.system(size: 44))
                 .foregroundStyle(.tint)
                 .accessibilityHidden(true)
@@ -57,8 +58,8 @@ public struct PlusSubscriptionView: View {
                 .font(.largeTitle.bold())
             Text(
                 """
-                Plus ajoute des fonctions en plus. Tout le reste reste gratuit pour toujours, tes notes, tes tâches, \
-                la synchronisation iCloud et l'export.
+                Minglezy Plus ajoute des fonctions avancées. Tes notes, tes tâches, la synchronisation iCloud et l'export \
+                restent gratuits, pour toujours.
                 """,
                 bundle: .module
             )

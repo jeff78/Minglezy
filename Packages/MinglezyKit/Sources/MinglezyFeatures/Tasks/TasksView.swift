@@ -211,11 +211,8 @@ public struct TasksView: View {
         Button {
             plusGate.perform(.smartTaskFilters, entitlements: services.entitlements) { showsNewSmartList = true }
         } label: {
-            Label {
-                Text("Nouvelle liste intelligente", bundle: .module)
-            } icon: {
-                Image(systemName: "plus.circle")
-            }
+            plusGate.menuLabel(
+                Text("Nouvelle liste intelligente", bundle: .module), symbol: "line.3.horizontal.decrease", for: .smartTaskFilters)
         }
         .accessibilityIdentifier("tasks.newSmartList")
     }

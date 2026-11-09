@@ -26,11 +26,8 @@ extension SpacesView {
                     // Créer un dossier intelligent est une fonction Plus. Ceux qui existent déjà restent ouverts sans abonnement.
                     plusGate.perform(.smartFolders, entitlements: services.entitlements) { showsSmartFolderCreation = true }
                 } label: {
-                    Label {
-                        Text("Nouveau dossier intelligent", bundle: .module)
-                    } icon: {
-                        Image(systemName: "folder.badge.gearshape")
-                    }
+                    plusGate.menuLabel(
+                        Text("Nouveau dossier intelligent", bundle: .module), symbol: "folder.badge.gearshape", for: .smartFolders)
                 }
                 .accessibilityIdentifier("spaces.newSmartFolder")
                 Button {

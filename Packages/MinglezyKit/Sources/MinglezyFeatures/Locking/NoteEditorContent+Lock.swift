@@ -33,11 +33,7 @@ extension NoteEditorContent {
                 Button {
                     startLocking()
                 } label: {
-                    Label {
-                        Text("Verrouiller la note", bundle: .module)
-                    } icon: {
-                        Image(systemName: "lock")
-                    }
+                    plusGate.menuLabel(Text("Verrouiller la note", bundle: .module), symbol: "lock", for: .noteLock)
                 }
                 .accessibilityIdentifier("note.menu.lock")
             }

@@ -193,11 +193,7 @@ extension NoteEditorContent {
             Button {
                 plusGate.perform(.noteVersions, entitlements: services.entitlements) { showsVersions = true }
             } label: {
-                Label {
-                    Text("Historique des versions", bundle: .module)
-                } icon: {
-                    Image(systemName: "clock.badge.checkmark")
-                }
+                plusGate.menuLabel(Text("Historique des versions", bundle: .module), symbol: "clock.badge.checkmark", for: .noteVersions)
             }
             .accessibilityIdentifier("note.menu.versions")
         }
