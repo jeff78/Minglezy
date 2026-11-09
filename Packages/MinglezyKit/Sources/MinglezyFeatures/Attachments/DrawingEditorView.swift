@@ -39,9 +39,8 @@ final class DrawingCanvasModel: NSObject, PKCanvasViewDelegate {
         canvasView.delegate = self
         // Qui peut dessiner : on suit le réglage du système (Réglages > Apple Pencil), comme Notes (décision D98).
         canvasView.drawingPolicy = .default
-        // Papier blanc en tout temps : le dessin est le même sur la carte, à l'écran et à l'export (décision D86).
-        canvasView.overrideUserInterfaceStyle = .light
-        canvasView.backgroundColor = .white
+        // La toile suit le mode clair ou sombre, comme dans Notes : PencilKit montre l'encre noire en blanc dans le noir (D139).
+        canvasView.backgroundColor = .systemBackground
         canvasView.isOpaque = true
         canvasView.alwaysBounceVertical = true
         canvasView.alwaysBounceHorizontal = true

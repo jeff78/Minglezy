@@ -172,11 +172,11 @@ enum AttachmentThumbnails {
         return UIImage(cgImage: result.image)
     }
 
-    /// Le dessin sur son papier blanc, `nil` s'il est vide.
+    /// Le dessin sur son papier, clair ou sombre selon la note (D139), `nil` s'il est vide.
     @concurrent
     private static func drawingImage(at url: URL) async -> UIImage? {
         guard let data = try? Data(contentsOf: url) else { return nil }
-        return DrawingRenderer.image(from: data, scale: 2, maxPixelSize: 1200)
+        return DrawingRenderer.adaptiveImage(from: data, scale: 2, maxPixelSize: 1200)
     }
 
     /// L'aperçu d'un fichier : la première page d'un PDF, sinon ce que le système sait en faire, à défaut son icône.

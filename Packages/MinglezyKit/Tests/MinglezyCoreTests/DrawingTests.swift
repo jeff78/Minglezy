@@ -88,6 +88,34 @@ struct DrawingTests {
         #expect(png.starts(with: [0x89, 0x50, 0x4E, 0x47]))
     }
 
+    @Test("Dans la note, le dessin suit le mode sombre, mais l'export reste sur papier blanc (D139)")
+    func darkPaper() throws {
+        func corner(_ image: UIImage) throws -> CGFloat {
+            let cgImage = try #require(image.cgImage)
+            var pixel = [UInt8](repeating: 0, count: 4)
+            let context = try #require(
+                CGContext(
+                    data: &pixel, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+                    space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+                ))
+            // Le coin en haut à gauche est dans la marge : c'est le papier.
+            let size = CGSize(width: cgImage.width, height: cgImage.height)
+            context.draw(cgImage, in: CGRect(origin: CGPoint(x: 0, y: 1 - size.height), size: size))
+            return CGFloat(pixel[0]) / 255
+        }
+        let light = try #require(DrawingRenderer.image(of: sampleDrawing(), scale: 1, style: .light))
+        let dark = try #require(DrawingRenderer.image(of: sampleDrawing(), scale: 1, style: .dark))
+        #expect(try corner(light) > 0.95, "Papier blanc en mode clair")
+        #expect(try corner(dark) < 0.1, "Fond noir en mode sombre")
+        // L'export garde le papier blanc, quel que soit le mode.
+        let exported = try #require(DrawingRenderer.image(from: sampleDrawing().dataRepresentation()))
+        #expect(try corner(exported) > 0.95)
+        // La carte reçoit une image qui a ses deux versions.
+        let adaptive = try #require(DrawingRenderer.adaptiveImage(from: sampleDrawing().dataRepresentation(), scale: 1))
+        let darkVariant = adaptive.imageAsset?.image(with: UITraitCollection(userInterfaceStyle: .dark))
+        #expect(try corner(#require(darkVariant)) < 0.1)
+    }
+
     @Test("Un dessin vide ou illisible n'a pas d'image")
     func emptyDrawing() {
         #expect(DrawingRenderer.image(of: PKDrawing()) == nil)

@@ -33,7 +33,8 @@ final class CardView: UIView, UIContextMenuInteractionDelegate {
         setUpSubviews()
         setUpInteraction()
         if isBareDrawing {
-            backgroundColor = .white
+            // Le papier suit le mode de la note, comme l'image du dessin (D139).
+            backgroundColor = .systemBackground
             layer.borderWidth = 1
             titleLabel.isHidden = true
             subtitleLabel.isHidden = true
@@ -49,7 +50,7 @@ final class CardView: UIView, UIContextMenuInteractionDelegate {
         // Un dessin se voit en entier, sur son papier blanc (décision D86). Le reste remplit l'aperçu.
         previewView.contentMode = kind == .drawing ? .scaleAspectFit : .scaleAspectFill
         previewView.clipsToBounds = true
-        previewView.backgroundColor = kind == .drawing ? .white : .tertiarySystemFill
+        previewView.backgroundColor = kind == .drawing ? .systemBackground : .tertiarySystemFill
         previewView.isHidden = !isWide
 
         symbolView.contentMode = .center

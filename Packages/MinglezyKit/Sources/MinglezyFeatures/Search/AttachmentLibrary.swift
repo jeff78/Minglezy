@@ -117,7 +117,7 @@ private struct AttachmentTile: View {
     @State private var image: UIImage?
 
     var body: some View {
-        (entry.kind == .drawing ? Color.white : Color.secondary.opacity(0.12))
+        (entry.kind == .drawing ? Color(.systemBackground) : Color.secondary.opacity(0.12))
             .aspectRatio(1, contentMode: .fit)
             .overlay {
                 if let attachmentId = entry.attachmentId, entry.kind == .image {
