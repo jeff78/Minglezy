@@ -35,7 +35,7 @@ Textes à copier dans App Store Connect, écrits au tutoiement comme l'app (déc
 > Au programme
 > • Notes avec titres, listes, cases à cocher, photos et liens
 > • Tâches avec échéance, priorité et rappel
-> • Dossiers, favoris, corbeille de trente jours
+> • Dossiers, notes épinglées, tâches signalées, suppressions récentes gardées trente jours
 > • Recherche plein texte instantanée
 > • Synchronisation iCloud, sans compte Minglezy
 > • Export complet en Markdown et en CSV
@@ -56,8 +56,8 @@ Textes à copier dans App Store Connect, écrits au tutoiement comme l'app (déc
 
 ## Notes pour l'équipe de relecture
 
-> Minglezy fonctionne sans compte et sans réseau, il n'y a rien à saisir pour le tester. Ouvre l'app, appuie sur le bouton plus et écris.
-> La synchronisation utilise le compte iCloud de l'appareil. Sans compte iCloud, l'app fonctionne en local et l'explique dans Réglages (l'engrenage de l'onglet Notes).
+> Minglezy fonctionne sans compte et sans réseau, il n'y a rien à saisir pour le tester. Ouvre l'app, appuie sur le crayon en haut à droite et écris.
+> La synchronisation utilise le compte iCloud de l'appareil. Sans compte iCloud, l'app fonctionne en local et l'explique dans Réglages (dernière ligne du menu « … » de l'onglet Notes).
 > Les notifications ne sont demandées que lorsqu'on ajoute un rappel à une tâche. L'appareil photo n'est demandé que pour ajouter une photo à une note.
 
 ## Captures d'écran

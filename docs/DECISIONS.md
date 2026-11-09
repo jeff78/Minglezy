@@ -1660,6 +1660,82 @@ Ce que Jeff demande contredit D61 : toutes les occurrences visibles dans le cale
 
 **À faire avant la publication** : rien de nouveau dans le schéma CloudKit. Les abonnements d'App Store Connect restent à créer (D43).
 
+## Revue « une app qu'on croirait faite par Apple »
+
+*Audit du 9 novembre 2026 demandé par Jeff : cohérence et ergonomie, pour que Minglezy soit perçue comme une app conçue par Apple. Captures en clair, en sombre, en très grand texte et sur iPad, audit d'accessibilité complet et lecture de l'arbre VoiceOver. Jeff a validé tout le rapport le 9 novembre 2026, l'iPad passant à la v2.*
+
+### D130. iPhone seul pour la v1, l'iPad dans la v2
+
+- **Constat.** Le brief (section 4) dit « iPhone uniquement », mais xcodegen mettait iPhone **et** iPad sur la cible de l'app : l'app compilée déclarait `UIDeviceFamily [1, 2]`. Sur iPad, les listes s'étiraient sur tout l'écran, sans barre latérale, et l'App Store aurait demandé des captures iPad.
+- **Décision de Jeff :** l'iPad aura sa vraie mise en page dans la v2. D'ici là, la cible est réglée sur l'iPhone seul : `TARGETED_DEVICE_FAMILY: "1"` dans les réglages de la cible de `project.yml`, et la même valeur dans `Minglezy.xcodeproj` (modifié à la main, sans `xcodegen generate`, pour garder `DEVELOPMENT_TEAM`).
+- **Pour la v2 :** `TabView` en `.sidebarAdaptable`, `NavigationSplitView` pour Dossiers et Notes, largeur de lecture dans l'éditeur, captures iPad 13 pouces.
+
+### D131. Créer sans bouton flottant (remplace D13, une partie de D18 et de D24, et le bouton flottant de la section 10 du brief)
+
+- **Le bouton rond flottant disparaît.** C'est un motif d'Android (Material Design) qu'aucune app d'Apple n'utilise, et il couvrait des lignes de liste. Chaque écran racine a son bouton dans la barre du haut, à droite : **Notes** le crayon `square.and.pencil` (« Nouvelle note »), **Tâches** `plus` (« Nouvelle tâche »), **Dossiers** `folder.badge.plus` (« Nouveau dossier »). L'appui long sur les deux premiers propose toujours Note ou Tâche (D18). Un dossier garde son « + » (D24). **Exception assumée au principe « navigation au pouce » du brief**, choisie par Jeff pour coller aux apps d'Apple.
+- **Une note neuve s'ouvre dans la pile**, comme une note existante, avec le bouton de retour et le clavier ouvert (`NoteOpening`, `noteOpening(_:services:)`). Le sélecteur de couleurs du menu « Aa » est donc présenté depuis la racine de la fenêtre (`CustomColorPicker`). L'écran plein écran avec « Terminé » (`NewNoteScreen`) est supprimé. La première note après la bienvenue, un lien `minglezy://note/…` et un document reçu passent par `NoteOpener` et l'onglet Notes, au lieu d'une feuille.
+- **Une tâche ou un dossier neufs s'ouvrent en feuille avec « Annuler » et « Ajouter » (ou « Créer »)**, comme dans Rappels et Notes. Rien n'est écrit en base avant « Ajouter » : `TaskEditorModel` et `SpaceEditorModel` attendent (`defersSaving`). « Annuler » sur une tâche commencée demande confirmation (« Ne pas l'ajouter »), et la feuille ne se ferme pas d'un geste tant qu'elle a un titre. Une tâche ou un dossier existants s'enregistrent toujours tout seuls et se ferment par la coche.
+- **Le bandeau de suggestion** se pose en bas de l'écran racine de chaque onglet (`suggestionBanner`), au-dessus de la barre d'onglets, à la place qu'il avait au-dessus du bouton flottant.
+- **Tests.** Le test qui gardait le bouton « en bas à droite » vérifie maintenant qu'il est **en haut à droite**. Les tests quittent une note par le bouton de retour (`leaveNote()`).
+
+### D132. Des barres du haut à deux boutons (remplace la partie « réglages » de D71, et l'emplacement des choix de D103, D105 et D106)
+
+- **Deux boutons au plus** à droite de chaque onglet, comme dans Notes : le menu « … » et le bouton de création, séparés par un `ToolbarSpacer`.
+- **Les réglages** sont la dernière ligne du menu « … » de Notes, Tâches et Dossiers (`SettingsMenuButton`, identifiant `settings.open`). L'onglet Recherche n'a plus d'engrenage.
+- **Notes.** « Filtrer » entre dans le menu « … », avec « Trier par » en sous-menu qui montre le choix en cours. La bande « n notes · Effacer » reste sous le titre quand un filtre est posé.
+- **Tâches.** Liste ou calendrier se choisit dans le menu (« Afficher en »). Les choix d'affichage quittent les réglages pour un sous-menu « Présentation » du même menu (`TasksDisplayMenu`) : lignes compactes ou confortables, et, dans le calendrier, le style (Mois, Semaine puis mois) et le contenu des jours (« Titres dans les jours », « Points dans les jours »). C'est là qu'on regarde les tâches, comme « Afficher en galerie » dans Notes.
+- **Dossiers.** Dans l'ordre de Notes : les dossiers épinglés, les dossiers, puis **« Suppressions récentes »** en dernière ligne (le nom qu'Apple emploie en français, à la place de « Supprimées récemment »), les dossiers intelligents, et les étiquettes en bas. La corbeille quitte la barre du haut.
+- **Réglages.** Dans l'ordre : iCloud, la suppression des données iCloud, les notes verrouillées, l'export, Minglezy Plus. Chaque explication tient en une phrase.
+- **Symboles iOS 26.** `ellipsis` et `line.3.horizontal.decrease` remplacent `ellipsis.circle` et `line.3.horizontal.decrease.circle` : un bouton de verre est déjà rond.
+
+### D133. Les boutons du système, et une seule façon de choisir
+
+- **Fermer et valider.** Les feuilles qui se ferment simplement (Réglages, Activité, Tâches de la note, Historique des versions, Transcription, choix d'une note ou d'un dossier) ont la croix du système, `Button(role: .close)`. Les écrans qui valident (filtre, dessin, graphique modifié, tâche ou dossier existants) ont la coche, `Button(role: .confirm)`. Le PDF annoté garde le « Terminé » du système (`UIBarButtonItem(systemItem: .done)`). Il n'y a plus de « Terminé », « OK » ou « Fermer » écrits à la main dans les barres, seulement dans les alertes.
+- **Choisir plusieurs éléments** se fait partout de la même façon (`SelectionToolbar`) : « Tout sélectionner » à gauche, la coche à droite, les actions dans la barre du bas. Les notes y gagnent « Ranger dans » et « Épingler » à côté de « Supprimer » (identifiants `notes.selection.move`, `.pin`, `.delete`), à la place de leur menu « Actions » en haut à gauche.
+- **Pas fait :** la corbeille garde sa propre sélection (restaurer ou supprimer pour de bon).
+
+### D134. L'éditeur de note
+
+- **Le titre est le plus grand texte de la note** (`.largeTitle` en gras), au-dessus des titres du contenu, et passe à la ligne au lieu d'être coupé. Retour passe au contenu.
+- **Sous le titre, une ligne discrète** au lieu des pastilles : le dossier, le partage et les tâches de la note, seulement quand il y a quelque chose à dire. Une note sans dossier n'affiche rien, « Ranger dans » reste dans le menu « … ».
+- **Annuler et rétablir** sont en haut de l'écran pendant la saisie (`EditorController.canUndo`, `canRedo`, `isEditing`), comme dans Notes. « Rétablir », qui manquait, existe enfin. Ils quittent la barre du clavier.
+- **Le menu « Aa »** se lit de haut en bas comme le panneau de Notes, « Titre » en tête : il s'ouvre vers le haut, et iOS y montre le premier élément en bas, donc ses éléments lui sont donnés à l'envers.
+- **Pas fait, à décider :** que la première ligne du texte devienne le titre, comme dans Notes. Cela touche au modèle de données (le titre est un champ à part).
+
+### D135. Les lignes de notes et de tâches (remplace les drapeaux de priorité de D100 et l'étoile des tâches favorites de D64)
+
+- **Notes.** Le titre, puis l'heure (aujourd'hui), « Hier », le jour de la semaine (sept derniers jours) ou la date courte, suivie du début du texte sur la même ligne (`NoteDateText`). Plus de « il y a 2 secondes ». Pas de chevron, comme dans Notes. L'épingle n'est plus répétée dans la section « Épinglées ». VoiceOver lit le titre, l'état, la date en entier et les premiers mots, pas tout l'aperçu.
+- **Tâches signalées.** L'étoile jaune « Favori » devient le drapeau orange **« Signalée »** de Rappels : dans la ligne, le balayage (« Signaler », « Retirer le signalement »), l'éditeur et le filtre des listes intelligentes (« Signalées »). Le champ reste `isFavorite` dans la base et l'export.
+- **Priorité.** Les drapeaux colorés laissent la place aux points d'exclamation de Rappels devant le titre, couleur d'accent : « ! » basse, « !! » moyenne, « !!! » haute. Dans l'éditeur, la priorité a sa propre ligne, avec son nom et un menu, à côté de « Signalée », au lieu d'un contrôle segmenté sans libellé dans le groupe Échéance.
+- **VoiceOver.** La ligne de tâche dit le titre d'abord, puis l'échéance en toutes lettres (« jeudi 12 novembre »), la priorité par son nom et les indicateurs. La case dit **quelle** tâche elle termine (« Terminer « Payer la facture » »), après la tâche. Identifiants de test : `task.complete` et `task.reopen`.
+- **Liste des tâches.** « Ajouter une tâche » est la dernière ligne de la liste, comme « Nouveau rappel », et le grand vide sous le filtre est réduit (`listSectionSpacing(.compact)`).
+
+### D136. Recherche : l'essai du champ sur la barre d'onglets est abandonné
+
+- **Essayé :** poser `.searchable` sur la `TabView`, pour que le champ se place en bas comme iOS 26 le propose avec l'onglet `.search`. **Défait :** le champ apparaissait aussi en haut des onglets Tâches et Dossiers, et restait en haut dans Recherche. L'onglet Recherche reste comme avant (D27). À revoir sur un vrai iPhone.
+
+### D137. Accessibilité et bienvenue (remplace la minuterie de D35)
+
+- **Calendrier et Dynamic Type.** Les titres des tâches dans les jours suivent la taille du texte (`.caption2`) au lieu d'une taille fixe de 10 points, jusqu'à la limite de la case. Les initiales des jours ont la même limite que les numéros, et le mois s'arrête à `accessibility1` au lieu de se couper en « novemb… ».
+- **Réduire les animations.** Le mois s'ouvre et se replie sans glisser, les écrans de bienvenue et le bandeau de suggestion apparaissent en fondu.
+- **Bienvenue.** Comme l'accueil des apps d'Apple : le titre, trois atouts avec leur symbole (« Écris tout de suite », « Range sans effort », « Retrouve tout »), et « Commencer » en bas sur un fond plein. Le contenu défile aux plus grandes tailles au lieu de se couper. Le choix du modèle devient une liste groupée du système : le verre est réservé aux commandes qui flottent sur le contenu.
+- **La suggestion reste** jusqu'à ce qu'on l'accepte ou la ferme. La disparition au bout de douze secondes est retirée : une action limitée dans le temps gêne qui lit lentement ou avec VoiceOver. Sa date suit la langue de l'iPhone au lieu d'être forcée en français.
+- **Accent en mode sombre, non changé.** Le texte blanc sur l'accent sombre est à 3,2 pour 1. C'est assez pour les boutons en gras (le seuil des grands textes est de 3 pour 1), comme le bleu système d'Apple. Foncer l'accent pour atteindre 4,5 ferait tomber le texte coloré sur les cellules sombres (liens, étiquettes) de 5,4 à 3,7 pour 1. Seule la petite ligne de prix du bouton d'abonnement, dessinée par StoreKit, reste sous 4,5.
+
+### D138. Minglezy Plus
+
+- **Le texte de l'écran d'abonnement** : « Minglezy Plus ajoute des fonctions avancées. Tes notes, tes tâches, la synchronisation iCloud et l'export restent gratuits, pour toujours. » (au lieu de « Plus ajoute des fonctions en plus. Tout le reste reste gratuit… »).
+- **Le symbole** `plus.circle.fill` remplace `sparkles`, que iOS associe à Apple Intelligence : Plus n'est pas une fonction d'IA.
+- **Toutes les actions réservées le disent de la même façon** dans les menus, avec le sous-titre « Avec Minglezy Plus » tant qu'on n'est pas abonné (`PlusGate.menuLabel`) : verrouiller une note, historique des versions, graphique, nouveau dossier intelligent, nouvelle liste intelligente. Les pastilles « Plus » des feuilles (rappels en plus, heure, transcription) restent.
+
+### D139. Les dessins suivent le mode sombre (remplace le papier blanc de D86 et D89)
+
+- **Dans la note**, un dessin suit le mode clair ou sombre, comme dans Notes. La carte reçoit une image à deux versions (`DrawingRenderer.adaptiveImage`, un `UIImageAsset`) : papier blanc en clair, fond noir et encre inversée en sombre, et elle change d'elle-même avec le mode. La toile de dessin n'est plus forcée en clair. Le contour de la carte reste.
+- **L'export** (Markdown, PDF, image) garde le papier blanc, quel que soit le mode : `DrawingRenderer.image` reste en clair par défaut.
+- **Non vérifié** sur un vrai iPhone avec Apple Pencil : les couleurs d'encre autres que le noir, que PencilKit adapte lui-même.
+
+**Tests des D130 à D139.** Les tests d'interface sont mis à jour : création en haut à droite, note quittée par le retour, menus « … » (`openSettings()`, `openNoteFilter()`, `showTasks(asCalendar:)`, `chooseTaskPresentation(_:)`), sélection des notes en bas, priorité par menu, cases `task.complete` et `task.reopen`, carte de graphique lue par son libellé. Un test du cœur vérifie le papier sombre et le papier blanc de l'export. **Résultat le 9 novembre 2026** : 881 tests du package passent. Deux tests d'interface échouaient déjà avant la revue, sur la même version du simulateur (iOS 27) : `testFactorySettingsStartWithTheCalendarInMonthTitlesAndCompactRows` (avec `-factory-settings`, l'onglet Tâches s'ouvre en liste) et `AccessibilityTests.testEmptyNotes` (contraste de « Tout commence ici », dessiné par le système). Ils restent à examiner à part.
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.
@@ -1669,3 +1745,8 @@ Ce que Jeff demande contredit D61 : toutes les occurrences visibles dans le cale
 - Un appel à `UNUserNotificationCenter` peut bloquer : jamais sur le chemin d'une écriture en base ou d'une synchronisation (D39).
 - Une vue SwiftUI qui n'affiche rien n'exécute jamais son `.task`. Un écran qui attend son premier chargement avant d'afficher quoi que ce soit restait donc blanc pour toujours, on l'a vu sur l'onglet Tâches. Les écrans gardent toujours un contenu, même transparent, pendant le chargement.
 - `xcodegen generate` réécrit le projet Xcode sans `DEVELOPMENT_TEAM`, que Jeff a réglé à la main dans Xcode, et change trois types de fichiers sans importance. Après une régénération, relire `git diff Minglezy.xcodeproj` et ne garder que l'ajout des nouveaux fichiers, ou ajouter l'équipe à `project.yml`.
+- `.searchable` posé sur une `TabView` ne reste pas à l'onglet `.search` : le champ apparaît aussi en haut des autres onglets (D136).
+- xcodegen met iPhone et iPad sur une cible d'app même si le projet dit iPhone : régler `TARGETED_DEVICE_FAMILY` dans les réglages de la cible (D130).
+- Dans un `TextField` sur plusieurs lignes (`axis: .vertical`), Retour ajoute une ligne : filtrer le saut de ligne dans la liaison pour en faire « passer à la suite » (D134). XCUITest le voit toujours comme un `textField`.
+- Un bouton de menu dont le libellé n'est pas un `Label` perd son identifiant d'accessibilité : garder `Label { titre; sous-titre } icon: { … }` (D138).
+- Présenter un contrôleur UIKit depuis le premier contrôleur de la chaîne des répondeurs échoue sans bruit quand la vue est dans une pile SwiftUI : partir de la racine de la fenêtre et du dernier écran présenté (D131).
