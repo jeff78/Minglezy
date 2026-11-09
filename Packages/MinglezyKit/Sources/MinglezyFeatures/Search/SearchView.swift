@@ -54,7 +54,6 @@ public struct SearchView: View {
     @State private var model = SearchModel()
     @State private var editingTask: TaskItem?
     @State private var refresh = 0
-    @State private var showsSettings = false
     @State private var tags: [TagCount] = []
     @State private var library = AttachmentLibrary()
     @State private var showsAllTags = false
@@ -111,8 +110,6 @@ public struct SearchView: View {
             }
         }
         .navigationTitle(Text("Recherche", bundle: .module))
-        .toolbar { SettingsToolbarItem(isPresented: $showsSettings) }
-        .settingsSheet(isPresented: $showsSettings, services: services)
         .searchable(text: $query, prompt: Text("Notes, tâches et étiquettes", bundle: .module))
         .searchSuggestions { tagSuggestions }
         .navigationDestination(isPresented: $showsAllTags) {

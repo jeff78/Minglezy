@@ -190,8 +190,7 @@ final class TasksPlusTests: XCTestCase {
     func testCalendarEventsAreShownAfterTheUserAsksForThem() {
         let app = launch(["-fake-plus-off", "-fake-calendar"])
         app.tabBars.buttons["Tâches"].tap()
-        XCTAssertTrue(app.buttons["tasks.viewMode"].waitForExistence(timeout: 10))
-        app.buttons["tasks.viewMode"].tap()
+        app.showTasks(asCalendar: true)
 
         let show = app.buttons["calendar.events.show"]
         XCTAssertTrue(show.waitForExistence(timeout: 8), "Le bouton propose d'afficher les événements")

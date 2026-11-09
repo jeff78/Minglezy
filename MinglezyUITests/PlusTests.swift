@@ -30,7 +30,7 @@ final class PlusTests: XCTestCase {
 
     func testSubscriptionScreenOffersRestoreAndCloses() {
         let app = launch(["-fake-plus-off"])
-        app.buttons["settings.open"].tap()
+        app.openSettings()
         XCTAssertTrue(app.buttons["settings.plus.discover"].waitForExistence(timeout: 5))
         app.buttons["settings.plus.discover"].tap()
 
@@ -56,7 +56,7 @@ final class PlusTests: XCTestCase {
 
     func testSettingsOffersPlusAndRestore() {
         let app = launch(["-fake-plus-off"])
-        app.buttons["settings.open"].tap()
+        app.openSettings()
         XCTAssertTrue(app.buttons["settings.plus.discover"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["settings.plus.restore"].exists, "Exigence de l'App Store : restaurer les achats")
         app.buttons["settings.plus.discover"].tap()
@@ -65,7 +65,7 @@ final class PlusTests: XCTestCase {
 
     func testPrivacyPolicyOpensInsideTheApp() {
         let app = launch(["-fake-plus-off"])
-        app.buttons["settings.open"].tap()
+        app.openSettings()
         XCTAssertTrue(app.buttons["settings.plus.discover"].waitForExistence(timeout: 5))
         app.buttons["settings.plus.discover"].tap()
         XCTAssertTrue(app.otherElements["plus.sheet"].waitForExistence(timeout: 8))
@@ -87,7 +87,7 @@ final class PlusTests: XCTestCase {
 
     func testSettingsShowsPlusIsActive() {
         let app = launch(["-fake-plus"])
-        app.buttons["settings.open"].tap()
+        app.openSettings()
         XCTAssertTrue(app.descendants(matching: .any)["settings.plus.active"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["settings.plus.discover"].exists)
     }
@@ -95,7 +95,7 @@ final class PlusTests: XCTestCase {
     // MARK: - Les fonctions réservées (décision D127)
 
     private func openSubscriptionScreen(_ app: XCUIApplication) {
-        app.buttons["settings.open"].tap()
+        app.openSettings()
         XCTAssertTrue(app.buttons["settings.plus.discover"].waitForExistence(timeout: 5))
         app.buttons["settings.plus.discover"].tap()
         XCTAssertTrue(app.otherElements["plus.sheet"].waitForExistence(timeout: 8), "L'écran d'abonnement s'ouvre")
@@ -151,8 +151,7 @@ final class PlusTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-reset-data", "-demo-data", "-fake-plus-off"]
         app.launch()
-        XCTAssertTrue(app.buttons["notes.filter"].waitForExistence(timeout: 20))
-        app.buttons["notes.filter"].tap()
+        app.openNoteFilter()
         XCTAssertTrue(app.buttons["tag.chip.voyage"].waitForExistence(timeout: 5))
         app.buttons["tag.chip.voyage"].tap()
         let save = app.buttons["filter.save"]

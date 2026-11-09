@@ -84,7 +84,7 @@ final class LockTests: XCTestCase {
         app.leaveNote()
 
         // Dans les réglages, le mot de passe se change : l'actuel est demandé.
-        app.buttons["settings.open"].firstMatch.tap()
+        app.openSettings()
         XCTAssertTrue(app.buttons["settings.lock.change"].waitForExistence(timeout: 5))
         app.buttons["settings.lock.change"].tap()
         // Le même mot de passe est refusé.
@@ -152,7 +152,7 @@ final class LockTests: XCTestCase {
         app.leaveNote()
 
         // Éteint dans les réglages, le mot de passe est de nouveau demandé.
-        app.buttons["settings.open"].firstMatch.tap()
+        app.openSettings()
         let toggle = app.switches["settings.lock.biometrics"]
         XCTAssertTrue(toggle.waitForExistence(timeout: 5))
         XCTAssertEqual(toggle.value as? String, "1")

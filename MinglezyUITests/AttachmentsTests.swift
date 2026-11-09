@@ -184,7 +184,7 @@ final class AttachmentsTests: XCTestCase {
         app.tabBars.buttons["Notes"].tap()
         let demo = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Pièces jointes")).firstMatch
         XCTAssertTrue(demo.waitForExistence(timeout: 20))
-        app.buttons["notes.filter"].tap()
+        app.openNoteFilter()
         let toggle = app.switches["Avec des pièces jointes"]
         for _ in 0..<4 where !toggle.exists { app.swipeUp() }
         XCTAssertTrue(toggle.exists, "Le critère est dans le filtre")

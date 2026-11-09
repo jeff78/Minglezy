@@ -146,36 +146,23 @@ public struct TasksView: View {
                         TaskFolderFilterBar(chips: chips, selection: $folderFilter)
                     }
                 }
-                ToolbarItemGroup(placement: .topBarTrailing) {
-                    Button {
-                        showsCalendar.toggle()
-                    } label: {
-                        Image(systemName: showsCalendar ? "list.bullet" : "calendar")
-                    }
-                    .accessibilityLabel(
-                        showsCalendar ? Text("Afficher la liste", bundle: .module) : Text("Afficher le calendrier", bundle: .module)
-                    )
-                    .accessibilityIdentifier("tasks.viewMode")
+                // Deux boutons, comme dans Rappels : le menu « … », puis l'ajout (D132).
+                ToolbarItem(placement: .topBarTrailing) {
                     Menu {
-                        Button {
-                            selecting.start()
-                        } label: {
-                            Label {
-                                Text("Sélectionner", bundle: .module)
-                            } icon: {
-                                Image(systemName: "checkmark.circle")
-                            }
-                        }
-                        .accessibilityIdentifier("tasks.select")
+                        TasksDisplayMenu(showsCalendar: $showsCalendar) { selecting.start() }
                         Divider()
                         smartListsMenu
+                        SettingsMenuButton(isPresented: $showsSettings)
                     } label: {
-                        Image(systemName: "ellipsis.circle")
+                        Label {
+                            Text("Options", bundle: .module)
+                        } icon: {
+                            Image(systemName: "ellipsis")
+                        }
                     }
-                    .accessibilityLabel(Text("Options", bundle: .module))
                     .accessibilityIdentifier("tasks.options")
                 }
-                SettingsToolbarItem(isPresented: $showsSettings)
+                ToolbarSpacer(.fixed, placement: .topBarTrailing)
                 NewTaskToolbarItem(
                     onNote: { newNote = NoteOpening(note: Note(), isNew: true) },
                     onTask: { editing = Editing(task: context?.newTask() ?? TaskItem(), isNew: true) }
@@ -215,7 +202,7 @@ public struct TasksView: View {
                 Label {
                     Text(verbatim: smartList.name)
                 } icon: {
-                    Image(systemName: "line.3.horizontal.decrease.circle")
+                    Image(systemName: "line.3.horizontal.decrease")
                 }
             }
             .accessibilityIdentifier("tasks.smartList.\(smartList.name)")

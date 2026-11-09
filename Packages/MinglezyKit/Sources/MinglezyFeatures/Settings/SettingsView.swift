@@ -129,13 +129,12 @@ public struct SettingsView: View {
     public var body: some View {
         NavigationStack {
             List {
-                plusSection
-                TaskRowDensitySection()
-                CalendarStyleSection()
-                lockSection
-                exportSection
+                // Les choix d'affichage des tâches sont dans le menu « … » de l'onglet Tâches (D132).
                 syncSection
                 dataSection
+                lockSection
+                exportSection
+                plusSection
             }
             .navigationTitle(Text("Réglages", bundle: .module))
             .navigationBarTitleDisplayMode(.inline)
@@ -207,10 +206,7 @@ public struct SettingsView: View {
             Text("Minglezy Plus", bundle: .module)
         } footer: {
             Text(
-                """
-                Minglezy reste gratuit. Plus ajoute des fonctions en plus, sans rien retirer. Si ton abonnement \
-                s'arrête, tu gardes tout ce que tu as créé et tu peux toujours le lire et l'exporter.
-                """,
+                "Minglezy reste gratuit. Si ton abonnement s'arrête, tu gardes tout ce que tu as créé.",
                 bundle: .module
             )
         }
@@ -307,10 +303,7 @@ public struct SettingsView: View {
             Text("Mes données", bundle: .module)
         } footer: {
             Text(
-                """
-                Un fichier ZIP avec tes notes en Markdown, tes images et tes tâches en Markdown et en CSV. Tu peux \
-                le garder ou l'ouvrir dans une autre app, tes données t'appartiennent.
-                """,
+                "Un fichier ZIP avec tes notes, tes images et tes tâches, à garder ou à ouvrir dans une autre app.",
                 bundle: .module
             )
         }
@@ -348,10 +341,7 @@ public struct SettingsView: View {
             Text("iCloud", bundle: .module)
         } footer: {
             Text(
-                """
-                Tes notes, tes tâches et tes images sont envoyées dans ton espace iCloud privé. Personne d'autre que \
-                toi ne peut les lire, pas même Minglezy.
-                """,
+                "Tes données vont dans ton espace iCloud privé. Personne d'autre que toi ne peut les lire.",
                 bundle: .module
             )
         }
@@ -369,7 +359,7 @@ public struct SettingsView: View {
             .disabled(sync.isDeleting || !sync.canToggle)
             .accessibilityIdentifier("settings.sync.delete")
         } footer: {
-            Text("Tes notes restent sur cet iPhone. Elles ne sont plus envoyées ni retrouvées sur tes autres appareils.", bundle: .module)
+            Text("Tes notes restent sur cet iPhone, mais tes autres appareils ne les reçoivent plus.", bundle: .module)
         }
         .confirmationDialog(
             Text("Supprimer tes données iCloud ?", bundle: .module),

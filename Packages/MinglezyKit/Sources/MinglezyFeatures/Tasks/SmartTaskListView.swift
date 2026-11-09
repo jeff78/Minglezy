@@ -100,7 +100,7 @@ struct SmartTaskListView: View {
                     }
                     .accessibilityIdentifier("smarttasklist.delete")
                 } label: {
-                    Image(systemName: "ellipsis.circle")
+                    Image(systemName: "ellipsis")
                 }
                 .accessibilityLabel(Text("Options", bundle: .module))
                 .accessibilityIdentifier("smarttasklist.options")

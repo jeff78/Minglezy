@@ -58,7 +58,7 @@ extension NoteEditorContent {
             }
             deleteMenuButton
         } label: {
-            Image(systemName: "ellipsis.circle")
+            Image(systemName: "ellipsis")
         }
         .accessibilityLabel(Text("Plus d'actions", bundle: .module))
     }

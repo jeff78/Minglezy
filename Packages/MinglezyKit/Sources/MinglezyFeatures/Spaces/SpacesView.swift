@@ -4,19 +4,19 @@ import SwiftUI
 /// Les dossiers (ceux qu'on a épinglés en tête), les dossiers intelligents et les étiquettes, avec l'accès aux notes
 /// supprimées récemment.
 public struct SpacesView: View {
-    private let services: AppServices
+    let services: AppServices
     @State private var model = SpaceOverviewModel()
     @State private var library = SpaceLibraryModel()
-    @State private var editing: SpaceEditing?
-    @State private var showsSmartFolderCreation = false
-    @State private var plusGate = PlusGate()
+    @State var editing: SpaceEditing?
+    @State var showsSmartFolderCreation = false
+    @State var plusGate = PlusGate()
     @State private var openedTag: TagRoute?
     @State private var showsAllTags = false
-    @State private var showsSettings = false
+    @State var showsSettings = false
     /// Le tri des dossiers, retenu d'un lancement à l'autre (D109).
-    @State private var sort = SpaceListPreferences.sort
+    @State var sort = SpaceListPreferences.sort
     /// Le choix de plusieurs dossiers à supprimer (D111).
-    @State private var selecting = SelectionModel()
+    @State var selecting = SelectionModel()
     /// Les dossiers partagés, par identifiant de la racine du partage (décision D113).
     @State private var shared: [UUID: ShareInfo] = [:]
 
@@ -25,7 +25,7 @@ public struct SpacesView: View {
     }
 
     /// L'espace ouvert dans la feuille de modification ou de création.
-    private struct SpaceEditing: Identifiable {
+    struct SpaceEditing: Identifiable {
         let space: Space
         let isNew: Bool
         var id: UUID { space.id }
@@ -54,21 +54,24 @@ public struct SpacesView: View {
                     }
                     .buttonStyle(.borderedProminent)
                     .accessibilityIdentifier("spaces.add")
+                    trashLink
                 }
             } else {
+                // Dans l'ordre de Notes : les dossiers, « Suppressions récentes » en dernier, puis les étiquettes (D132).
                 List {
                     pinnedSection
-                    // Pendant le choix, seuls les dossiers comptent : un toucher sur une étiquette ou un dossier intelligent ouvrirait autre chose.
-                    if !selecting.isSelecting {
-                        tagsSection
-                        smartFoldersSection
-                    }
-                    if !tree.roots.isEmpty {
-                        Section {
-                            ForEach(sort.sorted(tree.roots)) { space in row(for: space) }
-                        } header: {
-                            Text("Dossiers", bundle: .module)
+                    Section {
+                        ForEach(sort.sorted(tree.roots)) { space in row(for: space) }
+                        // Pendant le choix, seuls les dossiers comptent : un toucher ici ouvrirait autre chose.
+                        if !selecting.isSelecting {
+                            trashLink
                         }
+                    } header: {
+                        Text("Dossiers", bundle: .module)
+                    }
+                    if !selecting.isSelecting {
+                        smartFoldersSection
+                        tagsSection
                     }
                 }
             }
@@ -321,89 +324,6 @@ enum SpaceListPreferences {
             UserDefaults.standard.data(forKey: sortKey).flatMap { try? JSONDecoder().decode(SpaceSort.self, from: $0) } ?? SpaceSort()
         }
         set { UserDefaults.standard.set(try? JSONEncoder().encode(newValue), forKey: sortKey) }
-    }
-}
-
-extension SpacesView {
-    // MARK: - Barre du haut
-
-    @ToolbarContentBuilder
-    private var normalToolbar: some ToolbarContent {
-        ToolbarItemGroup(placement: .topBarTrailing) {
-            Menu {
-                Button {
-                    // Créer un dossier intelligent est une fonction Plus. Ceux qui existent déjà restent ouverts sans abonnement.
-                    plusGate.perform(.smartFolders, entitlements: services.entitlements) { showsSmartFolderCreation = true }
-                } label: {
-                    Label {
-                        Text("Nouveau dossier intelligent", bundle: .module)
-                    } icon: {
-                        Image(systemName: "folder.badge.gearshape")
-                    }
-                }
-                .accessibilityIdentifier("spaces.newSmartFolder")
-                Button {
-                    selecting.start()
-                } label: {
-                    Label {
-                        Text("Sélectionner", bundle: .module)
-                    } icon: {
-                        Image(systemName: "checkmark.circle")
-                    }
-                }
-                .accessibilityIdentifier("spaces.select")
-                Divider()
-                sortMenu
-            } label: {
-                Image(systemName: "ellipsis.circle")
-            }
-            .accessibilityLabel(Text("Options", bundle: .module))
-            .accessibilityIdentifier("spaces.options")
-            NavigationLink(value: TrashRoute()) {
-                Image(systemName: "trash")
-            }
-            .accessibilityLabel(Text("Supprimées récemment", bundle: .module))
-            .accessibilityIdentifier("spaces.trash")
-        }
-        SettingsToolbarItem(isPresented: $showsSettings)
-        ToolbarItem(placement: .topBarTrailing) {
-            Button {
-                editing = SpaceEditing(space: Space(name: ""), isNew: true)
-            } label: {
-                Label {
-                    Text("Nouveau dossier", bundle: .module)
-                } icon: {
-                    Image(systemName: "folder.badge.plus")
-                }
-            }
-            .accessibilityIdentifier("create.folder")
-        }
-    }
-
-    /// Les dossiers épinglés, en tête. Ils restent aussi à leur place dans la liste des dossiers, qui garde son rangement.
-    /// Les mêmes choix que pour les notes : le critère, puis le sens.
-    @ViewBuilder
-    private var sortMenu: some View {
-        Picker(selection: Binding(get: { sort.key }, set: { sort = SpaceSort(key: $0) })) {
-            Text("Date de modification", bundle: .module).tag(SpaceSort.Key.modified)
-            Text("Date de création", bundle: .module).tag(SpaceSort.Key.created)
-            Text("Nom", bundle: .module).tag(SpaceSort.Key.name)
-        } label: {
-            Text("Trier par", bundle: .module)
-        }
-        .accessibilityIdentifier("spaces.sort.key")
-        Picker(selection: Binding(get: { sort.ascending }, set: { sort.ascending = $0 })) {
-            if sort.key == .name {
-                Text("De A à Z", bundle: .module).tag(true)
-                Text("De Z à A", bundle: .module).tag(false)
-            } else {
-                Text("Du plus récent", bundle: .module).tag(false)
-                Text("Du plus ancien", bundle: .module).tag(true)
-            }
-        } label: {
-            Text("Ordre", bundle: .module)
-        }
-        .accessibilityIdentifier("spaces.sort.order")
     }
 }
 

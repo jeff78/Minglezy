@@ -224,22 +224,20 @@ final class TasksTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-reset-data", "-factory-settings"]
         app.launch()
-        app.buttons["settings.open"].tap()
-        func choice(_ identifier: String) -> String {
-            let picker = app.buttons[identifier]
-            XCTAssertTrue(picker.waitForExistence(timeout: 5), identifier)
-            return "\(picker.label) \(picker.value as? String ?? "")"
-        }
-        let style = choice("settings.calendarStyle")
-        XCTAssertTrue(style.contains("Mois") && !style.contains("Semaine"), "Le calendrier part en mois : \(style)")
-        XCTAssertTrue(choice("settings.calendarTasks").contains("Titres"), "Les cases montrent les titres")
-        XCTAssertTrue(choice("settings.taskDensity").contains("Compact"), "Les lignes sont compactes")
-        app.buttons["settings.done"].tap()
 
         // L'onglet Tâches s'ouvre directement sur le calendrier, avec le mois ouvert et sans bouton pour le déplier.
         app.tabBars.buttons["Tâches"].tap()
-        XCTAssertTrue(app.buttons["Afficher la liste"].waitForExistence(timeout: 10), "L'onglet s'ouvre sur le calendrier")
+        XCTAssertTrue(app.buttons["calendar.month"].waitForExistence(timeout: 10), "L'onglet s'ouvre sur le calendrier")
         XCTAssertFalse(app.buttons["calendar.expand"].exists, "Le mois est ouvert d'office")
+
+        // Les choix de départ se lisent dans le menu « … » (D132) : la coche est sur Mois, Titres et Compactes.
+        app.buttons["tasks.options"].tap()
+        app.buttons["tasks.presentation"].tap()
+        for option in ["Mois", "Titres dans les jours", "Compactes"] {
+            let item = app.buttons[option].firstMatch
+            XCTAssertTrue(item.waitForExistence(timeout: 5), option)
+            XCTAssertTrue(item.isSelected, "Choisi au départ : \(option)")
+        }
     }
 
     func testCompactSettingMakesTaskRowsShorterAndComesBack() {
@@ -257,20 +255,12 @@ final class TasksTests: XCTestCase {
         func pitch() -> CGFloat { abs(taskRow("Courses", in: app).frame.minY - taskRow("Bravo", in: app).frame.minY) }
         let comfortable = pitch()
 
-        app.buttons["settings.open"].tap()
-        let picker = app.buttons["settings.taskDensity"]
-        XCTAssertTrue(picker.waitForExistence(timeout: 5), "Le réglage de la taille des tâches est dans les réglages")
-        picker.tap()
-        app.buttons["Compact"].tap()
-        app.buttons["settings.done"].tap()
+        app.chooseTaskPresentation("Compactes")
         XCTAssertTrue(taskRow("Bravo", in: app).waitForExistence(timeout: 5))
         XCTAssertLessThan(pitch(), comfortable - 5, "En compact, une ligne prend moins de place")
         XCTAssertTrue(app.staticTexts["0 sur 2"].exists, "L'avancement de la liste reste visible, à droite du titre")
 
-        app.buttons["settings.open"].tap()
-        app.buttons["settings.taskDensity"].tap()
-        app.buttons["Confortable"].tap()
-        app.buttons["settings.done"].tap()
+        app.chooseTaskPresentation("Confortables")
         XCTAssertTrue(taskRow("Bravo", in: app).waitForExistence(timeout: 5))
         XCTAssertEqual(pitch(), comfortable, accuracy: 1, "Le confortable rend aux lignes leur hauteur")
     }
@@ -443,9 +433,8 @@ extension TasksTests {
     /// Ouvre le calendrier. Il s'ouvre sur la semaine (D103) : par défaut le test ouvre aussi le mois, que la plupart des parcours utilisent.
     private func openCalendar(in app: XCUIApplication, expandMonth: Bool = true) {
         app.tabBars.buttons["Tâches"].tap()
-        XCTAssertTrue(app.buttons["tasks.viewMode"].waitForExistence(timeout: 5), "Le bouton du calendrier est dans la barre")
-        app.buttons["tasks.viewMode"].tap()
-        XCTAssertTrue(app.buttons["Afficher la liste"].waitForExistence(timeout: 5), "Le bouton propose de revenir à la liste")
+        app.showTasks(asCalendar: true)
+        XCTAssertTrue(app.buttons["calendar.month"].waitForExistence(timeout: 5), "Le calendrier s'affiche")
         guard expandMonth else { return }
         let expand = app.buttons["calendar.expand"]
         XCTAssertTrue(expand.waitForExistence(timeout: 5), "Le bouton ouvre le mois sous la semaine")
@@ -504,12 +493,7 @@ extension TasksTests {
         let dotsHeight = today.frame.height
 
         // Avec les titres, les cases sont plus hautes, dans la semaine comme dans le mois.
-        app.buttons["settings.open"].tap()
-        let picker = app.buttons["settings.calendarTasks"]
-        XCTAssertTrue(picker.waitForExistence(timeout: 5))
-        picker.tap()
-        app.buttons["Titres"].tap()
-        app.buttons["settings.done"].tap()
+        app.chooseTaskPresentation("Titres dans les jours")
         XCTAssertTrue(dayButton(.now, in: app).waitForExistence(timeout: 5))
         XCTAssertGreaterThan(dayButton(.now, in: app).frame.height, dotsHeight + 10, "Les cases avec titres sont plus hautes")
 
@@ -533,24 +517,15 @@ extension TasksTests {
         XCTAssertTrue(dayButton(farDay, in: app).waitForExistence(timeout: 5), "Le mois se rouvre")
 
         // Revenir aux points rend aux cases leur hauteur.
-        app.buttons["settings.open"].tap()
-        XCTAssertTrue(picker.waitForExistence(timeout: 5))
-        picker.tap()
-        app.buttons["Points"].tap()
-        app.buttons["settings.done"].tap()
+        app.chooseTaskPresentation("Points dans les jours")
         XCTAssertEqual(dayButton(.now, in: app).frame.height, dotsHeight, accuracy: 1, "Les points rendent aux cases leur hauteur")
     }
 
     func testMonthStyleKeepsTheMonthOpenWithoutTheButton() {
         let app = launch()
-        app.buttons["settings.open"].tap()
-        let picker = app.buttons["settings.calendarStyle"]
-        XCTAssertTrue(picker.waitForExistence(timeout: 5), "Le réglage du calendrier est dans les réglages")
-        picker.tap()
-        app.buttons["Mois"].tap()
-        app.buttons["settings.done"].tap()
-
         openCalendar(in: app, expandMonth: false)
+        // Le style du calendrier se choisit dans le menu « … » de l'onglet (D132).
+        app.chooseTaskPresentation("Mois")
         let calendar = Calendar.current
         guard let farDay = calendar.date(byAdding: .day, value: 14, to: .now) else { return XCTFail("Un jour deux semaines plus tard") }
         XCTAssertTrue(dayButton(farDay, in: app).waitForExistence(timeout: 5), "Le mois est ouvert d'office")
@@ -587,7 +562,7 @@ extension TasksTests {
         XCTAssertTrue(waitForLabel(of: today, toContain: "1 tâche"), "Le jour annonce sa tâche")
         shot("calendrier")
 
-        app.buttons["tasks.viewMode"].tap()
+        app.showTasks(asCalendar: false)
         XCTAssertTrue(taskRow("Appeler le dentiste", in: app).waitForExistence(timeout: 5), "La tâche est aussi dans la liste")
         XCTAssertTrue(
             waitForLabel(of: taskRow("Appeler le dentiste", in: app), toContain: "Aujourd'hui"), "Elle garde l'échéance du jour touché")
@@ -913,8 +888,8 @@ extension TasksTests {
     func testPlusButtonOnTheListStillCreatesATaskWithoutDate() {
         let app = launch()
         openCalendar(in: app)
-        app.buttons["tasks.viewMode"].tap()
-        XCTAssertTrue(app.buttons["Afficher le calendrier"].waitForExistence(timeout: 5))
+        app.showTasks(asCalendar: false)
+        XCTAssertTrue(app.buttons["calendar.month"].waitForNonExistence(timeout: 5))
 
         app.buttons["Nouvelle tâche"].tap()
         XCTAssertTrue(field("task.title", in: app).waitForExistence(timeout: 5))
@@ -936,11 +911,11 @@ extension TasksTests {
         again.launchArguments = []
         again.launch()
         again.tabBars.buttons["Tâches"].tap()
-        XCTAssertTrue(again.buttons["Afficher la liste"].waitForExistence(timeout: 10), "Le calendrier est retrouvé")
+        XCTAssertTrue(again.buttons["calendar.month"].waitForExistence(timeout: 10), "Le calendrier est retrouvé")
 
         // On remet la liste pour ne rien laisser derrière soi.
-        again.buttons["tasks.viewMode"].tap()
-        XCTAssertTrue(again.buttons["Afficher le calendrier"].waitForExistence(timeout: 5))
+        again.showTasks(asCalendar: false)
+        XCTAssertTrue(again.buttons["calendar.month"].waitForNonExistence(timeout: 5))
     }
 
     func testDraggingATaskInTheCalendarDayListChangesItsPlace() {
@@ -1007,7 +982,7 @@ extension TasksTests {
         XCTAssertTrue(app.staticTexts["Terminées"].waitForExistence(timeout: 5), "Le calendrier la range sous Terminées")
         shot("calendrier-terminee")
 
-        app.buttons["tasks.viewMode"].tap()
+        app.showTasks(asCalendar: false)
         XCTAssertTrue(app.staticTexts["Terminées"].waitForExistence(timeout: 5), "La liste aussi")
         app.buttons["Rouvrir la tâche"].firstMatch.tap()
         XCTAssertTrue(

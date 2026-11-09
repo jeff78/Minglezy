@@ -94,7 +94,7 @@ public enum ShareBlocker: Sendable, Equatable {
         case .received: "Cet élément t'a été partagé. Seule la personne qui l'a créé peut gérer son partage."
         case .inSharedFolder: "Cette note fait déjà partie d'un dossier partagé. Partage ou quitte plutôt ce dossier."
         case .containsShared: "Ce dossier contient déjà un partage à part, ou se trouve dans un dossier partagé. Arrête ce partage d'abord."
-        case .trashed: "Cet élément est dans les supprimées récemment."
+        case .trashed: "Cet élément est dans les suppressions récentes."
         }
     }
 }

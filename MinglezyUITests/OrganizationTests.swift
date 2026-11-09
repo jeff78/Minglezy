@@ -55,7 +55,7 @@ final class OrganizationTests: XCTestCase {
     func testFilterByTagThenSaveItAsASmartFolder() {
         let app = launchWithDemoData()
 
-        app.buttons["notes.filter"].tap()
+        app.openNoteFilter()
         XCTAssertTrue(app.buttons["tag.chip.voyage"].waitForExistence(timeout: 5))
         app.buttons["tag.chip.voyage"].tap()
         snapshot("filtre-etiquette", app)
@@ -66,7 +66,7 @@ final class OrganizationTests: XCTestCase {
         XCTAssertFalse(row("Liste de courses", in: app).exists, "Le filtre cache les autres notes")
 
         // On garde le filtre en dossier intelligent.
-        app.buttons["notes.filter"].tap()
+        app.openNoteFilter()
         let save = app.buttons["filter.save"]
         for _ in 0..<4 where !save.exists { app.swipeUp() }
         save.tap()
@@ -155,7 +155,7 @@ final class OrganizationTests: XCTestCase {
 
         app.tabBars.buttons["Dossiers"].tap()
         app.buttons["spaces.trash"].tap()
-        XCTAssertTrue(app.navigationBars["Supprimées récemment"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Suppressions récentes"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Liste de courses"].exists)
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Plan du chapitre")).firstMatch.exists)
         snapshot("supprimees-recemment", app)
@@ -285,8 +285,7 @@ final class OrganizationTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-reset-data", "-many-tags"]
         app.launch()
-        XCTAssertTrue(app.buttons["notes.filter"].waitForExistence(timeout: 15))
-        app.buttons["notes.filter"].tap()
+        app.openNoteFilter()
         let all = app.buttons["filter.allTags"]
         for _ in 0..<3 where !all.exists { app.swipeUp() }
         XCTAssertTrue(all.exists, "Le filtre renvoie à la liste complète")

@@ -79,7 +79,7 @@ struct TrashView: View {
                 }
             }
         }
-        .navigationTitle(Text("Supprimées récemment", bundle: .module))
+        .navigationTitle(Text("Suppressions récentes", bundle: .module))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbar }
         // La barre d'onglets se cache pendant la sélection, comme dans les notes.
@@ -241,7 +241,7 @@ extension TrashView {
                     Label {
                         Text("Actions", bundle: .module)
                     } icon: {
-                        Image(systemName: "ellipsis.circle")
+                        Image(systemName: "ellipsis")
                     }
                 }
                 .accessibilityIdentifier("trash.selection.actions")
@@ -281,7 +281,7 @@ extension TrashView {
                     Label {
                         Text("Options", bundle: .module)
                     } icon: {
-                        Image(systemName: "ellipsis.circle")
+                        Image(systemName: "ellipsis")
                     }
                 }
                 .accessibilityIdentifier("trash.options")

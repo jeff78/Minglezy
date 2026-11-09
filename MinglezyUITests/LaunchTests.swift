@@ -54,4 +54,38 @@ extension XCUIApplication {
     func leaveNote() {
         navigationBars.buttons.element(boundBy: 0).tap()
     }
+
+    /// Ouvre les réglages, en dernier dans le menu « … » de l'onglet affiché (D132).
+    func openSettings() {
+        let menus = ["notes.options", "tasks.options", "spaces.options"].map { buttons[$0] }
+        let menu = menus.first { $0.exists && $0.isHittable } ?? menus[0]
+        XCTAssertTrue(menu.waitForExistence(timeout: 10), "Le menu « … » est dans la barre")
+        menu.tap()
+        buttons["settings.open"].tap()
+    }
+
+    /// Ouvre le filtre des notes, dans le menu « … » de l'onglet Notes (D132).
+    func openNoteFilter() {
+        let menu = buttons["notes.options"]
+        XCTAssertTrue(menu.waitForExistence(timeout: 20))
+        menu.tap()
+        buttons["notes.filter"].tap()
+    }
+
+    /// Montre les tâches en liste ou en calendrier, par le menu « … » de l'onglet Tâches (D132).
+    func showTasks(asCalendar: Bool) {
+        let menu = buttons["tasks.options"]
+        XCTAssertTrue(menu.waitForExistence(timeout: 10), "Le menu « … » est dans la barre")
+        menu.tap()
+        buttons[asCalendar ? "Calendrier" : "Liste"].firstMatch.tap()
+    }
+
+    /// Choisit une présentation des tâches (lignes, calendrier, contenu des jours) dans le menu « … » de l'onglet Tâches.
+    func chooseTaskPresentation(_ option: String) {
+        let menu = buttons["tasks.options"]
+        XCTAssertTrue(menu.waitForExistence(timeout: 10))
+        menu.tap()
+        buttons["tasks.presentation"].tap()
+        buttons[option].firstMatch.tap()
+    }
 }

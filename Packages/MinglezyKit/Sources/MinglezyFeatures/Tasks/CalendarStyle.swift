@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// La façon dont le calendrier des tâches se présente (D103). Le choix est dans les réglages et retenu d'un lancement à l'autre.
+/// La façon dont le calendrier des tâches se présente (D103). Le choix est dans le menu « … » de l'onglet Tâches (D132) et retenu d'un lancement à l'autre.
 public enum CalendarStyle: String, CaseIterable, Identifiable, Sendable {
     /// La semaine du jour touché, avec un bouton pour ouvrir le mois : la liste du jour garde presque tout l'écran.
     case weekThenMonth
@@ -39,41 +39,4 @@ public enum CalendarTaskDisplay: String, CaseIterable, Identifiable, Sendable {
 
     /// La hauteur d'une case du calendrier.
     var cellHeight: CGFloat { self == .titles ? 60 : 44 }
-}
-
-/// Le choix du style du calendrier et de la façon d'y voir les tâches, dans les réglages.
-struct CalendarStyleSection: View {
-    @AppStorage(CalendarStyle.key) private var style = CalendarStyle.standard
-    @AppStorage(CalendarTaskDisplay.key) private var display = CalendarTaskDisplay.standard
-
-    var body: some View {
-        Section {
-            Picker(selection: $style) {
-                Text("Semaine puis mois", bundle: .module).tag(CalendarStyle.weekThenMonth)
-                Text("Mois", bundle: .module).tag(CalendarStyle.month)
-            } label: {
-                Text("Affichage", bundle: .module)
-            }
-            .accessibilityIdentifier("settings.calendarStyle")
-            Picker(selection: $display) {
-                Text("Points", bundle: .module).tag(CalendarTaskDisplay.dots)
-                Text("Titres", bundle: .module).tag(CalendarTaskDisplay.titles)
-            } label: {
-                Text("Tâches dans les cases", bundle: .module)
-            }
-            .accessibilityIdentifier("settings.calendarTasks")
-        } header: {
-            Text("Calendrier", bundle: .module)
-        } footer: {
-            Text(
-                """
-                Avec la semaine, la liste du jour garde presque tout l'écran et tu ouvres le mois quand tu en as besoin. \
-                Avec le mois, il est ouvert au départ. Dans les deux cas, faire défiler la liste replie le mois sur la semaine, \
-                et la tirer vers le bas le rouvre. Les points montrent les tâches du jour, les titres les écrivent dans la case, \
-                qui devient plus haute.
-                """,
-                bundle: .module
-            )
-        }
-    }
 }

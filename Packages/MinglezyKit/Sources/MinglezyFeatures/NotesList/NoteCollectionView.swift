@@ -298,7 +298,7 @@ extension NoteCollectionView {
                     Label {
                         Text("Actions", bundle: .module)
                     } icon: {
-                        Image(systemName: "ellipsis.circle")
+                        Image(systemName: "ellipsis")
                     }
                 }
                 .accessibilityIdentifier("notes.selection.actions")
@@ -312,31 +312,20 @@ extension NoteCollectionView {
                 .accessibilityIdentifier("notes.selection.done")
             }
         } else {
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                Button {
-                    openFilter()
-                } label: {
-                    Label {
-                        Text("Filtrer", bundle: .module)
-                    } icon: {
-                        Image(systemName: model.filter.isEmpty ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
-                    }
-                }
-                .accessibilityIdentifier("notes.filter")
+            // Deux boutons, comme dans Notes : le menu « … », puis la création (D132).
+            ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     optionsMenu
                 } label: {
                     Label {
                         Text("Options", bundle: .module)
                     } icon: {
-                        Image(systemName: "ellipsis.circle")
+                        Image(systemName: "ellipsis")
                     }
                 }
                 .accessibilityIdentifier("notes.options")
             }
-            if mode == .all {
-                SettingsToolbarItem(isPresented: $showsSettings)
-            }
+            ToolbarSpacer(.fixed, placement: .topBarTrailing)
             NewNoteToolbarItem(onNote: createNote, onTask: { newTask = TaskItem() })
         }
     }
@@ -359,24 +348,48 @@ extension NoteCollectionView {
         }
         .accessibilityIdentifier("notes.select")
 
-        Picker(selection: Binding(get: { model.sort.key }, set: { model.sort = NoteSort(key: $0) })) {
-            Text("Date de modification", bundle: .module).tag(NoteSort.Key.modified)
-            Text("Date de création", bundle: .module).tag(NoteSort.Key.created)
-            Text("Titre", bundle: .module).tag(NoteSort.Key.title)
+        Button {
+            openFilter()
         } label: {
-            Text("Trier par", bundle: .module)
-        }
-        Picker(selection: Binding(get: { model.sort.ascending }, set: { model.sort.ascending = $0 })) {
-            if model.sort.key == .title {
-                Text("De A à Z", bundle: .module).tag(true)
-                Text("De Z à A", bundle: .module).tag(false)
-            } else {
-                Text("Du plus récent", bundle: .module).tag(false)
-                Text("Du plus ancien", bundle: .module).tag(true)
+            Label {
+                model.filter.isEmpty ? Text("Filtrer", bundle: .module) : Text("Modifier le filtre", bundle: .module)
+            } icon: {
+                Image(systemName: "line.3.horizontal.decrease")
             }
-        } label: {
-            Text("Ordre", bundle: .module)
         }
+        .accessibilityIdentifier("notes.filter")
+
+        // Le tri dans un sous-menu qui montre le choix en cours, comme dans Notes.
+        Menu {
+            Picker(selection: Binding(get: { model.sort.key }, set: { model.sort = NoteSort(key: $0) })) {
+                Text("Date de modification", bundle: .module).tag(NoteSort.Key.modified)
+                Text("Date de création", bundle: .module).tag(NoteSort.Key.created)
+                Text("Titre", bundle: .module).tag(NoteSort.Key.title)
+            } label: {
+                Text("Trier par", bundle: .module)
+            }
+            .pickerStyle(.inline)
+            Picker(selection: Binding(get: { model.sort.ascending }, set: { model.sort.ascending = $0 })) {
+                if model.sort.key == .title {
+                    Text("De A à Z", bundle: .module).tag(true)
+                    Text("De Z à A", bundle: .module).tag(false)
+                } else {
+                    Text("Du plus récent", bundle: .module).tag(false)
+                    Text("Du plus ancien", bundle: .module).tag(true)
+                }
+            } label: {
+                Text("Ordre", bundle: .module)
+            }
+            .pickerStyle(.inline)
+        } label: {
+            Label {
+                Text("Trier par", bundle: .module)
+            } icon: {
+                Image(systemName: "arrow.up.arrow.down")
+            }
+        }
+        .accessibilityIdentifier("notes.sort")
+
         Picker(selection: $model.layout) {
             Label {
                 Text("Liste", bundle: .module)
@@ -415,6 +428,10 @@ extension NoteCollectionView {
                     Image(systemName: "trash")
                 }
             }
+        }
+
+        if mode == .all {
+            SettingsMenuButton(isPresented: $showsSettings)
         }
     }
 

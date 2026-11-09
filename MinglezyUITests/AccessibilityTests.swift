@@ -91,8 +91,7 @@ final class AccessibilityTests: XCTestCase {
         let app = launch()
         app.tabBars.buttons["Tâches"].tap()
         // Le calendrier s'ouvre sur la semaine (D103). La tâche créée par le bouton plus y prend le jour touché.
-        XCTAssertTrue(app.buttons["tasks.viewMode"].waitForExistence(timeout: 5))
-        app.buttons["tasks.viewMode"].tap()
+        app.showTasks(asCalendar: true)
         XCTAssertTrue(app.buttons["calendar.month"].waitForExistence(timeout: 5))
         app.buttons["Nouvelle tâche"].tap()
         let title = app.textFields["task.title"]
@@ -126,7 +125,7 @@ final class AccessibilityTests: XCTestCase {
 
     func testSettings() throws {
         let app = launch()
-        app.buttons["settings.open"].tap()
+        app.openSettings()
         XCTAssertTrue(app.navigationBars["Réglages"].waitForExistence(timeout: 5))
         try audit("Réglages", in: app)
     }
