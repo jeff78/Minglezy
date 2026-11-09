@@ -45,6 +45,20 @@ public final class EditorController {
     /// Appelé quand l'utilisateur tape « @ » au début d'un mot et que des personnes sont proposables.
     @ObservationIgnored public var onRequestMention: (() -> Void)?
 
+    /// Vrai quand un « = » ou un « ? » tapé à la fin d'un calcul écrit son résultat. Les calculs sont réservés à Minglezy Plus
+    /// (décision D129) : faux, le signe reste ce qu'on a tapé et `onCalculationBlocked` est appelé. Les résultats déjà écrits dans
+    /// la note se recalculent toujours.
+    public var allowsNewCalculations = true {
+        didSet { engine?.allowsNewCalculations = allowsNewCalculations }
+    }
+    /// Appelé quand un calcul aurait écrit son résultat, mais que `allowsNewCalculations` est faux.
+    @ObservationIgnored public var onCalculationBlocked: (() -> Void)?
+
+    /// Écrit le résultat de la ligne du curseur si elle finit par « = » ou « ? ». Après un abonnement, le calcul refusé s'écrit.
+    public func completeCalculationAtCaret() {
+        engine?.completeCalculationAtCaret()
+    }
+
     /// Insère la mention « @Nom » au curseur, à la place du « @ » qu'on vient de taper.
     public func insertMention(id: String, name: String) {
         engine?.insertMention(id: id, name: name)
@@ -171,6 +185,8 @@ public final class EditorController {
         engine.onLinkedCheckboxToggle = { [weak self] taskId, done in self?.onLinkedCheckboxToggled?(taskId, done) }
         engine.canMention = canMention
         engine.onRequestMention = { [weak self] in self?.onRequestMention?() }
+        engine.allowsNewCalculations = allowsNewCalculations
+        engine.onCalculationBlocked = { [weak self] in self?.onCalculationBlocked?() }
         engine.onTranscribeAttachment = onTranscribeAttachment
         engine.onRequestNoteLink = onRequestNoteLink
         engine.onOpenNoteLink = onOpenNoteLink

@@ -117,6 +117,11 @@ final class PlusTests: XCTestCase {
         XCTAssertTrue(text("Plusieurs rappels par tâche").exists, "Les rappels en plus sont annoncés")
         XCTAssertTrue(text("Listes de tâches intelligentes").exists, "Les listes intelligentes de tâches sont annoncées")
         XCTAssertTrue(text("Blocs de temps").exists, "Les blocs de temps sont annoncés")
+        // Les fonctions de notes ajoutées par D129.
+        XCTAssertTrue(text("Calcule dans tes notes").exists, "Les calculs sont annoncés")
+        XCTAssertTrue(text("Graphiques").exists, "Les graphiques sont annoncés")
+        XCTAssertTrue(text("Transcris tes enregistrements").exists, "La transcription est annoncée")
+        XCTAssertTrue(text("Historique des notes partagées").exists, "L'historique est annoncé")
         // La collaboration n'est pas encore réservée : on ne vend pas ce qui reste gratuit.
         XCTAssertFalse(text("Partage et écris à plusieurs").exists)
         XCTAssertTrue(text("Si ton abonnement s'arrête, rien ne disparaît").exists, "La garantie de fin d'abonnement est écrite")
@@ -235,5 +240,98 @@ final class PlusTests: XCTestCase {
         let result = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "Itinéraire")).firstMatch
         XCTAssertTrue(result.waitForExistence(timeout: 10), "Le texte ordinaire se cherche sans Plus")
         XCTAssertFalse(app.descendants(matching: .any)["search.mediaHint"].exists, "Aucun indice quand rien n'est caché")
+    }
+
+    // MARK: - Calculs, graphiques, transcription (D129)
+
+    func testTypingACalculationWithoutPlusKeepsTheSignAndSaysSo() {
+        let app = launch(["-fake-plus-off"])
+        app.buttons["Nouvelle note"].tap()
+        let body = app.textViews["note.body"]
+        XCTAssertTrue(body.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+        body.typeText("12 * 3 =")
+        let hint = app.descendants(matching: .any)["note.calc.hint"]
+        XCTAssertTrue(hint.waitForExistence(timeout: 5), "Sans Plus, une phrase dit que les calculs sont dans Minglezy Plus")
+        XCTAssertEqual(body.value as? String, "12 * 3 =", "Le signe reste ce qu'on a tapé")
+        XCTAssertFalse(app.otherElements["plus.sheet"].exists, "La frappe n'est pas coupée par l'écran d'abonnement")
+        shot("calcul-sans-plus", app)
+
+        app.buttons["note.calc.plus"].tap()
+        XCTAssertTrue(app.otherElements["plus.sheet"].waitForExistence(timeout: 8), "Le bouton ouvre l'écran d'abonnement")
+    }
+
+    func testAddingAGraphNeedsPlus() {
+        let app = launch(["-fake-plus-off"])
+        app.buttons["Nouvelle note"].tap()
+        XCTAssertTrue(app.textViews["note.body"].waitForExistence(timeout: 5))
+        app.buttons["note.menu.attach"].tap()
+        app.buttons["Graphique"].tap()
+        XCTAssertTrue(app.otherElements["plus.sheet"].waitForExistence(timeout: 8), "Sans Plus, l'écran d'abonnement s'ouvre")
+        XCTAssertFalse(app.textFields["graph.function"].exists)
+    }
+
+    func testTranscribingNeedsPlus() {
+        let app = launch(["-demo-attachments", "-fake-transcriber", "-fake-plus-off"])
+        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Pièces jointes")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 20))
+        row.tap()
+        let card = app.descendants(matching: .any)["note.attachment.audio"]
+        XCTAssertTrue(card.waitForExistence(timeout: 10))
+        card.press(forDuration: 1.2)
+        let item = app.buttons["Transcription"]
+        XCTAssertTrue(item.waitForExistence(timeout: 5), "La feuille de transcription s'ouvre sans Plus")
+        item.tap()
+        let start = app.buttons["transcript.start"]
+        XCTAssertTrue(start.waitForExistence(timeout: 10))
+        start.tap()
+        XCTAssertTrue(app.otherElements["plus.sheet"].waitForExistence(timeout: 8), "Transcrire demande Plus")
+        XCTAssertFalse(app.staticTexts["transcript.text"].exists)
+    }
+
+    // MARK: - Historique des versions (D129)
+
+    private func openSharedNote(_ title: String, in app: XCUIApplication) -> XCUIElement {
+        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 20), "La note partagée doit arriver")
+        row.tap()
+        let body = app.textViews["note.body"]
+        XCTAssertTrue(body.waitForExistence(timeout: 10))
+        return body
+    }
+
+    func testVersionHistoryNeedsPlus() {
+        let app = launch(["-demo-shared", "-fake-plus-off"])
+        _ = openSharedNote("Liste de courses partagée", in: app)
+        app.buttons["Plus d'actions"].tap()
+        let item = app.buttons["note.menu.versions"]
+        XCTAssertTrue(item.waitForExistence(timeout: 5), "Une note partagée propose l'historique")
+        item.tap()
+        XCTAssertTrue(app.otherElements["plus.sheet"].waitForExistence(timeout: 8), "Sans Plus, l'écran d'abonnement s'ouvre")
+    }
+
+    func testVersionHistoryListsAndRestoresAVersion() {
+        let app = launch(["-demo-shared", "-fake-plus"])
+        let body = openSharedNote("Liste de courses partagée", in: app)
+        body.tap()
+        body.typeText(" complet")
+        // L'enregistrement suit la frappe d'une demi-seconde.
+        sleep(2)
+
+        app.buttons["Plus d'actions"].tap()
+        app.buttons["note.menu.versions"].tap()
+        let rows = app.buttons.matching(identifier: "versions.row")
+        XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 10), "Les versions sont listées")
+        XCTAssertEqual(rows.count, 2, "La version de départ et la modification")
+        shot("historique-versions", app)
+
+        // La plus ancienne, celle d'avant la frappe.
+        rows.element(boundBy: 1).tap()
+        XCTAssertTrue(app.staticTexts["versions.text"].waitForExistence(timeout: 5))
+        app.buttons["versions.restore"].tap()
+        app.buttons["versions.confirmRestore"].firstMatch.tap()
+        XCTAssertTrue(body.waitForExistence(timeout: 10))
+        let text = body.value as? String ?? ""
+        XCTAssertFalse(text.contains("complet"), "La note reprend le contenu de la version remise")
     }
 }

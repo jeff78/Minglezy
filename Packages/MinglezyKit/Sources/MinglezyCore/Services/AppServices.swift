@@ -61,7 +61,7 @@ public final class AppServices: Sendable {
         self.attachmentText = AttachmentTextIndexer(database: database, attachments: attachments)
         self.suggestions = SuggestionService(database: database, notes: notes, tasks: tasks)
         self.export = ExportService(database: database, attachments: attachments)
-        self.noteLock = NoteLockService(database: database, iterations: lockIterations, biometrics: biometrics)
+        self.noteLock = NoteLockService(database: database, iterations: lockIterations, biometrics: biometrics, attachments: attachments)
         self.trash = TrashRepository(database: database, attachments: attachments, reminders: reminders)
     }
 
@@ -91,6 +91,8 @@ public final class AppServices: Sendable {
         }
 
         let database = try AppDatabase.openShared()
+        // Les copies lisibles des fichiers chiffrés ne survivent jamais à un lancement (D129).
+        AttachmentStore.removeLeftoverOpenedFiles()
         let attachments = AttachmentStore(directory: attachmentsDirectory)
         let reminders = SystemReminderScheduler()
         return AppServices(

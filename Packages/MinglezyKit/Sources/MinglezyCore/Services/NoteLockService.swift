@@ -46,16 +46,20 @@ public final class NoteLockService: Sendable {
     private let iterations: Int
     private let biometrics: any BiometricKeyStoring
     private let session = Mutex<[OpenKey]>([])
+    /// Le magasin des pièces jointes, qui lit les fichiers chiffrés avec les clés ouvertes (D129).
+    private let attachments: AttachmentStore?
 
     /// - Parameter iterations: le nombre de tours de PBKDF2 d'un nouveau mot de passe. Un mot de passe déjà créé garde le sien.
     public init(
         database: AppDatabase,
         iterations: Int = NoteLockService.defaultIterations,
-        biometrics: any BiometricKeyStoring = NoBiometrics()
+        biometrics: any BiometricKeyStoring = NoBiometrics(),
+        attachments: AttachmentStore? = nil
     ) {
         self.database = database
         self.iterations = iterations
         self.biometrics = biometrics
+        self.attachments = attachments
     }
 
     /// Vrai quand au moins un mot de passe existe sur cet appareil, créé ici ou reçu d'iCloud.
@@ -102,6 +106,7 @@ public final class NoteLockService: Sendable {
     /// Oublie les clés : les notes sont de nouveau verrouillées.
     public func lock() {
         session.withLock { $0 = [] }
+        attachments?.setOpenKeys([])
     }
 
     // MARK: - Changer, réinitialiser
@@ -251,11 +256,13 @@ public final class NoteLockService: Sendable {
     }
 
     private func remember(_ opened: [Opened]) {
-        session.withLock { keys in
+        let keys = session.withLock { keys in
             for entry in opened where !keys.contains(where: { $0.keyId == entry.wrapped.keyId }) {
                 keys.append(OpenKey(keyId: entry.wrapped.keyId, createdAt: entry.wrapped.createdAt, key: entry.key))
             }
+            return keys.map(\.key)
         }
+        attachments?.setOpenKeys(keys)
     }
 
     // MARK: - Chiffrement des clés

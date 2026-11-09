@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import Synchronization
 
@@ -7,13 +8,30 @@ import Synchronization
 /// jointes (vidéos, sons, PDF, fichiers) gardent l'extension de leur fichier d'origine, dont le système a besoin pour les
 /// ouvrir. Le nom se retrouve à partir de l'identifiant seul, sans passer par la base : le magasin garde en mémoire la liste
 /// des fichiers du dossier, lue une fois, puis tenue à jour par ses propres écritures.
+///
+/// Les fichiers d'une note verrouillée sont chiffrés (`AttachmentCipher`, décision D129). Le magasin les lit avec les clés que le
+/// mot de passe a ouvertes (`setOpenKeys`) : `data(for:)` et `readableURL(for:)` rendent leur contenu lisible, `fileURL(for:)` rend
+/// toujours le fichier tel qu'il est rangé, chiffré ou non, pour la synchronisation.
 public final class AttachmentStore: Sendable {
     public let directory: URL
     /// Le nom de fichier de chaque identifiant. `nil` tant que le dossier n'a pas été lu.
     private let index = Mutex<[UUID: String]?>(nil)
+    /// Les clés des notes déverrouillées. Vide quand les notes sont verrouillées.
+    private let openKeys = Mutex<[SymmetricKey]>([])
+    /// Les copies lisibles des fichiers chiffrés, effacées dès que les notes se verrouillent. Un dossier par magasin.
+    public let openedDirectory: URL
 
     public init(directory: URL) {
         self.directory = directory
+        self.openedDirectory = Self.openedRoot.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+    }
+
+    /// Le dossier temporaire des copies lisibles. Il est hors des sauvegardes, et vidé au lancement (`removeLeftoverOpenedFiles`).
+    static let openedRoot = FileManager.default.temporaryDirectory.appending(path: "Ouvertes", directoryHint: .isDirectory)
+
+    /// Efface les copies lisibles laissées par un lancement précédent (l'app arrêtée pendant qu'une note était ouverte).
+    public static func removeLeftoverOpenedFiles() {
+        try? FileManager.default.removeItem(at: openedRoot)
     }
 
     // MARK: - Noms
@@ -64,20 +82,27 @@ public final class AttachmentStore: Sendable {
 
     // MARK: - Écriture et lecture
 
-    public func write(_ data: Data, id: UUID, fileExtension: String = "jpg") throws {
+    /// - Parameter key: la clé d'une note verrouillée. Le fichier est alors chiffré avant d'être écrit : il n'est jamais sur le
+    ///   disque en clair.
+    ///   Un fichier déjà chiffré qu'on remplace (un dessin repris) reste chiffré avec sa clé, même sans `key`.
+    public func write(_ data: Data, id: UUID, fileExtension: String = "jpg", sealedWith key: SymmetricKey? = nil) throws {
+        let key = try key ?? sealingKey(of: id)
         try prepare(id: id, fileExtension: fileExtension)
         let name = Self.name(id: id, fileExtension: fileExtension)
         var options: Data.WritingOptions = [.atomic]
         #if os(iOS)
             options.insert(.completeFileProtectionUntilFirstUserAuthentication)
         #endif
-        try data.write(to: directory.appending(path: name), options: options)
+        let stored = try key.map { try AttachmentCipher.seal(data, key: $0) } ?? data
+        try stored.write(to: directory.appending(path: name), options: options)
+        try? FileManager.default.removeItem(at: openedDirectory.appending(path: name))
         remember(id: id, name: name)
     }
 
     /// Prend un fichier déjà sur le disque, sans le lire en mémoire : une vidéo peut peser des dizaines de Mo.
     /// `move` déplace le fichier (un enregistrement ou une copie temporaire), sinon il est copié.
-    public func adopt(fileAt source: URL, id: UUID, fileExtension: String, move: Bool) throws {
+    /// `key`, la clé d'une note verrouillée : le fichier est chiffré en arrivant, sans copie en clair dans le magasin.
+    public func adopt(fileAt source: URL, id: UUID, fileExtension: String, move: Bool, sealedWith key: SymmetricKey? = nil) throws {
         try prepare(id: id, fileExtension: fileExtension)
         let name = Self.name(id: id, fileExtension: fileExtension)
         let destination = directory.appending(path: name)
@@ -85,7 +110,10 @@ public final class AttachmentStore: Sendable {
         if manager.fileExists(atPath: destination.path(percentEncoded: false)) {
             try manager.removeItem(at: destination)
         }
-        if move {
+        if let key {
+            try AttachmentCipher.seal(fileAt: source, to: destination, key: key)
+            if move { try? manager.removeItem(at: source) }
+        } else if move {
             try manager.moveItem(at: source, to: destination)
         } else {
             try manager.copyItem(at: source, to: destination)
@@ -109,6 +137,13 @@ public final class AttachmentStore: Sendable {
         // Un nom qui commence par un point n'est jamais pris pour une pièce jointe par la liste du dossier.
         let staging = directory.appending(path: ".remplacement-\(UUID().uuidString)")
         defer { try? manager.removeItem(at: staging) }
+        // Le fichier d'une note verrouillée reste chiffré, avec la même clé.
+        if let key = try sealingKey(of: id) {
+            try AttachmentCipher.seal(fileAt: source, to: staging, key: key)
+            _ = try manager.replaceItemAt(destination, withItemAt: staging)
+            try? manager.removeItem(at: openedDirectory.appending(path: name))
+            return
+        }
         try manager.copyItem(at: source, to: staging)
         #if os(iOS)
             try? manager.setAttributes(
@@ -119,16 +154,115 @@ public final class AttachmentStore: Sendable {
         _ = try manager.replaceItemAt(destination, withItemAt: staging)
     }
 
+    /// Le contenu lisible du fichier : déchiffré s'il appartient à une note verrouillée, avec une clé ouverte. `nil` si le fichier
+    /// manque, ou s'il est chiffré et que les notes sont verrouillées.
     public func data(for id: UUID) -> Data? {
-        guard fileExists(id: id) else { return nil }
-        return try? Data(contentsOf: fileURL(for: id))
+        guard fileExists(id: id), let raw = try? Data(contentsOf: fileURL(for: id)) else { return nil }
+        guard AttachmentCipher.isSealed(header: raw) else { return raw }
+        let keys = openKeys.withLock { $0 }
+        let print = Data(raw[raw.startIndex + 5..<raw.startIndex + 13])
+        guard let key = keys.first(where: { AttachmentCipher.fingerprint(of: $0) == print }) else { return nil }
+        return try? AttachmentCipher.open(raw, key: key)
     }
 
     public func remove(id: UUID) {
         let name = withIndex { $0[id] }
         guard let name else { return }
         try? FileManager.default.removeItem(at: directory.appending(path: name))
+        try? FileManager.default.removeItem(at: openedDirectory.appending(path: name))
         index.withLock { $0?[id] = nil }
+    }
+
+    // MARK: - Fichiers chiffrés (D129)
+
+    /// Vrai si le fichier de cette pièce jointe est chiffré.
+    public func isSealed(id: UUID) -> Bool {
+        fileExists(id: id) && AttachmentCipher.isSealed(fileAt: fileURL(for: id))
+    }
+
+    /// Donne au magasin les clés des notes déverrouillées. Sans clé, les copies lisibles sont effacées.
+    public func setOpenKeys(_ keys: [SymmetricKey]) {
+        openKeys.withLock { $0 = keys }
+        if keys.isEmpty { forgetOpenedFiles() }
+    }
+
+    /// Efface les copies lisibles des fichiers chiffrés.
+    public func forgetOpenedFiles() {
+        try? FileManager.default.removeItem(at: openedDirectory)
+    }
+
+    /// L'adresse d'un fichier qu'on peut lire : celle du magasin pour un fichier en clair, une copie déchiffrée pour un fichier chiffré.
+    /// La copie est faite une fois, puis gardée jusqu'au verrouillage. `nil` si le fichier manque ou si aucune clé ouverte ne l'ouvre.
+    public func readableURL(for id: UUID) -> URL? {
+        guard fileExists(id: id) else { return nil }
+        let source = fileURL(for: id)
+        guard AttachmentCipher.isSealed(fileAt: source) else { return source }
+        guard let key = AttachmentCipher.key(opening: source, among: openKeys.withLock({ $0 })) else { return nil }
+        let copy = openedDirectory.appending(path: fileName(for: id))
+        let manager = FileManager.default
+        if let copied = Self.modificationDate(of: copy), let original = Self.modificationDate(of: source), copied >= original {
+            return copy
+        }
+        do {
+            try manager.createDirectory(at: openedDirectory, withIntermediateDirectories: true)
+            try AttachmentCipher.open(fileAt: source, to: copy, key: key)
+            return copy
+        } catch {
+            try? manager.removeItem(at: copy)
+            return nil
+        }
+    }
+
+    /// Chiffre en place le fichier de cette pièce jointe. Sans effet s'il manque ou s'il est déjà chiffré.
+    /// - Returns: vrai si le fichier vient d'être chiffré.
+    @discardableResult
+    public func seal(id: UUID, with key: SymmetricKey) throws -> Bool {
+        guard fileExists(id: id) else { return false }
+        let source = fileURL(for: id)
+        guard !AttachmentCipher.isSealed(fileAt: source) else { return false }
+        try exchange(id: id) { staging in try AttachmentCipher.seal(fileAt: source, to: staging, key: key) }
+        return true
+    }
+
+    /// Remet en clair le fichier de cette pièce jointe, avec la clé ouverte qui l'a chiffré. Sans effet s'il n'est pas chiffré.
+    /// - Returns: vrai si le fichier vient d'être déchiffré.
+    /// - Parameter extraKey: une clé à essayer en plus des clés ouvertes (celle de la note dont on retire le verrou).
+    @discardableResult
+    public func unseal(id: UUID, extraKey: SymmetricKey? = nil) throws -> Bool {
+        guard fileExists(id: id) else { return false }
+        let source = fileURL(for: id)
+        guard AttachmentCipher.isSealed(fileAt: source) else { return false }
+        let candidates = (extraKey.map { [$0] } ?? []) + openKeys.withLock { $0 }
+        guard let key = AttachmentCipher.key(opening: source, among: candidates) else {
+            throw AttachmentCipher.Failure.noKey
+        }
+        try exchange(id: id) { staging in try AttachmentCipher.open(fileAt: source, to: staging, key: key) }
+        return true
+    }
+
+    /// Écrit le nouveau contenu à côté du fichier, puis l'échange d'un coup : une coupure laisse l'ancien intact.
+    private func exchange(id: UUID, writing: (URL) throws -> Void) throws {
+        let manager = FileManager.default
+        let destination = fileURL(for: id)
+        let staging = directory.appending(path: ".chiffrement-\(UUID().uuidString)")
+        defer { try? manager.removeItem(at: staging) }
+        try writing(staging)
+        _ = try manager.replaceItemAt(destination, withItemAt: staging)
+        try? manager.removeItem(at: openedDirectory.appending(path: fileName(for: id)))
+    }
+
+    private static func modificationDate(of url: URL) -> Date? {
+        (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
+    }
+
+    /// La clé ouverte qui a chiffré ce fichier, `nil` s'il est en clair. Lève `noKey` s'il est chiffré et qu'aucune clé ne l'ouvre.
+    private func sealingKey(of id: UUID) throws -> SymmetricKey? {
+        let source = fileURL(for: id)
+        guard AttachmentCipher.isSealed(fileAt: source) else { return nil }
+        guard let key = AttachmentCipher.key(opening: source, among: openKeys.withLock({ $0 })) else {
+            throw AttachmentCipher.Failure.noKey
+        }
+        return key
     }
 
     // MARK: - Intérieur

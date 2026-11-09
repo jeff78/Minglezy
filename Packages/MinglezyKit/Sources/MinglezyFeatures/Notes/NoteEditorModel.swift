@@ -57,6 +57,11 @@ final class NoteEditorModel {
     @ObservationIgnored private let notes: NoteRepository
     /// La clé qui chiffre la note à chaque enregistrement. `nil` pour une note qui n'est pas verrouillée.
     @ObservationIgnored private var lockKey: SymmetricKey?
+    /// La clé d'une note dont on vient de retirer le verrou : ses fichiers seront remis en clair au prochain enregistrement.
+    @ObservationIgnored private var releasedKey: SymmetricKey?
+
+    /// La clé qui chiffre les fichiers ajoutés à la note pendant qu'elle est verrouillée (D129). `nil` sinon.
+    var attachmentKey: SymmetricKey? { lockKey }
 
     init(note: Note, notes: NoteRepository, isNew: Bool, unlocked: UnlockedNote? = nil) {
         self.note = unlocked?.note ?? note
@@ -192,8 +197,22 @@ final class NoteEditorModel {
     func removeLock() {
         guard isLocked else { return }
         captureContent()
+        releasedKey = lockKey
         lockKey = nil
         isLocked = false
+        markDirty()
+    }
+
+    /// Remet le contenu d'une ancienne version de la note partagée (D129). C'est une modification comme une autre : elle part chez
+    /// les autres personnes et devient à son tour une version. Ce qu'il y avait juste avant reste dans l'historique.
+    func restore(_ version: NoteVersion) {
+        guard !isLocked, !controller.isReadOnly else { return }
+        captureContent()
+        let blocks = version.blockList
+        title = version.title
+        note.title = version.title
+        note.setBlocks(blocks)
+        controller.reload(blocks, keepingCaret: true)
         markDirty()
     }
 
@@ -239,6 +258,7 @@ final class NoteEditorModel {
             known = saved
             isPersisted = true
             saveFailed = false
+            await protectAttachments(of: saved)
             if saved.id == sent.id, lockKey == nil, shown.blocks != sent.blocks || shown.title != sent.title {
                 // Des changements d'autres personnes ont été fusionnés à l'enregistrement : l'éditeur les montre, avec la frappe d'entre-temps.
                 captureContent()
@@ -249,6 +269,17 @@ final class NoteEditorModel {
         } catch {
             isDirty = true
             saveFailed = true
+        }
+    }
+
+    /// Après l'enregistrement d'une note verrouillée, ses fichiers encore en clair sont chiffrés et le texte lu dans ses images est
+    /// effacé (D129). Après le retrait du verrou, ils sont remis en clair. La note enregistrée fait foi : une copie en conflit garde
+    /// ses fichiers à elle.
+    private func protectAttachments(of saved: Note) async {
+        if let lockKey, saved.isLocked {
+            _ = try? await notes.protectAttachments(ofNote: saved.id, with: lockKey)
+        } else if let key = releasedKey, !saved.isLocked {
+            if (try? await notes.releaseAttachments(ofNote: saved.id, key: key)) != nil { releasedKey = nil }
         }
     }
 
@@ -311,13 +342,13 @@ final class NoteEditorModel {
     }
 
     func addImage(_ data: Data) async -> UUID? {
-        try? await notes.addImage(data, noteId: note.id)
+        try? await notes.addImage(data, noteId: note.id, sealedWith: lockKey)
     }
 }
 
 extension NoteEditorModel {
     /// Range un fichier dans les pièces jointes de la note. `nil` si le fichier n'a pas pu être lu.
     func addAttachment(fileAt url: URL, name: String?, move: Bool) async -> ImportedAttachment? {
-        try? await notes.addAttachment(fileAt: url, name: name, noteId: noteId, move: move)
+        try? await notes.addAttachment(fileAt: url, name: name, noteId: noteId, move: move, sealedWith: attachmentKey)
     }
 }

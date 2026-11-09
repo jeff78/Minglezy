@@ -96,4 +96,23 @@ struct NoteCollaborationTests {
 
         #expect(try await services.database.reader.read { try Note.fetchCount($0) } == 2, "Une copie est créée, comme avant")
     }
+
+    @Test("Remettre une ancienne version change la note pour tous, et ce qu'il y avait reste dans l'historique (D129)")
+    func restoreVersion() async throws {
+        let services = try AppServices.inMemory()
+        let note = try await sharedNote(services, ["Pain"])
+        let model = NoteEditorModel(note: note, notes: services.notes, isNew: false)
+        model.captureContent()
+        let old = NoteVersion(
+            noteId: note.id, title: "Courses", blocks: NoteContent.encode([NoteBlock(kind: .paragraph, text: "Farine")]), savedAt: .now
+        )
+        model.restore(old)
+        await model.flush()
+
+        let stored = try #require(try await services.notes.note(id: note.id))
+        #expect(stored.blockList.map(\.text) == ["Farine"])
+        let versions = try await services.notes.versions(ofNote: note.id)
+        #expect(versions.first?.plainText == "Farine")
+        #expect(versions.contains { $0.plainText == "Pain" })
+    }
 }

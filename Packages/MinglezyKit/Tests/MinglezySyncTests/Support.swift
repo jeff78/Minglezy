@@ -179,6 +179,9 @@ final class FakeCloud: @unchecked Sendable {
 
     func fields(of key: RecordKey) -> SyncFields? { records[key]?.fields }
 
+    /// Le fichier envoyé avec cet enregistrement, tel que le serveur le garde.
+    func asset(of key: RecordKey) -> Data? { records[key]?.asset }
+
     func save(_ record: SyncRecord, by name: String? = nil) -> SaveResult {
         let sentVersion = record.systemFields.flatMap { String(bytes: $0, encoding: .utf8).flatMap { Int($0) } }
         if let existing = records[record.key] {

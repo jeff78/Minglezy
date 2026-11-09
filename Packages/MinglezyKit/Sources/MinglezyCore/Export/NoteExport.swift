@@ -66,10 +66,13 @@ extension ExportService {
         var written: Set<UUID> = []
         var takenFileNames: Set<String> = []
         for block in blocks where block.kind.hasAttachmentFile {
-            guard let id = block.attachmentId, written.insert(id).inserted, attachments.fileExists(id: id) else { continue }
+            // Le fichier d'une note verrouillée, qu'on exporte depuis la note ouverte, sort déchiffré (D129).
+            guard let id = block.attachmentId, written.insert(id).inserted, let readable = attachments.readableURL(for: id) else {
+                continue
+            }
             switch block.kind {
             case .image:
-                entries.append(.file(path: "Images/\(attachments.fileName(for: id))", attachments.fileURL(for: id)))
+                entries.append(.file(path: "Images/\(attachments.fileName(for: id))", readable))
             case .drawing:
                 // Un dessin sort en image PNG, sur papier blanc : le fichier PencilKit ne sert à personne hors de l'app.
                 guard let png = attachments.data(for: id).flatMap(DrawingRenderer.pngData(from:)) else { continue }
@@ -83,7 +86,7 @@ extension ExportService {
                     taken: &takenFileNames
                 )
                 filePaths[id] = "Fichiers/\(name)"
-                entries.append(.file(path: "Fichiers/\(name)", attachments.fileURL(for: id)))
+                entries.append(.file(path: "Fichiers/\(name)", readable))
             }
         }
         return (entries, filePaths)

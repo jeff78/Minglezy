@@ -96,6 +96,10 @@ public final class BlockEditorEngine: NSObject {
     var onRequestMention: (() -> Void)?
     /// Vrai quand la note est partagée avec des personnes qu'on peut mentionner.
     var canMention = false
+    /// Vrai quand un « = » ou un « ? » tapé écrit son résultat (D129). Les résultats déjà écrits se recalculent toujours.
+    var allowsNewCalculations = true
+    /// Appelé quand un calcul aurait écrit son résultat, mais que les nouveaux calculs ne sont pas permis.
+    var onCalculationBlocked: (() -> Void)?
     /// Appelé quand l'utilisateur tape « >> » au début d'un mot : l'écran propose les notes à lier (décision D119).
     var onRequestNoteLink: (() -> Void)?
     /// Appelé quand l'utilisateur touche un lien vers une note.

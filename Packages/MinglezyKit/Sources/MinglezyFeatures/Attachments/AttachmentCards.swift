@@ -14,7 +14,7 @@ enum AttachmentCards {
         EditorMedia(
             card: { content(for: $0, store: store) },
             thumbnail: { await AttachmentThumbnails.thumbnail(for: $0, store: store) },
-            audioURL: { store.fileExists(id: $0) ? store.fileURL(for: $0) : nil }
+            audioURL: { store.readableURL(for: $0) }
         )
     }
 
@@ -90,7 +90,9 @@ enum AttachmentCards {
         if block.kind == .file {
             let fileExtension = store.fileExtension(for: id)
             details.append(fileExtension.uppercased())
-            if fileExtension == "pdf", let pages = CGPDFDocument(store.fileURL(for: id) as CFURL)?.numberOfPages, pages > 0 {
+            if fileExtension == "pdf", let url = store.readableURL(for: id), let pages = CGPDFDocument(url as CFURL)?.numberOfPages,
+                pages > 0
+            {
                 details.append(String(format: String(localized: "%lld pages", bundle: .module), pages))
             }
         }
@@ -107,6 +109,11 @@ enum AttachmentCards {
 @MainActor
 enum AttachmentThumbnails {
     private static let cache = NSCache<NSString, UIImage>()
+
+    /// Oublie les aperçus gardés. Appelé quand les notes se verrouillent : l'aperçu d'un fichier chiffré ne reste pas en mémoire.
+    static func forgetAll() {
+        cache.removeAllObjects()
+    }
 
     static func thumbnail(for block: NoteBlock, store: AttachmentStore) async -> UIImage? {
         let key: String
@@ -131,13 +138,18 @@ enum AttachmentThumbnails {
         if let cached = cache.object(forKey: key as NSString) { return cached }
 
         let image: UIImage?
+        // Le fichier d'une note verrouillée se lit par sa copie déchiffrée (D129).
+        let readable = block.attachmentId.flatMap(store.readableURL(for:))
         switch block.kind {
         case .video:
-            image = await videoFrame(at: store.fileURL(for: block.attachmentId ?? UUID()))
+            guard let readable else { return nil }
+            image = await videoFrame(at: readable)
         case .file:
-            image = await fileThumbnail(at: store.fileURL(for: block.attachmentId ?? UUID()))
+            guard let readable else { return nil }
+            image = await fileThumbnail(at: readable)
         case .drawing:
-            image = await drawingImage(at: store.fileURL(for: block.attachmentId ?? UUID()))
+            guard let readable else { return nil }
+            image = await drawingImage(at: readable)
         case .graph:
             image = GraphRenderer.image(for: block.text)
         default:

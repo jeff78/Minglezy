@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import GRDB
 import UniformTypeIdentifiers
@@ -20,13 +21,22 @@ extension NoteRepository {
     /// - Parameters:
     ///   - name: le nom montré dans la note, celui du fichier à défaut.
     ///   - move: déplace le fichier au lieu de le copier. Pour un fichier temporaire, un enregistrement ou une copie du système.
+    ///   - key: la clé d'une note verrouillée : le fichier est chiffré en entrant dans le magasin (D129).
     /// - Returns: `nil` si le fichier n'a pas pu être lu.
     @concurrent
-    public func addAttachment(fileAt url: URL, name: String? = nil, noteId: UUID, move: Bool = false) async throws -> ImportedAttachment? {
+    public func addAttachment(
+        fileAt url: URL,
+        name: String? = nil,
+        noteId: UUID,
+        move: Bool = false,
+        sealedWith key: SymmetricKey? = nil
+    ) async throws -> ImportedAttachment? {
         let type = UTType(filenameExtension: url.pathExtension)
         let displayName = name?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty ?? url.lastPathComponent
 
-        if type?.conforms(to: .image) == true, let data = try? Data(contentsOf: url), let id = try await addImage(data, noteId: noteId) {
+        if type?.conforms(to: .image) == true, let data = try? Data(contentsOf: url),
+            let id = try await addImage(data, noteId: noteId, sealedWith: key)
+        {
             if move { try? FileManager.default.removeItem(at: url) }
             return ImportedAttachment(id: id, kind: .image, name: "")
         }
@@ -41,7 +51,7 @@ extension NoteRepository {
         }
         let id = UUID()
         let fileExtension = AttachmentStore.sanitizedExtension(url.pathExtension)
-        try attachments.adopt(fileAt: url, id: id, fileExtension: fileExtension, move: move)
+        try attachments.adopt(fileAt: url, id: id, fileExtension: fileExtension, move: move, sealedWith: key)
         let record = Attachment(
             id: id,
             noteId: noteId,
@@ -59,9 +69,9 @@ extension NoteRepository {
 extension NoteRepository {
     /// Range un nouveau dessin dans les pièces jointes de la note et renvoie son identifiant.
     @concurrent
-    public func addDrawing(_ data: Data, noteId: UUID) async throws -> UUID {
+    public func addDrawing(_ data: Data, noteId: UUID, sealedWith key: SymmetricKey? = nil) async throws -> UUID {
         let id = UUID()
-        try attachments.write(data, id: id, fileExtension: DrawingRenderer.fileExtension)
+        try attachments.write(data, id: id, fileExtension: DrawingRenderer.fileExtension, sealedWith: key)
         let record = Attachment(
             id: id,
             noteId: noteId,
@@ -77,8 +87,8 @@ extension NoteRepository {
     /// Remplace le contenu d'un dessin déjà dans la note : même identifiant, même bloc. La date de la pièce jointe change,
     /// ce qui l'envoie de nouveau vers iCloud.
     @concurrent
-    public func updateDrawing(_ data: Data, id: UUID, now: Date = .now) async throws {
-        try attachments.write(data, id: id, fileExtension: DrawingRenderer.fileExtension)
+    public func updateDrawing(_ data: Data, id: UUID, sealedWith key: SymmetricKey? = nil, now: Date = .now) async throws {
+        try attachments.write(data, id: id, fileExtension: DrawingRenderer.fileExtension, sealedWith: key)
         try await database.writer.write { db in
             _ = try Attachment.filter(key: id).updateAll(db, Column("updatedAt").set(to: now))
         }

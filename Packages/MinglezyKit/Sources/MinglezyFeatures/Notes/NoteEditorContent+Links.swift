@@ -35,9 +35,10 @@ extension NoteEditorContent {
     }
 
     /// Le bouton « Graphique » du menu des pièces jointes : écrire une fonction et la voir tracée (décision D119).
+    /// Créer un graphique est une fonction de Minglezy Plus (décision D129). Un graphique déjà dans la note reste visible sans abonnement.
     var graphButton: some View {
         Button {
-            graphSession = GraphSession(blockId: nil, text: "")
+            plusGate.perform(.graphs, entitlements: services.entitlements) { graphSession = GraphSession(blockId: nil, text: "") }
         } label: {
             Label {
                 Text("Graphique", bundle: .module)

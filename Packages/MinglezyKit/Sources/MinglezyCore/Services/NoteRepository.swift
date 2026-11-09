@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import GRDB
 
@@ -16,7 +17,10 @@ public final class NoteRepository: Sendable {
         try await database.writer.write { db in
             try Self.requireEditable(note.id, in: db)
             try Self.requireMovableIfChanged(note, in: db)
+            let previous = try Note.fetchOne(db, key: note.id)
             try note.save(db)
+            // Une note partagée garde sa version (D129).
+            try NoteVersions.noteSaved(note, previous: previous, in: db)
         }
     }
 
@@ -33,7 +37,8 @@ public final class NoteRepository: Sendable {
             try Self.requireEditable(note.id, in: db)
             var note = note
             try Self.requireMovableIfChanged(note, in: db)
-            if let known, let current = try Note.fetchOne(db, key: note.id),
+            let previous = try Note.fetchOne(db, key: note.id)
+            if let known, let current = previous,
                 current.updatedAt.databaseMilliseconds != known.updatedAt.databaseMilliseconds
             {
                 if current.title != known.title || current.blocks != known.blocks {
@@ -55,8 +60,11 @@ public final class NoteRepository: Sendable {
                 if note.spaceId == known.spaceId { note.spaceId = current.spaceId }
             }
             try note.save(db)
+            let saved = try Note.fetchOne(db, key: note.id) ?? note
+            // Une note partagée garde sa version (D129).
+            try NoteVersions.noteSaved(saved, previous: previous, in: db)
             // On renvoie la note telle que la base la garde : ses dates sont à la milliseconde (D8).
-            return try Note.fetchOne(db, key: note.id) ?? note
+            return saved
         }
     }
 
@@ -337,11 +345,12 @@ public final class NoteRepository: Sendable {
 
     /// Réduit l'image, l'enregistre et renvoie l'identifiant de la pièce jointe,
     /// ou `nil` si les données ne sont pas une image lisible.
+    /// `key` : la clé d'une note verrouillée, qui chiffre l'image avant de l'écrire (D129).
     @concurrent
-    public func addImage(_ data: Data, noteId: UUID) async throws -> UUID? {
+    public func addImage(_ data: Data, noteId: UUID, sealedWith key: SymmetricKey? = nil) async throws -> UUID? {
         guard let encoded = ImageEncoder.jpeg(from: data) else { return nil }
         let id = UUID()
-        try attachments.write(encoded.data, id: id)
+        try attachments.write(encoded.data, id: id, sealedWith: key)
         let record = Attachment(
             id: id,
             noteId: noteId,

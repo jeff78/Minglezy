@@ -136,6 +136,11 @@ extension BlockEditorEngine {
             joiner = " → "
         }
         guard let result else { return }
+        // Sans Minglezy Plus, le « = » reste ce qu'on a tapé et l'écran le dit (D129).
+        guard allowsNewCalculations else {
+            onCalculationBlocked?()
+            return
+        }
 
         recordUndoPoint()
         var base = textView.typingAttributes
@@ -152,6 +157,18 @@ extension BlockEditorEngine {
         }
         normalize(in: NSRange(location: replaced.location, length: inserted.length))
         updateUndoItems()
+    }
+
+    /// Écrit le résultat de la ligne du curseur quand elle finit par « = » ou « ? », comme si on venait de le taper. Sert après un
+    /// abonnement : le calcul refusé s'écrit sans retaper le signe.
+    func completeCalculationAtCaret() {
+        let nsString = textView.textStorage.string as NSString
+        let caret = textView.selectedRange.location
+        guard textView.selectedRange.length == 0, caret >= 1, caret <= nsString.length else { return }
+        let last = nsString.substring(with: NSRange(location: caret - 1, length: 1))
+        guard last == "=" || last == "?" else { return }
+        insertCalcResult(afterTyping: last)
+        onChange?()
     }
 
     /// Les résultats de calcul du texte, pour les tests : la plage et le texte de chacun.

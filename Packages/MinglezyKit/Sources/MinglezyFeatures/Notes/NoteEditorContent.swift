@@ -39,6 +39,9 @@ struct NoteEditorContent: View {
     @State var lockPrompt: NoteLockPasswordSheet.Mode?
     /// L'écran d'abonnement des fonctions Plus de la note : verrouiller, commencer un partage (décision D127).
     @State var plusGate = PlusGate()
+    /// La phrase qui dit, sans couper la frappe, qu'un calcul demande Minglezy Plus (D129). Montrée une fois par ouverture de la note.
+    @State var showsCalculationHint = false
+    @State var calculationHintWasShown = false
     @State var showsLockBlocked = false
     @State var offersBiometrics = false
     /// L'état de partage de la note, `nil` si elle n'est pas partagée (décision D113).
@@ -46,6 +49,8 @@ struct NoteEditorContent: View {
     @State var sharePresentation: SharePresentation?
     @State var shareProblem: ShareProblem?
     @State var showsActivity = false
+    /// L'historique des versions d'une note partagée (D129).
+    @State var showsVersions = false
     @State var showsMentionPicker = false
     /// Les liens vers d'autres notes (décision D119) : le choix de la note, la note ouverte par un lien, et le lien cassé.
     /// Le son dont on affiche la transcription (décision D119).
@@ -111,6 +116,7 @@ struct NoteEditorContent: View {
 
             spaceButton
             readOnlyBanner
+            calculationHint
 
             ZStack(alignment: .topLeading) {
                 BlockEditor(
@@ -136,14 +142,19 @@ struct NoteEditorContent: View {
         .toolbarVisibility(.hidden, for: .tabBar)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                // Les pièces jointes d'une note verrouillée ne sont pas encore chiffrées (jalon 4, D95) : on n'en ajoute pas.
-                if !model.isLocked, !isReadOnly { attachmentMenu }
+                // Les fichiers ajoutés à une note verrouillée sont chiffrés avec elle (D129).
+                if !isReadOnly { attachmentMenu }
             }
             ToolbarItem(placement: .topBarTrailing) { actionsMenu }
         }
         .task { await observeSharing() }
         .task { await observeHighlights() }
         .sheet(isPresented: $showsActivity) { ShareActivityView(itemId: model.noteId, services: services) }
+        .sheet(isPresented: $showsVersions) {
+            NoteVersionsSheet(noteId: model.noteId, services: services, canRestore: !isReadOnly) { version in
+                model.restore(version)
+            }
+        }
         .modifier(
             NoteLinkPresentations(
                 services: services,
@@ -180,6 +191,7 @@ struct NoteEditorContent: View {
             SpacePickerSheet(services: services, currentSpaceId: model.spaceId) { model.setSpace($0) }
         }
         .plusGated(by: plusGate, services: services)
+        .onChange(of: plusGate.isActive, initial: true) { _, _ in updateCalculationAccess() }
         .modifier(
             NoteLockPresentations(
                 services: services,
@@ -321,7 +333,7 @@ struct NoteEditorContent: View {
             Task { try? await services.activity.markSeen(itemId: seenId) }
             model.captureContent()
             // Quitter une note verrouillée la referme : la clé n'est gardée que pendant qu'on la lit.
-            if model.isLocked { services.noteLock.lock() }
+            if model.isLocked { lockNotes() }
             let center = suggestionCenter
             Task {
                 await model.finish()

@@ -41,6 +41,34 @@ struct CalcEditorTests {
         engine.currentBlocks().map(\.text)
     }
 
+    @Test("Sans Plus, « = » reste ce qu'on a tapé et l'écran est prévenu, mais les résultats déjà écrits suivent les nombres (D129)")
+    func blockedCalculation() {
+        let editor = engine()
+        type("2 × 3 =", in: editor)
+        #expect(texts(editor) == ["2 × 3 = 6"])
+
+        var blocked = 0
+        editor.allowsNewCalculations = false
+        editor.onCalculationBlocked = { blocked += 1 }
+        type("\n10 + 5 =", in: editor)
+        #expect(texts(editor) == ["2 × 3 = 6", "10 + 5 ="])
+        #expect(blocked == 1)
+        // Un texte qui n'est pas un calcul ne prévient pas.
+        type("\nRendez-vous =", in: editor)
+        #expect(blocked == 1)
+
+        // Le résultat déjà écrit suit le nombre qui change.
+        replace(NSRange(location: 0, length: 1), with: "4", in: editor)
+        #expect(texts(editor).first == "4 × 3 = 12")
+
+        // Après un abonnement, le calcul de la ligne du curseur s'écrit sans retaper le signe.
+        editor.textView.selectedRange = NSRange(location: editor.textView.textStorage.length, length: 0)
+        type("\n7 × 6 =", in: editor)
+        editor.allowsNewCalculations = true
+        editor.completeCalculationAtCaret()
+        #expect(texts(editor).last == "7 × 6 = 42")
+    }
+
     @Test("Taper « = » à la fin d'un calcul écrit le résultat, en gardant le curseur à la fin")
     func resultAfterEquals() {
         let editor = engine()

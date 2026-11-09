@@ -228,6 +228,7 @@ public final class SyncStore: Sendable {
             in: db
         )
         if key.kind == .note || key.kind == .space { try Self.rootShare(from: remote, in: db) }
+        if key.kind == .note, local != result { try Self.recordVersion(of: key, by: remote.modifiedBy, before: local, after: result, in: db) }
         if let activity = try Self.activity(of: key, by: remote.modifiedBy, before: local, after: result, personal: personal, in: db) {
             try activity.insert(db)
             report.activities.append(activity)

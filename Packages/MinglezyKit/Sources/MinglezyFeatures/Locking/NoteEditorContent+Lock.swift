@@ -4,9 +4,10 @@ import SwiftUI
 
 /// Verrouiller une note, la reverrouiller, retirer son verrou (décisions D94 et D95).
 extension NoteEditorContent {
+    /// Le verrou est montré à tous depuis que les fichiers des notes verrouillées sont chiffrés (D129).
     @ViewBuilder
     var lockButtons: some View {
-        if NoteLockFeature.isVisible || model.isLocked {
+        Group {
             if model.isLocked {
                 Button {
                     relockNow()
@@ -65,12 +66,18 @@ extension NoteEditorContent {
         }
     }
 
+    /// Oublie les clés des notes et tout ce qui a été lu de leurs fichiers : copies déchiffrées et aperçus gardés en mémoire.
+    func lockNotes() {
+        services.noteLock.lock()
+        AttachmentThumbnails.forgetAll()
+    }
+
     /// Enregistre la note chiffrée, oublie la clé et revient à l'écran du cadenas.
     func relockNow() {
         Task {
             model.captureContent()
             await model.flush()
-            services.noteLock.lock()
+            lockNotes()
             onRelock()
         }
     }

@@ -321,6 +321,30 @@ extension SyncStore {
         blocks.flatMap { block in block.spans.compactMap { $0.mention.map { "\($0)\u{1F}\(block.text)" } } }
     }
 
+    /// Garde la version d'une note partagée qui vient d'arriver (D129), avec le nom de la personne qui l'a écrite. Une modification de
+    /// l'utilisateur sur un autre de ses appareils est la sienne. Sans effet pour une note qui n'est pas partagée, ou si seul ce qui
+    /// est personnel a changé.
+    static func recordVersion(of key: RecordKey, by modifier: String?, before: SyncFields?, after: SyncFields, in db: Database) throws {
+        guard let info = try shareInfo(of: key, in: db) else { return }
+        let title = after.text("title") ?? ""
+        let blocks = after.text("blocks") ?? "[]"
+        guard before == nil || before?.text("title") != title || before?.text("blocks") != blocks else { return }
+        let me = info.participants.first(where: \.isCurrentUser)?.id
+        let person = modifier.flatMap { $0 == me ? nil : $0 }
+        let name = person.flatMap { id in info.participants.first { $0.id == id }?.name } ?? (person == nil ? nil : "Quelqu'un")
+        let previous = before.map {
+            NoteVersions.Content(title: $0.text("title") ?? "", blocks: $0.text("blocks") ?? "[]", at: $0.date("updatedAt") ?? .now)
+        }
+        try NoteVersions.record(
+            noteId: key.id,
+            content: NoteVersions.Content(title: title, blocks: blocks, at: after.date("updatedAt") ?? .now),
+            personId: person,
+            personName: name,
+            previous: previous,
+            in: db
+        )
+    }
+
     /// Ce qu'une autre personne vient de faire à un élément partagé, ou `nil` si ce n'est pas une modification d'une autre personne,
     /// si elle n'a touché qu'à ce qui est personnel, ou si on ne sait pas qui est qui.
     static func activity(

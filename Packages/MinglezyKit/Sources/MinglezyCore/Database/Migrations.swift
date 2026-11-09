@@ -349,6 +349,30 @@ extension AppDatabase {
             try db.execute(sql: SyncSource(table: "smartTaskList", kind: "smartTaskList").triggersAndBackfill)
         }
 
+        // Historique des versions des notes partagées (D129). Local à l'appareil, comme le journal d'activité (D117) : rien ne
+        // voyage vers iCloud. Une note effacée pour de bon emporte ses versions.
+        migrator.registerMigration("v20-versions-des-notes") { db in
+            try db.execute(
+                sql: """
+                    CREATE TABLE noteVersion (
+                        id BLOB PRIMARY KEY,
+                        noteId BLOB NOT NULL,
+                        title TEXT NOT NULL DEFAULT '',
+                        blocks TEXT NOT NULL DEFAULT '[]',
+                        personId TEXT,
+                        personName TEXT,
+                        savedAt DATETIME NOT NULL,
+                        isStart BOOLEAN NOT NULL DEFAULT 0
+                    );
+                    CREATE INDEX noteVersionNote ON noteVersion (noteId, savedAt);
+                    CREATE TRIGGER noteVersionCleanup AFTER DELETE ON note
+                    BEGIN
+                        DELETE FROM noteVersion WHERE noteId = old.id;
+                    END;
+                    """
+            )
+        }
+
         return migrator
     }
 }

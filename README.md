@@ -49,7 +49,7 @@ Les tests d'interface lancent l'app avec `-reset-data`, qui repart d'une base vi
 
 | Cible de tests | Contenu |
 |---|---|
-| `MinglezyCoreTests` | Base, notes, tâches, dossiers, recherche, suggestions, modèles de départ, export, liens entre notes, notes rapides (Siri), transcriptions, calculateur, graphiques |
+| `MinglezyCoreTests` | Base, notes, tâches, dossiers, recherche, suggestions, modèles de départ, export, liens entre notes, notes rapides (Siri), transcriptions, calculateur, graphiques, fichiers chiffrés des notes verrouillées, historique des versions |
 | `MinglezySyncTests` | Fusion, file d'envoi, correspondance CloudKit, scénarios à deux appareils avec un faux iCloud |
 | `MinglezyEditorTests` | Éditeur de notes et mesures de fluidité |
 | `MinglezyFeaturesTests` | Enregistrement automatique de l'éditeur de notes (rien n'est perdu à la fermeture, pas de fausse copie en conflit) |

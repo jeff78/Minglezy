@@ -221,7 +221,7 @@ final class AttachmentsTests: XCTestCase {
 extension AttachmentsTests {
     @MainActor
     func testASoundCanBeTranscribedAndInsertedIntoTheNote() {
-        let app = openDemoNote(extraArguments: ["-fake-transcriber"])
+        let app = openDemoNote(extraArguments: ["-fake-transcriber", "-fake-plus"])
         let card = app.descendants(matching: .any)["note.attachment.audio"]
         XCTAssertTrue(card.waitForExistence(timeout: 10))
         card.press(forDuration: 1.2)
@@ -247,7 +247,7 @@ extension AttachmentsTests {
 
     @MainActor
     func testTheRecorderOffersToTranscribe() {
-        let app = openDemoNote(extraArguments: ["-fake-transcriber"])
+        let app = openDemoNote(extraArguments: ["-fake-transcriber", "-fake-plus"])
         app.buttons["note.menu.attach"].tap()
         app.buttons["Enregistrer un son"].tap()
         let toggle = app.switches["recorder.transcribe"]
@@ -261,7 +261,8 @@ extension AttachmentsTests {
     @MainActor
     func testAFunctionGraphCanBeAddedAndChanged() {
         let app = XCUIApplication()
-        app.launchArguments = ["-reset-data"]
+        // Les graphiques sont réservés à Minglezy Plus (D129) : la porte est vérifiée dans `PlusTests`.
+        app.launchArguments = ["-reset-data", "-fake-plus"]
         app.launch()
         app.buttons["Nouvelle note"].tap()
         XCTAssertTrue(app.textViews["note.body"].waitForExistence(timeout: 5))

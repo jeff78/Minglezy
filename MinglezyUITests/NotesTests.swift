@@ -20,9 +20,9 @@ final class NotesTests: XCTestCase {
     }
 
     @MainActor
-    private func launch(reset: Bool) -> XCUIApplication {
+    private func launch(reset: Bool, extra: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = reset ? ["-reset-data"] : []
+        app.launchArguments = (reset ? ["-reset-data"] : []) + extra
         app.launch()
         return app
     }
@@ -445,7 +445,8 @@ extension NotesTests {
 extension NotesTests {
     @MainActor
     func testTypingEqualsAfterACalculationWritesTheResult() {
-        let app = launch(reset: true)
+        // Les calculs sont réservés à Minglezy Plus (D129) : la porte est vérifiée dans `PlusTests`.
+        let app = launch(reset: true, extra: ["-fake-plus"])
         let body = openNewNote(in: app)
         body.typeText("loyer = 850\nloyer * 12 =")
         XCTAssertEqual(body.value as? String, "loyer = 850\nloyer * 12 = 10\u{202F}200")

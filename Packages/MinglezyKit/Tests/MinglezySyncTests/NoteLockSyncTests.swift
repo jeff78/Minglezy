@@ -170,4 +170,39 @@ struct NoteLockSyncTests {
         #expect(back.fields == record.fields)
         #expect(NoteKeyRing(text: back.fields.text("keys")) == ring)
     }
+
+    @Test("Les fichiers d'une note verrouillée voyagent chiffrés et s'ouvrent sur l'autre appareil avec le mot de passe (D129)")
+    func lockedFilesTravelSealed() async throws {
+        let cloud = FakeCloud()
+        let phone = try FakeDevice("iPhone")
+        let tablet = try FakeDevice("iPad")
+        try await phone.services.noteLock.createPassword("mot de passe commun")
+        let key = try #require(phone.services.noteLock.key)
+        let clear = Data("Relevé 4821".utf8)
+        let source = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).pdf")
+        try clear.write(to: source)
+
+        var note = Note(title: "Banque")
+        let pdf = try #require(try await phone.services.notes.addAttachment(fileAt: source, noteId: note.id))
+        note.setBlocks([NoteBlock(text: secret), pdf.block])
+        try await phone.services.notes.save(note)
+        try await phone.sync(with: cloud)
+        // Avant le verrou, le fichier est parti en clair.
+        #expect(cloud.asset(of: RecordKey(.attachment, pdf.id)) == clear)
+
+        try await phone.services.notes.save(try note.sealed(with: key))
+        try await phone.services.notes.protectAttachments(ofNote: note.id, with: key)
+        try await phone.sync(with: cloud)
+        let sent = try #require(cloud.asset(of: RecordKey(.attachment, pdf.id)))
+        #expect(AttachmentCipher.isSealed(header: sent))
+        #expect(sent.range(of: Data("4821".utf8)) == nil)
+
+        try await tablet.sync(with: cloud)
+        #expect(tablet.attachments.isSealed(id: pdf.id))
+        #expect(tablet.attachments.data(for: pdf.id) == nil)
+        try await tablet.services.noteLock.unlock(password: "mot de passe commun")
+        #expect(tablet.attachments.data(for: pdf.id) == clear)
+        tablet.services.noteLock.lock()
+        #expect(tablet.attachments.data(for: pdf.id) == nil)
+    }
 }

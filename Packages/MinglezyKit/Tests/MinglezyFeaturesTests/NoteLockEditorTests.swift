@@ -131,4 +131,49 @@ struct NoteLockEditorTests {
         let sealed = try note.sealed(with: key)
         #expect(UnlockedNote(sealed: sealed, key: SymmetricKey(size: .bits256)) == nil)
     }
+
+    // MARK: - Fichiers (D129)
+
+    private func attachedPDF(_ services: AppServices, to note: inout Note) async throws -> ImportedAttachment {
+        let source = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).pdf")
+        try Data("Relevé 4821".utf8).write(to: source)
+        let pdf = try #require(try await services.notes.addAttachment(fileAt: source, noteId: note.id))
+        note.setBlocks([NoteBlock(text: secret), pdf.block])
+        try await services.notes.save(note)
+        return pdf
+    }
+
+    @Test("Verrouiller chiffre les fichiers de la note, retirer le verrou les remet en clair")
+    func lockSealsFiles() async throws {
+        let services = try AppServices.inMemory()
+        var note = Note(title: "Banque")
+        let pdf = try await attachedPDF(services, to: &note)
+        let model = NoteEditorModel(note: note, notes: services.notes, isNew: false)
+
+        model.lock(with: key)
+        await model.flush()
+        #expect(services.attachments.isSealed(id: pdf.id))
+
+        model.removeLock()
+        await model.flush()
+        #expect(!services.attachments.isSealed(id: pdf.id))
+        #expect(services.attachments.data(for: pdf.id) == Data("Relevé 4821".utf8))
+    }
+
+    @Test("Un fichier ajouté à une note verrouillée ouverte est chiffré")
+    func fileAddedWhileLocked() async throws {
+        let services = try AppServices.inMemory()
+        var note = Note(title: "Banque")
+        _ = try await attachedPDF(services, to: &note)
+        let sealed = try note.sealed(with: key)
+        try await services.notes.save(sealed)
+        let unlocked = try #require(UnlockedNote(sealed: sealed, key: key))
+        let model = NoteEditorModel(note: sealed, notes: services.notes, isNew: false, unlocked: unlocked)
+
+        #expect(model.attachmentKey != nil)
+        let source = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).m4a")
+        try Data("son".utf8).write(to: source)
+        let sound = try #require(await model.addAttachment(fileAt: source, name: "Son", move: true))
+        #expect(services.attachments.isSealed(id: sound.id))
+    }
 }

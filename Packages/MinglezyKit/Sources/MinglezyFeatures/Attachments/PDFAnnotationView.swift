@@ -17,7 +17,9 @@ struct PDFAnnotationSession: Identifiable {
         let url = directory.appending(path: fileName(from: name))
         do {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-            try FileManager.default.copyItem(at: store.fileURL(for: attachmentId), to: url)
+            // Le PDF d'une note verrouillée est copié déchiffré. À l'enregistrement, le magasin le chiffre de nouveau (D129).
+            guard let readable = store.readableURL(for: attachmentId) else { throw CocoaError(.fileReadNoPermission) }
+            try FileManager.default.copyItem(at: readable, to: url)
         } catch {
             try? FileManager.default.removeItem(at: directory)
             return nil

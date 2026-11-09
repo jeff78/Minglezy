@@ -53,6 +53,11 @@ extension AppDatabase {
     static func makeConfiguration() -> Configuration {
         var configuration = Configuration()
         configuration.label = "Minglezy"
+        configuration.prepareDatabase { db in
+            // Ce qui est effacé est écrasé de zéros, au lieu de rester lisible dans les pages libérées du fichier : le texte d'une
+            // note qu'on verrouille, ou celui lu dans ses images, ne doit pas survivre à son effacement (D129).
+            try db.execute(sql: "PRAGMA secure_delete = ON")
+        }
         return configuration
     }
 }

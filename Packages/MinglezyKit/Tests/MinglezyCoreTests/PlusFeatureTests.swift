@@ -84,3 +84,18 @@ struct TaskPlusFeatureTests {
         #expect(notEnforced == [.collaboration])
     }
 }
+
+/// Les fonctions de notes ajoutées à Minglezy Plus par D129.
+@Suite("Fonctions Plus des notes (D129)")
+struct NotePlusFeatureTests {
+    @Test("Les calculs, les graphiques, la transcription et l'historique sont réservés, fermés sans Plus et ouverts avec")
+    func gating() async {
+        let free = ManualEntitlements(active: false)
+        let plus = ManualEntitlements(active: true)
+        for feature in [PlusFeature.calculations, .graphs, .transcription, .noteVersions] {
+            #expect(PlusFeature.enforced.contains(feature), "\(feature)")
+            #expect(await free.canUse(feature) == false, "\(feature)")
+            #expect(await plus.canUse(feature), "\(feature)")
+        }
+    }
+}

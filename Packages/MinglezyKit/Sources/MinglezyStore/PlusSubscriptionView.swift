@@ -87,13 +87,15 @@ public struct PlusSubscriptionView: View {
     private var endOfSubscriptionPromise: LocalizedStringKey {
         if PlusFeature.enforced.contains(.collaboration) {
             """
-            Si ton abonnement s'arrête, rien ne disparaît. Tes notes verrouillées s'ouvrent toujours avec ton mot de passe, \
-            tes dossiers et tes listes intelligents restent là, tes rappels sonnent encore et tes partages continuent.
+            Si ton abonnement s'arrête, rien ne disparaît. Tes notes verrouillées s'ouvrent toujours avec ton mot de passe. \
+            Tes dossiers et tes listes intelligents, tes calculs, tes graphiques et tes transcriptions restent là. \
+            Tes rappels sonnent encore et tes partages continuent.
             """
         } else {
             """
-            Si ton abonnement s'arrête, rien ne disparaît. Tes notes verrouillées s'ouvrent toujours avec ton mot de passe, \
-            tes dossiers et tes listes intelligents restent là et tes rappels sonnent encore.
+            Si ton abonnement s'arrête, rien ne disparaît. Tes notes verrouillées s'ouvrent toujours avec ton mot de passe. \
+            Tes dossiers et tes listes intelligents, tes calculs, tes graphiques et tes transcriptions restent là. \
+            Tes rappels sonnent encore.
             """
         }
     }
@@ -130,6 +132,10 @@ private struct FeatureRow: View {
         case .extraReminders: "bell.badge"
         case .smartTaskFilters: "line.3.horizontal.decrease.circle"
         case .timeBlocks: "clock"
+        case .calculations: "function"
+        case .graphs: "chart.xyaxis.line"
+        case .transcription: "waveform"
+        case .noteVersions: "clock.arrow.circlepath"
         }
     }
 
@@ -142,6 +148,10 @@ private struct FeatureRow: View {
         case .extraReminders: Text("Plusieurs rappels par tâche", bundle: .module)
         case .smartTaskFilters: Text("Listes de tâches intelligentes", bundle: .module)
         case .timeBlocks: Text("Blocs de temps", bundle: .module)
+        case .calculations: Text("Calcule dans tes notes", bundle: .module)
+        case .graphs: Text("Graphiques", bundle: .module)
+        case .transcription: Text("Transcris tes enregistrements", bundle: .module)
+        case .noteVersions: Text("Historique des notes partagées", bundle: .module)
         }
     }
 
@@ -161,6 +171,14 @@ private struct FeatureRow: View {
             Text("Une liste qui se remplit toute seule selon la priorité, le dossier ou l'échéance.", bundle: .module)
         case .timeBlocks:
             Text("Donne une heure et une durée à une tâche, et reçois un rappel avant qu'elle commence.", bundle: .module)
+        case .calculations:
+            Text("Écris 12 × 3 = et le résultat s'affiche. Les variables et les équations aussi.", bundle: .module)
+        case .graphs:
+            Text("Trace une fonction comme y = 2x + 1 directement dans une note.", bundle: .module)
+        case .transcription:
+            Text("Le texte d'un son s'écrit sur ton iPhone, sans rien envoyer.", bundle: .module)
+        case .noteVersions:
+            Text("Retrouve une version d'avant d'une note partagée, et remets-la si besoin.", bundle: .module)
         }
     }
 }

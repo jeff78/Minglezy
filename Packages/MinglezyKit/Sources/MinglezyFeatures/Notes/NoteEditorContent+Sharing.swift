@@ -192,6 +192,17 @@ extension NoteEditorContent {
                 }
             }
             .accessibilityIdentifier("note.menu.activity")
+            // L'historique des versions est une fonction de Minglezy Plus (D129). Les versions sont gardées même sans abonnement.
+            Button {
+                plusGate.perform(.noteVersions, entitlements: services.entitlements) { showsVersions = true }
+            } label: {
+                Label {
+                    Text("Historique des versions", bundle: .module)
+                } icon: {
+                    Image(systemName: "clock.badge.checkmark")
+                }
+            }
+            .accessibilityIdentifier("note.menu.versions")
         }
     }
 

@@ -123,8 +123,13 @@ extension String {
 }
 
 /// La transcription d'un son : la lancer, la lire, l'insérer dans la note ou la copier.
+///
+/// Transcrire est une fonction de Minglezy Plus (décision D129). Lire une transcription déjà faite, la copier, l'insérer dans la note
+/// et l'effacer restent libres, et la recherche la trouve toujours.
 struct TranscriptSheet: View {
     let session: TranscriptSession
+    private let services: AppServices
+    @State private var plusGate = PlusGate()
     /// On peut écrire dans la note : l'insertion est proposée. Faux pour une note en lecture seule.
     let canInsert: Bool
     /// Insère ces lignes dans la note, juste après le son.
@@ -134,6 +139,7 @@ struct TranscriptSheet: View {
 
     init(session: TranscriptSession, services: AppServices, canInsert: Bool, onInsert: @escaping ([String]) -> Void) {
         self.session = session
+        self.services = services
         self.canInsert = canInsert
         self.onInsert = onInsert
         _model = State(initialValue: TranscriptModel(services: services, attachmentId: session.attachmentId))
@@ -164,9 +170,11 @@ struct TranscriptSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+        .plusGated(by: plusGate, services: services)
         .task {
             await model.load()
-            if session.startsAutomatically, model.phase == .empty { model.start() }
+            // « Transcrire ensuite » est un geste de l'utilisateur : sans Plus, l'écran d'abonnement s'ouvre à sa place.
+            if session.startsAutomatically, model.phase == .empty { startTranscription() }
         }
         .onDisappear { model.cancel() }
     }
@@ -290,15 +298,26 @@ struct TranscriptSheet: View {
 
     private func startButton(title: Text, id: String) -> some View {
         Button {
-            model.start()
+            startTranscription()
         } label: {
-            Label {
-                title
-            } icon: {
-                Image(systemName: "waveform.badge.magnifyingglass")
+            HStack {
+                Label {
+                    title
+                } icon: {
+                    Image(systemName: "waveform.badge.magnifyingglass")
+                }
+                if !plusGate.allows(.transcription) {
+                    Spacer()
+                    PlusBadge()
+                }
             }
         }
         .accessibilityIdentifier(id)
+    }
+
+    /// Lance la transcription, ou montre l'écran d'abonnement sans Plus. Elle démarre si l'utilisateur s'abonne.
+    private func startTranscription() {
+        plusGate.perform(.transcription, entitlements: services.entitlements) { model.start() }
     }
 
     private var cancelButton: some View {

@@ -34,12 +34,21 @@ public enum PlusFeature: String, CaseIterable, Sendable, Hashable {
     /// Donner une heure de début et une durée à une tâche, et poser un rappel « avant » (D128). Voir les événements du Calendrier d'Apple
     /// dans l'agenda reste libre. Une tâche qui a déjà une heure garde sa lecture et sa modification.
     case timeBlocks
+    /// Écrire le résultat d'un nouveau calcul ou d'une équation dans une note (D129). Les résultats déjà écrits se recalculent toujours.
+    case calculations
+    /// Créer un graphique et changer sa fonction (D129). Un graphique existant se voit, se supprime et s'exporte.
+    case graphs
+    /// Transcrire un son (D129). Une transcription déjà faite se lit, se copie, s'insère, s'efface, et la recherche la trouve.
+    case transcription
+    /// Voir et restaurer les anciennes versions d'une note partagée (D129). Elles sont gardées même sans Plus.
+    case noteVersions
 
     /// Les fonctions réellement réservées à Plus. **`collaboration` n'y est pas encore** : elle n'a jamais été essayée avec deux
     /// iPhone (D113), et on ne fait pas payer une fonction qu'on n'a pas vérifiée. L'ajouter ici suffit à la réserver, à la
     /// montrer sur l'écran d'abonnement et à faire passer ses tests.
     public static let enforced: Set<PlusFeature> = [
         .noteLock, .smartFolders, .attachmentTextSearch, .extraReminders, .smartTaskFilters, .timeBlocks,
+        .calculations, .graphs, .transcription, .noteVersions,
     ]
 }
 

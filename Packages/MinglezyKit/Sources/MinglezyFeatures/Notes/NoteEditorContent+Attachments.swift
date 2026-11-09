@@ -232,10 +232,11 @@ extension NoteEditorContent {
     /// où se trouve le curseur, un dessin repris garde sa place et son identifiant. Renvoie l'identifiant du dessin gardé.
     func saveDrawing(id: UUID?, data: Data) async -> UUID? {
         if let id {
-            guard (try? await services.notes.updateDrawing(data, id: id)) != nil else { return nil }
+            guard (try? await services.notes.updateDrawing(data, id: id, sealedWith: model.attachmentKey)) != nil else { return nil }
             return id
         }
-        guard let newId = try? await services.notes.addDrawing(data, noteId: model.noteId) else { return nil }
+        guard let newId = try? await services.notes.addDrawing(data, noteId: model.noteId, sealedWith: model.attachmentKey)
+        else { return nil }
         let size = DrawingRenderer.size(of: data)
         model.controller.insertAttachment(NoteBlock(kind: .drawing, attachmentId: newId, width: size?.width, height: size?.height))
         return newId
@@ -294,8 +295,9 @@ extension NoteEditorContent {
         case .file where block.attachmentId.map({ services.attachments.fileExtension(for: $0) == "pdf" }) == true:
             annotatePDF(block)
         case .image, .video, .file:
-            guard let id = block.attachmentId, services.attachments.fileExists(id: id) else { return }
-            previewURL = services.attachments.fileURL(for: id)
+            // Le fichier d'une note verrouillée s'ouvre par sa copie déchiffrée (D129).
+            guard let id = block.attachmentId, let url = services.attachments.readableURL(for: id) else { return }
+            previewURL = url
         case .drawing:
             guard let id = block.attachmentId, let data = services.attachments.data(for: id) else { return }
             drawingSession = DrawingSession(attachmentId: id, data: data)
@@ -304,7 +306,10 @@ extension NoteEditorContent {
         case .place:
             if let url = block.mapsURL { openURL(url) }
         case .graph:
-            graphSession = GraphSession(blockId: block.attachmentId, text: block.text)
+            // Changer la fonction d'un graphique, comme en créer un, demande Plus (D129). Le voir reste libre.
+            plusGate.perform(.graphs, entitlements: services.entitlements) {
+                graphSession = GraphSession(blockId: block.attachmentId, text: block.text)
+            }
         default:
             break
         }

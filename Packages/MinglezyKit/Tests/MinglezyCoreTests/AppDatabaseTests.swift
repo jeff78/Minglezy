@@ -41,6 +41,7 @@ struct AppDatabaseTests {
                 "v17-rappels-supplementaires",
                 "v18-blocs-de-temps",
                 "v19-listes-intelligentes-de-taches",
+                "v20-versions-des-notes",
             ])
     }
 
