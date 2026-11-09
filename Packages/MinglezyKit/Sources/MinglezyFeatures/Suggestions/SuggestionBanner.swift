@@ -19,8 +19,8 @@ public final class SuggestionCenter {
     }
 }
 
-/// Le bandeau discret qui propose une suggestion. Il se ferme tout seul au bout de quelques secondes,
-/// et ce qui est ignoré ne revient pas pour la même note.
+/// Le bandeau discret qui propose une suggestion. Il reste jusqu'à ce qu'on l'accepte ou le ferme (D137), et ce qui est
+/// ignoré ne revient pas pour la même note.
 public struct SuggestionBanner: View {
     private let center: SuggestionCenter
     private let services: AppServices
@@ -30,6 +30,8 @@ public struct SuggestionBanner: View {
         self.center = center
         self.services = services
     }
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public var body: some View {
         Group {
@@ -66,15 +68,11 @@ public struct SuggestionBanner: View {
                 .padding(.leading, 16)
                 .padding(.trailing, 8)
                 .glassEffect(in: .rect(cornerRadius: 24))
-                .transition(.move(edge: .bottom).combined(with: .opacity))
+                .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("suggestion.banner")
-                // Sans réponse, la suggestion s'efface et ne revient pas pour cette note.
-                .task(id: suggestion.id) {
-                    try? await Task.sleep(for: .seconds(12))
-                    guard !Task.isCancelled else { return }
-                    ignore(suggestion)
-                }
+                // Plus de minuterie (D137, remplace une partie de D35) : la suggestion reste jusqu'à ce qu'on l'accepte ou la
+                // ferme, le temps qu'il faut pour la lire, avec VoiceOver aussi.
             }
         }
         .animation(.smooth, value: center.current)
@@ -124,6 +122,6 @@ public struct SuggestionBanner: View {
     private static func dayText(_ date: Date) -> String {
         let sameYear = Calendar.current.isDate(date, equalTo: .now, toGranularity: .year)
         let style: Date.FormatStyle = sameYear ? .dateTime.day().month(.wide) : .dateTime.day().month(.wide).year()
-        return date.formatted(style.locale(Locale(identifier: "fr")))
+        return date.formatted(style)
     }
 }

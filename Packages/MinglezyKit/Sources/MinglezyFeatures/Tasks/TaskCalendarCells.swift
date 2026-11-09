@@ -33,8 +33,10 @@ extension TaskCalendarView {
         return VStack(spacing: 2) {
             ForEach(shown, id: \.id) { task in
                 let tint = color(of: task, isPast: isPast)
+                // Un style de texte, pas une taille fixe : il suit la taille choisie dans les réglages, jusqu'à la limite
+                // de la case (D137).
                 Text(task.title)
-                    .font(.system(size: 10, weight: .medium))
+                    .font(.caption2.weight(.medium))
                     .strikethrough(task.status == .done)
                     .lineLimit(1)
                     .foregroundStyle(tint)
@@ -44,11 +46,13 @@ extension TaskCalendarView {
             }
             if overflows {
                 Text("+\(tasks.count - shown.count)")
-                    .font(.system(size: 10, weight: .semibold))
+                    .font(.caption2.weight(.semibold))
                     .foregroundStyle(.readableSecondary)
                     .frame(maxWidth: .infinity, minHeight: 14)
             }
         }
+        // Deux titres doivent tenir dans la case : ils grandissent un peu moins que le numéro du jour.
+        .dynamicTypeSize(...DynamicTypeSize.large)
         .accessibilityHidden(true)
     }
 

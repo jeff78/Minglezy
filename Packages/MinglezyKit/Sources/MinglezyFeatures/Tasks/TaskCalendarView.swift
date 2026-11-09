@@ -84,6 +84,8 @@ struct TaskCalendarView: View {
     /// grille suit alors `monthExpanded`.
     @State var liveFold: CGFloat?
     @Environment(TasksContext.self) private var context: TasksContext?
+    /// « Réduire les animations » : le mois s'ouvre et se replie sans glisser (D137).
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
 
     /// Le filtre et les espaces vont ensemble : l'un ou l'autre qui change refait les jours.
     private struct Scope: Equatable {
@@ -102,6 +104,9 @@ struct TaskCalendarView: View {
 
     /// La hauteur d'une case : plus haute avec les titres des tâches, plus basse avec les points (D105).
     var cellHeight: CGFloat { display.cellHeight }
+
+    /// Le repli du mois, sans mouvement quand l'iPhone demande de réduire les animations.
+    var foldAnimation: Animation? { reduceMotion ? nil : .snappy }
 
     /// La police des dates du calendrier : le mois et le jour choisi.
     static let dateFont = Font.title3.weight(.semibold)
@@ -124,14 +129,14 @@ struct TaskCalendarView: View {
                         isEnabled: !keyboardIsUp,
                         onChange: { liveFold = $0 },
                         onEnd: { open in
-                            withAnimation(.snappy) {
+                            withAnimation(foldAnimation) {
                                 monthExpanded = open
                                 liveFold = nil
                             }
                         }))
         }
         .background(Color(.systemGroupedBackground))
-        .animation(.snappy, value: keyboardIsUp)
+        .animation(foldAnimation, value: keyboardIsUp)
         // Les tâches du jour touché sont celles que « Tout sélectionner » prend. Changer de jour ou de filtre vide le choix :
         // on ne supprime jamais ce qu'on ne voit plus (D110).
         .onChange(of: (openTasks + doneTasks).map(\.id), initial: true) { _, ids in
@@ -287,6 +292,8 @@ struct TaskCalendarView: View {
                 1, symbol: "chevron.right",
                 label: showsMonth ? Text("Mois suivant", bundle: .module) : Text("Semaine suivante", bundle: .module))
         }
+        // Le mois reste lisible en entier aux plus grandes tailles, au lieu de se couper en « novemb… » (D137).
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     private func monthButton(_ delta: Int, symbol: String, label: Text) -> some View {
@@ -317,6 +324,8 @@ struct TaskCalendarView: View {
         }
         // De l'air avant la première ligne de séparation : collée au texte, elle fausse la mesure du contraste.
         .padding(.bottom, 6)
+        // La même limite que les cases : les initiales ne deviennent pas plus grandes que les numéros (D137).
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .accessibilityHidden(true)
     }
 

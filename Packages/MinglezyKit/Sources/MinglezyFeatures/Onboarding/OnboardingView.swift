@@ -53,6 +53,8 @@ public struct OnboardingView: View {
     private let onFinish: () -> Void
     @State private var step: Step = .welcome
     @State private var isInstalling = false
+    /// « Réduire les animations » : les écrans se remplacent en fondu, sans glisser (D137).
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// - Parameter onFinish: appelé quand le modèle est installé (ou ignoré) : l'app ouvre alors la première note.
     public init(services: AppServices, onFinish: @escaping () -> Void) {
@@ -65,33 +67,50 @@ public struct OnboardingView: View {
             switch step {
             case .welcome:
                 welcome
-                    .transition(.asymmetric(insertion: .opacity, removal: .move(edge: .leading).combined(with: .opacity)))
+                    .transition(
+                        reduceMotion ? .opacity : .asymmetric(insertion: .opacity, removal: .move(edge: .leading).combined(with: .opacity))
+                    )
             case .templates:
                 templates
-                    .transition(.move(edge: .trailing).combined(with: .opacity))
+                    .transition(reduceMotion ? .opacity : .move(edge: .trailing).combined(with: .opacity))
             }
         }
-        .background(Color(.systemBackground))
         .animation(.smooth, value: step)
     }
 
     // MARK: - Bienvenue
 
+    /// Comme l'accueil des apps d'Apple : un titre, trois atouts avec leur symbole, et le bouton en bas. Le contenu défile
+    /// aux plus grandes tailles de texte, au lieu de se couper (D137).
     private var welcome: some View {
-        VStack(spacing: 24) {
-            Spacer()
-            Image(systemName: "square.and.pencil")
-                .font(.system(size: 64, weight: .semibold))
-                .foregroundStyle(.tint)
-                .accessibilityHidden(true)
-            Text("Bienvenue sur Minglezy", bundle: .module)
-                .font(.largeTitle.bold())
-                .multilineTextAlignment(.center)
-            Text("Écris tout de suite, Minglezy t'aide à tout ranger sans complication.", bundle: .module)
-                .font(.title3)
-                .foregroundStyle(.readableSecondary)
-                .multilineTextAlignment(.center)
-            Spacer()
+        ScrollView {
+            VStack(spacing: 36) {
+                Text("Bienvenue sur Minglezy", bundle: .module)
+                    .font(.largeTitle.bold())
+                    .multilineTextAlignment(.center)
+                    .padding(.top, 56)
+                VStack(alignment: .leading, spacing: 24) {
+                    WelcomeFeature(
+                        symbol: "square.and.pencil",
+                        title: Text("Écris tout de suite", bundle: .module),
+                        detail: Text("Une note s'ouvre dès que tu lances l'app.", bundle: .module)
+                    )
+                    WelcomeFeature(
+                        symbol: "folder",
+                        title: Text("Range sans effort", bundle: .module),
+                        detail: Text("Dossiers, étiquettes et tâches, sans rien à configurer.", bundle: .module)
+                    )
+                    WelcomeFeature(
+                        symbol: "magnifyingglass",
+                        title: Text("Retrouve tout", bundle: .module),
+                        detail: Text("La recherche fonctionne même sans connexion.", bundle: .module)
+                    )
+                }
+            }
+            .padding(.horizontal, 32)
+            .padding(.bottom, 24)
+        }
+        .safeAreaInset(edge: .bottom) {
             Button {
                 step = .templates
             } label: {
@@ -103,37 +122,45 @@ public struct OnboardingView: View {
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
             .accessibilityIdentifier("onboarding.start")
+            .padding(.horizontal, 24)
+            .padding(.top, 12)
+            .padding(.bottom, 16)
+            // Le texte qui défile passe sous le bouton sans se mêler à lui.
+            .background(Color(.systemBackground))
         }
-        .padding(.horizontal, 24)
-        .padding(.bottom, 24)
+        .background(Color(.systemBackground))
     }
 
     // MARK: - Modèles
 
+    /// Une liste groupée du système, comme les réglages : le verre est réservé aux commandes qui flottent sur le contenu
+    /// (D137).
     private var templates: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Par où veux-tu commencer ?", bundle: .module)
-                    .font(.largeTitle.bold())
-                Text(
-                    "Choisis un modèle pour avoir quelques dossiers prêts, ou pars de zéro. Tu pourras tout changer ensuite.",
-                    bundle: .module
-                )
-                .foregroundStyle(.readableSecondary)
-            }
-            .padding(.top, 48)
-
-            ScrollView {
-                VStack(spacing: 12) {
-                    ForEach(StarterTemplate.allCases) { template in
-                        TemplateCard(template: template) { choose(template) }
-                            .disabled(isInstalling)
-                    }
+        List {
+            Section {
+                ForEach(StarterTemplate.allCases) { template in
+                    TemplateRow(template: template) { choose(template) }
+                        .disabled(isInstalling)
                 }
-                .padding(.bottom, 24)
+            } header: {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Par où veux-tu commencer ?", bundle: .module)
+                        .font(.largeTitle.bold())
+                        .foregroundStyle(.primary)
+                    Text(
+                        "Choisis un modèle pour avoir quelques dossiers prêts, ou pars de zéro. Tu pourras tout changer ensuite.",
+                        bundle: .module
+                    )
+                    .font(.body)
+                    .foregroundStyle(.readableSecondary)
+                }
+                .textCase(nil)
+                .padding(.top, 32)
+                .padding(.bottom, 12)
+                .listRowInsets(EdgeInsets())
             }
         }
-        .padding(.horizontal, 24)
+        .listStyle(.insetGrouped)
     }
 
     private func choose(_ template: StarterTemplate) {
@@ -146,7 +173,29 @@ public struct OnboardingView: View {
     }
 }
 
-private struct TemplateCard: View {
+/// Un atout de l'app sur l'écran de bienvenue : un symbole, un titre et une phrase.
+private struct WelcomeFeature: View {
+    let symbol: String
+    let title: Text
+    let detail: Text
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 16) {
+            Image(systemName: symbol)
+                .font(.title)
+                .foregroundStyle(.tint)
+                .frame(width: 44)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                title.font(.headline)
+                detail.foregroundStyle(.readableSecondary)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private struct TemplateRow: View {
     let template: StarterTemplate
     let action: () -> Void
 
@@ -156,20 +205,19 @@ private struct TemplateCard: View {
                 Image(systemName: symbol)
                     .font(.title2)
                     .foregroundStyle(.tint)
-                    .frame(width: 40)
+                    .frame(width: 36)
                 VStack(alignment: .leading, spacing: 2) {
-                    title.font(.headline)
+                    title.font(.headline).foregroundStyle(.primary)
                     detail.font(.subheadline).foregroundStyle(.readableSecondary)
                 }
                 .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
             }
-            .padding(16)
-            .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
-            .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 20))
+            .padding(.vertical, 6)
+            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
         .accessibilityIdentifier("onboarding.template.\(template.rawValue)")
     }
 

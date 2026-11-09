@@ -10,7 +10,7 @@ extension TaskCalendarView {
                 if abs(value.translation.width) > abs(value.translation.height) * 2 {
                     shift(by: value.translation.width < 0 ? 1 : -1)
                 } else if abs(value.translation.height) > abs(value.translation.width) * 2 {
-                    withAnimation(.snappy) { monthExpanded = value.translation.height > 0 }
+                    withAnimation(foldAnimation) { monthExpanded = value.translation.height > 0 }
                 }
             }
     }
@@ -44,7 +44,7 @@ extension TaskCalendarView {
     /// Le bouton qui ouvre le mois sous la semaine, et le referme (D103).
     var expandButton: some View {
         Button {
-            withAnimation(.snappy) { monthExpanded.toggle() }
+            withAnimation(foldAnimation) { monthExpanded.toggle() }
         } label: {
             HStack(spacing: 4) {
                 if monthExpanded { Text("Semaine", bundle: .module) } else { Text("Mois", bundle: .module) }
