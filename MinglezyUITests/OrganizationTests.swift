@@ -46,6 +46,11 @@ final class OrganizationTests: XCTestCase {
     @MainActor
     private func chooseOption(_ name: String, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
         app.buttons["notes.options"].tap()
+        // Le tri est dans le sous-menu « Trier par », comme dans Notes (D132).
+        let sortChoices = ["Titre", "Date de modification", "Date de création", "De A à Z", "De Z à A", "Du plus récent", "Du plus ancien"]
+        if sortChoices.contains(name) {
+            app.buttons["notes.sort"].tap()
+        }
         let entry = app.buttons[name]
         XCTAssertTrue(entry.waitForExistence(timeout: 5), "Le menu Options n'a pas proposé « \(name) »", file: file, line: line)
         entry.tap()

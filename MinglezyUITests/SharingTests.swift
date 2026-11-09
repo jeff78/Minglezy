@@ -39,7 +39,8 @@ final class SharingTests: XCTestCase {
         let app = launch()
         let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Menu du week-end")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 20))
-        XCTAssertTrue(row.images["Partagée"].exists, "Une note partagée porte un pictogramme")
+        // La ligne est lue d'un bloc par VoiceOver (D135) : « Partagée » est dans son libellé, avec le pictogramme à l'écran.
+        XCTAssertTrue(row.label.contains("Partagée"), "Une note partagée porte un pictogramme")
         snapshot("partage-liste", app)
     }
 
@@ -49,7 +50,7 @@ final class SharingTests: XCTestCase {
         open("Menu du week-end", in: app)
 
         XCTAssertTrue(app.staticTexts["note.readOnly"].exists, "Une phrase dit que la note se lit seulement")
-        XCTAssertFalse(app.textViews["note.title"].isEnabled, "Le titre ne se modifie pas")
+        XCTAssertFalse(app.textFields["note.title"].isEnabled, "Le titre ne se modifie pas")
         app.textViews["note.body"].tap()
         XCTAssertFalse(app.keyboards.element.waitForExistence(timeout: 2), "Le clavier ne s'ouvre pas")
         XCTAssertFalse(app.buttons["toolbar.format"].exists, "La barre de mise en forme n'est pas là non plus")
@@ -63,7 +64,7 @@ final class SharingTests: XCTestCase {
         open("Liste de courses", in: app)
 
         XCTAssertFalse(app.staticTexts["note.readOnly"].exists)
-        XCTAssertTrue(app.textViews["note.title"].isEnabled)
+        XCTAssertTrue(app.textFields["note.title"].isEnabled)
         app.textViews["note.body"].tap()
         XCTAssertTrue(app.keyboards.element.waitForExistence(timeout: 5), "Avec le droit de modifier, le clavier s'ouvre")
         XCTAssertTrue(app.buttons["toolbar.format"].waitForExistence(timeout: 5), "et la barre de mise en forme avec lui")
@@ -120,11 +121,11 @@ final class SharingTests: XCTestCase {
         app.launch()
         let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Itinéraire")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 20))
-        XCTAssertTrue(row.images["Partagée"].exists, "Une note d'un dossier partagé est marquée partagée")
+        XCTAssertTrue(row.label.contains("Partagée"), "Une note d'un dossier partagé est marquée partagée")
         row.tap()
         XCTAssertTrue(app.textViews["note.body"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["note.readOnly"].exists)
-        XCTAssertFalse(app.textViews["note.title"].isEnabled)
+        XCTAssertFalse(app.textFields["note.title"].isEnabled)
     }
 
     @MainActor

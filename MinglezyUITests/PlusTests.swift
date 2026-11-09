@@ -168,8 +168,8 @@ final class PlusTests: XCTestCase {
         app.buttons["Nouvelle note"].tap()
         let body = app.textViews["note.body"]
         XCTAssertTrue(body.waitForExistence(timeout: 5))
-        app.textViews["note.title"].tap()
-        app.textViews["note.title"].typeText("Coffre")
+        app.textFields["note.title"].tap()
+        app.textFields["note.title"].typeText("Coffre")
         body.tap()
         body.typeText("Code 4821")
         app.buttons["Plus d'actions"].tap()

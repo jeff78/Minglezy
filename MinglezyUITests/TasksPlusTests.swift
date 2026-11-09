@@ -73,8 +73,9 @@ final class TasksPlusTests: XCTestCase {
             return false
         }
         flip(app.switches["Rappel"])
-        // Le moniteur d'interruption ne réagit qu'à la prochaine action dans l'app.
-        app.tap()
+        // Le moniteur d'interruption ne réagit qu'à la prochaine action dans l'app. On touche le titre de la feuille : le
+        // milieu de l'écran tombe maintenant sur la priorité ou « Signalée » (D135).
+        app.navigationBars.firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Quand"].waitForExistence(timeout: 5), "Le premier rappel est libre")
     }
 

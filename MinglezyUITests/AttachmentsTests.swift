@@ -292,7 +292,11 @@ extension AttachmentsTests {
         XCTAssertEqual(again.value as? String, "y = 2x + 1")
         again.clearAndType("f(x) = x²")
         app.buttons["graph.done"].tap()
-        XCTAssertTrue(app.staticTexts["f(x) = x²"].waitForExistence(timeout: 10), "La carte doit montrer la nouvelle fonction")
+        // La carte est un bouton dont le libellé commence par la fonction.
+        let updated = NSPredicate { _, _ in card.exists && card.label.hasPrefix("f(x) = x²") }
+        XCTAssertEqual(
+            XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: updated, object: nil)], timeout: 10), .completed,
+            "La carte doit montrer la nouvelle fonction")
     }
 }
 

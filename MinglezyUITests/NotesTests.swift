@@ -75,7 +75,7 @@ final class NotesTests: XCTestCase {
     func testNoteSurvivesRelaunch() {
         var app = launch(reset: true)
         app.buttons["Nouvelle note"].tap()
-        let title = app.textViews["note.title"]
+        let title = app.textFields["note.title"]
         XCTAssertTrue(title.waitForExistence(timeout: 5))
         title.tap()
         title.typeText("Rendez-vous dentiste")
@@ -204,7 +204,11 @@ final class NotesTests: XCTestCase {
             XCTAssertTrue(app.buttons[entry].exists, "Le menu Aa n'a pas proposé « \(entry) »", file: file, line: line)
             app.buttons[entry].tap()
         }
-        if let submenu { tapEntry(submenu) }
+        if let submenu {
+            tapEntry(submenu)
+            // Le sous-menu s'ouvre en place, avec une animation : on attend qu'il soit posé avant de toucher son entrée.
+            Thread.sleep(forTimeInterval: 1)
+        }
         tapEntry(name)
     }
 
@@ -383,8 +387,8 @@ extension NotesTests {
     func testNoteCanBeExportedAsPDFAndMarkdown() {
         let app = launch(reset: true)
         let body = openNewNote(in: app)
-        app.textViews["note.title"].tap()
-        app.textViews["note.title"].typeText("Plan du week-end")
+        app.textFields["note.title"].tap()
+        app.textFields["note.title"].typeText("Plan du week-end")
         body.tap()
         body.typeText("Samedi, marché puis cinéma")
 
@@ -414,8 +418,8 @@ extension NotesTests {
     func testNoteCanBeLinkedToAnotherNoteAndOpened() {
         let app = launch(reset: true)
         var body = openNewNote(in: app)
-        app.textViews["note.title"].tap()
-        app.textViews["note.title"].typeText("Courses")
+        app.textFields["note.title"].tap()
+        app.textFields["note.title"].typeText("Courses")
         body.tap()
         body.typeText("Pain et lait")
         app.leaveNote()
@@ -434,7 +438,7 @@ extension NotesTests {
 
         // Un toucher sur le lien ouvre l'autre note.
         body.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.02)).tap()
-        let title = app.textViews["note.title"]
+        let title = app.textFields["note.title"]
         let opened = NSPredicate(format: "value == 'Courses'")
         expectation(for: opened, evaluatedWith: title)
         waitForExpectations(timeout: 10)

@@ -282,6 +282,10 @@ final class TasksTests: XCTestCase {
 
         // On lâche Lait vers le bas de la liste. Dans le simulateur, l'endroit exact du dépôt varie d'une ligne (comme en D101) :
         // on vérifie que Lait a quitté la tête de liste, pas sa place précise.
+        // La priorité a sa section au-dessus de la liste (D135) : on fait défiler pour que la liste ne touche pas le bas de
+        // l'écran, où un glissé se perd.
+        app.navigationBars.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 4))
+            .press(forDuration: 0.05, thenDragTo: app.navigationBars.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 1.5)))
         let handles = app.descendants(matching: .any).matching(identifier: "task.checklist.handle")
         XCTAssertEqual(handles.count, 3)
         let bottom = handles.element(boundBy: 2).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9))
