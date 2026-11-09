@@ -178,10 +178,9 @@ struct NoteFilterSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button {
+                    // La coche du système : les critères sont déjà appliqués (D133).
+                    Button(role: .confirm) {
                         dismiss()
-                    } label: {
-                        Text("Terminé", bundle: .module)
                     }
                     .accessibilityIdentifier("filter.done")
                 }

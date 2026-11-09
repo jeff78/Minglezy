@@ -25,8 +25,8 @@ struct NoteCollectionView: View {
     /// Vrai quand la feuille de filtre s'est fermée parce que « Enregistrer comme dossier intelligent » demande Plus.
     @State private var filterNeedsPlus = false
     @State private var showsSettings = false
-    @State private var isSelecting = false
-    @State private var selection = Set<UUID>()
+    /// Le choix de plusieurs notes, avec la même barre que les tâches et les dossiers (D133).
+    @State private var selecting = SelectionModel()
     @State private var smartFolder: SmartFolder?
     @State private var renaming = false
     @State private var newName = ""
@@ -50,7 +50,10 @@ struct NoteCollectionView: View {
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.large)
             .toolbar { toolbar }
-            .toolbarVisibility(isSelecting ? .hidden : .automatic, for: .tabBar)
+            .toolbarVisibility(selecting.isSelecting ? .hidden : .automatic, for: .tabBar)
+            .onChange(of: model.sections.flatMap(\.items).map(\.id), initial: true) { _, ids in
+                selecting.visibleIds = ids
+            }
             .safeAreaInset(edge: .top, spacing: 0) { filterSummary }
             .navigationDestination(for: NoteRoute.self) { route in
                 NoteRouteView(id: route.id, services: services)
@@ -69,7 +72,7 @@ struct NoteCollectionView: View {
             .task { await observeSmartFolder() }
             .onChange(of: model.filter) { _, filter in saveSmartFolder(filter) }
             .onChange(of: moving?.id) { _, id in
-                if id == nil, isSelecting { stopSelecting() }
+                if id == nil, selecting.isSelecting { selecting.stop() }
             }
             .moveSheet($moving, services: services)
             .sheet(
@@ -170,8 +173,8 @@ struct NoteCollectionView: View {
 
     @ViewBuilder
     private var list: some View {
-        if isSelecting {
-            List(selection: $selection) {
+        if selecting.isSelecting {
+            List(selection: Binding(get: { selecting.selection }, set: { selecting.selection = $0 })) {
                 listSections
             }
             .environment(\.editMode, .constant(.active))
@@ -195,7 +198,7 @@ struct NoteCollectionView: View {
     @ViewBuilder
     private func row(_ item: NoteListItem) -> some View {
         let content = NoteRow(item: item, date: model.date(of: item))
-        if isSelecting {
+        if selecting.isSelecting {
             content.tag(item.id)
         } else {
             NavigationLink(value: NoteRoute(id: item.id)) { content }
@@ -225,19 +228,20 @@ struct NoteCollectionView: View {
     @ViewBuilder
     private func card(_ item: NoteListItem) -> some View {
         let card = NoteCard(item: item, date: model.date(of: item), attachments: services.attachments)
-        if isSelecting {
+        if selecting.isSelecting {
+            let isChosen = selecting.selection.contains(item.id)
             Button {
-                toggleSelection(item.id)
+                selecting.toggle(item.id)
             } label: {
                 card.overlay(alignment: .topTrailing) {
-                    Image(systemName: selection.contains(item.id) ? "checkmark.circle.fill" : "circle")
+                    Image(systemName: isChosen ? "checkmark.circle.fill" : "circle")
                         .font(.title2)
-                        .foregroundStyle(selection.contains(item.id) ? Color.accentColor : Color.secondary)
+                        .foregroundStyle(isChosen ? Color.accentColor : Color.secondary)
                         .padding(8)
                 }
             }
             .buttonStyle(.plain)
-            .accessibilityAddTraits(selection.contains(item.id) ? .isSelected : [])
+            .accessibilityAddTraits(isChosen ? .isSelected : [])
         } else {
             NavigationLink(value: NoteRoute(id: item.id)) { card }
                 .buttonStyle(.plain)
@@ -290,27 +294,17 @@ extension NoteCollectionView {
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
-        if isSelecting {
-            ToolbarItem(placement: .topBarLeading) {
-                Menu {
-                    selectionMenu
-                } label: {
-                    Label {
-                        Text("Actions", bundle: .module)
-                    } icon: {
-                        Image(systemName: "ellipsis")
-                    }
-                }
-                .accessibilityIdentifier("notes.selection.actions")
-            }
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    stopSelecting()
-                } label: {
-                    Text("OK", bundle: .module)
-                }
-                .accessibilityIdentifier("notes.selection.done")
-            }
+        if selecting.isSelecting {
+            SelectionToolbar(
+                model: selecting,
+                prefix: "notes",
+                onMove: { ids in moving = .notes(ids) },
+                pin: SelectionPin(
+                    pins: { ids in model.sections.flatMap(\.items).contains { ids.contains($0.id) && !$0.isFavorite } },
+                    apply: { ids, pin in try? await services.notes.setFavorite(pin, ids: ids) }
+                ),
+                onDelete: { ids in await services.discardNotes(ids: ids) }
+            )
         } else {
             // Deux boutons, comme dans Notes : le menu « … », puis la création (D132).
             ToolbarItem(placement: .topBarTrailing) {
@@ -338,7 +332,7 @@ extension NoteCollectionView {
     @ViewBuilder
     private var optionsMenu: some View {
         Button {
-            isSelecting = true
+            selecting.start()
         } label: {
             Label {
                 Text("Sélectionner", bundle: .module)
@@ -433,70 +427,6 @@ extension NoteCollectionView {
         if mode == .all {
             SettingsMenuButton(isPresented: $showsSettings)
         }
-    }
-
-    // MARK: - Sélection
-
-    @ViewBuilder
-    private var selectionMenu: some View {
-        let visible = model.sections.flatMap(\.items)
-        let chosen = visible.filter { selection.contains($0.id) }
-        Button {
-            selection = Set(visible.map(\.id))
-        } label: {
-            Label {
-                Text("Tout sélectionner", bundle: .module)
-            } icon: {
-                Image(systemName: "checkmark.circle.fill")
-            }
-        }
-        Button {
-            moving = .notes(chosen.map(\.id))
-        } label: {
-            Label {
-                Text("Ranger dans", bundle: .module)
-            } icon: {
-                Image(systemName: "folder")
-            }
-        }
-        .disabled(chosen.isEmpty)
-        Button {
-            let pin = chosen.contains { !$0.isFavorite }
-            Task {
-                try? await services.notes.setFavorite(pin, ids: chosen.map(\.id))
-                stopSelecting()
-            }
-        } label: {
-            let pin = chosen.contains { !$0.isFavorite }
-            Label {
-                pin ? Text("Épingler", bundle: .module) : Text("Désépingler", bundle: .module)
-            } icon: {
-                Image(systemName: pin ? "pin" : "pin.slash")
-            }
-        }
-        .disabled(chosen.isEmpty)
-        Button(role: .destructive) {
-            Task {
-                await services.discardNotes(ids: chosen.map(\.id))
-                stopSelecting()
-            }
-        } label: {
-            Label {
-                Text("Supprimer", bundle: .module)
-            } icon: {
-                Image(systemName: "trash")
-            }
-        }
-        .disabled(chosen.isEmpty)
-    }
-
-    private func toggleSelection(_ id: UUID) {
-        if selection.contains(id) { selection.remove(id) } else { selection.insert(id) }
-    }
-
-    private func stopSelecting() {
-        isSelecting = false
-        selection = []
     }
 
     // MARK: - Dossier intelligent

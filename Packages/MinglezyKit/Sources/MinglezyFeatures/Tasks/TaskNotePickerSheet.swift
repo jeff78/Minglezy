@@ -50,12 +50,12 @@ struct TaskNotePickerSheet: View {
             .navigationTitle(Text("Lier une note", bundle: .module))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button {
+                ToolbarItem(placement: .topBarTrailing) {
+                    // La croix du système, comme dans les apps d'Apple (D133).
+                    Button(role: .close) {
                         dismiss()
-                    } label: {
-                        Text("Fermer", bundle: .module)
                     }
+                    .accessibilityIdentifier("task.notePicker.close")
                 }
             }
             .task(id: trimmedQuery) { await load() }

@@ -62,10 +62,8 @@ struct PDFAnnotationView: UIViewControllerRepresentable {
         let controller = QLPreviewController()
         controller.dataSource = context.coordinator
         controller.delegate = context.coordinator
-        controller.navigationItem.leftBarButtonItem = UIBarButtonItem(
-            title: String(localized: "Terminé", bundle: .module),
-            primaryAction: UIAction { _ in onDone() }
-        )
+        // Le bouton « Terminé » du système, dessiné comme dans les apps d'Apple (D133).
+        controller.navigationItem.leftBarButtonItem = UIBarButtonItem(systemItem: .done, primaryAction: UIAction { _ in onDone() })
         controller.navigationItem.leftBarButtonItem?.accessibilityIdentifier = "pdf.done"
         return UINavigationController(rootViewController: controller)
     }

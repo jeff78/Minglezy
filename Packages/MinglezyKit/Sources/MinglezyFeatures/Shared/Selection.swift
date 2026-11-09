@@ -88,11 +88,22 @@ extension View {
     }
 }
 
-/// Les boutons de la barre d'outils quand on choisit : « Tout sélectionner » à gauche, « OK » à droite, la corbeille en bas.
-/// `prefix` (« tasks », « spaces ») donne leurs identifiants aux tests d'interface : `tasks.selection.all`, `.done`, `.delete`.
+/// Épingler ou désépingler les éléments choisis, dans la barre du bas de la sélection.
+struct SelectionPin {
+    /// Vrai si l'action épinglerait : au moins un élément choisi ne l'est pas encore.
+    let pins: ([UUID]) -> Bool
+    let apply: ([UUID], Bool) async -> Void
+}
+
+/// Les boutons de la barre d'outils quand on choisit, les mêmes dans tous les onglets (D133) : « Tout sélectionner » à gauche,
+/// la coche à droite, et les actions en bas, comme dans Notes. `prefix` (« notes », « tasks », « spaces ») donne leurs
+/// identifiants aux tests d'interface : `tasks.selection.all`, `.done`, `.move`, `.pin`, `.delete`.
 struct SelectionToolbar: ToolbarContent {
     let model: SelectionModel
     let prefix: String
+    /// Range les éléments choisis dans un dossier, si l'écran le permet.
+    var onMove: (([UUID]) -> Void)?
+    var pin: SelectionPin?
     /// Supprime les éléments choisis : appelé avec leurs identifiants, puis le mode de choix se ferme.
     let onDelete: ([UUID]) async -> Void
 
@@ -106,12 +117,47 @@ struct SelectionToolbar: ToolbarContent {
             .accessibilityIdentifier("\(prefix).selection.all")
         }
         ToolbarItem(placement: .topBarTrailing) {
-            Button {
+            Button(role: .confirm) {
                 model.stop()
-            } label: {
-                Text("OK", bundle: .module)
             }
             .accessibilityIdentifier("\(prefix).selection.done")
+        }
+        if let onMove {
+            ToolbarItem(placement: .bottomBar) {
+                Button {
+                    onMove(model.chosen)
+                } label: {
+                    Label {
+                        Text("Ranger dans", bundle: .module)
+                    } icon: {
+                        Image(systemName: "folder")
+                    }
+                }
+                .disabled(model.chosen.isEmpty)
+                .accessibilityIdentifier("\(prefix).selection.move")
+            }
+            ToolbarSpacer(.flexible, placement: .bottomBar)
+        }
+        if let pin {
+            ToolbarItem(placement: .bottomBar) {
+                let pins = pin.pins(model.chosen)
+                Button {
+                    let ids = model.chosen
+                    Task {
+                        await pin.apply(ids, pins)
+                        model.stop()
+                    }
+                } label: {
+                    Label {
+                        pins ? Text("Épingler", bundle: .module) : Text("Désépingler", bundle: .module)
+                    } icon: {
+                        Image(systemName: pins ? "pin" : "pin.slash")
+                    }
+                }
+                .disabled(model.chosen.isEmpty)
+                .accessibilityIdentifier("\(prefix).selection.pin")
+            }
+            ToolbarSpacer(.flexible, placement: .bottomBar)
         }
         ToolbarItem(placement: .bottomBar) {
             Button(role: .destructive) {

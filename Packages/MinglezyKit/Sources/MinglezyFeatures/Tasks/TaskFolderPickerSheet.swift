@@ -47,11 +47,10 @@ struct TaskFolderPickerSheet: View {
             .navigationTitle(Text("Filtrer par dossier", bundle: .module))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button {
+                ToolbarItem(placement: .topBarTrailing) {
+                    // La croix du système, comme dans les apps d'Apple (D133).
+                    Button(role: .close) {
                         dismiss()
-                    } label: {
-                        Text("Fermer", bundle: .module)
                     }
                     .accessibilityIdentifier("tasks.picker.close")
                 }

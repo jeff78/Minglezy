@@ -139,11 +139,10 @@ public struct SettingsView: View {
             .navigationTitle(Text("Réglages", bundle: .module))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button {
+                ToolbarItem(placement: .topBarTrailing) {
+                    // La croix du système, comme dans les apps d'Apple (D133).
+                    Button(role: .close) {
                         dismiss()
-                    } label: {
-                        Text("Terminé", bundle: .module)
                     }
                     .accessibilityIdentifier("settings.done")
                 }

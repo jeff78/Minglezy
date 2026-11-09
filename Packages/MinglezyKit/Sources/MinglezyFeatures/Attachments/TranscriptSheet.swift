@@ -158,12 +158,11 @@ struct TranscriptSheet: View {
             .navigationTitle(Text("Transcription", bundle: .module))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button {
+                ToolbarItem(placement: .topBarTrailing) {
+                    // La croix du système, comme dans les apps d'Apple (D133).
+                    Button(role: .close) {
                         model.cancel()
                         dismiss()
-                    } label: {
-                        Text("Terminé", bundle: .module)
                     }
                     .accessibilityIdentifier("transcript.done")
                 }

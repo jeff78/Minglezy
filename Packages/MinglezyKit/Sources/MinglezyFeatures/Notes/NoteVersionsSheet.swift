@@ -26,11 +26,10 @@ struct NoteVersionsSheet: View {
                     }
                 }
                 .toolbar {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        // La croix du système, comme dans les apps d'Apple (D133).
+                        Button(role: .close) {
                             dismiss()
-                        } label: {
-                            Text("OK", bundle: .module)
                         }
                         .accessibilityIdentifier("versions.done")
                     }

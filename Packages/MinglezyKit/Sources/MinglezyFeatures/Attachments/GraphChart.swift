@@ -96,19 +96,23 @@ struct GraphEditorSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button {
+                    Button(role: .cancel) {
                         dismiss()
-                    } label: {
-                        Text("Annuler", bundle: .module)
                     }
                     .accessibilityIdentifier("graph.cancel")
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button {
+                    // « Ajouter » pour un graphique neuf, la coche du système pour une modification (D133).
+                    Button(role: .confirm) {
                         onDone(text.trimmingCharacters(in: .whitespacesAndNewlines))
                         dismiss()
                     } label: {
-                        Text(session.blockId == nil ? "Ajouter" : "Terminé", bundle: .module)
+                        if session.blockId == nil {
+                            Text("Ajouter", bundle: .module)
+                        } else {
+                            Image(systemName: "checkmark")
+                                .accessibilityLabel(Text("Terminé", bundle: .module))
+                        }
                     }
                     .disabled(plot == nil)
                     .accessibilityIdentifier("graph.done")

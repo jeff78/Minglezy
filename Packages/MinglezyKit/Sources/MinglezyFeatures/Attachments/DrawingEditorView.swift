@@ -254,10 +254,9 @@ struct DrawingEditorView: View {
                         }
                     }
                     ToolbarItem(placement: .confirmationAction) {
-                        Button {
+                        // La coche du système (D133).
+                        Button(role: .confirm) {
                             close()
-                        } label: {
-                            Text("Terminé", bundle: .module).bold()
                         }
                         .accessibilityIdentifier("drawing.done")
                     }
