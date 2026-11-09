@@ -69,6 +69,10 @@ public struct TaskEditorScreen: View {
                         .accessibilityIdentifier("task.repeat")
                         TaskTimeBlockSection(model: model, plusGate: plusGate, services: services)
                     }
+                }
+
+                // La priorité a sa ligne, avec son nom et un menu, comme dans Rappels (D135).
+                Section {
                     Picker(selection: $model.priority) {
                         Text("Aucune", bundle: .module).tag(TaskItem.Priority.unset)
                         Text("Basse", bundle: .module).tag(TaskItem.Priority.low)
@@ -77,7 +81,17 @@ public struct TaskEditorScreen: View {
                     } label: {
                         Text("Priorité", bundle: .module)
                     }
-                    .pickerStyle(.segmented)
+                    .pickerStyle(.menu)
+                    .accessibilityIdentifier("task.priority")
+                    Toggle(isOn: $model.isFavorite) {
+                        Label {
+                            Text("Signalée", bundle: .module)
+                        } icon: {
+                            Image(systemName: "flag.fill")
+                                .foregroundStyle(.orange)
+                        }
+                    }
+                    .accessibilityIdentifier("task.flag")
                 }
 
                 TaskRemindersSection(model: model, plusGate: plusGate, services: services)
@@ -108,13 +122,6 @@ public struct TaskEditorScreen: View {
                     .foregroundStyle(.primary)
                     .accessibilityIdentifier("task.space")
 
-                    Toggle(isOn: $model.isFavorite) {
-                        Label {
-                            Text("Favori", bundle: .module)
-                        } icon: {
-                            Image(systemName: "star")
-                        }
-                    }
                 }
 
                 if model.canDelete {

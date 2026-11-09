@@ -163,7 +163,7 @@ final class SpacesTests: XCTestCase {
         shot("dossier-liste-de-courses")
 
         // Les tâches sont de vraies tâches : elles se cochent ici et se retrouvent dans l'onglet Tâches.
-        app.buttons["Terminer la tâche"].firstMatch.tap()
+        app.buttons["task.complete"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Terminées"].waitForExistence(timeout: 5))
     }
 

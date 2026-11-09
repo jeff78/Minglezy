@@ -160,13 +160,13 @@ final class TasksTests: XCTestCase {
         createTask(titled: "Envoyer la facture", in: app)
         app.tabBars.buttons["Tâches"].tap()
 
-        let complete = app.buttons["Terminer la tâche"]
+        let complete = app.buttons["task.complete"]
         XCTAssertTrue(complete.waitForExistence(timeout: 5))
         complete.tap()
 
         XCTAssertTrue(app.staticTexts["Terminées"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["Rouvrir la tâche"].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.buttons["Terminer la tâche"].exists)
+        XCTAssertTrue(app.buttons["task.reopen"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["task.complete"].exists)
     }
 
     func testSwipeToDeleteTask() {
@@ -404,6 +404,7 @@ final class TasksTests: XCTestCase {
     func testTasksTour() {
         let app = launch()
         createTask(titled: "Appeler le dentiste", in: app) {
+            app.buttons["task.priority"].tap()
             app.buttons["Haute"].tap()
         }
         createTask(titled: "Payer le loyer", in: app) {
@@ -414,7 +415,7 @@ final class TasksTests: XCTestCase {
 
         app.tabBars.buttons["Tâches"].tap()
         XCTAssertTrue(taskRow("Acheter du pain", in: app).waitForExistence(timeout: 5))
-        app.buttons.matching(identifier: "Terminer la tâche").element(boundBy: 0).tap()
+        app.buttons.matching(identifier: "task.complete").element(boundBy: 0).tap()
         XCTAssertTrue(app.staticTexts["Terminées"].waitForExistence(timeout: 5))
         shot("tour-taches")
     }
@@ -978,13 +979,13 @@ extension TasksTests {
         XCTAssertTrue(taskRow("Appeler le dentiste", in: app).waitForExistence(timeout: 5))
         XCTAssertFalse(app.staticTexts["Terminées"].exists, "Rien n'est terminé")
 
-        app.buttons["Terminer la tâche"].firstMatch.tap()
+        app.buttons["task.complete"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Terminées"].waitForExistence(timeout: 5), "Le calendrier la range sous Terminées")
         shot("calendrier-terminee")
 
         app.showTasks(asCalendar: false)
         XCTAssertTrue(app.staticTexts["Terminées"].waitForExistence(timeout: 5), "La liste aussi")
-        app.buttons["Rouvrir la tâche"].firstMatch.tap()
+        app.buttons["task.reopen"].firstMatch.tap()
         XCTAssertTrue(
             waitForLabel(of: taskRow("Appeler le dentiste", in: app), toContain: "Aujourd'hui"), "Rouverte, elle retrouve sa place du jour")
         XCTAssertFalse(app.staticTexts["Terminées"].exists)
@@ -1006,7 +1007,7 @@ extension TasksTests {
         XCTAssertTrue(waitForLabel(of: row, toContain: "Aujourd'hui"), "Elle est prévue aujourd'hui")
         XCTAssertTrue(app.images["Se répète"].exists || row.label.contains("Se répète"), "La ligne montre qu'elle se répète")
 
-        app.buttons["Terminer la tâche"].firstMatch.tap()
+        app.buttons["task.complete"].firstMatch.tap()
         XCTAssertTrue(waitForLabel(of: taskRow("Arroser les plantes", in: app), toContain: "Demain"), "Elle revient demain")
         XCTAssertFalse(app.staticTexts["Terminées"].exists, "Elle n'est pas rangée dans les terminées")
         shot("tache-recurrente")

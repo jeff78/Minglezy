@@ -241,6 +241,7 @@ struct SpaceDetailView: View {
                         NavigationLink(value: note) {
                             NoteRow(note: note)
                         }
+                        .navigationLinkIndicatorVisibility(.hidden)
                         .noteActions(note, services: services, moving: $moving)
                     }
                 }

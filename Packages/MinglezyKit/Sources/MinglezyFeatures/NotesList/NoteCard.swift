@@ -57,7 +57,7 @@ struct NoteCard: View {
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.primary)
                 .adaptiveLineLimit(2)
-            Text(date, format: .relative(presentation: .named))
+            Text(NoteDateText.text(for: date))
                 .font(.caption)
                 .foregroundStyle(.readableSecondary)
         }

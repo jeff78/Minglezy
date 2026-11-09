@@ -11,6 +11,14 @@ enum TaskDueText {
         return date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
     }
 
+    /// L'échéance en toutes lettres pour VoiceOver : « jeudi 12 novembre » plutôt que « jeu. 12 nov. » (D135).
+    static func spoken(for date: Date, calendar: Calendar = .current) -> String {
+        if calendar.isDateInToday(date) || calendar.isDateInTomorrow(date) || calendar.isDateInYesterday(date) {
+            return text(for: date, calendar: calendar)
+        }
+        return date.formatted(.dateTime.weekday(.wide).day().month(.wide))
+    }
+
     static func isOverdue(_ task: TaskItem, calendar: Calendar = .current) -> Bool {
         guard task.status == .todo, let due = task.dueAt else { return false }
         return due < calendar.startOfDay(for: .now)
@@ -54,7 +62,12 @@ struct TaskRow: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(isDone ? Text("Rouvrir la tâche", bundle: .module) : Text("Terminer la tâche", bundle: .module))
+                // VoiceOver dit quelle tâche la case termine, et la lit après la tâche elle-même (D135).
+                .accessibilityLabel(
+                    isDone ? Text("Rouvrir « \(task.title) »", bundle: .module) : Text("Terminer « \(task.title) »", bundle: .module)
+                )
+                .accessibilitySortPriority(-1)
+                .accessibilityIdentifier(isDone ? "task.reopen" : "task.complete")
                 .sensoryFeedback(.success, trigger: isDone)
             }
 
@@ -66,13 +79,12 @@ struct TaskRow: View {
                         comfortableText(isDone: isDone)
                     }
                     Spacer(minLength: 0)
+                    // Une tâche signalée porte le drapeau orange de Rappels (D135).
                     if task.isFavorite {
-                        Image(systemName: "star.fill")
-                            .foregroundStyle(.yellow)
-                            .accessibilityLabel(Text("Favori", bundle: .module))
-                    }
-                    if !isDone {
-                        priorityFlag
+                        Image(systemName: "flag.fill")
+                            .font(.subheadline)
+                            .foregroundStyle(.orange)
+                            .accessibilityLabel(Text("Signalée", bundle: .module))
                     }
                     if task.recurrence != nil, !isDone {
                         Image(systemName: "repeat")
@@ -88,7 +100,33 @@ struct TaskRow: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            // Le titre d'abord, puis l'échéance et les indicateurs : les « ! » de priorité se disent par leur nom (D135).
+            .accessibilityLabel(Text(verbatim: spokenRow))
         }
+    }
+
+    /// Ce que VoiceOver lit pour la tâche, dans l'ordre de Rappels.
+    private var spokenRow: String {
+        var parts = [task.title]
+        if showsDue, let due = task.dueAt { parts.append(TaskDueText.spoken(for: due)) }
+        if let time = TaskTimeText.text(for: task) { parts.append(time) }
+        if task.status == .todo {
+            switch task.priority {
+            case .high: parts.append(String(localized: "Priorité haute", bundle: .module))
+            case .medium: parts.append(String(localized: "Priorité moyenne", bundle: .module))
+            case .low: parts.append(String(localized: "Priorité basse", bundle: .module))
+            case .unset: break
+            }
+        }
+        if task.isFavorite { parts.append(String(localized: "Signalée", bundle: .module)) }
+        if task.recurrence != nil, task.status == .todo { parts.append(String(localized: "Se répète", bundle: .module)) }
+        if !task.reminders.isEmpty, task.status == .todo { parts.append(String(localized: "Rappel programmé", bundle: .module)) }
+        if !task.checklist.isEmpty {
+            let progress = task.checklist.progress
+            parts.append(String(localized: "\(progress.done) sur \(progress.total)", bundle: .module))
+        }
+        if let originTitle, !isCompact { parts.append(originTitle) }
+        return parts.joined(separator: ", ")
     }
 
     /// Vrai en réglage compact, sauf en très grand texte : une seule ligne y serait illisible.
@@ -96,15 +134,19 @@ struct TaskRow: View {
 
     private func comfortableText(isDone: Bool) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(task.title)
-                .strikethrough(isDone)
-                .foregroundStyle(isDone ? .secondary : .primary)
-                .adaptiveLineLimit(2)
-                .multilineTextAlignment(.leading)
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                if !isDone { priorityMarks }
+                Text(task.title)
+                    .strikethrough(isDone)
+                    .foregroundStyle(isDone ? .secondary : .primary)
+                    .adaptiveLineLimit(2)
+                    .multilineTextAlignment(.leading)
+            }
             if showsDue, let due = task.dueAt {
                 // La même taille que le titre : la date se lit aussi vite que la tâche.
                 Text(TaskDueText.text(for: due))
                     .foregroundStyle(TaskDueText.isOverdue(task) ? Color.red : .readableSecondary)
+                    .accessibilityLabel(Text(TaskDueText.spoken(for: due)))
             }
             if let time = TaskTimeText.text(for: task) {
                 Label {
@@ -142,6 +184,7 @@ struct TaskRow: View {
     /// Le titre sur une ligne, l'échéance et l'avancement de la liste à sa droite (D106).
     private func compactText(isDone: Bool) -> some View {
         HStack(spacing: 8) {
+            if !isDone { priorityMarks }
             Text(task.title)
                 .strikethrough(isDone)
                 .foregroundStyle(isDone ? .secondary : .primary)
@@ -161,6 +204,7 @@ struct TaskRow: View {
                     .foregroundStyle(TaskDueText.isOverdue(task) ? Color.red : .readableSecondary)
                     .lineLimit(1)
                     .fixedSize()
+                    .accessibilityLabel(Text(TaskDueText.spoken(for: due)))
             }
             if !task.checklist.isEmpty {
                 let progress = task.checklist.progress
@@ -177,22 +221,22 @@ struct TaskRow: View {
         }
     }
 
-    /// Un drapeau par priorité, sans libellé : rouge pour haute, orange pour moyenne, bleu pour basse, aucun sans priorité.
-    /// Le nom de la priorité reste dit par VoiceOver (D100).
+    /// La priorité devant le titre, en points d'exclamation de la couleur d'accent, comme dans Rappels : « ! » basse,
+    /// « !! » moyenne, « !!! » haute (D135). Le drapeau est réservé aux tâches signalées. VoiceOver dit le nom de la priorité.
     @ViewBuilder
-    private var priorityFlag: some View {
+    private var priorityMarks: some View {
         switch task.priority {
-        case .high: flag(color: .red, spoken: Text("Priorité haute", bundle: .module))
-        case .medium: flag(color: .orange, spoken: Text("Priorité moyenne", bundle: .module))
-        case .low: flag(color: .blue, spoken: Text("Priorité basse", bundle: .module))
+        case .high: marks("!!!", spoken: Text("Priorité haute", bundle: .module))
+        case .medium: marks("!!", spoken: Text("Priorité moyenne", bundle: .module))
+        case .low: marks("!", spoken: Text("Priorité basse", bundle: .module))
         case .unset: EmptyView()
         }
     }
 
-    private func flag(color: Color, spoken: Text) -> some View {
-        Image(systemName: "flag.fill")
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(color)
+    private func marks(_ symbols: String, spoken: Text) -> some View {
+        Text(verbatim: symbols)
+            .fontWeight(.semibold)
+            .foregroundStyle(Color.accentColor)
             .accessibilityLabel(spoken)
     }
 }

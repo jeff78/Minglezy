@@ -98,10 +98,9 @@ public struct TasksView: View {
                         .dropDestination(for: TaskDragItem.self) { items, destination in
                             TaskReordering.drop(items, into: ordered, at: destination, services: services)
                         }
-                    }
-                    // Toujours là, même sans tâche : le clavier reste ouvert d'une tâche ajoutée à la suivante.
-                    Section {
-                        // Grisée pendant le choix, mais gardée : retirer la ligne alors qu'elle a le clavier fait planter la liste.
+                        // En fin de liste, comme « Nouveau rappel » dans Rappels (D135). Toujours là, même sans tâche : le
+                        // clavier reste ouvert d'une tâche ajoutée à la suivante. Grisée pendant le choix, mais gardée :
+                        // retirer la ligne alors qu'elle a le clavier fait planter la liste.
                         QuickAddTaskRow(spaceId: filter.spaceId, identifier: "tasks.quickAdd", services: services)
                             .disabled(selecting.isSelecting)
                             .opacity(selecting.isSelecting ? 0.4 : 1)
@@ -120,6 +119,8 @@ public struct TasksView: View {
                         }
                     }
                 }
+                // Le filtre se pose juste sous le titre, sans grand vide avant les tâches.
+                .listSectionSpacing(.compact)
             }
         }
         // Le bouton plus range la tâche neuve dans l'espace choisi, sinon elle disparaîtrait de la liste filtrée.

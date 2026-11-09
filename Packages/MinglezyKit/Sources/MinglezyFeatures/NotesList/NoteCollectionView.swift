@@ -201,7 +201,9 @@ struct NoteCollectionView: View {
         if selecting.isSelecting {
             content.tag(item.id)
         } else {
+            // Pas de chevron sur une note, comme dans Notes (D135).
             NavigationLink(value: NoteRoute(id: item.id)) { content }
+                .navigationLinkIndicatorVisibility(.hidden)
                 .noteActions(item, services: services, moving: $moving)
         }
     }

@@ -127,7 +127,10 @@ final class TasksPlusTests: XCTestCase {
         let app = launch(["-fake-plus"])
         for (title, isUrgent) in [("Appeler le médecin", true), ("Ranger le bureau", false)] {
             openNewTask(titled: title, in: app)
-            if isUrgent { app.buttons["Haute"].tap() }
+            if isUrgent {
+                app.buttons["task.priority"].tap()
+                app.buttons["Haute"].tap()
+            }
             app.buttons["task.done"].tap()
         }
         app.tabBars.buttons["Tâches"].tap()
