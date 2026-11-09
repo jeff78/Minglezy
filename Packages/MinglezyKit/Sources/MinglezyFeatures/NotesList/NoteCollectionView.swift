@@ -146,6 +146,7 @@ struct NoteCollectionView: View {
                 } label: {
                     Text("Écrire une note", bundle: .module)
                 }
+                .buttonStyle(.borderedProminent)
                 .accessibilityIdentifier("notes.empty.create")
             }
         } else if model.sections.isEmpty {

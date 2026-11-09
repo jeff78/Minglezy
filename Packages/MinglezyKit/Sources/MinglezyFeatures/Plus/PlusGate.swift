@@ -82,12 +82,14 @@ extension View {
 extension PlusGate {
     /// Le libellé d'une action Plus dans un menu : son nom, et « Avec Minglezy Plus » en sous-titre tant qu'on n'est pas
     /// abonné. Toutes les actions réservées le disent de la même façon, avant qu'on les touche (D138).
-    @ViewBuilder
     func menuLabel(_ title: Text, symbol: String, for feature: PlusFeature) -> some View {
-        title
-        if !allows(feature) {
-            Text("Avec Minglezy Plus", bundle: .module)
+        Label {
+            title
+            if !allows(feature) {
+                Text("Avec Minglezy Plus", bundle: .module)
+            }
+        } icon: {
+            Image(systemName: symbol)
         }
-        Image(systemName: symbol)
     }
 }

@@ -118,10 +118,13 @@ final class CustomColorPicker: NSObject, UIColorPickerViewControllerDelegate {
         apply: @escaping (NoteBlock.TextColor) -> Void,
         restoreFocus: @escaping () -> Void
     ) {
+        // On part de la racine de la fenêtre puis du dernier écran présenté. Le premier contrôleur de la chaîne des répondeurs
+        // ne convient plus depuis qu'une note s'ouvre dans la pile de navigation (D131) : il peut être un contrôleur interne
+        // de SwiftUI, hors de la hiérarchie qui présente, et la présentation est alors ignorée.
         var responder: UIResponder? = view
         while let next = responder, !(next is UIViewController) { responder = next.next }
-        guard var presenter = (responder as? UIViewController) ?? view.window?.rootViewController else { return }
-        while let presented = presenter.presentedViewController { presenter = presented }
+        guard var presenter = view.window?.rootViewController ?? (responder as? UIViewController) else { return }
+        while let presented = presenter.presentedViewController, !presented.isBeingDismissed { presenter = presented }
         let picker = UIColorPickerViewController()
         picker.supportsAlpha = false
         picker.title = String(localized: "Couleur", bundle: .module)
