@@ -9,36 +9,41 @@ extension NoteEditorContent {
         return model.noteTasks.first { $0.id == id }
     }
 
-    /// Sous le titre : l'espace de la note, un toucher pour la ranger ailleurs, et ses tâches quand elle en a.
+    /// Sous le titre, une ligne discrète comme dans Notes : le dossier de la note, son partage et ses tâches, seulement
+    /// quand il y a quelque chose à dire (D134). Une note sans dossier n'affiche rien, « Ranger dans » reste dans le menu.
+    @ViewBuilder
     var spaceButton: some View {
-        HStack(spacing: 8) {
+        if space != nil || share != nil || !model.noteTasks.isEmpty {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 14) { headerItems }
+                VStack(alignment: .leading, spacing: 4) { headerItems }
+            }
+            .font(.footnote)
+            .buttonStyle(.borderless)
+            .padding(.horizontal, 16)
+            .padding(.bottom, 6)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    @ViewBuilder
+    private var headerItems: some View {
+        if let space {
             Button {
                 showSpacePicker = true
             } label: {
                 Label {
-                    if let space {
-                        Text(space.name)
-                    } else {
-                        Text("Sans dossier", bundle: .module)
-                    }
+                    Text(space.name)
                 } icon: {
-                    Image(systemName: space == nil ? "tray" : "folder")
+                    Image(systemName: "folder")
                 }
             }
-            .buttonStyle(.bordered)
-            .buttonBorderShape(.capsule)
-            .controlSize(.small)
             .accessibilityIdentifier("note.space")
-
-            shareButton
-
-            if !model.noteTasks.isEmpty {
-                tasksButton
-            }
         }
-        .padding(.horizontal, 16)
-        .padding(.bottom, 6)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        shareButton
+        if !model.noteTasks.isEmpty {
+            tasksButton
+        }
     }
 
     /// Le nombre de tâches ouvertes qui viennent de la note, un toucher pour les voir.
@@ -57,9 +62,6 @@ extension NoteEditorContent {
                 Image(systemName: "checklist")
             }
         }
-        .buttonStyle(.bordered)
-        .buttonBorderShape(.capsule)
-        .controlSize(.small)
         .accessibilityIdentifier("note.tasks")
     }
 }

@@ -127,9 +127,6 @@ extension NoteEditorContent {
                     Image(systemName: "person.2.fill")
                 }
             }
-            .buttonStyle(.bordered)
-            .buttonBorderShape(.capsule)
-            .controlSize(.small)
             .accessibilityIdentifier("note.share")
         }
     }

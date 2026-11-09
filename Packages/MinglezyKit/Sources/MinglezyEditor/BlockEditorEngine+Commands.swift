@@ -590,6 +590,15 @@ extension BlockEditorEngine {
         for name in [Notification.Name.NSUndoManagerDidCloseUndoGroup, .NSUndoManagerDidUndoChange, .NSUndoManagerDidRedoChange] {
             NotificationCenter.default.addObserver(self, selector: #selector(undoStateChanged), name: name, object: nil)
         }
+        // Pendant la saisie, annuler et rétablir s'affichent en haut de l'écran, comme dans Notes (D134).
+        for name in [UITextView.textDidBeginEditingNotification, UITextView.textDidEndEditingNotification] {
+            NotificationCenter.default.addObserver(self, selector: #selector(editingStateChanged), name: name, object: textView)
+        }
+    }
+
+    @objc func editingStateChanged() {
+        onEditingChange?(textView.isFirstResponder)
+        updateUndoItems()
     }
 
     @objc func undoStateChanged() {
@@ -597,7 +606,7 @@ extension BlockEditorEngine {
     }
 
     func updateUndoItems() {
-        undoItem?.isEnabled = textView.undoManager?.canUndo ?? false
+        onUndoStateChange?(textView.undoManager?.canUndo ?? false, textView.undoManager?.canRedo ?? false)
     }
 
     public func undo() {
@@ -623,8 +632,8 @@ extension BlockEditorEngine {
             return button
         }
 
-        // La barre ne peut pas montrer plus de sept boutons : au-delà, iOS range les derniers dans un menu « … ». C'est pour
-        // cela que « Rétablir » n'y est pas : il reste atteignable en secouant l'appareil, et par `redo()`.
+        // La barre ne peut pas montrer plus de sept boutons : au-delà, iOS range les derniers dans un menu « … ». Annuler et
+        // rétablir n'y sont pas : ils sont en haut de l'écran pendant la saisie, comme dans Notes (D134).
         let format = UIBarButtonItem(
             image: UIImage(systemName: "textformat"),
             menu: UIMenu(children: [
@@ -653,17 +662,12 @@ extension BlockEditorEngine {
         let image = item("photo", String(localized: "Ajouter une photo ou une vidéo", bundle: .module), "toolbar.image", #selector(imageTapped))
         let table = item("tablecells", String(localized: "Tableau", bundle: .module), "toolbar.table", #selector(tableTapped))
 
-        let undo = item("arrow.uturn.backward", String(localized: "Annuler", bundle: .module), "toolbar.undo", #selector(undoTapped))
-        undoItem = undo
-        undo.isEnabled = false
-
         toolbar.items = [
             format,
             item("checklist", String(localized: "Liste à cocher", bundle: .module), "toolbar.checkbox", #selector(checkboxTapped)),
             lists,
             image,
             table,
-            undo,
             item(
                 "keyboard.chevron.compact.down",
                 String(localized: "Fermer le clavier", bundle: .module),
@@ -685,15 +689,18 @@ extension BlockEditorEngine {
             }
         }
 
-        return [
-            UIMenu(options: .displayInline, children: [
-                block(String(localized: "Titre", bundle: .module), "textformat.size.larger", .title),
-                block(String(localized: "Sous-titre", bundle: .module), "textformat.size", .heading),
-                block(String(localized: "Titre secondaire", bundle: .module), "textformat.size.smaller", .subheading),
-                block(String(localized: "Texte", bundle: .module), "textformat", .paragraph),
-                block(String(localized: "Bloc de texte", bundle: .module), "chevron.left.forwardslash.chevron.right", .monospaced),
-                block(String(localized: "Citation", bundle: .module), "text.quote", .quote),
-            ]),
+        // Le menu s'ouvre vers le haut, depuis la barre du clavier : iOS montre alors le premier élément en bas. On donne les
+        // éléments à l'envers pour qu'il se lise de haut en bas comme le panneau de Notes, « Titre » en tête (D134).
+        let blocks: [UIMenuElement] = [
+            block(String(localized: "Titre", bundle: .module), "textformat.size.larger", .title),
+            block(String(localized: "Sous-titre", bundle: .module), "textformat.size", .heading),
+            block(String(localized: "Titre secondaire", bundle: .module), "textformat.size.smaller", .subheading),
+            block(String(localized: "Texte", bundle: .module), "textformat", .paragraph),
+            block(String(localized: "Bloc de texte", bundle: .module), "chevron.left.forwardslash.chevron.right", .monospaced),
+            block(String(localized: "Citation", bundle: .module), "text.quote", .quote),
+        ]
+        let sections: [UIMenuElement] = [
+            UIMenu(options: .displayInline, children: blocks.reversed()),
             UIMenu(options: [.displayInline, .displayAsPalette], children: styleActions()),
             UIMenu(options: [.displayInline, .displayAsPalette], children: alignmentActions()),
             UIMenu(options: .displayInline, children: [
@@ -704,6 +711,7 @@ extension BlockEditorEngine {
                 )
             ]),
         ]
+        return sections.reversed()
     }
 
     /// Gras, italique, souligné, barré, puis le choix de la couleur. Sert au menu « Aa » et au menu d'une sélection.
@@ -748,7 +756,6 @@ extension BlockEditorEngine {
     }
 
     @objc func checkboxTapped() { toggle(.checkbox) }
-    @objc func undoTapped() { undo() }
     @objc func imageTapped() { onRequestImage?() }
     @objc func tableTapped() { insertTable() }
     @objc func dismissTapped() { textView.resignFirstResponder() }

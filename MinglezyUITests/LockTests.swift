@@ -28,7 +28,7 @@ final class LockTests: XCTestCase {
         app.buttons["Nouvelle note"].tap()
         let body = app.textViews["note.body"]
         XCTAssertTrue(body.waitForExistence(timeout: 5))
-        type("Coffre", into: app.textFields["note.title"])
+        type("Coffre", into: app.textViews["note.title"])
         type("Code 4821", into: body)
 
         // Premier verrouillage : le mot de passe est créé.
@@ -70,7 +70,7 @@ final class LockTests: XCTestCase {
         app.buttons["Nouvelle note"].tap()
         let body = app.textViews["note.body"]
         XCTAssertTrue(body.waitForExistence(timeout: 5))
-        type("Coffre", into: app.textFields["note.title"])
+        type("Coffre", into: app.textViews["note.title"])
         type("Code 4821", into: body)
         app.buttons["Plus d'actions"].tap()
         app.buttons["note.menu.lock"].tap()
@@ -124,7 +124,7 @@ final class LockTests: XCTestCase {
         app.buttons["Nouvelle note"].tap()
         let body = app.textViews["note.body"]
         XCTAssertTrue(body.waitForExistence(timeout: 5))
-        type("Coffre", into: app.textFields["note.title"])
+        type("Coffre", into: app.textViews["note.title"])
         type("Code 4821", into: body)
         app.buttons["Plus d'actions"].tap()
         app.buttons["note.menu.lock"].tap()

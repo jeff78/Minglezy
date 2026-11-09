@@ -93,10 +93,11 @@ final class SpacesTests: XCTestCase {
         createNote("Une belle idée", in: app)
 
         app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Une belle idée")).firstMatch.tap()
-        let chip = app.buttons["note.space"]
-        XCTAssertTrue(chip.waitForExistence(timeout: 5))
-        XCTAssertEqual(chip.label, "Sans dossier")
-        chip.tap()
+        XCTAssertTrue(app.textViews["note.body"].waitForExistence(timeout: 5))
+        // Une note sans dossier n'affiche rien sous le titre (D134) : on la range par le menu « … ».
+        XCTAssertFalse(app.buttons["note.space"].exists)
+        app.buttons["Plus d'actions"].tap()
+        app.buttons["Ranger dans"].tap()
         XCTAssertTrue(app.buttons["Idées"].waitForExistence(timeout: 5))
         app.buttons["Idées"].tap()
 

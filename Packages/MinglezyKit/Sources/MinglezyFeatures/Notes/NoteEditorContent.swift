@@ -100,15 +100,27 @@ struct NoteEditorContent: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            // Le titre est le plus grand texte de la note, au-dessus des titres du contenu, et passe à la ligne au lieu
+            // d'être coupé (D134). Retour passe au contenu : un titre tient en un paragraphe.
             TextField(
                 "",
-                text: Binding(get: { model.title }, set: { model.title = $0 }),
-                prompt: Text("Titre", bundle: .module)
+                text: Binding(
+                    get: { model.title },
+                    set: { value in
+                        if value.contains("\n") {
+                            model.title = value.replacingOccurrences(of: "\n", with: "")
+                            model.controller.focus()
+                        } else {
+                            model.title = value
+                        }
+                    }
+                ),
+                prompt: Text("Titre", bundle: .module),
+                axis: .vertical
             )
-            .font(.title2.bold())
+            .font(.largeTitle.bold())
             .disabled(isReadOnly)
             .submitLabel(.next)
-            .onSubmit { model.controller.focus() }
             .padding(.horizontal, 16)
             .padding(.top, 12)
             .padding(.bottom, 4)
@@ -140,13 +152,7 @@ struct NoteEditorContent: View {
         .navigationBarTitleDisplayMode(.inline)
         .sensoryFeedback(.success, trigger: duplicates)
         .toolbarVisibility(.hidden, for: .tabBar)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                // Les fichiers ajoutés à une note verrouillée sont chiffrés avec elle (D129).
-                if !isReadOnly { attachmentMenu }
-            }
-            ToolbarItem(placement: .topBarTrailing) { actionsMenu }
-        }
+        .toolbar { editorToolbar }
         .task { await observeSharing() }
         .task { await observeHighlights() }
         .sheet(isPresented: $showsActivity) { ShareActivityView(itemId: model.noteId, services: services) }

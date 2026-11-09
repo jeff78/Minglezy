@@ -75,7 +75,7 @@ final class NotesTests: XCTestCase {
     func testNoteSurvivesRelaunch() {
         var app = launch(reset: true)
         app.buttons["Nouvelle note"].tap()
-        let title = app.textFields["note.title"]
+        let title = app.textViews["note.title"]
         XCTAssertTrue(title.waitForExistence(timeout: 5))
         title.tap()
         title.typeText("Rendez-vous dentiste")
@@ -320,10 +320,11 @@ final class NotesTests: XCTestCase {
         let body = openNewNote(in: app)
         body.typeText("Texte")
         tapFormat("Citation", in: app)
-        XCTAssertTrue(app.buttons["toolbar.undo"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["toolbar.undo"].isEnabled, "Annuler est disponible après un changement de genre")
-        app.buttons["toolbar.undo"].tap()
-        XCTAssertFalse(app.buttons["toolbar.redo"].exists, "La barre n'a pas de bouton Rétablir")
+        XCTAssertTrue(app.buttons["note.undo"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["note.undo"].isEnabled, "Annuler est disponible après un changement de genre")
+        app.buttons["note.undo"].tap()
+        // Annuler et rétablir sont en haut pendant la saisie, comme dans Notes (D134).
+        XCTAssertTrue(app.buttons["note.redo"].isEnabled, "Rétablir est disponible après une annulation")
         snapshot("annuler-retablir", app: app)
     }
 
@@ -382,8 +383,8 @@ extension NotesTests {
     func testNoteCanBeExportedAsPDFAndMarkdown() {
         let app = launch(reset: true)
         let body = openNewNote(in: app)
-        app.textFields["note.title"].tap()
-        app.textFields["note.title"].typeText("Plan du week-end")
+        app.textViews["note.title"].tap()
+        app.textViews["note.title"].typeText("Plan du week-end")
         body.tap()
         body.typeText("Samedi, marché puis cinéma")
 
@@ -413,8 +414,8 @@ extension NotesTests {
     func testNoteCanBeLinkedToAnotherNoteAndOpened() {
         let app = launch(reset: true)
         var body = openNewNote(in: app)
-        app.textFields["note.title"].tap()
-        app.textFields["note.title"].typeText("Courses")
+        app.textViews["note.title"].tap()
+        app.textViews["note.title"].typeText("Courses")
         body.tap()
         body.typeText("Pain et lait")
         app.leaveNote()
@@ -433,7 +434,7 @@ extension NotesTests {
 
         // Un toucher sur le lien ouvre l'autre note.
         body.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.02)).tap()
-        let title = app.textFields["note.title"]
+        let title = app.textViews["note.title"]
         let opened = NSPredicate(format: "value == 'Courses'")
         expectation(for: opened, evaluatedWith: title)
         waitForExpectations(timeout: 10)

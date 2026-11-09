@@ -65,6 +65,10 @@ public final class BlockEditorEngine: NSObject {
     var onTranscribeAttachment: ((NoteBlock) -> Void)?
     var onChange: (() -> Void)?
     var onEmptyChange: ((Bool) -> Void)?
+    /// Annuler, puis rétablir : vrai quand c'est possible.
+    var onUndoStateChange: ((Bool, Bool) -> Void)?
+    /// Vrai quand le contenu a le clavier.
+    var onEditingChange: ((Bool) -> Void)?
     var onCaretLinkedTaskChange: ((UUID?) -> Void)?
     var onLinkedCheckboxToggle: ((UUID, Bool) -> Void)?
     var onRequestImage: (() -> Void)?
@@ -116,7 +120,6 @@ public final class BlockEditorEngine: NSObject {
     let layoutDelegate = BlockLayoutDelegate()
     /// La mise en forme choisie sans sélection (gras, couleur…), valable jusqu'à ce que le curseur bouge.
     var typingInlineOverride: InlineFormat?
-    var undoItem: UIBarButtonItem?
     let linkDetector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue)
 
     public init(imageProvider: @escaping (UUID) -> UIImage? = { _ in nil }, media: EditorMedia = .none) {

@@ -49,7 +49,7 @@ final class SharingTests: XCTestCase {
         open("Menu du week-end", in: app)
 
         XCTAssertTrue(app.staticTexts["note.readOnly"].exists, "Une phrase dit que la note se lit seulement")
-        XCTAssertFalse(app.textFields["note.title"].isEnabled, "Le titre ne se modifie pas")
+        XCTAssertFalse(app.textViews["note.title"].isEnabled, "Le titre ne se modifie pas")
         app.textViews["note.body"].tap()
         XCTAssertFalse(app.keyboards.element.waitForExistence(timeout: 2), "Le clavier ne s'ouvre pas")
         XCTAssertFalse(app.buttons["toolbar.format"].exists, "La barre de mise en forme n'est pas là non plus")
@@ -63,7 +63,7 @@ final class SharingTests: XCTestCase {
         open("Liste de courses", in: app)
 
         XCTAssertFalse(app.staticTexts["note.readOnly"].exists)
-        XCTAssertTrue(app.textFields["note.title"].isEnabled)
+        XCTAssertTrue(app.textViews["note.title"].isEnabled)
         app.textViews["note.body"].tap()
         XCTAssertTrue(app.keyboards.element.waitForExistence(timeout: 5), "Avec le droit de modifier, le clavier s'ouvre")
         XCTAssertTrue(app.buttons["toolbar.format"].waitForExistence(timeout: 5), "et la barre de mise en forme avec lui")
@@ -124,7 +124,7 @@ final class SharingTests: XCTestCase {
         row.tap()
         XCTAssertTrue(app.textViews["note.body"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["note.readOnly"].exists)
-        XCTAssertFalse(app.textFields["note.title"].isEnabled)
+        XCTAssertFalse(app.textViews["note.title"].isEnabled)
     }
 
     @MainActor

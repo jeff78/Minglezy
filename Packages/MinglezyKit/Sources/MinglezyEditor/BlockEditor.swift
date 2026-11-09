@@ -9,6 +9,11 @@ import UIKit
 public final class EditorController {
     /// Vrai tant que le texte est vide, pour afficher une invite.
     public private(set) var isEmpty = true
+    /// Vrai quand on peut annuler, puis rétablir, la dernière modification du contenu.
+    public private(set) var canUndo = false
+    public private(set) var canRedo = false
+    /// Vrai quand le contenu a le clavier : annuler et rétablir s'affichent alors en haut de l'écran (D134).
+    public private(set) var isEditing = false
     /// La tâche liée à la case où se trouve le curseur, `nil` ailleurs.
     public private(set) var caretLinkedTaskId: UUID?
     /// Appelé à chaque modification du contenu.
@@ -171,11 +176,26 @@ public final class EditorController {
         engine?.focus()
     }
 
+    public func undo() {
+        engine?.undo()
+    }
+
+    public func redo() {
+        engine?.redo()
+    }
+
     func attach(_ engine: BlockEditorEngine) {
         self.engine = engine
         engine.onChange = { [weak self] in self?.onChange?() }
         engine.onEmptyChange = { [weak self] isEmpty in
             if self?.isEmpty != isEmpty { self?.isEmpty = isEmpty }
+        }
+        engine.onUndoStateChange = { [weak self] canUndo, canRedo in
+            if self?.canUndo != canUndo { self?.canUndo = canUndo }
+            if self?.canRedo != canRedo { self?.canRedo = canRedo }
+        }
+        engine.onEditingChange = { [weak self] isEditing in
+            if self?.isEditing != isEditing { self?.isEditing = isEditing }
         }
         engine.onRequestImage = { [weak self] in self?.onRequestImage?() }
         engine.onOpenAttachment = { [weak self] block in self?.onOpenAttachment?(block) }
