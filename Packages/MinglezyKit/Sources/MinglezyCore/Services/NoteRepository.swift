@@ -72,7 +72,10 @@ public final class NoteRepository: Sendable {
     /// Les pièces jointes sont dupliquées pour que la copie vive sa propre vie (corbeille, purge, export).
     public static func insertConflictCopy(of note: Note, attachments: AttachmentStore, in db: Database) throws -> Note {
         let title = note.title.trimmingCharacters(in: .whitespacesAndNewlines)
-        return try insertCopy(of: note, titled: (title.isEmpty ? "Note" : title) + " (copie en conflit)", attachments: attachments, in: db)
+        let copyTitle = title.isEmpty
+            ? String(localized: "Note (copie en conflit)", bundle: .minglezyCore)
+            : String(localized: "\(title) (copie en conflit)", bundle: .minglezyCore)
+        return try insertCopy(of: note, titled: copyTitle, attachments: attachments, in: db)
     }
 
     /// Crée une copie de la note, qui est à elle seule : nouvel identifiant, pièces jointes dupliquées. Quand `unlinkTasks`
@@ -138,7 +141,7 @@ public final class NoteRepository: Sendable {
             let title = note.title.trimmingCharacters(in: .whitespacesAndNewlines)
             let copy = try Self.insertCopy(
                 of: note,
-                titled: title.isEmpty ? "" : title + " (copie)",
+                titled: title.isEmpty ? "" : String(localized: "\(title) (copie)", bundle: .minglezyCore),
                 unlinkTasks: true,
                 keepsFavorite: false,
                 attachments: attachments,

@@ -30,18 +30,17 @@ extension AppServices {
     }
 }
 
-/// « 2 notes, 3 tâches » : seuls les effectifs non nuls sont écrits, avec le bon accord.
+/// « 2 notes, 3 tâches » : seuls les effectifs non nuls sont écrits, avec le pluriel de la langue (variantes du catalogue).
 enum SpaceCountText {
     static func summary(notes: Int, tasks: Int) -> String? {
-        let french = Locale(identifier: "fr")
         var parts: [String] = []
         if notes > 0 {
-            parts.append(String(AttributedString(localized: "^[\(notes) note](inflect: true)", locale: french).characters))
+            parts.append(String(localized: "\(notes) notes", bundle: .module))
         }
         if tasks > 0 {
-            parts.append(String(AttributedString(localized: "^[\(tasks) tâche](inflect: true)", locale: french).characters))
+            parts.append(String(localized: "\(tasks) tâches", bundle: .module))
         }
-        return parts.isEmpty ? nil : parts.joined(separator: ", ")
+        return parts.isEmpty ? nil : parts.formatted(.list(type: .and, width: .narrow))
     }
 }
 

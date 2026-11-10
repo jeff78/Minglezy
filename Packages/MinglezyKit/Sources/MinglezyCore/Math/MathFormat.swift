@@ -1,15 +1,16 @@
 import Foundation
 
-/// L'écriture d'un résultat : virgule décimale, dix décimales au plus sans zéros inutiles, espace fine entre les milliers à partir de
-/// 10 000, notation scientifique au-delà de 10^15 (décision D119).
+/// L'écriture d'un résultat selon la région de l'iPhone : son séparateur décimal, dix décimales au plus sans zéros inutiles,
+/// son séparateur de milliers à partir de 10 000, notation scientifique au-delà de 10^15 (décision D119). En France,
+/// « 12 345,5 » avec une espace fine.
 public enum MathFormat {
-    public static func string(_ value: Decimal) -> String {
+    public static func string(_ value: Decimal, locale: Locale = .current) -> String {
         let double = NSDecimalNumber(decimal: value).doubleValue
         if abs(double) >= 1e15 || (double != 0 && abs(double) < 1e-10) {
-            return String(format: "%.6g", double).replacingOccurrences(of: ".", with: ",")
+            return String(format: "%.6g", double).replacingOccurrences(of: ".", with: locale.decimalSeparator ?? ".")
         }
         let formatter = NumberFormatter()
-        formatter.locale = Locale(identifier: "fr_FR")
+        formatter.locale = locale
         formatter.numberStyle = .decimal
         formatter.minimumFractionDigits = 0
         formatter.maximumFractionDigits = 10
@@ -116,7 +117,7 @@ public enum EquationSolver {
             let text = "\(name) = \(MathFormat.string(decimal))"
             if !written.contains(text) { written.append(text) }
         }
-        return written.joined(separator: " ou ")
+        return written.formatted(.list(type: .or))
     }
 
     private static func number(_ decimal: Decimal) -> Double { NSDecimalNumber(decimal: decimal).doubleValue }

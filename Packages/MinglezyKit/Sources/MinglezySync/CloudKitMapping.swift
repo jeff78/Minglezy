@@ -136,7 +136,7 @@ enum CloudKitMapping {
             let name = PersonNameComponentsFormatter().string(from: components)
             if !name.isEmpty { return name }
         }
-        return identity.lookupInfo?.emailAddress ?? identity.lookupInfo?.phoneNumber ?? "Invité"
+        return identity.lookupInfo?.emailAddress ?? identity.lookupInfo?.phoneNumber ?? SharedPerson.guestName
     }
 
     static func id(of recordID: CKRecord.ID) -> UUID? {

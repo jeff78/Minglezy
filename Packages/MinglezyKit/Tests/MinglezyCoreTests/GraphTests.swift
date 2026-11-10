@@ -120,7 +120,7 @@ struct GraphTests {
         var note = Note(title: "Maths", now: .now)
         note.setBlocks([NoteBlock(text: "Voici la droite"), NoteBlock(kind: .graph, text: "y = 2x + 1", attachmentId: UUID())])
         let markdown = NoteMarkdown.render(note) { _ in nil }
-        #expect(markdown.contains("Graphique : `y = 2x + 1`"))
+        #expect(markdown.contains("Graphique de `y = 2x + 1`"))
         #expect(note.plainText.contains("y = 2x + 1"))
         #expect(NoteBlock(kind: .graph, text: "y = x").kind.isAtomic)
         #expect(NoteBlock.Kind.graph.hasAttachmentFile == false)

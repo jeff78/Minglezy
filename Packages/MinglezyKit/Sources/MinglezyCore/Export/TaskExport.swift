@@ -6,7 +6,7 @@ public enum TaskExport {
     public static func markdown(_ tasks: [TaskItem], spaceName: (UUID) -> String?) -> String {
         let open = tasks.filter { $0.status == .todo }
         let done = tasks.filter { $0.status == .done }
-        var lines = ["# Tâches", ""]
+        var lines = ["# " + String(localized: "Tâches", bundle: .minglezyCore), ""]
 
         func section(_ title: String, _ items: [TaskItem]) {
             guard !items.isEmpty else { return }
@@ -26,13 +26,14 @@ public enum TaskExport {
             }
             lines.append("")
         }
-        section("À faire", open)
-        section("Terminées", done)
-        if open.isEmpty && done.isEmpty { lines.append("Aucune tâche.") }
+        section(String(localized: "À faire", bundle: .minglezyCore), open)
+        section(String(localized: "Terminées", bundle: .minglezyCore), done)
+        if open.isEmpty && done.isEmpty { lines.append(String(localized: "Aucune tâche.", bundle: .minglezyCore)) }
         return lines.joined(separator: "\n") + "\n"
     }
 
     /// CSV selon la RFC 4180, en UTF-8 avec marque d'ordre des octets pour que les tableurs lisent bien les accents.
+    /// Ses colonnes et ses valeurs sont un format de données : elles ne changent pas avec la langue (décision D140).
     public static func csv(_ tasks: [TaskItem], spaceName: (UUID) -> String?, noteTitle: (UUID) -> String?) -> String {
         let header = [
             "titre", "details", "echeance", "rappel", "priorite", "statut", "termine_le",
@@ -65,19 +66,28 @@ public enum TaskExport {
     /// Les précisions écrites entre parenthèses après le titre d'une tâche.
     private static func notes(for task: TaskItem, spaceName: (UUID) -> String?) -> [String] {
         var notes: [String] = []
-        if let due = task.dueAt { notes.append("échéance " + ExportDates.day(due)) }
+        if let due = task.dueAt {
+            let day = ExportDates.day(due)
+            notes.append(String(localized: "échéance \(day)", bundle: .minglezyCore))
+        }
         if let start = task.startMinute, task.dueAt != nil {
-            var time = "à " + clock(start)
-            if let duration = task.durationMinutes { time += " pendant " + String(duration) + " min" }
-            notes.append(time)
+            let time = clock(start)
+            if let duration = task.durationMinutes {
+                notes.append(String(localized: "à \(time) pendant \(duration) min", bundle: .minglezyCore))
+            } else {
+                notes.append(String(localized: "à \(time)", bundle: .minglezyCore))
+            }
         }
         if !task.extraReminders.isEmpty {
-            notes.append("rappels en plus " + task.extraReminders.map { ExportDates.moment($0) }.joined(separator: " et "))
+            let moments = task.extraReminders.map { ExportDates.moment($0) }.formatted(.list(type: .and))
+            notes.append(String(localized: "rappels en plus \(moments)", bundle: .minglezyCore))
         }
-        if let recurrence = task.recurrence { notes.append("se répète " + recurrenceLabel(recurrence)) }
-        if let label = priorityLabel(task.priority) { notes.append("priorité " + label) }
-        if let spaceId = task.spaceId, let name = spaceName(spaceId) { notes.append("dossier " + name) }
-        if task.isFavorite { notes.append("favori") }
+        if let recurrence = task.recurrence { notes.append(recurrenceLabel(recurrence)) }
+        if let label = priorityLabel(task.priority) { notes.append(label) }
+        if let spaceId = task.spaceId, let name = spaceName(spaceId) {
+            notes.append(String(localized: "dossier \(name)", bundle: .minglezyCore))
+        }
+        if task.isFavorite { notes.append(String(localized: "favori", bundle: .minglezyCore)) }
         return notes
     }
 
@@ -88,10 +98,10 @@ public enum TaskExport {
 
     private static func recurrenceLabel(_ recurrence: Recurrence) -> String {
         switch recurrence {
-        case .daily: "chaque jour"
-        case .weekly: "chaque semaine"
-        case .monthly: "chaque mois"
-        case .yearly: "chaque année"
+        case .daily: String(localized: "se répète chaque jour", bundle: .minglezyCore)
+        case .weekly: String(localized: "se répète chaque semaine", bundle: .minglezyCore)
+        case .monthly: String(localized: "se répète chaque mois", bundle: .minglezyCore)
+        case .yearly: String(localized: "se répète chaque année", bundle: .minglezyCore)
         }
     }
 
@@ -121,13 +131,19 @@ public enum TaskExport {
     private static func priorityLabel(_ priority: TaskItem.Priority) -> String? {
         switch priority {
         case .unset: nil
+        case .low: String(localized: "priorité basse", bundle: .minglezyCore)
+        case .medium: String(localized: "priorité moyenne", bundle: .minglezyCore)
+        case .high: String(localized: "priorité haute", bundle: .minglezyCore)
+        }
+    }
+
+    /// La valeur de la colonne `priorite` du CSV.
+    private static func priorityName(_ priority: TaskItem.Priority) -> String {
+        switch priority {
+        case .unset: "aucune"
         case .low: "basse"
         case .medium: "moyenne"
         case .high: "haute"
         }
-    }
-
-    private static func priorityName(_ priority: TaskItem.Priority) -> String {
-        priorityLabel(priority) ?? "aucune"
     }
 }

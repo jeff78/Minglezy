@@ -340,11 +340,10 @@ extension TrashView {
         selection = []
     }
 
-    /// « Disparaît dans 12 jours », avec le bon accord.
+    /// « Disparaît dans 12 jours », avec le pluriel de la langue (variantes du catalogue).
     private func daysLeftText(deletedAt: Date) -> String {
         let elapsed = Calendar.current.dateComponents([.day], from: deletedAt, to: .now).day ?? 0
         let left = max(1, TrashRepository.retentionDays - elapsed)
-        let french = Locale(identifier: "fr")
-        return String(AttributedString(localized: "Disparaît dans ^[\(left) jour](inflect: true)", locale: french).characters)
+        return String(localized: "Disparaît dans \(left) jours", bundle: .module)
     }
 }

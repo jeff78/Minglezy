@@ -120,12 +120,14 @@ public enum NoteMarkdown {
             return "[\(linkText(block.text.isEmpty ? url : block.text))](\(destination(url)))"
         case .place:
             guard let latitude = block.latitude, let longitude = block.longitude else { return nil }
-            let name = block.text.isEmpty ? "Lieu" : block.text
+            let name = block.text.isEmpty ? ExportWords.place : block.text
             return "[\(linkText(name))](\(destination(mapsURL(block.text, latitude, longitude))))"
         case .graph:
             // Un graphique n'a pas de fichier : sa fonction s'écrit en code, pour qu'on puisse la retracer ailleurs.
             let function = block.text.trimmingCharacters(in: .whitespacesAndNewlines)
-            return function.isEmpty ? nil : "Graphique : `\(function.replacingOccurrences(of: "`", with: "'"))`"
+            guard !function.isEmpty else { return nil }
+            let code = "`" + function.replacingOccurrences(of: "`", with: "'") + "`"
+            return String(localized: "Graphique de \(code)", bundle: .minglezyCore)
         default:
             return nil
         }

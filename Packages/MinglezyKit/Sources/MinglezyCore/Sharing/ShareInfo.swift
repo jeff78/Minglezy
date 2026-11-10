@@ -25,6 +25,9 @@ public struct SharedPerson: Codable, Sendable, Equatable, Hashable, Identifiable
         self.role = role
         self.isCurrentUser = isCurrentUser
     }
+
+    /// Le nom d'une personne dont iCloud ne donne ni le nom, ni l'adresse, ni le numéro.
+    public static var guestName: String { String(localized: "Invité", bundle: .minglezyCore) }
 }
 
 /// L'état de partage d'un élément. Sans ligne, l'élément n'est pas partagé.
@@ -89,12 +92,24 @@ public enum ShareBlocker: Sendable, Equatable {
     /// La phrase affichée à l'utilisateur.
     public var message: String {
         switch self {
-        case .locked: "Cette note est verrouillée. Déverrouille-la pour la partager."
-        case .linkedTasks: "Cette note contient des tâches. Retire leur lien pour la partager."
-        case .received: "Cet élément t'a été partagé. Seule la personne qui l'a créé peut gérer son partage."
-        case .inSharedFolder: "Cette note fait déjà partie d'un dossier partagé. Partage ou quitte plutôt ce dossier."
-        case .containsShared: "Ce dossier contient déjà un partage à part, ou se trouve dans un dossier partagé. Arrête ce partage d'abord."
-        case .trashed: "Cet élément est dans les suppressions récentes."
+        case .locked: String(localized: "Cette note est verrouillée. Déverrouille-la pour la partager.", bundle: .minglezyCore)
+        case .linkedTasks: String(localized: "Cette note contient des tâches. Retire leur lien pour la partager.", bundle: .minglezyCore)
+        case .received:
+            String(
+                localized: "Cet élément t'a été partagé. Seule la personne qui l'a créé peut gérer son partage.",
+                bundle: .minglezyCore
+            )
+        case .inSharedFolder:
+            String(
+                localized: "Cette note fait déjà partie d'un dossier partagé. Partage ou quitte plutôt ce dossier.",
+                bundle: .minglezyCore
+            )
+        case .containsShared:
+            String(
+                localized: "Ce dossier contient déjà un partage à part, ou se trouve dans un dossier partagé. Arrête ce partage d'abord.",
+                bundle: .minglezyCore
+            )
+        case .trashed: String(localized: "Cet élément est dans les suppressions récentes.", bundle: .minglezyCore)
         }
     }
 }
@@ -102,5 +117,5 @@ public enum ShareBlocker: Sendable, Equatable {
 /// Une écriture refusée parce que l'utilisateur n'a qu'un droit de lecture.
 public struct ReadOnlyError: Error, Equatable, LocalizedError {
     public init() {}
-    public var errorDescription: String? { "Tu peux lire cette note, pas la modifier." }
+    public var errorDescription: String? { String(localized: "Tu peux lire cette note, pas la modifier.", bundle: .minglezyCore) }
 }

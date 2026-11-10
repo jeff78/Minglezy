@@ -116,7 +116,7 @@ public final class ExportService: Sendable {
         for note in notes {
             let folder = layout.folderPath(for: note.spaceId)
             let name = ExportPaths.unique(
-                ExportPaths.clean(note.suggestedTitle ?? "", fallback: "Sans titre"),
+                ExportPaths.clean(note.suggestedTitle ?? "", fallback: ExportWords.untitledNote),
                 ext: ".md",
                 taken: &folders[folder, default: []]
             )
@@ -130,17 +130,17 @@ public final class ExportService: Sendable {
                 if block.kind == .drawing {
                     // Un dessin sort en image PNG, sur papier blanc : le fichier PencilKit ne sert à personne hors de l'app.
                     guard let png = attachments.data(for: id).flatMap(DrawingRenderer.pngData(from:)) else { continue }
-                    filePaths[id] = "Images/\(id.uuidString).png"
+                    filePaths[id] = "\(ExportWords.imagesFolder)/\(id.uuidString).png"
                     drawingImages[id] = png
                     continue
                 }
                 let fileExtension = attachments.fileExtension(for: id)
                 let name = ExportPaths.unique(
-                    ExportPaths.clean(Self.stem(of: block.text, fileExtension: fileExtension), fallback: "Fichier"),
+                    ExportPaths.clean(Self.stem(of: block.text, fileExtension: fileExtension), fallback: ExportWords.file),
                     ext: "." + fileExtension,
                     taken: &takenFileNames
                 )
-                filePaths[id] = "Fichiers/\(name)"
+                filePaths[id] = "\(ExportWords.filesFolder)/\(name)"
             }
 
             let markdown = NoteMarkdown.render(
@@ -155,7 +155,7 @@ public final class ExportService: Sendable {
             for block in blocks where block.kind.hasAttachmentFile {
                 guard let id = block.attachmentId, writtenImages.insert(id).inserted, attachments.fileExists(id: id) else { continue }
                 if block.kind == .image {
-                    try zip.add(path: "Images/\(attachments.fileName(for: id))", fileAt: attachments.fileURL(for: id))
+                    try zip.add(path: "\(ExportWords.imagesFolder)/\(attachments.fileName(for: id))", fileAt: attachments.fileURL(for: id))
                     summary.images += 1
                 } else if block.kind == .drawing {
                     guard let png = drawingImages.removeValue(forKey: id), let path = filePaths[id] else { continue }
@@ -199,7 +199,7 @@ public final class ExportService: Sendable {
     func imagePath(prefix: String) -> (UUID) -> String? {
         { id in
             guard self.attachments.fileExists(id: id) else { return nil }
-            return "\(prefix)Images/\(self.attachments.fileName(for: id))"
+            return "\(prefix)\(ExportWords.imagesFolder)/\(self.attachments.fileName(for: id))"
         }
     }
 
@@ -211,19 +211,19 @@ public final class ExportService: Sendable {
             let tree = SpaceTree(spaces: spaces)
             var takenAtRoot: Set<String> = []
             for root in tree.roots {
-                let rootName = ExportPaths.unique(ExportPaths.clean(root.name, fallback: "Sans nom"), taken: &takenAtRoot)
-                paths[root.id] = "Notes/\(rootName)"
+                let rootName = ExportPaths.unique(ExportPaths.clean(root.name, fallback: ExportWords.unnamedFolder), taken: &takenAtRoot)
+                paths[root.id] = "\(ExportWords.notesFolder)/\(rootName)"
                 var taken: Set<String> = []
                 for child in tree.children(of: root.id) {
-                    let childName = ExportPaths.unique(ExportPaths.clean(child.name, fallback: "Sans nom"), taken: &taken)
-                    paths[child.id] = "Notes/\(rootName)/\(childName)"
+                    let childName = ExportPaths.unique(ExportPaths.clean(child.name, fallback: ExportWords.unnamedFolder), taken: &taken)
+                    paths[child.id] = "\(ExportWords.notesFolder)/\(rootName)/\(childName)"
                 }
             }
         }
 
         /// Le dossier d'une note. Sans espace, ou dans un espace disparu ou à la corbeille : à la racine des notes.
         func folderPath(for spaceId: UUID?) -> String {
-            spaceId.flatMap { paths[$0] } ?? "Notes"
+            spaceId.flatMap { paths[$0] } ?? ExportWords.notesFolder
         }
     }
 }

@@ -24,27 +24,56 @@ public enum StarterTemplate: String, CaseIterable, Sendable, Identifiable {
         }
     }
 
+    /// Les textes sont pris dans la langue de l'app au moment où le modèle est créé. Les dossiers et la note
+    /// deviennent ensuite des données de l'utilisateur et ne changent plus de langue.
     public var plan: Plan {
         switch self {
         case .personal:
             Plan(
-                folders: ["Maison", "Santé", "Loisirs"],
-                exampleNote: Self.example(intro: "Voici ta note d'exemple, tout est à toi.")
+                folders: [
+                    String(localized: "Maison", bundle: .minglezyCore),
+                    String(localized: "Santé", bundle: .minglezyCore),
+                    String(localized: "Loisirs", bundle: .minglezyCore),
+                ],
+                exampleNote: Self.example(
+                    intro: String(localized: "Voici ta note d'exemple, tout est à toi.", bundle: .minglezyCore)
+                )
             )
         case .studies:
             Plan(
-                folders: ["Cours", "Révisions", "Examens"],
-                exampleNote: Self.example(intro: "Voici ta note d'exemple, parfaite pour une fiche de cours.")
+                folders: [
+                    String(localized: "Cours", bundle: .minglezyCore),
+                    String(localized: "Révisions", bundle: .minglezyCore),
+                    String(localized: "Examens", bundle: .minglezyCore),
+                ],
+                exampleNote: Self.example(
+                    intro: String(localized: "Voici ta note d'exemple, parfaite pour une fiche de cours.", bundle: .minglezyCore)
+                )
             )
         case .work:
             Plan(
-                folders: ["Réunions", "Documents", "À suivre"],
-                exampleNote: Self.example(intro: "Voici ta note d'exemple, à garder pour un compte rendu de réunion.")
+                folders: [
+                    String(localized: "Réunions", bundle: .minglezyCore),
+                    String(localized: "Documents", bundle: .minglezyCore),
+                    String(localized: "À suivre", bundle: .minglezyCore),
+                ],
+                exampleNote: Self.example(
+                    intro: String(localized: "Voici ta note d'exemple, à garder pour un compte rendu de réunion.", bundle: .minglezyCore)
+                )
             )
         case .projects:
             Plan(
-                folders: ["Clients", "Idées", "Projets"],
-                exampleNote: Self.example(intro: "Voici ta note d'exemple, à garder pour le cahier des charges d'un projet.")
+                folders: [
+                    String(localized: "Clients", bundle: .minglezyCore),
+                    String(localized: "Idées", bundle: .minglezyCore),
+                    String(localized: "Projets", bundle: .minglezyCore),
+                ],
+                exampleNote: Self.example(
+                    intro: String(
+                        localized: "Voici ta note d'exemple, à garder pour le cahier des charges d'un projet.",
+                        bundle: .minglezyCore
+                    )
+                )
             )
         case .empty:
             Plan(folders: [], exampleNote: nil)
@@ -54,17 +83,26 @@ public enum StarterTemplate: String, CaseIterable, Sendable, Identifiable {
     /// La note d'exemple, qui montre ce que l'éditeur sait faire.
     private static func example(intro: String) -> (title: String, blocks: [NoteBlock]) {
         (
-            "Bienvenue dans Minglezy",
+            String(localized: "Bienvenue dans Minglezy", bundle: .minglezyCore),
             [
                 NoteBlock(kind: .paragraph, text: intro),
-                NoteBlock(kind: .heading, text: "Ce que tu peux faire"),
-                NoteBlock(kind: .bullet, text: "Écrire des titres, des listes et des cases à cocher."),
-                NoteBlock(kind: .bullet, text: "Ajouter une photo depuis le menu en haut à droite."),
-                NoteBlock(kind: .bullet, text: "Ranger la note dans un dossier."),
-                NoteBlock(kind: .checkbox, text: "Cocher cette ligne pour voir ce que ça fait"),
+                NoteBlock(kind: .heading, text: String(localized: "Ce que tu peux faire", bundle: .minglezyCore)),
+                NoteBlock(
+                    kind: .bullet,
+                    text: String(localized: "Écrire des titres, des listes et des cases à cocher.", bundle: .minglezyCore)
+                ),
+                NoteBlock(
+                    kind: .bullet,
+                    text: String(localized: "Ajouter une photo depuis le menu en haut à droite.", bundle: .minglezyCore)
+                ),
+                NoteBlock(kind: .bullet, text: String(localized: "Ranger la note dans un dossier.", bundle: .minglezyCore)),
+                NoteBlock(kind: .checkbox, text: String(localized: "Cocher cette ligne pour voir ce que ça fait", bundle: .minglezyCore)),
                 NoteBlock(
                     kind: .paragraph,
-                    text: "Quand tu n'en as plus besoin, supprime cette note. Tu la retrouveras dans la corbeille pendant trente jours."
+                    text: String(
+                        localized: "Quand tu n'en as plus besoin, supprime cette note. Tu la retrouveras dans la corbeille pendant trente jours.",
+                        bundle: .minglezyCore
+                    )
                 ),
             ]
         )

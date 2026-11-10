@@ -14,7 +14,7 @@ Minglezy enregistre sur ton iPhone les notes, les tâches, les dossiers, les ima
 
 ## Dans iCloud
 
-Si tu es connecté à iCloud, Minglezy envoie tes données dans ton espace iCloud privé pour que tu les retrouves sur tes autres appareils. Le texte de tes notes et de tes tâches et le nom de tes dossiers sont chiffrés de bout en bout, seuls tes appareils peuvent les lire. Minglezy n'a pas de serveur et n'a aucun accès à tes données. Tu peux couper la synchronisation ou supprimer tes données iCloud à tout moment dans les réglages de l'app. Tes notes restent alors sur chaque appareil. Les fichiers joints voyagent aussi, jusqu'à 100 Mo chacun : un fichier plus gros reste sur l'iPhone qui l'a ajouté.
+Si tu es connecté à iCloud, Minglezy envoie tes données dans ton espace iCloud privé pour que tu les retrouves sur tes autres appareils. Le texte de tes notes et de tes tâches et le nom de tes dossiers sont chiffrés de bout en bout, seuls tes appareils peuvent les lire. Minglezy n'a pas de serveur et n'a aucun accès à tes données. Tu peux couper la synchronisation ou supprimer tes données iCloud à tout moment dans les réglages de l'app. Tes notes restent alors sur chaque appareil. Les fichiers joints voyagent aussi, jusqu'à 100 Mo chacun. Un fichier plus gros reste sur l'iPhone qui l'a ajouté.
 
 ## Quand tu partages
 

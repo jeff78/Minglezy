@@ -14,12 +14,19 @@ public enum RemovalMode: Sendable, Equatable {
 /// Les erreurs de rangement dans un dossier partagé.
 public struct SharedStructureError: Error, Equatable, LocalizedError {
     public init() {}
-    public var errorDescription: String? { "Dans un dossier partagé, seul le propriétaire range les éléments." }
+    public var errorDescription: String? {
+        String(localized: "Dans un dossier partagé, seul le propriétaire range les éléments.", bundle: .minglezyCore)
+    }
 }
 
 public struct ShareConflictError: Error, Equatable, LocalizedError {
     public init() {}
-    public var errorDescription: String? { "Cette note est déjà partagée à part. Arrête son partage pour la ranger dans un dossier partagé." }
+    public var errorDescription: String? {
+        String(
+            localized: "Cette note est déjà partagée à part. Arrête son partage pour la ranger dans un dossier partagé.",
+            bundle: .minglezyCore
+        )
+    }
 }
 
 /// De quel partage fait partie un élément. Une note ou un dossier peut être la racine d'un partage (sa ligne `shareInfo`). Une note,

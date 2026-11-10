@@ -11,8 +11,10 @@ public enum MathError: Error, Equatable {
     case overflow
 }
 
-/// Une expression mathématique, lue en français : virgule décimale, espaces entre les milliers, `×` et `÷`, `%`, `²`, `√`,
+/// Une expression mathématique : virgule ou point décimal, espaces entre les milliers, `×` et `÷`, `%`, `²`, `√`,
 /// multiplication implicite (`2x`, `3(a+b)`), variables, fonctions. Les nombres sont des `Decimal` : `0,1 + 0,2` donne `0,3`.
+/// Quand la région sépare les milliers par une virgule ou un point (`1,250.5` aux États-Unis, `1.250,5` en Allemagne),
+/// ce signe suivi d'exactement trois chiffres est lu comme un séparateur de milliers.
 ///
 /// Les angles sont en radians, sauf avec le signe `°` (`sin(30°)`). Les arguments d'une fonction sont séparés par `;`
 /// (`max(2;7)`), car la virgule est celle des nombres.
@@ -28,8 +30,8 @@ public struct MathExpression: Sendable {
 
     let root: Node
 
-    public init(_ text: String) throws {
-        var parser = MathParser(tokens: try MathLexer.tokens(of: text))
+    public init(_ text: String, locale: Locale = .current) throws {
+        var parser = MathParser(tokens: try MathLexer.tokens(of: text, locale: locale))
         root = try parser.parseAll()
     }
 
@@ -87,7 +89,8 @@ enum MathLexer {
     private static let spaces: Set<Character> = [" ", "\u{00A0}", "\u{202F}", "\u{2009}", "\t"]
 
     /// Découpe le texte en jetons. Un nombre peut avoir des espaces entre ses milliers (`1 250 000`) et une virgule ou un point décimal.
-    static func tokens(of text: String) throws -> [MathToken] {
+    static func tokens(of text: String, locale: Locale = .current) throws -> [MathToken] {
+        let grouping = locale.groupingSeparator.flatMap { $0 == "," || $0 == "." ? Character($0) : nil }
         let chars = Array(text)
         var tokens: [MathToken] = []
         var index = 0
@@ -96,10 +99,10 @@ enum MathLexer {
             if spaces.contains(char) || char.isNewline {
                 index += 1
             } else if char.isASCII, char.isNumber {
-                tokens.append(.number(try number(in: chars, from: &index)))
+                tokens.append(.number(try number(in: chars, from: &index, grouping: grouping)))
             } else if char == "," || char == ".", index + 1 < chars.count, chars[index + 1].isASCII, chars[index + 1].isNumber {
                 // « ,5 » : un nombre qui commence par la virgule.
-                tokens.append(.number(try number(in: chars, from: &index)))
+                tokens.append(.number(try number(in: chars, from: &index, grouping: nil)))
             } else if char.isLetter || char == "_" {
                 var name = ""
                 while index < chars.count, chars[index].isLetter || chars[index] == "_" || (chars[index].isASCII && chars[index].isNumber) {
@@ -128,9 +131,13 @@ enum MathLexer {
         }
     }
 
-    private static func number(in chars: [Character], from index: inout Int) throws -> Decimal {
+    /// - Parameter grouping: la virgule ou le point qui sépare les milliers dans la région, `nil` si elle utilise une espace.
+    private static func number(in chars: [Character], from index: inout Int, grouping: Character?) throws -> Decimal {
         func isDigit(_ position: Int) -> Bool { position < chars.count && chars[position].isASCII && chars[position].isNumber }
-        func isThousandsSpace(_ position: Int) -> Bool { position < chars.count && spaces.contains(chars[position]) && chars[position] != "\t" }
+        func isThousandsSpace(_ position: Int) -> Bool {
+            guard position < chars.count else { return false }
+            return (spaces.contains(chars[position]) && chars[position] != "\t") || chars[position] == grouping
+        }
         var digits = ""
         while isDigit(index) {
             digits.append(chars[index])

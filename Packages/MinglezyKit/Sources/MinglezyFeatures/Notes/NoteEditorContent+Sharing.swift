@@ -25,9 +25,9 @@ enum ShareProblem {
     var message: String {
         switch self {
         case .blocked(let blocker): blocker.message
-        case .unavailable: "Pour partager, allume d'abord la synchronisation iCloud dans les réglages."
-        case .empty: "Écris d'abord quelque chose dans la note pour la partager."
-        case .leaveFailed: "Tu n'as pas pu quitter cette note. Vérifie ta connexion puis réessaie."
+        case .unavailable: String(localized: "Pour partager, allume d'abord la synchronisation iCloud dans les réglages.", bundle: .module)
+        case .empty: String(localized: "Écris d'abord quelque chose dans la note pour la partager.", bundle: .module)
+        case .leaveFailed: String(localized: "Tu n'as pas pu quitter cette note. Vérifie ta connexion puis réessaie.", bundle: .module)
         }
     }
 }

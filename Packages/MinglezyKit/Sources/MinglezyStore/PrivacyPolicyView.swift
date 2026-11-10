@@ -40,7 +40,7 @@ public struct PrivacyPolicyView: View {
                         sont chiffrés de bout en bout, seuls tes appareils peuvent les lire. Minglezy n'a pas de serveur et \
                         n'a aucun accès à tes données. Tu peux couper la synchronisation ou supprimer tes données iCloud à \
                         tout moment dans les réglages de l'app. Tes notes restent alors sur chaque appareil. Les fichiers \
-                        joints voyagent aussi, jusqu'à 100 Mo chacun : un fichier plus gros reste sur l'iPhone qui l'a \
+                        joints voyagent aussi, jusqu'à 100 Mo chacun. Un fichier plus gros reste sur l'iPhone qui l'a \
                         ajouté.
                         """,
                         bundle: .module

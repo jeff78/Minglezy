@@ -202,10 +202,10 @@ extension ShapeRecognizer.Recognized.Kind {
     /// Le nom de la forme, lu par VoiceOver sur la toile.
     var accessibilityName: String {
         switch self {
-        case .line: "ligne"
-        case .ellipse: "ovale"
-        case .triangle: "triangle"
-        case .rectangle: "rectangle"
+        case .line: String(localized: "ligne", bundle: .module, comment: "Forme reconnue sur un dessin, lue par VoiceOver")
+        case .ellipse: String(localized: "ovale", bundle: .module, comment: "Forme reconnue sur un dessin, lue par VoiceOver")
+        case .triangle: String(localized: "triangle", bundle: .module, comment: "Forme reconnue sur un dessin, lue par VoiceOver")
+        case .rectangle: String(localized: "rectangle", bundle: .module, comment: "Forme reconnue sur un dessin, lue par VoiceOver")
         }
     }
 }

@@ -38,7 +38,9 @@ final class InvitationCenter {
 
     private func accept(_ metadata: CKShare.Metadata, with handler: @MainActor (CKShare.Metadata) async -> Bool) async {
         if await !handler(metadata) {
-            message = "Cette note n'a pas pu être ouverte. Allume la synchronisation iCloud dans les réglages, vérifie ta connexion puis ouvre de nouveau l'invitation."
+            message = String(
+                localized: "Cette note n'a pas pu être ouverte. Allume la synchronisation iCloud dans les réglages, vérifie ta connexion puis ouvre de nouveau l'invitation."
+            )
         }
     }
 }

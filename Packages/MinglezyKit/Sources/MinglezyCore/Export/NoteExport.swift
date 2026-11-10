@@ -72,21 +72,21 @@ extension ExportService {
             }
             switch block.kind {
             case .image:
-                entries.append(.file(path: "Images/\(attachments.fileName(for: id))", readable))
+                entries.append(.file(path: "\(ExportWords.imagesFolder)/\(attachments.fileName(for: id))", readable))
             case .drawing:
                 // Un dessin sort en image PNG, sur papier blanc : le fichier PencilKit ne sert à personne hors de l'app.
                 guard let png = attachments.data(for: id).flatMap(DrawingRenderer.pngData(from:)) else { continue }
-                filePaths[id] = "Images/\(id.uuidString).png"
-                entries.append(.data(path: "Images/\(id.uuidString).png", png))
+                filePaths[id] = "\(ExportWords.imagesFolder)/\(id.uuidString).png"
+                entries.append(.data(path: "\(ExportWords.imagesFolder)/\(id.uuidString).png", png))
             default:
                 let fileExtension = attachments.fileExtension(for: id)
                 let name = ExportPaths.unique(
-                    ExportPaths.clean(Self.stem(of: block.text, fileExtension: fileExtension), fallback: "Fichier"),
+                    ExportPaths.clean(Self.stem(of: block.text, fileExtension: fileExtension), fallback: ExportWords.file),
                     ext: "." + fileExtension,
                     taken: &takenFileNames
                 )
-                filePaths[id] = "Fichiers/\(name)"
-                entries.append(.file(path: "Fichiers/\(name)", readable))
+                filePaths[id] = "\(ExportWords.filesFolder)/\(name)"
+                entries.append(.file(path: "\(ExportWords.filesFolder)/\(name)", readable))
             }
         }
         return (entries, filePaths)
@@ -101,6 +101,6 @@ extension ExportService {
 
     /// Le nom d'un fichier d'export pour cette note, sans extension.
     public static func exportName(of note: Note) -> String {
-        ExportPaths.clean(note.suggestedTitle ?? "", fallback: "Sans titre")
+        ExportPaths.clean(note.suggestedTitle ?? "", fallback: ExportWords.untitledNote)
     }
 }

@@ -10,8 +10,32 @@ import Vision
 /// C'est du texte imprimé ou tapé (une page scannée, une capture d'écran, une affiche, une facture). L'écriture à la main
 /// n'est pas lue de façon fiable (décision D90) : un dessin n'est jamais passé ici.
 public enum TextRecognizer {
-    /// Les langues essayées, dans l'ordre. Vision choisit la meilleure parmi elles.
-    static let languages = ["fr-FR", "en-US"]
+    /// Les langues lues quoi qu'il arrive, après celles de l'iPhone.
+    static let baseLanguages = ["fr-FR", "en-US"]
+
+    /// Les langues essayées, dans l'ordre : celles de l'iPhone que Vision sait lire, puis le français et l'anglais.
+    /// Vision donne la priorité aux premières.
+    static func languages(preferred: [String] = Locale.preferredLanguages, supported: [String]) -> [String] {
+        var chosen: [String] = []
+        func add(_ language: String) {
+            if !chosen.contains(language) { chosen.append(language) }
+        }
+        // La langue et l'écriture complétées : « zh-TW » devient chinois en caractères traditionnels, « pt-PT » portugais latin.
+        func written(_ identifier: String) -> (Locale.LanguageCode?, Locale.Script?) {
+            let full = Locale.Language(identifier: Locale.Language(identifier: identifier).maximalIdentifier)
+            return (full.languageCode, full.script)
+        }
+        for identifier in preferred {
+            // Une correspondance exacte d'abord (« zh-Hant »), sinon la même langue dans la même écriture (« pt-PT » lit « pt-BR »).
+            if let exact = supported.first(where: { $0.caseInsensitiveCompare(identifier) == .orderedSame }) {
+                add(exact)
+            } else if let close = supported.first(where: { written($0) == written(identifier) }) {
+                add(close)
+            }
+        }
+        baseLanguages.filter { supported.isEmpty || supported.contains($0) }.forEach(add)
+        return chosen
+    }
     /// Le plus long côté d'une image lue, en pixels : assez pour des petits caractères, sans surcharger la mémoire.
     static let maximumPixelSize = 3000
     /// Les pages d'un PDF lues, au plus. Une page qui a déjà du texte n'est pas relue par la vision.
@@ -97,7 +121,7 @@ public enum TextRecognizer {
     static func recognize(_ image: CGImage) -> String {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
-        request.recognitionLanguages = languages
+        request.recognitionLanguages = languages(supported: (try? request.supportedRecognitionLanguages()) ?? baseLanguages)
         request.usesLanguageCorrection = true
         do {
             try VNImageRequestHandler(cgImage: image, options: [:]).perform([request])

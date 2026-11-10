@@ -33,7 +33,7 @@ struct PDFAnnotationSession: Identifiable {
         let cleaned = String(stem.map { "/\\:".contains($0) || $0.unicodeScalars.contains { $0.value < 32 } ? "-" : $0 })
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .trimmingCharacters(in: CharacterSet(charactersIn: "."))
-        return (cleaned.isEmpty ? "Document" : String(cleaned.prefix(80))) + ".pdf"
+        return (cleaned.isEmpty ? String(localized: "Document", bundle: .module) : String(cleaned.prefix(80))) + ".pdf"
     }
 
     /// Efface la copie de travail et son dossier.
