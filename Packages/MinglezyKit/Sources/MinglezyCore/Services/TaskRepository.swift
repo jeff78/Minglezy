@@ -88,6 +88,7 @@ public final class TaskRepository: Sendable {
         follow(\.sourceNoteId)
         follow(\.isFavorite)
         follow(\.recurrence)
+        follow(\.recurrenceRule)
         follow(\.checklist)
         follow(\.sortOrder)
         follow(\.extraReminders)

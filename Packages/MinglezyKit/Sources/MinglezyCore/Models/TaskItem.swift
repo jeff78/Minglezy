@@ -49,6 +49,9 @@ public struct TaskItem: Codable, Sendable, Identifiable, Equatable, Hashable {
     public var isFavorite: Bool
     /// Le rythme d'une tâche qui revient. Terminer une tâche qui se répète la fait passer à sa prochaine échéance.
     public var recurrence: Recurrence?
+    /// La répétition personnalisée (D145) : intervalle, jours choisis, fin. `nil` pour une répétition simple ou sans
+    /// répétition. La créer ou la changer est réservé à Minglezy Plus, mais une règle posée continue sans abonnement.
+    public var recurrenceRule: RecurrenceRule?
     /// La liste d'éléments de la tâche, vide la plupart du temps (D65).
     public var checklist: [ChecklistItem]
     /// La place choisie à la main en glissant la tâche (D101). `nil` tant qu'on ne l'a pas déplacée : l'ordre est alors
@@ -76,6 +79,7 @@ public struct TaskItem: Codable, Sendable, Identifiable, Equatable, Hashable {
         sourceNoteId: UUID? = nil,
         isFavorite: Bool = false,
         recurrence: Recurrence? = nil,
+        recurrenceRule: RecurrenceRule? = nil,
         checklist: [ChecklistItem] = [],
         sortOrder: Double? = nil,
         extraReminders: [Date] = [],
@@ -98,6 +102,7 @@ public struct TaskItem: Codable, Sendable, Identifiable, Equatable, Hashable {
         self.sourceNoteId = sourceNoteId
         self.isFavorite = isFavorite
         self.recurrence = recurrence
+        self.recurrenceRule = recurrenceRule
         self.checklist = checklist
         self.sortOrder = sortOrder
         self.extraReminders = extraReminders

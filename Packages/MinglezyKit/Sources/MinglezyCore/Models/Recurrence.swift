@@ -1,6 +1,7 @@
 import Foundation
 
-/// Le rythme d'une tâche qui revient (décision D61). Un rythme simple, sans intervalle personnalisé ni jours choisis.
+/// Le rythme d'une tâche qui revient (décision D61). Une répétition personnalisée (`RecurrenceRule`, D145) le précise :
+/// un intervalle, des jours choisis ou une fin.
 public enum Recurrence: String, Codable, Sendable, CaseIterable {
     case daily
     case weekly
@@ -25,23 +26,31 @@ extension TaskItem {
     /// de trois jours, terminée aujourd'hui, revient demain et non hier. Chaque échéance se calcule depuis l'échéance
     /// d'origine, pas depuis la précédente, donc un 31 du mois ne glisse pas pendant le calcul. Le rappel avance du même
     /// nombre de périodes, à la même heure.
+    ///
+    /// Une répétition personnalisée (D145) suit sa règle. Les fois sautées parce qu'elles sont passées comptent dans une
+    /// série qui finit après un nombre de fois. Une série finie, à sa date ou à son nombre de fois, ne revient plus : la tâche
+    /// se termine comme une autre.
     public func rolledForward(now: Date = .now, calendar: Calendar = .current) -> TaskItem? {
         guard let recurrence, let due = dueAt else { return nil }
         let today = calendar.startOfDay(for: now)
-        var steps = 1
-        var next = calendar.date(byAdding: recurrence.component, value: steps, to: due)
-        // Une borne de sécurité : 10 000 périodes couvrent plus de vingt-sept ans de tâches quotidiennes.
-        while let candidate = next, candidate <= today, steps < 10_000 {
-            steps += 1
-            next = calendar.date(byAdding: recurrence.component, value: steps, to: due)
+        var series = RecurrenceSeries(recurrence: recurrence, rule: recurrenceRule, due: due, calendar: calendar)
+        var taken = 0
+        var found: RecurrenceOccurrence?
+        while let occurrence = series.next() {
+            taken += 1
+            if occurrence.date > today {
+                found = occurrence
+                break
+            }
         }
-        guard let next else { return nil }
+        guard let next = found else { return nil }
 
         var rolled = self
-        rolled.dueAt = next
-        rolled.reminderAt = reminderAt.flatMap { calendar.date(byAdding: recurrence.component, value: steps, to: $0) }
-        // Tous les rappels avancent du même nombre de périodes, à la même heure (D128).
-        rolled.extraReminders = extraReminders.compactMap { calendar.date(byAdding: recurrence.component, value: steps, to: $0) }
+        rolled.dueAt = next.date
+        rolled.recurrenceRule = series.rule(after: taken)
+        rolled.reminderAt = reminderAt.flatMap { series.move($0, to: next) }
+        // Tous les rappels avancent avec l'échéance, à la même heure (D128).
+        rolled.extraReminders = extraReminders.compactMap { series.move($0, to: next) }
         rolled.status = .todo
         // Une nouvelle occurrence repart d'une liste à refaire.
         for index in rolled.checklist.indices { rolled.checklist[index].isDone = false }

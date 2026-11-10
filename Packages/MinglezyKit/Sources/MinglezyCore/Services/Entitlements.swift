@@ -34,6 +34,9 @@ public enum PlusFeature: String, CaseIterable, Sendable, Hashable {
     /// Donner une heure de début et une durée à une tâche, et poser un rappel « avant » (D128). Voir les événements du Calendrier d'Apple
     /// dans l'agenda reste libre. Une tâche qui a déjà une heure garde sa lecture et sa modification.
     case timeBlocks
+    /// Créer une répétition personnalisée ou la changer (D145) : un intervalle, des jours choisis, une fin. Les répétitions
+    /// simples restent libres. Une tâche qui a déjà une répétition personnalisée revient toujours, et on peut la retirer.
+    case customRecurrence
     /// Écrire le résultat d'un nouveau calcul ou d'une équation dans une note (D129). Les résultats déjà écrits se recalculent toujours.
     case calculations
     /// Créer un graphique et changer sa fonction (D129). Un graphique existant se voit, se supprime et s'exporte.
@@ -48,7 +51,7 @@ public enum PlusFeature: String, CaseIterable, Sendable, Hashable {
     /// montrer sur l'écran d'abonnement et à faire passer ses tests.
     public static let enforced: Set<PlusFeature> = [
         .noteLock, .smartFolders, .attachmentTextSearch, .extraReminders, .smartTaskFilters, .timeBlocks,
-        .calculations, .graphs, .transcription, .noteVersions,
+        .customRecurrence, .calculations, .graphs, .transcription, .noteVersions,
     ]
 }
 

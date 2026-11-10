@@ -373,6 +373,14 @@ extension AppDatabase {
             )
         }
 
+        // Répétitions personnalisées (D145). La règle est un JSON à côté du rythme simple `recurrence`, qui ne change pas : une
+        // ancienne version de l'app lit toujours le rythme de base. Vide pour toutes les tâches existantes.
+        migrator.registerMigration("v21-repetitions-personnalisees") { db in
+            try db.alter(table: "task") { table in
+                table.add(column: "recurrenceRule", .text)
+            }
+        }
+
         return migrator
     }
 }

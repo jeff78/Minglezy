@@ -44,20 +44,17 @@ public enum TaskCalendar {
         var grouped: [Date: [TaskItem]] = [:]
         for task in tasks where task.deletedAt == nil && task.status == .todo {
             guard let recurrence = task.recurrence, let due = task.dueAt else { continue }
-            var steps = 1
-            // Une borne de sécurité, comme `rolledForward` : 10 000 périodes couvrent plus de vingt-sept ans au quotidien.
-            while steps <= 10_000, let date = calendar.date(byAdding: recurrence.component, value: steps, to: due), date < end {
-                let day = calendar.startOfDay(for: date)
-                if day > today, date >= start {
+            // La même série que `rolledForward`, règle personnalisée comprise (D145), avec sa borne de sécurité.
+            var series = RecurrenceSeries(recurrence: recurrence, rule: task.recurrenceRule, due: due, calendar: calendar)
+            while let next = series.next(), next.date < end {
+                let day = calendar.startOfDay(for: next.date)
+                if day > today, next.date >= start {
                     var occurrence = task
-                    occurrence.dueAt = date
-                    occurrence.reminderAt = task.reminderAt.flatMap { calendar.date(byAdding: recurrence.component, value: steps, to: $0) }
-                    occurrence.extraReminders = task.extraReminders.compactMap {
-                        calendar.date(byAdding: recurrence.component, value: steps, to: $0)
-                    }
+                    occurrence.dueAt = next.date
+                    occurrence.reminderAt = task.reminderAt.flatMap { series.move($0, to: next) }
+                    occurrence.extraReminders = task.extraReminders.compactMap { series.move($0, to: next) }
                     grouped[day, default: []].append(occurrence)
                 }
-                steps += 1
             }
         }
         return grouped.mapValues { $0.sorted(by: TaskGrouping.isOrderedWithinDay) }

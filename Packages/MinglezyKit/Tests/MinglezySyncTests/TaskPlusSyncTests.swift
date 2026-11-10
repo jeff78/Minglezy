@@ -27,6 +27,28 @@ struct TaskPlusSyncTests {
         #expect(back.durationMinutes == 90)
     }
 
+    @Test("Une répétition personnalisée fait l'aller-retour avec CloudKit (D145)")
+    func customRecurrenceRoundTrip() throws {
+        let rule = RecurrenceRule(interval: 2, weekdays: [2, 5], end: .afterCount(6))
+        let task = TaskItem(title: "Sport", dueAt: moment(86_400), recurrence: .weekly, recurrenceRule: rule)
+        let record = SyncRecord(key: RecordKey(.task, task.id), fields: SyncCodec.fields(of: task))
+
+        let back = SyncCodec.task(id: task.id, fields: try roundTrip(record).fields)
+        #expect(back.recurrence == .weekly)
+        #expect(back.recurrenceRule == rule)
+    }
+
+    @Test("Une répétition simple n'écrit pas de règle, et une règle sans rythme est ignorée")
+    func recurrenceRuleNeedsARhythm() {
+        let simple = TaskItem(title: "Arroser", dueAt: moment(86_400), recurrence: .weekly)
+        #expect(SyncCodec.fields(of: simple)["recurrenceRule"] == nil)
+
+        // Une version plus ancienne a retiré le rythme sans connaître la règle : la tâche ne se répète plus.
+        var fields = SyncCodec.fields(of: TaskItem(title: "Arroser", recurrence: .weekly, recurrenceRule: RecurrenceRule(interval: 2)))
+        fields["recurrence"] = nil
+        #expect(SyncCodec.task(id: UUID(), fields: fields).recurrenceRule == nil)
+    }
+
     @Test("Une tâche sans rappel en plus ni heure n'écrit aucun de ces champs")
     func plainTaskHasNoNewFields() {
         let fields = SyncCodec.fields(of: TaskItem(title: "Simple"))

@@ -44,6 +44,7 @@ enum SyncCodec {
         fields["sourceNoteId"] = task.sourceNoteId.map(SyncValue.id)
         fields["isFavorite"] = .flag(task.isFavorite)
         fields["recurrence"] = task.recurrence.map { .text($0.rawValue) }
+        fields["recurrenceRule"] = RecurrenceRule.syncText(task.recurrenceRule).map { .text($0) }
         fields["checklist"] = task.checklist.syncText.map { .text($0) }
         fields["sortOrder"] = task.sortOrder.map { .real($0) }
         fields["extraReminders"] = task.extraReminders.syncText.map { .text($0) }
@@ -67,6 +68,8 @@ enum SyncCodec {
         task.isFavorite = fields.flag("isFavorite") ?? false
         // Un rythme inconnu, venu d'une version plus récente de l'app, est lu comme « ne se répète pas ».
         task.recurrence = fields.text("recurrence").flatMap(Recurrence.init(rawValue:))
+        // Une règle sans rythme simple n'a pas de sens : elle est ignorée.
+        task.recurrenceRule = task.recurrence == nil ? nil : RecurrenceRule(syncText: fields.text("recurrenceRule"))
         task.checklist = [ChecklistItem](syncText: fields.text("checklist"))
         task.sortOrder = fields.real("sortOrder")
         task.extraReminders = [Date](syncText: fields.text("extraReminders"))

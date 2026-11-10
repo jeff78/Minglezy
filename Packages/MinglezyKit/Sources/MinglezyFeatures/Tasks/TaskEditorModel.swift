@@ -25,7 +25,16 @@ final class TaskEditorModel {
             markDirty()
         }
     }
-    var recurrence: Recurrence? { didSet { if recurrence != oldValue { markDirty() } } }
+    var recurrence: Recurrence? {
+        didSet {
+            guard recurrence != oldValue else { return }
+            // Une règle personnalisée précise un rythme : elle ne survit pas à un autre rythme ou à « Jamais » (D145).
+            recurrenceRule = recurrence.flatMap { recurrenceRule?.normalized(for: $0) }
+            markDirty()
+        }
+    }
+    /// La répétition personnalisée (D145), `nil` pour une répétition simple.
+    var recurrenceRule: RecurrenceRule? { didSet { if recurrenceRule != oldValue { markDirty() } } }
     var reminderDate: Date? { didSet { if reminderDate != oldValue { markDirty() } } }
     /// Les rappels en plus du premier, quatre au plus (D128).
     var extraReminders: [Date] { didSet { if extraReminders != oldValue { markDirty() } } }
@@ -72,6 +81,7 @@ final class TaskEditorModel {
         self.priority = task.priority
         self.dueDate = task.dueAt
         self.recurrence = task.recurrence
+        self.recurrenceRule = task.recurrenceRule
         // Des rappels en plus sans premier rappel (deux appareils qui se sont croisés) : le premier de la liste prend la tête.
         var extras = task.extraReminders
         var first = task.reminderAt
@@ -269,6 +279,14 @@ final class TaskEditorModel {
         task.priority = priority
         task.dueAt = dueDate
         task.recurrence = recurrence
+        task.recurrenceRule = recurrence.flatMap { recurrence in
+            // « Le deuxième mardi » suit l'échéance si on l'a changée depuis (D145).
+            var rule = recurrenceRule
+            if rule?.monthlyWeekday != nil, let dueDate {
+                rule?.monthlyWeekday = RecurrenceRule.MonthlyWeekday(of: dueDate, calendar: .current)
+            }
+            return rule?.normalized(for: recurrence)
+        }
         task.reminderAt = reminderDate
         task.extraReminders = extraReminders
         task.startMinute = dueDate == nil ? nil : startMinute
@@ -303,6 +321,7 @@ final class TaskEditorModel {
         take(\.priority, current: priority) { priority = $0 }
         take(\.dueAt, current: dueDate) { dueDate = $0 }
         take(\.recurrence, current: recurrence) { recurrence = $0 }
+        take(\.recurrenceRule, current: recurrenceRule) { recurrenceRule = $0 }
         take(\.reminderAt, current: reminderDate) { reminderDate = $0 }
         take(\.extraReminders, current: extraReminders) { extraReminders = $0 }
         take(\.startMinute, current: startMinute) { startMinute = $0 }

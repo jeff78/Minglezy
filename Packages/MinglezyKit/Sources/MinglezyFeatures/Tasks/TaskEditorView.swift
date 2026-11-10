@@ -10,6 +10,8 @@ public struct TaskEditorScreen: View {
     @State private var space: Space?
     @State private var newNote: Note?
     @State private var showsNotePicker = false
+    /// La feuille de la répétition personnalisée (D145).
+    @State private var showsCustomRecurrence = false
     /// La porte des fonctions Plus de l'écran : rappels en plus et heure de la tâche (D128).
     @State private var plusGate = PlusGate()
     /// Vrai pendant qu'on demande s'il faut abandonner une tâche neuve déjà commencée.
@@ -57,16 +59,41 @@ public struct TaskEditorScreen: View {
                         ) {
                             Text("Date", bundle: .module)
                         }
-                        Picker(selection: $model.recurrence) {
-                            Text("Jamais", bundle: .module).tag(Recurrence?.none)
-                            Text("Chaque jour", bundle: .module).tag(Recurrence?.some(.daily))
-                            Text("Chaque semaine", bundle: .module).tag(Recurrence?.some(.weekly))
-                            Text("Chaque mois", bundle: .module).tag(Recurrence?.some(.monthly))
-                            Text("Chaque année", bundle: .module).tag(Recurrence?.some(.yearly))
+                        Picker(selection: repeatChoice) {
+                            Text("Jamais", bundle: .module).tag(RepeatChoice.never)
+                            Text("Chaque jour", bundle: .module).tag(RepeatChoice.simple(.daily))
+                            Text("Chaque semaine", bundle: .module).tag(RepeatChoice.simple(.weekly))
+                            Text("Chaque mois", bundle: .module).tag(RepeatChoice.simple(.monthly))
+                            Text("Chaque année", bundle: .module).tag(RepeatChoice.simple(.yearly))
+                            Text("Personnalisée", bundle: .module).tag(RepeatChoice.custom)
                         } label: {
-                            Text("Répéter", bundle: .module)
+                            HStack {
+                                Text("Répéter", bundle: .module)
+                                if model.recurrenceRule == nil && !plusGate.allows(.customRecurrence) { PlusBadge() }
+                            }
                         }
                         .accessibilityIdentifier("task.repeat")
+                        // La répétition personnalisée se lit en entier, et se change d'un toucher (D145).
+                        if let recurrence = model.recurrence, let rule = model.recurrenceRule {
+                            Button {
+                                openCustomRecurrence()
+                            } label: {
+                                HStack {
+                                    Text(RecurrenceText.capitalized(RecurrenceText.summary(recurrence, rule: rule)))
+                                        .foregroundStyle(.primary)
+                                        .multilineTextAlignment(.leading)
+                                    Spacer(minLength: 8)
+                                    Image(systemName: "chevron.right")
+                                        .font(.footnote.weight(.semibold))
+                                        .foregroundStyle(.tertiary)
+                                        .accessibilityHidden(true)
+                                }
+                                .contentShape(Rectangle())
+                            }
+                            .tint(.primary)
+                            .accessibilityHint(Text("Modifier la répétition", bundle: .module))
+                            .accessibilityIdentifier("task.repeat.custom")
+                        }
                         TaskTimeBlockSection(model: model, plusGate: plusGate, services: services)
                     }
                 }
@@ -175,6 +202,14 @@ public struct TaskEditorScreen: View {
         // Une tâche neuve déjà commencée ne se perd pas d'un geste : « Annuler » le demande d'abord.
         .interactiveDismissDisabled(isNew && model.canAdd)
         .plusGated(by: plusGate, services: services)
+        .sheet(isPresented: $showsCustomRecurrence) {
+            CustomRecurrenceSheet(
+                recurrence: model.recurrence, rule: model.recurrenceRule, dueDate: model.dueDate ?? .now
+            ) { recurrence, rule in
+                model.recurrence = recurrence
+                model.recurrenceRule = rule
+            }
+        }
         .sheet(isPresented: $showsNotePicker) {
             TaskNotePickerSheet(services: services) { model.sourceNoteId = $0.id }
         }
@@ -197,6 +232,36 @@ public struct TaskEditorScreen: View {
             guard phase != .active else { return }
             Task { await model.flush() }
         }
+    }
+
+    /// Le choix du menu « Répéter » : jamais, un rythme simple, ou une répétition personnalisée (D145).
+    private enum RepeatChoice: Hashable {
+        case never
+        case simple(Recurrence)
+        case custom
+    }
+
+    private var repeatChoice: Binding<RepeatChoice> {
+        Binding {
+            if model.recurrenceRule != nil { return .custom }
+            return model.recurrence.map(RepeatChoice.simple) ?? .never
+        } set: { choice in
+            switch choice {
+            case .never:
+                model.recurrence = nil
+            case .simple(let recurrence):
+                model.recurrenceRule = nil
+                model.recurrence = recurrence
+            case .custom:
+                openCustomRecurrence()
+            }
+        }
+    }
+
+    /// Créer ou changer une répétition personnalisée est réservé à Minglezy Plus. Une répétition déjà posée continue sans
+    /// abonnement, et se retire en choisissant un autre rythme.
+    private func openCustomRecurrence() {
+        plusGate.perform(.customRecurrence, entitlements: services.entitlements) { showsCustomRecurrence = true }
     }
 
     /// Une tâche neuve se termine par « Annuler » ou « Ajouter », comme dans Rappels. Une tâche existante s'enregistre

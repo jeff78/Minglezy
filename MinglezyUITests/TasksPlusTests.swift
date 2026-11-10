@@ -79,6 +79,49 @@ final class TasksPlusTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Quand"].waitForExistence(timeout: 5), "Le premier rappel est libre")
     }
 
+    // MARK: - Répétitions personnalisées (D145)
+
+    /// Donne une échéance à la tâche ouverte, puis choisit « Personnalisée » dans le menu « Répéter ».
+    private func chooseCustomRepeat(in app: XCUIApplication) {
+        flip(app.switches["Échéance"])
+        let repeatMenu = app.buttons["task.repeat"]
+        XCTAssertTrue(repeatMenu.waitForExistence(timeout: 10), "Le choix du rythme apparaît avec l'échéance")
+        repeatMenu.tap()
+        let custom = app.buttons["Personnalisée"]
+        XCTAssertTrue(custom.waitForExistence(timeout: 5), "Le menu propose une répétition personnalisée")
+        custom.tap()
+    }
+
+    func testCustomRepeatOpensTheSubscriptionScreenWithoutPlus() {
+        let app = launch(["-fake-plus-off"])
+        openNewTask(titled: "Sport", in: app)
+        chooseCustomRepeat(in: app)
+
+        XCTAssertTrue(app.otherElements["plus.sheet"].waitForExistence(timeout: 8), "Une répétition personnalisée demande Plus")
+        XCTAssertFalse(app.buttons["recurrence.done"].exists, "La feuille de la répétition ne s'ouvre pas")
+    }
+
+    func testCustomRepeatIsSavedWithPlus() {
+        let app = launch(["-fake-plus"])
+        openNewTask(titled: "Sport", in: app)
+        chooseCustomRepeat(in: app)
+
+        let done = app.buttons["recurrence.done"]
+        XCTAssertTrue(done.waitForExistence(timeout: 5), "Avec Plus, la feuille de la répétition s'ouvre")
+        // Une semaine sur deux, avec le bouton plus de l'intervalle.
+        let interval = app.steppers["recurrence.interval"]
+        XCTAssertTrue(interval.waitForExistence(timeout: 5))
+        interval.buttons.element(boundBy: 1).tap()
+        XCTAssertTrue(app.staticTexts["Toutes les 2 semaines"].waitForExistence(timeout: 5), "Le résumé suit les choix")
+        shot("repetition-personnalisee")
+        done.tap()
+
+        let summary = app.buttons["task.repeat.custom"]
+        XCTAssertTrue(summary.waitForExistence(timeout: 5), "L'éditeur montre la répétition personnalisée")
+        shot("repetition-personnalisee-editeur")
+        XCTAssertTrue(summary.label.hasPrefix("Toutes les 2 semaines"), "La ligne dit la répétition : \(summary.label)")
+    }
+
     // MARK: - Plusieurs rappels
 
     func testSecondReminderOpensTheSubscriptionScreenWithoutPlus() {

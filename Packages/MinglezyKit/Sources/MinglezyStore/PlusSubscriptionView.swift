@@ -133,6 +133,7 @@ private struct FeatureRow: View {
         case .extraReminders: "bell.badge"
         case .smartTaskFilters: "line.3.horizontal.decrease.circle"
         case .timeBlocks: "clock"
+        case .customRecurrence: "repeat"
         case .calculations: "function"
         case .graphs: "chart.xyaxis.line"
         case .transcription: "waveform"
@@ -149,6 +150,7 @@ private struct FeatureRow: View {
         case .extraReminders: Text("Plusieurs rappels par tâche", bundle: .module)
         case .smartTaskFilters: Text("Listes de tâches intelligentes", bundle: .module)
         case .timeBlocks: Text("Blocs de temps", bundle: .module)
+        case .customRecurrence: Text("Répétitions personnalisées", bundle: .module)
         case .calculations: Text("Calcule dans tes notes", bundle: .module)
         case .graphs: Text("Graphiques", bundle: .module)
         case .transcription: Text("Transcris tes enregistrements", bundle: .module)
@@ -172,6 +174,8 @@ private struct FeatureRow: View {
             Text("Une liste qui se remplit toute seule selon la priorité, le dossier ou l'échéance.", bundle: .module)
         case .timeBlocks:
             Text("Donne une heure et une durée à une tâche, et reçois un rappel avant qu'elle commence.", bundle: .module)
+        case .customRecurrence:
+            Text("Une tâche qui revient tous les deux jours, le lundi et le jeudi, ou le premier mardi du mois.", bundle: .module)
         case .calculations:
             Text("Écris 12 × 3 = et le résultat s'affiche. Les variables et les équations aussi.", bundle: .module)
         case .graphs:

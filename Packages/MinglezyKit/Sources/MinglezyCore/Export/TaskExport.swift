@@ -82,7 +82,15 @@ public enum TaskExport {
             let moments = task.extraReminders.map { ExportDates.moment($0) }.formatted(.list(type: .and))
             notes.append(String(localized: "rappels en plus \(moments)", bundle: .minglezyCore))
         }
-        if let recurrence = task.recurrence { notes.append(recurrenceLabel(recurrence)) }
+        if let recurrence = task.recurrence {
+            if let rule = task.recurrenceRule?.normalized(for: recurrence) {
+                // Une répétition personnalisée se dit en entier (D145).
+                let summary = RecurrenceText.summary(recurrence, rule: rule)
+                notes.append(String(localized: "se répète \(summary)", bundle: .minglezyCore))
+            } else {
+                notes.append(recurrenceLabel(recurrence))
+            }
+        }
         if let label = priorityLabel(task.priority) { notes.append(label) }
         if let spaceId = task.spaceId, let name = spaceName(spaceId) {
             notes.append(String(localized: "dossier \(name)", bundle: .minglezyCore))
