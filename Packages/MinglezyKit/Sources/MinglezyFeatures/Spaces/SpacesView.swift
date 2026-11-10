@@ -1,4 +1,5 @@
 import MinglezyCore
+import MinglezyUI
 import SwiftUI
 
 /// Les dossiers (ceux qu'on a épinglés en tête), les dossiers intelligents et les étiquettes, avec l'accès aux notes
@@ -56,6 +57,7 @@ public struct SpacesView: View {
                     .accessibilityIdentifier("spaces.add")
                     trashLink
                 }
+                .scrollsWhenTooTall()
             } else {
                 // Dans l'ordre de Notes : les dossiers, « Suppressions récentes » en dernier, puis les étiquettes (D132).
                 List {

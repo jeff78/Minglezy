@@ -1,5 +1,6 @@
 import MinglezyCore
 import Observation
+import MinglezyUI
 import SwiftUI
 
 @MainActor
@@ -67,6 +68,7 @@ struct SpaceDetailView: View {
                         } description: {
                             Text("Appuie sur le bouton plus en haut pour ajouter une note ou une tâche.", bundle: .module)
                         }
+                        .scrollsWhenTooTall()
                     } else {
                         content(of: contents, space: space)
                     }
@@ -78,6 +80,7 @@ struct SpaceDetailView: View {
                             Image(systemName: "folder")
                         }
                     }
+                    .scrollsWhenTooTall()
                 }
             } else {
                 // Une vue vide n'exécuterait jamais le chargement ci-dessous : on garde toujours un contenu.

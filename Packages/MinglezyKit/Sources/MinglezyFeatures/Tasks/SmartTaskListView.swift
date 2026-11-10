@@ -1,4 +1,5 @@
 import MinglezyCore
+import MinglezyUI
 import SwiftUI
 
 /// Ce que montre une liste intelligente de tâches : un chemin de navigation vers elle.
@@ -47,6 +48,7 @@ struct SmartTaskListView: View {
                 } description: {
                     Text("Les tâches qui répondent aux critères de cette liste apparaîtront ici.", bundle: .module)
                 }
+                .scrollsWhenTooTall()
             } else {
                 List {
                     ForEach(tasks) { task in

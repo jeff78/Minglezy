@@ -68,6 +68,7 @@ struct TrashView: View {
                 } description: {
                     Text("Ce que tu supprimes reste ici 30 jours, au cas où.", bundle: .module)
                 }
+                .scrollsWhenTooTall()
             } else if isSelecting {
                 List(selection: $selection) {
                     sections

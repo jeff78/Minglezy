@@ -25,3 +25,23 @@ extension View {
         modifier(AdaptiveLineLimit(normal: normal, accessibility: accessibility))
     }
 }
+
+private struct ScrollsWhenTooTall: ViewModifier {
+    func body(content: Content) -> some View {
+        GeometryReader { proxy in
+            ScrollView {
+                content.frame(maxWidth: .infinity, minHeight: proxy.size.height)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+    }
+}
+
+extension View {
+    /// Fait défiler un écran vide (`ContentUnavailableView`) quand il ne tient plus. Aux plus grandes tailles de texte,
+    /// sa phrase passait sous la barre d'onglets sans qu'on puisse la lire (L4). Tant qu'il tient, il reste centré
+    /// et ne bouge pas.
+    public func scrollsWhenTooTall() -> some View {
+        modifier(ScrollsWhenTooTall())
+    }
+}

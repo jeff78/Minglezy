@@ -68,15 +68,7 @@ public struct SearchView: View {
         Group {
             if trimmed.isEmpty {
                 if tags.isEmpty, library.entries.isEmpty {
-                    ContentUnavailableView {
-                        Label {
-                            Text("Retrouve tout", bundle: .module)
-                        } icon: {
-                            Image(systemName: "magnifyingglass")
-                        }
-                    } description: {
-                        Text("Cherche un mot dans tes notes et tes tâches, même sans connexion.", bundle: .module)
-                    }
+                    SearchWelcome()
                 } else {
                     browseList
                 }
@@ -390,5 +382,36 @@ enum SearchHighlight {
 #Preview {
     if let services = try? AppServices.inMemory() {
         NavigationStack { SearchView(services: services) }
+    }
+}
+
+/// L'écran de la recherche avant toute saisie, quand il n'y a encore ni étiquette ni pièce jointe à parcourir.
+///
+/// Il a l'allure d'un `ContentUnavailableView` sans en être un (D143). Sur cet onglet, il ne peut pas défiler comme les
+/// autres écrans vides : un contenu qui défile cache le champ de recherche. Son texte s'arrête donc à la première taille
+/// d'accessibilité, où il tient en entier, et son symbole disparaît aux tailles d'accessibilité. Un
+/// `ContentUnavailableView` ainsi borné figeait l'app en russe : il cachait et remontrait son symbole sans fin.
+private struct SearchWelcome: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        VStack(spacing: 8) {
+            if !dynamicTypeSize.isAccessibilitySize {
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 48))
+                    .foregroundStyle(.secondary)
+                    .padding(.bottom, 8)
+                    .accessibilityHidden(true)
+            }
+            Text("Retrouve tout", bundle: .module)
+                .font(.title2.bold())
+                .accessibilityAddTraits(.isHeader)
+            Text("Cherche un mot dans tes notes et tes tâches, même sans connexion.", bundle: .module)
+                .foregroundStyle(.readableSecondary)
+        }
+        .multilineTextAlignment(.center)
+        .padding(.horizontal, 32)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 }

@@ -149,6 +149,7 @@ struct NoteCollectionView: View {
                 .buttonStyle(.borderedProminent)
                 .accessibilityIdentifier("notes.empty.create")
             }
+            .scrollsWhenTooTall()
         } else if model.sections.isEmpty {
             ContentUnavailableView {
                 Label {
@@ -165,6 +166,7 @@ struct NoteCollectionView: View {
                     !isSmartFolder ? Text("Effacer les critères", bundle: .module) : Text("Modifier les critères", bundle: .module)
                 }
             }
+            .scrollsWhenTooTall()
         } else if model.layout == .gallery {
             gallery
         } else {
