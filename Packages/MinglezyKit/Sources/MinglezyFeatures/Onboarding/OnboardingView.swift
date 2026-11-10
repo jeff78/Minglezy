@@ -137,16 +137,14 @@ public struct OnboardingView: View {
     /// (D137).
     private var templates: some View {
         List {
+            // Le titre est une rangée sans fond et non l'en-tête de la section : un en-tête de liste se coupe sur
+            // une ligne et se grise, « Par où veux-tu com… » sur un petit iPhone (L4).
             Section {
-                ForEach(StarterTemplate.allCases) { template in
-                    TemplateRow(template: template) { choose(template) }
-                        .disabled(isInstalling)
-                }
-            } header: {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Par où veux-tu commencer ?", bundle: .module)
                         .font(.largeTitle.bold())
                         .foregroundStyle(.primary)
+                        .accessibilityAddTraits(.isHeader)
                     Text(
                         "Choisis un modèle pour avoir quelques dossiers prêts, ou pars de zéro. Tu pourras tout changer ensuite.",
                         bundle: .module
@@ -154,13 +152,24 @@ public struct OnboardingView: View {
                     .font(.body)
                     .foregroundStyle(.readableSecondary)
                 }
-                .textCase(nil)
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 32)
-                .padding(.bottom, 12)
+                // La rangée garde les coins arrondis de la carte : la marge du bas éloigne la dernière ligne du coin,
+                // qui en rognait la première lettre.
+                .padding(.bottom, 24)
                 .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+            }
+            Section {
+                ForEach(StarterTemplate.allCases) { template in
+                    TemplateRow(template: template) { choose(template) }
+                        .disabled(isInstalling)
+                }
             }
         }
         .listStyle(.insetGrouped)
+        .listSectionSpacing(0)
     }
 
     private func choose(_ template: StarterTemplate) {
