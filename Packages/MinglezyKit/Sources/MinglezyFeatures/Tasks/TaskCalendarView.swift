@@ -257,9 +257,18 @@ struct TaskCalendarView: View {
                 showsMonthPicker = true
             } label: {
                 HStack(spacing: 4) {
-                    Text(selectedDay.formatted(.dateTime.month(.wide).year()))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                    // « noviembre de 2026 » ne tient pas toujours à côté des flèches : il passe d'abord un peu plus petit,
+                    // puis au nom court du mois (« nov 2026 »), plutôt que d'être coupé (L4).
+                    ViewThatFits(in: .horizontal) {
+                        Text(selectedDay.formatted(.dateTime.month(.wide).year())).lineLimit(1)
+                        Text(selectedDay.formatted(.dateTime.month(.wide).year()))
+                            .lineLimit(1)
+                            .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                        Text(selectedDay.formatted(.dateTime.month(.abbreviated).year()))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                    }
+                    .accessibilityLabel(Text(selectedDay.formatted(.dateTime.month(.wide).year())))
                     Image(systemName: "chevron.down")
                         .font(.footnote.weight(.semibold))
                         .accessibilityHidden(true)
