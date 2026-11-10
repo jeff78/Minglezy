@@ -165,6 +165,19 @@ struct LocalizationTests {
         #expect(Self.chosen(["en-AU"]) == "en-GB")
         #expect(Self.chosen(["en-IN"]) == "en-GB")
         #expect(Self.chosen(["en-CA"]) == "en")
+        #expect(Self.chosen(["de-DE"]) == "de")
+        #expect(Self.chosen(["de-AT"]) == "de")
+        #expect(Self.chosen(["de-CH"]) == "de")
+        #expect(Self.chosen(["es-ES"]) == "es")
+        #expect(Self.chosen(["es-MX"]) == "es-419")
+        #expect(Self.chosen(["es-AR"]) == "es-419")
+        #expect(Self.chosen(["es-US"]) == "es-419")
+        #expect(Self.chosen(["it-IT"]) == "it")
+        #expect(Self.chosen(["it-CH"]) == "it")
+        #expect(Self.chosen(["pt-BR"]) == "pt-BR")
+        #expect(Self.chosen(["pt-PT"]) == "pt-PT")
+        #expect(Self.chosen(["pt-AO"]) == "pt-PT")
+        #expect(Self.chosen(["ru-RU"]) == "ru")
     }
 
     @Test("Sans langue traduite, c'est l'anglais américain")
@@ -177,6 +190,8 @@ struct LocalizationTests {
     @Test("La première langue traduite de l'iPhone l'emporte, dans l'ordre de ses réglages")
     func preferenceOrder() {
         #expect(Self.chosen(["sv-SE", "fr-FR", "en-US"]) == "fr")
+        #expect(Self.chosen(["sv-SE", "de-DE", "fr-FR"]) == "de")
+        #expect(Self.chosen(["nl-NL", "pt-BR"]) == "pt-BR")
         #expect(Self.chosen(["en-GB", "fr-FR"]) == "en-GB")
         #expect(Self.chosen(["nl-NL", "en-AU", "fr-FR"]) == "en-GB")
     }
