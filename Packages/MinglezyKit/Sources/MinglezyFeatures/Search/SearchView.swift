@@ -102,7 +102,11 @@ public struct SearchView: View {
             }
         }
         .navigationTitle(Text("Recherche", bundle: .module))
-        .searchable(text: $query, prompt: Text("Notes, tâches et étiquettes", bundle: .module))
+        // Le champ reste visible en haut, même quand la liste des étiquettes et des pièces jointes défile : sans cela,
+        // iOS le range sous le titre et il faut tirer la liste pour le trouver.
+        .searchable(
+            text: $query, placement: .navigationBarDrawer(displayMode: .always),
+            prompt: Text("Notes, tâches et étiquettes", bundle: .module))
         .searchSuggestions { tagSuggestions }
         .navigationDestination(isPresented: $showsAllTags) {
             TagListView(tags: tags) { tag in

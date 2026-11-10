@@ -140,4 +140,21 @@ final class SearchTests: XCTestCase {
         suggestion.tap()
         XCTAssertTrue(result(containing: "Grèce", in: app).waitForExistence(timeout: 5))
     }
+
+    /// Le champ de recherche est visible dès l'ouverture de l'onglet, et le reste quand la liste des étiquettes défile.
+    func testSearchFieldIsShownWithoutPullingTheList() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-reset-data", "-many-tags"]
+        app.launch()
+        app.tabBars.buttons["Recherche"].tap()
+        XCTAssertTrue(app.buttons["search.tags.all"].waitForExistence(timeout: 10), "Les étiquettes sont à parcourir")
+
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        XCTAssertTrue(field.isHittable, "Le champ se voit sans tirer la liste")
+        shot("recherche-champ-visible")
+
+        app.collectionViews.firstMatch.swipeUp()
+        XCTAssertTrue(field.isHittable, "Le champ reste visible quand la liste défile")
+    }
 }
