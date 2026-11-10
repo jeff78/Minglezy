@@ -60,6 +60,48 @@
             "state" : "translated",
             "value" : "Minglezy reads your events to show them alongside your tasks. It never changes any of them."
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy liest deine Termine, um sie neben deinen Aufgaben anzuzeigen. Es ändert keinen davon."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy lee tus eventos para mostrarlos junto a tus tareas. No modifica ninguno."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy lee tus eventos para mostrarlos junto a tus tareas. No modifica ninguno."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy legge i tuoi eventi per mostrarli insieme alle tue attività. Non ne modifica nessuno."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Minglezy lê seus eventos para mostrá-los junto com suas tarefas. Ele não altera nenhum deles."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Minglezy lê os teus eventos para os mostrar junto das tuas tarefas. Não altera nenhum deles."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy читает ваши события, чтобы показывать их рядом с задачами. Приложение ничего в них не меняет."
+          }
         }
       }
     },
@@ -83,6 +125,48 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minglezy uses the camera to add a photo, a video or text to your notes."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy verwendet die Kamera, um deinen Notizen ein Foto, ein Video oder Text hinzuzufügen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy usa la cámara para añadir una foto, un vídeo o texto a tus notas."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy usa la cámara para agregar una foto, un video o texto a tus notas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy usa la fotocamera per aggiungere una foto, un video o del testo alle tue note."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Minglezy usa a câmera para adicionar uma foto, um vídeo ou texto às suas notas."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Minglezy usa a câmara para adicionar uma fotografia, um vídeo ou texto às tuas notas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy использует камеру, чтобы добавлять в заметки фото, видео или текст."
           }
         }
       }
@@ -108,6 +192,48 @@
             "state" : "translated",
             "value" : "Minglezy uses Face ID to open your locked notes."
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy verwendet Face ID, um deine gesperrten Notizen zu öffnen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy usa Face ID para abrir tus notas bloqueadas."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy usa Face ID para abrir tus notas bloqueadas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy usa Face ID per aprire le tue note bloccate."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Minglezy usa o Face ID para abrir suas notas bloqueadas."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Minglezy usa o Face ID para abrir as tuas notas bloqueadas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy использует Face ID, чтобы открывать заблокированные заметки."
+          }
         }
       }
     },
@@ -132,6 +258,48 @@
             "state" : "translated",
             "value" : "Minglezy uses your location only when you add where you are to a note."
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy verwendet deinen Standort nur, wenn du einer Notiz hinzufügst, wo du gerade bist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy usa tu ubicación solo cuando añades a una nota el lugar donde estás."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy usa tu ubicación solo cuando agregas a una nota el lugar donde estás."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy usa la tua posizione solo quando aggiungi a una nota il luogo in cui ti trovi."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Minglezy usa sua localização somente quando você adiciona a uma nota o lugar onde está."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Minglezy usa a tua localização apenas quando adicionas a uma nota o sítio onde estás."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy использует вашу геопозицию, только когда вы добавляете в заметку место, где находитесь."
+          }
         }
       }
     },
@@ -155,6 +323,48 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minglezy uses the microphone to record audio or the sound of a video in your notes."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy verwendet das Mikrofon, um in deinen Notizen Audio oder den Ton eines Videos aufzunehmen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy usa el micrófono para grabar audio o el sonido de un vídeo en tus notas."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy usa el micrófono para grabar audio o el sonido de un video en tus notas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy usa il microfono per registrare audio o il suono di un video nelle tue note."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Minglezy usa o microfone para gravar áudio ou o som de um vídeo nas suas notas."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Minglezy usa o microfone para gravar áudio ou o som de um vídeo nas tuas notas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy использует микрофон, чтобы записывать в заметки аудио или звук видео."
           }
         }
       }

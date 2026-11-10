@@ -20,6 +20,48 @@
             "state" : "translated",
             "value" : "Time Blocks"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeitblöcke"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloques de tiempo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloques de tiempo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocchi di tempo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocos de tempo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocos de tempo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Временные блоки"
+          }
         }
       }
     },
@@ -41,6 +83,48 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Calculate in Your Notes"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechne in deinen Notizen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calcula en tus notas"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calcula en tus notas"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calcola nelle tue note"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calcule nas suas notas"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calcula nas tuas notas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Считайте прямо в заметках"
           }
         }
       }
@@ -64,6 +148,48 @@
             "state" : "translated",
             "value" : "What Minglezy Doesn’t Do"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was Minglezy nicht tut"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que Minglezy no hace"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que Minglezy no hace"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cosa Minglezy non fa"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que o Minglezy não faz"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que o Minglezy não faz"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чего Minglezy не делает"
+          }
         }
       }
     },
@@ -85,6 +211,48 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Search Your Images and PDFs"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durchsuche deine Bilder und PDFs"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busca en tus imágenes y PDF"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busca en tus imágenes y PDF"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerca nelle tue immagini e nei PDF"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busque nas suas imagens e PDFs"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesquisa nas tuas imagens e PDF"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поиск в изображениях и PDF"
           }
         }
       }
@@ -108,6 +276,48 @@
             "state" : "translated",
             "value" : "Privacy"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datenschutz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacidad"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacidad"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacidade"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacidade"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конфиденциальность"
+          }
         }
       }
     },
@@ -129,6 +339,48 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In iCloud"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In iCloud"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En iCloud"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En iCloud"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In iCloud"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No iCloud"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No iCloud"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В iCloud"
           }
         }
       }
@@ -152,6 +404,48 @@
             "state" : "translated",
             "value" : "Give a task a time and a duration, and get a reminder before it starts."
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib einer Aufgabe eine Uhrzeit und eine Dauer und erhalte eine Erinnerung, bevor sie beginnt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asigna una hora y una duración a una tarea, y recibe un recordatorio antes de que empiece."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asigna una hora y una duración a una tarea, y recibe un recordatorio antes de que empiece."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assegna un orario e una durata a un’attività e ricevi un promemoria prima che inizi."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Defina um horário e uma duração para uma tarefa e receba um lembrete antes que ela comece."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Define uma hora e uma duração para uma tarefa e recebe um lembrete antes de começar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задайте задаче время и продолжительность и получите напоминание до ее начала."
+          }
         }
       }
     },
@@ -173,6 +467,48 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Smart Folders"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intelligente Ordner"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carpetas inteligentes"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carpetas inteligentes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cartelle smart"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pastas inteligentes"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pastas inteligentes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смарт-папки"
           }
         }
       }
@@ -196,6 +532,48 @@
             "state" : "translated",
             "value" : "Type 12 × 3 = and the result appears. Variables and equations work too."
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schreib 12 × 3 = und das Ergebnis erscheint. Variablen und Gleichungen funktionieren auch."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe 12 × 3 = y aparece el resultado. También funcionan las variables y las ecuaciones."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe 12 × 3 = y aparece el resultado. También funcionan las variables y las ecuaciones."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scrivi 12 × 3 = e appare il risultato. Funzionano anche variabili ed equazioni."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Digite 12 × 3 = e o resultado aparece. Variáveis e equações também funcionam."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escreve 12 × 3 = e o resultado aparece. As variáveis e as equações também funcionam."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите 12 × 3 =, и появится результат. Переменные и уравнения тоже работают."
+          }
         }
       }
     },
@@ -217,6 +595,48 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In Short"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurz gesagt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En resumen"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En resumen"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In breve"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em resumo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em resumo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кратко"
           }
         }
       }
@@ -240,6 +660,48 @@
             "state" : "translated",
             "value" : "Graphs"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Graphen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gráficas"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gráficas"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grafici"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gráficos"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gráficos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Графики"
+          }
         }
       }
     },
@@ -261,6 +723,48 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Shared Note History"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verlauf geteilter Notizen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Historial de notas compartidas"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Historial de notas compartidas"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cronologia delle note condivise"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Histórico de notas compartilhadas"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Histórico das notas partilhadas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "История общих заметок"
           }
         }
       }
@@ -284,6 +788,48 @@
             "state" : "translated",
             "value" : "Invite people to view or edit a note or a folder. They don’t need Plus."
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lade andere ein, eine Notiz oder einen Ordner zu lesen oder zu bearbeiten. Sie brauchen dafür kein Plus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invita a otras personas a leer o modificar una nota o una carpeta. No necesitan Plus."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invita a otras personas a leer o modificar una nota o una carpeta. No necesitan Plus."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invita altre persone a leggere o modificare una nota o una cartella. Non hanno bisogno di Plus."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Convide pessoas para ler ou editar uma nota ou uma pasta. Elas não precisam do Plus."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Convida pessoas para ler ou editar uma nota ou uma pasta. Não precisam do Plus."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приглашайте других читать или изменять заметку или папку. Им не нужен Plus."
+          }
         }
       }
     },
@@ -305,6 +851,48 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your subscription goes through the App Store and is managed by Apple. Minglezy only knows that your subscription is active, without knowing who you are or how you pay."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Abo läuft über den App Store und wird von Apple verwaltet. Minglezy weiß nur, dass dein Abo aktiv ist, ohne zu wissen, wer du bist oder wie du bezahlst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La suscripción se hace a través del App Store y la gestiona Apple. Minglezy solo sabe que tu suscripción está activa, sin conocer tu identidad ni tu forma de pago."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La suscripción se hace a través del App Store y la administra Apple. Minglezy solo sabe que tu suscripción está activa, sin conocer tu identidad ni tu forma de pago."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’abbonamento passa dall’App Store ed è gestito da Apple. Minglezy sa solo che il tuo abbonamento è attivo, senza conoscere la tua identità né il tuo metodo di pagamento."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A assinatura é feita pela App Store e gerenciada pela Apple. O Minglezy só sabe que sua assinatura está ativa, sem conhecer sua identidade nem sua forma de pagamento."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A subscrição é feita através da App Store e gerida pela Apple. O Minglezy só sabe que a tua subscrição está ativa, sem conhecer a tua identidade nem o teu meio de pagamento."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подписка оформляется через App Store, и ею управляет Apple. Minglezy знает только то, что ваша подписка активна, но не знает, кто вы и как вы платите."
           }
         }
       }
@@ -328,6 +916,48 @@
             "state" : "translated",
             "value" : "Audio is turned into text right on your iPhone, without sending anything."
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus Audio wird direkt auf deinem iPhone Text, ohne dass etwas gesendet wird."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El audio se convierte en texto en tu iPhone, sin enviar nada."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El audio se convierte en texto en tu iPhone, sin enviar nada."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’audio diventa testo direttamente sul tuo iPhone, senza inviare nulla."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O áudio vira texto no seu iPhone, sem enviar nada."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O áudio passa a texto no teu iPhone, sem enviar nada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Аудио превращается в текст прямо на iPhone, без отправки куда-либо."
+          }
         }
       }
     },
@@ -349,6 +979,48 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Permissions"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berechtigungen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permisos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permisos"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorizzazioni"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permissões"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorizações"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешения"
           }
         }
       }
@@ -372,6 +1044,48 @@
             "state" : "translated",
             "value" : "Smart Task Lists"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intelligente Aufgabenlisten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listas de tareas inteligentes"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listas de tareas inteligentes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elenchi di attività smart"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listas de tarefas inteligentes"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listas de tarefas inteligentes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смарт-списки задач"
+          }
         }
       }
     },
@@ -393,6 +1107,48 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minglezy stores the notes, tasks, folders, images, videos, audio and files you create or attach on your iPhone. They’re protected by your iPhone’s encryption."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy speichert die Notizen, Aufgaben, Ordner, Bilder, Videos, Audioaufnahmen und Dateien, die du erstellst oder anhängst, auf deinem iPhone. Sie sind durch die Verschlüsselung des iPhone geschützt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy guarda en tu iPhone las notas, tareas, carpetas, imágenes, vídeos, audios y archivos que creas o adjuntas. Están protegidos por el cifrado del iPhone."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy guarda en tu iPhone las notas, tareas, carpetas, imágenes, videos, audios y archivos que creas o adjuntas. Están protegidos por el cifrado del iPhone."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy salva sul tuo iPhone le note, le attività, le cartelle, le immagini, i video, gli audio e i file che crei o alleghi. Sono protetti dalla crittografia dell’iPhone."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Minglezy salva no seu iPhone as notas, tarefas, pastas, imagens, vídeos, áudios e arquivos que você cria ou anexa. Eles são protegidos pela criptografia do iPhone."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Minglezy guarda no teu iPhone as notas, tarefas, pastas, imagens, vídeos, áudios e ficheiros que crias ou anexas. Estão protegidos pela encriptação do iPhone."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy хранит на вашем iPhone заметки, задачи, папки, изображения, видео, аудио и файлы, которые вы создаете или прикрепляете. Они защищены шифрованием iPhone."
           }
         }
       }
@@ -416,6 +1172,48 @@
             "state" : "translated",
             "value" : "Minglezy doesn’t collect any data about you. Your notes, tasks, images and files stay on your iPhone and, if you want, in your own iCloud storage."
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy sammelt keine Daten über dich. Deine Notizen, Aufgaben, Bilder und Dateien bleiben auf deinem iPhone und, wenn du möchtest, in deinem eigenen iCloud-Speicher."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy no recopila ningún dato sobre ti. Tus notas, tareas, imágenes y archivos se quedan en tu iPhone y, si quieres, en tu propio espacio de iCloud."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy no recopila ningún dato sobre ti. Tus notas, tareas, imágenes y archivos se quedan en tu iPhone y, si quieres, en tu propio espacio de iCloud."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy non raccoglie alcun dato su di te. Le tue note, attività, immagini e file restano sul tuo iPhone e, se vuoi, nel tuo spazio iCloud personale."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Minglezy não coleta nenhum dado sobre você. Suas notas, tarefas, imagens e arquivos ficam no seu iPhone e, se você quiser, no seu próprio espaço do iCloud."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Minglezy não recolhe nenhum dado sobre ti. As tuas notas, tarefas, imagens e ficheiros ficam no teu iPhone e, se quiseres, no teu próprio espaço iCloud."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy не собирает о вас никаких данных. Ваши заметки, задачи, изображения и файлы остаются на iPhone и, если хотите, в вашем собственном хранилище iCloud."
+          }
         }
       }
     },
@@ -438,6 +1236,48 @@
             "state" : "translated",
             "value" : "Minglezy doesn’t ask you to create an account, shows no ads, doesn’t track you, doesn’t measure how you use it and doesn’t share any data."
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy verlangt kein Konto, zeigt keine Werbung, verfolgt dich nicht, misst deine Nutzung nicht und gibt keine Daten weiter."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy no te pide crear una cuenta, no muestra publicidad, no te rastrea, no mide cómo la usas y no comparte ningún dato."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy no te pide crear una cuenta, no muestra publicidad, no te rastrea, no mide cómo la usas y no comparte ningún dato."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy non ti chiede di creare un account, non mostra pubblicità, non ti traccia, non misura come la usi e non condivide alcun dato."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Minglezy não pede que você crie uma conta, não exibe anúncios, não rastreia você, não mede seu uso e não compartilha nenhum dado."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Minglezy não te pede para criar uma conta, não mostra publicidade, não te segue, não mede a tua utilização e não partilha nenhum dado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy не просит создавать учетную запись, не показывает рекламу, не отслеживает вас, не измеряет использование и не передает никаких данных."
+          }
         }
       }
     },
@@ -456,6 +1296,48 @@
           }
         },
         "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy Plus"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy Plus"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy Plus"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy Plus"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy Plus"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy Plus"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy Plus"
+          }
+        },
+        "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minglezy Plus"
@@ -482,6 +1364,48 @@
             "state" : "translated",
             "value" : "Minglezy Plus adds advanced features. Your notes, tasks, iCloud sync and export stay free, forever."
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy Plus bietet erweiterte Funktionen. Deine Notizen, Aufgaben, die iCloud-Synchronisierung und der Export bleiben für immer kostenlos."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy Plus añade funciones avanzadas. Tus notas, tus tareas, la sincronización con iCloud y la exportación siguen siendo gratis para siempre."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy Plus agrega funciones avanzadas. Tus notas, tus tareas, la sincronización con iCloud y la exportación siguen siendo gratis para siempre."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy Plus aggiunge funzioni avanzate. Le tue note, le tue attività, la sincronizzazione iCloud e l’esportazione restano gratuite, per sempre."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Minglezy Plus adiciona recursos avançados. Suas notas, suas tarefas, a sincronização com o iCloud e a exportação continuam gratuitas para sempre."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Minglezy Plus acrescenta funcionalidades avançadas. As tuas notas, as tuas tarefas, a sincronização com o iCloud e a exportação continuam gratuitas, para sempre."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy Plus добавляет расширенные функции. Заметки, задачи, синхронизация с iCloud и экспорт остаются бесплатными навсегда."
+          }
         }
       }
     },
@@ -503,6 +1427,48 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minglezy asks you to allow notifications only when you add your first reminder, share for the first time or accept your first invitation. Reminders and sharing notifications are scheduled on your iPhone. The camera, microphone, your photos and your location are used only when you add a photo, a video, audio or a place to a note. When you search for a place, your search is sent to Apple Maps. When you add a link, Minglezy asks that website for its title."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy bittet dich erst um Mitteilungen, wenn du deine erste Erinnerung hinzufügst, zum ersten Mal etwas teilst oder eine erste Einladung annimmst. Erinnerungen und Mitteilungen zu Freigaben werden auf deinem iPhone geplant. Kamera, Mikrofon, deine Fotos und dein Standort werden nur verwendet, wenn du einer Notiz ein Foto, ein Video, Audio oder einen Ort hinzufügst. Wenn du nach einem Ort suchst, wird deine Suche an Apple Karten gesendet. Wenn du einen Link hinzufügst, fragt Minglezy die betreffende Website nach ihrem Titel."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy te pide permiso para enviarte notificaciones solo cuando añades tu primer recordatorio, compartes algo por primera vez o aceptas una primera invitación. Los recordatorios y las notificaciones de elementos compartidos se programan en tu iPhone. La cámara, el micrófono, tus fotos y tu ubicación solo se usan cuando añades una foto, un vídeo, un audio o un lugar a una nota. Cuando buscas un lugar, tu búsqueda se envía a Mapas de Apple. Cuando añades un enlace, Minglezy pide su título al sitio web correspondiente."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy te pide permiso para enviarte notificaciones solo cuando agregas tu primer recordatorio, compartes algo por primera vez o aceptas una primera invitación. Los recordatorios y las notificaciones de elementos compartidos se programan en tu iPhone. La cámara, el micrófono, tus fotos y tu ubicación solo se usan cuando agregas una foto, un video, un audio o un lugar a una nota. Cuando buscas un lugar, tu búsqueda se envía a Mapas de Apple. Cuando agregas un enlace, Minglezy pide su título al sitio web correspondiente."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy ti chiede di consentire le notifiche solo quando aggiungi il tuo primo promemoria, condividi per la prima volta o accetti un primo invito. I promemoria e le notifiche di condivisione sono programmati sul tuo iPhone. La fotocamera, il microfono, le tue foto e la tua posizione vengono usati solo quando aggiungi una foto, un video, un audio o un luogo a una nota. Quando cerchi un luogo, la ricerca viene inviata a Mappe di Apple. Quando aggiungi un link, Minglezy chiede il titolo al sito web interessato."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Minglezy pede permissão para enviar notificações somente quando você adiciona seu primeiro lembrete, compartilha algo pela primeira vez ou aceita um primeiro convite. Os lembretes e as notificações de compartilhamento são agendados no seu iPhone. A câmera, o microfone, suas fotos e sua localização só são usados quando você adiciona uma foto, um vídeo, um áudio ou um local a uma nota. Quando você busca um local, sua busca é enviada ao Mapas da Apple. Quando você adiciona um link, o Minglezy pede o título ao site correspondente."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Minglezy só te pede para permitir notificações quando adicionas o teu primeiro lembrete, partilhas pela primeira vez ou aceitas um primeiro convite. Os lembretes e as notificações de partilha são agendados no teu iPhone. A câmara, o microfone, as tuas fotografias e a tua localização só são usados quando adicionas uma fotografia, um vídeo, um áudio ou um local a uma nota. Quando procuras um local, a tua pesquisa é enviada para os Mapas da Apple. Quando adicionas uma ligação, o Minglezy pede o título ao site em questão."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy запрашивает разрешение на уведомления, только когда вы добавляете первое напоминание, впервые делитесь чем-то или принимаете первое приглашение. Напоминания и уведомления об общем доступе планируются на вашем iPhone. Камера, микрофон, ваши фото и геопозиция используются, только когда вы добавляете в заметку фото, видео, аудио или место. Когда вы ищете место, запрос отправляется в Apple Карты. Когда вы добавляете ссылку, Minglezy запрашивает ее название у соответствующего сайта."
           }
         }
       }
@@ -526,6 +1492,48 @@
             "state" : "translated",
             "value" : "Share and Write Together"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teilen und gemeinsam schreiben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparte y escribe en grupo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparte y escribe en grupo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Condividi e scrivi insieme"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartilhe e escreva em conjunto"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partilha e escreve em conjunto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Делитесь и пишите вместе"
+          }
         }
       }
     },
@@ -547,6 +1555,48 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Multiple Reminders per Task"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehrere Erinnerungen pro Aufgabe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varios recordatorios por tarea"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varios recordatorios por tarea"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Più promemoria per attività"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vários lembretes por tarefa"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vários lembretes por tarefa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Несколько напоминаний для задачи"
           }
         }
       }
@@ -570,6 +1620,48 @@
             "state" : "translated",
             "value" : "Set up to five reminders on a task, so you never forget a thing."
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lege bis zu fünf Erinnerungen für eine Aufgabe fest, damit du nichts mehr vergisst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pon hasta cinco recordatorios en una tarea para no olvidar nada."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pon hasta cinco recordatorios en una tarea para no olvidar nada."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imposta fino a cinque promemoria su un’attività, per non dimenticare più nulla."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Defina até cinco lembretes para uma tarefa e não esqueça mais nada."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Define até cinco lembretes numa tarefa para não te esqueceres de nada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задайте до пяти напоминаний для задачи, чтобы ничего не забыть."
+          }
         }
       }
     },
@@ -591,6 +1683,48 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Protect a note with a password, Face ID or Touch ID."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schütze eine Notiz mit einem Passwort, Face ID oder Touch ID."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protege una nota con una contraseña, Face ID o Touch ID."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protege una nota con una contraseña, Face ID o Touch ID."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proteggi una nota con una password, Face ID o Touch ID."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proteja uma nota com uma senha, o Face ID ou o Touch ID."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protege uma nota com uma palavra-passe, o Face ID ou o Touch ID."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Защитите заметку паролем, Face ID или Touch ID."
           }
         }
       }
@@ -614,6 +1748,48 @@
             "state" : "translated",
             "value" : "When You Share"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn du teilst"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando compartes"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando compartes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando condividi"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando você compartilha"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando partilhas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда вы делитесь"
+          }
         }
       }
     },
@@ -635,6 +1811,48 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Find a note from the text in a photo, a scan or a PDF."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finde eine Notiz über den Text in einem Foto, einem Scan oder einem PDF."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encuentra una nota gracias al texto de una foto, un escaneo o un PDF."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encuentra una nota gracias al texto de una foto, un escaneo o un PDF."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ritrova una nota grazie al testo di una foto, di una scansione o di un PDF."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encontre uma nota pelo texto de uma foto, de um documento digitalizado ou de um PDF."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encontra uma nota pelo texto de uma fotografia, de uma digitalização ou de um PDF."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Находите заметки по тексту на фото, в скане или PDF."
           }
         }
       }
@@ -658,6 +1876,48 @@
             "state" : "translated",
             "value" : "Find an earlier version of a shared note and restore it if you need to."
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finde eine frühere Version einer geteilten Notiz und stelle sie bei Bedarf wieder her."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recupera una versión anterior de una nota compartida y restáurala si lo necesitas."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recupera una versión anterior de una nota compartida y restáurala si lo necesitas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ritrova una versione precedente di una nota condivisa e ripristinala se serve."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encontre uma versão anterior de uma nota compartilhada e restaure-a se precisar."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encontra uma versão anterior de uma nota partilhada e repõe-na se for preciso."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Находите прежние версии общей заметки и восстанавливайте их при необходимости."
+          }
         }
       }
     },
@@ -679,6 +1939,48 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "If your subscription ends, nothing disappears. Your locked notes still open with your password. Your smart folders and lists, calculations, graphs and transcriptions stay put. Your reminders still go off and your shares continue."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn dein Abo endet, verschwindet nichts. Deine gesperrten Notizen lassen sich weiterhin mit deinem Passwort öffnen. Deine intelligenten Ordner und Listen, Berechnungen, Graphen und Transkriptionen bleiben erhalten. Deine Erinnerungen klingeln weiter und deine Freigaben bleiben bestehen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si tu suscripción termina, no desaparece nada. Tus notas bloqueadas se siguen abriendo con tu contraseña. Tus carpetas y listas inteligentes, tus cálculos, tus gráficas y tus transcripciones siguen ahí. Tus recordatorios siguen sonando y lo que compartes sigue compartido."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si tu suscripción termina, no desaparece nada. Tus notas bloqueadas se siguen abriendo con tu contraseña. Tus carpetas y listas inteligentes, tus cálculos, tus gráficas y tus transcripciones siguen ahí. Tus recordatorios siguen sonando y lo que compartes sigue compartido."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se l’abbonamento finisce, non sparisce nulla. Le tue note bloccate si aprono sempre con la tua password. Le tue cartelle ed elenchi smart, i calcoli, i grafici e le trascrizioni restano lì. I promemoria continuano a suonare e le condivisioni proseguono."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se a sua assinatura terminar, nada desaparece. Suas notas bloqueadas continuam abrindo com sua senha. Suas pastas e listas inteligentes, seus cálculos, gráficos e transcrições continuam lá. Seus lembretes continuam tocando e seus compartilhamentos continuam ativos."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se a tua subscrição terminar, nada desaparece. As tuas notas bloqueadas continuam a abrir com a tua palavra-passe. As tuas pastas e listas inteligentes, cálculos, gráficos e transcrições continuam lá. Os teus lembretes continuam a tocar e as tuas partilhas continuam."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если подписка закончится, ничего не пропадет. Заблокированные заметки по-прежнему открываются вашим паролем. Смарт-папки и смарт-списки, расчеты, графики и расшифровки остаются на месте. Напоминания продолжают срабатывать, а общий доступ сохраняется."
           }
         }
       }
@@ -702,6 +2004,48 @@
             "state" : "translated",
             "value" : "If your subscription ends, nothing disappears. Your locked notes still open with your password. Your smart folders and lists, calculations, graphs and transcriptions stay put. Your reminders still go off."
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn dein Abo endet, verschwindet nichts. Deine gesperrten Notizen lassen sich weiterhin mit deinem Passwort öffnen. Deine intelligenten Ordner und Listen, Berechnungen, Graphen und Transkriptionen bleiben erhalten. Deine Erinnerungen klingeln weiter."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si tu suscripción termina, no desaparece nada. Tus notas bloqueadas se siguen abriendo con tu contraseña. Tus carpetas y listas inteligentes, tus cálculos, tus gráficas y tus transcripciones siguen ahí. Tus recordatorios siguen sonando."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si tu suscripción termina, no desaparece nada. Tus notas bloqueadas se siguen abriendo con tu contraseña. Tus carpetas y listas inteligentes, tus cálculos, tus gráficas y tus transcripciones siguen ahí. Tus recordatorios siguen sonando."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se l’abbonamento finisce, non sparisce nulla. Le tue note bloccate si aprono sempre con la tua password. Le tue cartelle ed elenchi smart, i calcoli, i grafici e le trascrizioni restano lì. I promemoria continuano a suonare."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se a sua assinatura terminar, nada desaparece. Suas notas bloqueadas continuam abrindo com sua senha. Suas pastas e listas inteligentes, seus cálculos, gráficos e transcrições continuam lá. Seus lembretes continuam tocando."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se a tua subscrição terminar, nada desaparece. As tuas notas bloqueadas continuam a abrir com a tua palavra-passe. As tuas pastas e listas inteligentes, cálculos, gráficos e transcrições continuam lá. Os teus lembretes continuam a tocar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если подписка закончится, ничего не пропадет. Заблокированные заметки по-прежнему открываются вашим паролем. Смарт-папки и смарт-списки, расчеты, графики и расшифровки остаются на месте. Напоминания продолжают срабатывать."
+          }
         }
       }
     },
@@ -723,6 +2067,48 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "If you’re signed in to iCloud, Minglezy sends your data to your private iCloud storage so you can find it on your other devices. The text of your notes and tasks and the names of your folders are end-to-end encrypted, and only your devices can read them. Minglezy has no server and no access to your data. You can turn off sync or delete your iCloud data at any time in the app’s settings. Your notes then stay on each device. Attached files sync too, up to 100 MB each. A larger file stays on the iPhone that added it."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn du bei iCloud angemeldet bist, sendet Minglezy deine Daten in deinen privaten iCloud-Speicher, damit du sie auf deinen anderen Geräten wiederfindest. Der Text deiner Notizen und Aufgaben und die Namen deiner Ordner sind durchgehend verschlüsselt, nur deine Geräte können sie lesen. Minglezy hat keinen Server und keinen Zugriff auf deine Daten. Du kannst die Synchronisierung jederzeit in den Einstellungen der App ausschalten oder deine iCloud-Daten löschen. Deine Notizen bleiben dann auf jedem Gerät. Angehängte Dateien werden ebenfalls synchronisiert, bis zu 100 MB pro Datei. Eine größere Datei bleibt auf dem iPhone, das sie hinzugefügt hat."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si has iniciado sesión en iCloud, Minglezy envía tus datos a tu espacio privado de iCloud para que los tengas en tus otros dispositivos. El texto de tus notas y tareas y los nombres de tus carpetas tienen cifrado de extremo a extremo, y solo tus dispositivos pueden leerlos. Minglezy no tiene servidor ni acceso a tus datos. Puedes desactivar la sincronización o eliminar tus datos de iCloud en cualquier momento en los ajustes de la app. Tus notas se quedan entonces en cada dispositivo. Los archivos adjuntos también se sincronizan, hasta 100 MB cada uno. Un archivo más grande se queda en el iPhone que lo añadió."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si iniciaste sesión en iCloud, Minglezy envía tus datos a tu espacio privado de iCloud para que los tengas en tus otros dispositivos. El texto de tus notas y tareas y los nombres de tus carpetas tienen cifrado de extremo a extremo, y solo tus dispositivos pueden leerlos. Minglezy no tiene servidor ni acceso a tus datos. Puedes desactivar la sincronización o eliminar tus datos de iCloud en cualquier momento en la configuración de la app. Tus notas se quedan entonces en cada dispositivo. Los archivos adjuntos también se sincronizan, hasta 100 MB cada uno. Un archivo más grande se queda en el iPhone que lo agregó."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se hai effettuato l’accesso a iCloud, Minglezy invia i tuoi dati al tuo spazio iCloud privato, così li ritrovi sugli altri dispositivi. Il testo delle tue note e attività e i nomi delle cartelle sono crittografati end-to-end, e solo i tuoi dispositivi possono leggerli. Minglezy non ha server e non ha alcun accesso ai tuoi dati. Puoi disattivare la sincronizzazione o eliminare i tuoi dati iCloud in qualsiasi momento nelle impostazioni dell’app. Le tue note restano allora su ogni dispositivo. Anche i file allegati vengono sincronizzati, fino a 100 MB ciascuno. Un file più grande resta sull’iPhone che l’ha aggiunto."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se você tiver iniciado sessão no iCloud, o Minglezy envia seus dados para o seu espaço privado do iCloud para que você os encontre nos seus outros dispositivos. O texto das suas notas e tarefas e os nomes das suas pastas têm criptografia de ponta a ponta, e somente seus dispositivos podem lê-los. O Minglezy não tem servidor nem acesso aos seus dados. Você pode desativar a sincronização ou apagar seus dados do iCloud a qualquer momento nos ajustes do app. Suas notas ficam então em cada dispositivo. Os arquivos anexados também são sincronizados, até 100 MB cada. Um arquivo maior fica no iPhone que o adicionou."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se tiveres sessão iniciada no iCloud, o Minglezy envia os teus dados para o teu espaço iCloud privado, para os encontrares nos teus outros dispositivos. O texto das tuas notas e tarefas e os nomes das tuas pastas têm encriptação ponto a ponto, e só os teus dispositivos os podem ler. O Minglezy não tem servidor nem qualquer acesso aos teus dados. Podes desativar a sincronização ou apagar os teus dados do iCloud a qualquer momento nas definições da app. As tuas notas ficam então em cada dispositivo. Os ficheiros anexados também são sincronizados, até 100 MB cada. Um ficheiro maior fica no iPhone que o adicionou."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если вы вошли в iCloud, Minglezy отправляет ваши данные в ваше личное хранилище iCloud, чтобы они были доступны на других устройствах. Текст заметок и задач и названия папок защищены сквозным шифрованием, и прочитать их могут только ваши устройства. У Minglezy нет сервера и нет доступа к вашим данным. Синхронизацию можно отключить, а данные в iCloud удалить в любой момент в настройках приложения. Заметки при этом остаются на каждом устройстве. Вложенные файлы тоже синхронизируются, до 100 МБ каждый. Файл большего размера остается на iPhone, на котором его добавили."
           }
         }
       }
@@ -746,6 +2132,48 @@
             "state" : "translated",
             "value" : "On Your iPhone"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf deinem iPhone"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tu iPhone"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tu iPhone"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sul tuo iPhone"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No seu iPhone"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No teu iPhone"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На вашем iPhone"
+          }
         }
       }
     },
@@ -767,6 +2195,48 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your data belongs to you. You can export it as Markdown and CSV from Settings, and edit or delete it whenever you want. Deleting the app erases its data from your iPhone, and deleting your iCloud data erases it from iCloud."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Daten gehören dir. Du kannst sie in den Einstellungen als Markdown und CSV exportieren und sie jederzeit bearbeiten oder löschen. Wenn du die App löschst, werden ihre Daten vom iPhone entfernt, und wenn du deine iCloud-Daten löschst, werden sie aus iCloud entfernt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus datos te pertenecen. Puedes exportarlos en Markdown y CSV desde los ajustes, y modificarlos o eliminarlos cuando quieras. Eliminar la app borra sus datos del iPhone, y eliminar tus datos de iCloud los borra de iCloud."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus datos te pertenecen. Puedes exportarlos en Markdown y CSV desde la configuración, y modificarlos o eliminarlos cuando quieras. Eliminar la app borra sus datos del iPhone, y eliminar tus datos de iCloud los borra de iCloud."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tuoi dati ti appartengono. Puoi esportarli in Markdown e CSV dalle impostazioni, modificarli o eliminarli quando vuoi. Eliminare l’app cancella i suoi dati dall’iPhone, ed eliminare i tuoi dati iCloud li cancella da iCloud."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seus dados pertencem a você. Você pode exportá-los em Markdown e CSV nos ajustes, e editá-los ou apagá-los quando quiser. Apagar o app remove os dados dele do iPhone, e apagar seus dados do iCloud os remove do iCloud."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os teus dados pertencem-te. Podes exportá-los em Markdown e CSV nas definições, e editá-los ou apagá-los quando quiseres. Apagar a app remove os dados dela do iPhone, e apagar os teus dados do iCloud remove-os do iCloud."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваши данные принадлежат вам. Их можно экспортировать в Markdown и CSV в настройках, а также изменять или удалять когда угодно. Удаление приложения стирает его данные с iPhone, а удаление данных iCloud стирает их из iCloud."
           }
         }
       }
@@ -790,6 +2260,48 @@
             "state" : "translated",
             "value" : "Your Rights"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Rechte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus derechos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus derechos"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tuoi diritti"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seus direitos"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os teus direitos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваши права"
+          }
         }
       }
     },
@@ -811,6 +2323,48 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plot a function like y = 2x + 1 right in a note."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeichne eine Funktion wie y = 2x + 1 direkt in einer Notiz."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dibuja una función como y = 2x + 1 directamente en una nota."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dibuja una función como y = 2x + 1 directamente en una nota."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traccia una funzione come y = 2x + 1 direttamente in una nota."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desenhe uma função como y = 2x + 1 diretamente em uma nota."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desenha uma função como y = 2x + 1 diretamente numa nota."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Стройте график функции, например y = 2x + 1, прямо в заметке."
           }
         }
       }
@@ -834,6 +2388,48 @@
             "state" : "translated",
             "value" : "Transcribe Your Recordings"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transkribiere deine Aufnahmen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transcribe tus grabaciones"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transcribe tus grabaciones"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trascrivi le tue registrazioni"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transcreva suas gravações"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transcreve as tuas gravações"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расшифровывайте записи"
+          }
         }
       }
     },
@@ -855,6 +2451,48 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You can share a note or a folder with other people from the iCloud share sheet. These people have an iCloud account and Minglezy. They see what you share, and edit it only if you give them permission. Their name comes from iCloud, and Minglezy keeps it only on your iPhone to tell you who did what. Change notifications are created on your iPhone, never by a server. You can remove someone or stop sharing at any time, which removes the shared content from that person’s iPhone. Locked notes can’t be shared."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kannst eine Notiz oder einen Ordner über das iCloud-Freigabemenü mit anderen teilen. Diese Personen haben einen iCloud-Account und Minglezy. Sie sehen, was du teilst, und können es nur bearbeiten, wenn du es ihnen erlaubst. Ihr Name stammt aus iCloud, und Minglezy speichert ihn nur auf deinem iPhone, um dir zu zeigen, wer was getan hat. Mitteilungen über Änderungen werden auf deinem iPhone erstellt, nie von einem Server. Du kannst jederzeit jemanden entfernen oder die Freigabe beenden. Der geteilte Inhalt wird dann vom iPhone dieser Person entfernt. Gesperrte Notizen lassen sich nicht teilen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes compartir una nota o una carpeta con otras personas desde la hoja para compartir de iCloud. Esas personas tienen una cuenta de iCloud y Minglezy. Ven lo que compartes y solo lo modifican si les das permiso. Su nombre viene de iCloud, y Minglezy solo lo guarda en tu iPhone para decirte quién hizo qué. Las notificaciones de cambios se crean en tu iPhone, nunca en un servidor. Puedes quitar a alguien o dejar de compartir en cualquier momento, lo que retira el contenido compartido del iPhone de esa persona. Las notas bloqueadas no se pueden compartir."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes compartir una nota o una carpeta con otras personas desde la hoja para compartir de iCloud. Esas personas tienen una cuenta de iCloud y Minglezy. Ven lo que compartes y solo lo modifican si les das permiso. Su nombre viene de iCloud, y Minglezy solo lo guarda en tu iPhone para decirte quién hizo qué. Las notificaciones de cambios se crean en tu iPhone, nunca en un servidor. Puedes quitar a alguien o dejar de compartir en cualquier momento, lo que retira el contenido compartido del iPhone de esa persona. Las notas bloqueadas no se pueden compartir."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puoi condividere una nota o una cartella con altre persone dal foglio di condivisione di iCloud. Queste persone hanno un account iCloud e Minglezy. Vedono ciò che condividi e lo modificano solo se dai loro il permesso. Il loro nome proviene da iCloud, e Minglezy lo conserva solo sul tuo iPhone per dirti chi ha fatto cosa. Le notifiche di modifica vengono create sul tuo iPhone, mai da un server. Puoi rimuovere qualcuno o interrompere la condivisione in qualsiasi momento, e il contenuto condiviso viene rimosso dall’iPhone di quella persona. Le note bloccate non si possono condividere."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você pode compartilhar uma nota ou uma pasta com outras pessoas pelo menu de compartilhamento do iCloud. Essas pessoas têm uma conta do iCloud e o Minglezy. Elas veem o que você compartilha e só editam se você der permissão. O nome delas vem do iCloud, e o Minglezy o guarda somente no seu iPhone para mostrar quem fez o quê. As notificações de alteração são criadas no seu iPhone, nunca por um servidor. Você pode remover alguém ou interromper o compartilhamento a qualquer momento, o que remove o conteúdo compartilhado do iPhone dessa pessoa. Notas bloqueadas não podem ser compartilhadas."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podes partilhar uma nota ou uma pasta com outras pessoas a partir do menu de partilha do iCloud. Essas pessoas têm uma conta iCloud e o Minglezy. Veem o que partilhas e só o editam se lhes deres permissão. O nome delas vem do iCloud, e o Minglezy só o guarda no teu iPhone para te dizer quem fez o quê. As notificações de alteração são criadas no teu iPhone, nunca por um servidor. Podes remover alguém ou terminar a partilha a qualquer momento, o que remove o conteúdo partilhado do iPhone dessa pessoa. As notas bloqueadas não podem ser partilhadas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вы можете поделиться заметкой или папкой с другими людьми через меню общего доступа iCloud. У этих людей есть учетная запись iCloud и Minglezy. Они видят то, чем вы делитесь, и могут изменять это, только если вы разрешите. Их имена берутся из iCloud, и Minglezy хранит их только на вашем iPhone, чтобы показывать, кто что сделал. Уведомления об изменениях создаются на вашем iPhone, а не на сервере. Вы можете в любой момент удалить участника или закрыть доступ, и общее содержимое исчезнет с iPhone этого человека. Заблокированными заметками поделиться нельзя."
           }
         }
       }
@@ -878,6 +2516,48 @@
             "state" : "translated",
             "value" : "A folder that fills itself based on the criteria you choose."
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Ordner, der sich nach den von dir gewählten Kriterien von selbst füllt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una carpeta que se llena sola según los criterios que elijas."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una carpeta que se llena sola según los criterios que elijas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una cartella che si riempie da sola secondo i criteri che scegli."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma pasta que se preenche sozinha de acordo com os critérios que você escolher."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma pasta que se preenche sozinha de acordo com os critérios que escolheres."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Папка, которая сама наполняется по выбранным вами условиям."
+          }
         }
       }
     },
@@ -900,6 +2580,48 @@
             "state" : "translated",
             "value" : "A list that fills itself based on priority, folder or due date."
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Liste, die sich nach Priorität, Ordner oder Fälligkeit von selbst füllt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una lista que se llena sola según la prioridad, la carpeta o la fecha de vencimiento."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una lista que se llena sola según la prioridad, la carpeta o la fecha de vencimiento."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un elenco che si riempie da solo in base a priorità, cartella o scadenza."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma lista que se preenche sozinha de acordo com a prioridade, a pasta ou o vencimento."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma lista que se preenche sozinha de acordo com a prioridade, a pasta ou o prazo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Список, который сам наполняется по приоритету, папке или сроку."
+          }
         }
       }
     },
@@ -921,6 +2643,48 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lock Your Notes"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sperre deine Notizen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloquea tus notas"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloquea tus notas"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocca le tue note"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloqueie suas notas"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloqueia as tuas notas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Блокируйте заметки"
           }
         }
       }

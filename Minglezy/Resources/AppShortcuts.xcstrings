@@ -30,6 +30,69 @@
               "Append to a note in ${applicationName}"
             ]
           }
+        },
+        "de" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Zu einer Notiz in ${applicationName} hinzufügen",
+              "Eine Notiz in ${applicationName} ergänzen"
+            ]
+          }
+        },
+        "es" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Añade a una nota en ${applicationName}",
+              "Completa una nota en ${applicationName}"
+            ]
+          }
+        },
+        "es-419" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Agrega a una nota en ${applicationName}",
+              "Completa una nota en ${applicationName}"
+            ]
+          }
+        },
+        "it" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Aggiungi a una nota in ${applicationName}",
+              "Completa una nota in ${applicationName}"
+            ]
+          }
+        },
+        "pt-BR" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Adicionar a uma nota no ${applicationName}",
+              "Completar uma nota no ${applicationName}"
+            ]
+          }
+        },
+        "pt-PT" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Adiciona a uma nota no ${applicationName}",
+              "Completa uma nota no ${applicationName}"
+            ]
+          }
+        },
+        "ru" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Добавить в заметку в ${applicationName}",
+              "Дополнить заметку в ${applicationName}"
+            ]
+          }
         }
       }
     },
@@ -63,6 +126,76 @@
               "Create a note in ${applicationName}",
               "New note in ${applicationName}",
               "Write a note in ${applicationName}"
+            ]
+          }
+        },
+        "de" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Erstelle eine Notiz in ${applicationName}",
+              "Neue Notiz in ${applicationName}",
+              "Schreib eine Notiz in ${applicationName}"
+            ]
+          }
+        },
+        "es" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Crea una nota en ${applicationName}",
+              "Nueva nota en ${applicationName}",
+              "Escribe una nota en ${applicationName}"
+            ]
+          }
+        },
+        "es-419" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Crea una nota en ${applicationName}",
+              "Nueva nota en ${applicationName}",
+              "Escribe una nota en ${applicationName}"
+            ]
+          }
+        },
+        "it" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Crea una nota in ${applicationName}",
+              "Nuova nota in ${applicationName}",
+              "Scrivi una nota in ${applicationName}"
+            ]
+          }
+        },
+        "pt-BR" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Criar uma nota no ${applicationName}",
+              "Nova nota no ${applicationName}",
+              "Escrever uma nota no ${applicationName}"
+            ]
+          }
+        },
+        "pt-PT" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Cria uma nota no ${applicationName}",
+              "Nova nota no ${applicationName}",
+              "Escreve uma nota no ${applicationName}"
+            ]
+          }
+        },
+        "ru" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Создать заметку в ${applicationName}",
+              "Новая заметка в ${applicationName}",
+              "Написать заметку в ${applicationName}"
             ]
           }
         }
