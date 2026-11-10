@@ -320,10 +320,15 @@
 				es,
 				"es-419",
 				fr,
+				hi,
 				it,
+				ja,
+				ko,
 				"pt-BR",
 				"pt-PT",
 				ru,
+				"zh-Hans",
+				"zh-Hant",
 			);
 			mainGroup = B3D002C98785EE8C8FA79A67;
 			minimizedProjectReferenceProxies = 1;

@@ -62,6 +62,36 @@
             "state" : "translated",
             "value" : "Временные блоки"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タイムブロック"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시간 블록"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "时间块"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "時間區塊"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "टाइम ब्लॉक"
+          }
         }
       }
     },
@@ -125,6 +155,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Считайте прямо в заметках"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メモの中で計算"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메모에서 계산하기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在笔记中计算"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在筆記中計算"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अपने नोट्स में गणना करें"
           }
         }
       }
@@ -190,6 +250,36 @@
             "state" : "translated",
             "value" : "Чего Minglezy не делает"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezyがしないこと"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy가 하지 않는 것"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy 不会做的事"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy 不會做的事"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy क्या नहीं करता"
+          }
         }
       }
     },
@@ -253,6 +343,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Поиск в изображениях и PDF"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像やPDFの中を検索"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미지와 PDF에서 검색하기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索图像和 PDF"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜尋影像和 PDF"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अपनी इमेज और PDF में खोजें"
           }
         }
       }
@@ -318,6 +438,36 @@
             "state" : "translated",
             "value" : "Конфиденциальность"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プライバシー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "개인정보 보호"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐私"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隱私權"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "गोपनीयता"
+          }
         }
       }
     },
@@ -381,6 +531,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В iCloud"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloudで"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud에서"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 iCloud 中"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 iCloud 中"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud में"
           }
         }
       }
@@ -446,6 +626,36 @@
             "state" : "translated",
             "value" : "Задайте задаче время и продолжительность и получите напоминание до ее начала."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タスクに時刻と所要時間を設定すると、始まる前に通知が届きます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "할 일에 시간과 소요 시간을 지정하면 시작하기 전에 알림을 받을 수 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为任务设定时间和时长，开始前会收到提醒。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "為任務設定時間和時長，開始前就會收到提醒。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी कार्य को समय और अवधि दें, और उसके शुरू होने से पहले रिमाइंडर पाएँ।"
+          }
         }
       }
     },
@@ -509,6 +719,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Смарт-папки"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スマートフォルダ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "스마트 폴더"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "智能文件夹"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "智慧型資料夾"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्मार्ट फ़ोल्डर"
           }
         }
       }
@@ -574,6 +814,36 @@
             "state" : "translated",
             "value" : "Введите 12 × 3 =, и появится результат. Переменные и уравнения тоже работают."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12 × 3 = と入力すると結果が表示されます。変数や方程式も使えます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12 × 3 = 을 입력하면 결과가 표시됩니다. 변수와 방정식도 사용할 수 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输入 12 × 3 = 即可显示结果。变量和方程也可以计算。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "輸入 12 × 3 = 就會顯示結果。也可以使用變數和方程式。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12 × 3 = लिखें और नतीजा दिख जाएगा। वेरिएबल और समीकरण भी काम करते हैं।"
+          }
         }
       }
     },
@@ -637,6 +907,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Кратко"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "概要"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "요약"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "简要说明"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "簡要說明"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "संक्षेप में"
           }
         }
       }
@@ -702,6 +1002,36 @@
             "state" : "translated",
             "value" : "Графики"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "グラフ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그래프"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "图表"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "圖表"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ग्राफ़"
+          }
         }
       }
     },
@@ -765,6 +1095,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "История общих заметок"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共有メモの履歴"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공유 메모 기록"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共享笔记历史记录"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共享筆記的歷史記錄"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शेयर किए गए नोट्स का इतिहास"
           }
         }
       }
@@ -830,6 +1190,36 @@
             "state" : "translated",
             "value" : "Приглашайте других читать или изменять заметку или папку. Им не нужен Plus."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メモやフォルダを閲覧または編集するよう、ほかの人を招待できます。招待された人にPlusは必要ありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 사람을 초대하여 메모나 폴더를 읽거나 편집하게 할 수 있습니다. 초대받은 사람에게는 Plus가 필요하지 않습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "邀请他人查看或编辑笔记或文件夹。他们不需要 Plus。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "邀請其他人檢視或編輯筆記或資料夾。他們不需要 Plus。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लोगों को किसी नोट या फ़ोल्डर को पढ़ने या उसमें बदलाव करने के लिए आमंत्रित करें। उन्हें Plus की ज़रूरत नहीं है।"
+          }
         }
       }
     },
@@ -893,6 +1283,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Подписка оформляется через App Store, и ею управляет Apple. Minglezy знает только то, что ваша подписка активна, но не знает, кто вы и как вы платите."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サブスクリプションはApp Storeを通じて購入され、Appleが管理します。Minglezyが知るのはサブスクリプションが有効かどうかだけで、あなたの身元や支払い方法は知りません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "구독은 App Store를 통해 이루어지며 Apple이 관리합니다. Minglezy는 구독이 활성 상태라는 것만 알 뿐, 회원님의 신원이나 결제 수단은 알지 못합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "订阅通过 App Store 完成，并由 Apple 管理。Minglezy 只知道你的订阅是否有效，不知道你的身份或付款方式。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "訂閱透過 App Store 完成，並由 Apple 管理。Minglezy 只知道你的訂閱是否有效，不知道你的身分或付款方式。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सब्सक्रिप्शन App Store के ज़रिए होता है और Apple इसे प्रबंधित करता है। Minglezy सिर्फ़ यह जानता है कि आपका सब्सक्रिप्शन सक्रिय है, आपकी पहचान या भुगतान का तरीका नहीं।"
           }
         }
       }
@@ -958,6 +1378,36 @@
             "state" : "translated",
             "value" : "Аудио превращается в текст прямо на iPhone, без отправки куда-либо."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オーディオはiPhone上で文字に起こされ、どこにも送信されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오디오가 아무것도 전송하지 않고 iPhone에서 텍스트로 변환됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音频直接在 iPhone 上转为文本，不会发送任何内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音訊直接在 iPhone 上轉成文字，不會傳送任何內容。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ऑडियो आपके iPhone पर ही टेक्स्ट में बदलता है, कुछ भी भेजे बिना।"
+          }
         }
       }
     },
@@ -1021,6 +1471,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Разрешения"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アクセス許可"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "권한"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "权限"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "權限"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अनुमतियाँ"
           }
         }
       }
@@ -1086,6 +1566,36 @@
             "state" : "translated",
             "value" : "Смарт-списки задач"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スマートタスクリスト"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "스마트 할 일 목록"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "智能任务列表"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "智慧型任務列表"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्मार्ट कार्य सूचियाँ"
+          }
         }
       }
     },
@@ -1149,6 +1659,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minglezy хранит на вашем iPhone заметки, задачи, папки, изображения, видео, аудио и файлы, которые вы создаете или прикрепляете. Они защищены шифрованием iPhone."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezyは、作成または添付したメモ、タスク、フォルダ、画像、ビデオ、オーディオ、ファイルをiPhoneに保存します。これらはiPhoneの暗号化によって保護されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy는 회원님이 만들거나 첨부한 메모, 할 일, 폴더, 이미지, 비디오, 오디오 및 파일을 iPhone에 저장합니다. 이 데이터는 iPhone의 암호화로 보호됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy 会将你创建或附加的笔记、任务、文件夹、图像、视频、音频和文件存储在 iPhone 上。这些内容受 iPhone 加密保护。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy 會將你建立或附加的筆記、任務、資料夾、影像、影片、音訊和檔案儲存在 iPhone 上。這些內容受 iPhone 的加密保護。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy आपके बनाए या अटैच किए गए नोट्स, कार्य, फ़ोल्डर, इमेज, वीडियो, ऑडियो और फ़ाइलें आपके iPhone पर सहेजता है। ये iPhone के एन्क्रिप्शन से सुरक्षित रहते हैं।"
           }
         }
       }
@@ -1214,6 +1754,36 @@
             "state" : "translated",
             "value" : "Minglezy не собирает о вас никаких данных. Ваши заметки, задачи, изображения и файлы остаются на iPhone и, если хотите, в вашем собственном хранилище iCloud."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezyはあなたに関するデータを一切収集しません。メモ、タスク、画像、ファイルはiPhoneに保存され、希望すればあなた自身のiCloudにも保存されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy는 회원님에 대한 어떤 데이터도 수집하지 않습니다. 메모, 할 일, 이미지 및 파일은 iPhone에 남고, 원하는 경우 회원님의 iCloud 공간에도 저장됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy 不会收集任何关于你的数据。你的笔记、任务、图像和文件保留在 iPhone 上，如果你愿意，也会保存在你自己的 iCloud 空间中。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy 不會收集任何關於你的資料。你的筆記、任務、影像和檔案會留在 iPhone 上，如果你願意，也會存放在你自己的 iCloud 空間中。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy आपके बारे में कोई डेटा इकट्ठा नहीं करता। आपके नोट्स, कार्य, इमेज और फ़ाइलें आपके iPhone पर रहते हैं और, अगर आप चाहें, तो आपकी अपनी iCloud जगह में भी।"
+          }
         }
       }
     },
@@ -1278,6 +1848,36 @@
             "state" : "translated",
             "value" : "Minglezy не просит создавать учетную запись, не показывает рекламу, не отслеживает вас, не измеряет использование и не передает никаких данных."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezyはアカウントの作成を求めず、広告を表示せず、トラッキングをせず、利用状況を計測せず、データを共有しません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy는 계정 생성을 요구하지 않고, 광고를 표시하지 않으며, 회원님을 추적하거나 사용량을 측정하지 않고, 어떤 데이터도 공유하지 않습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy 不要求你创建账户，不显示广告，不跟踪你，不统计你的使用情况，也不共享任何数据。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy 不要求你建立帳號，不顯示廣告，不追蹤你，不統計你的使用情況，也不分享任何資料。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy आपसे खाता बनाने को नहीं कहता, कोई विज्ञापन नहीं दिखाता, आपको ट्रैक नहीं करता, आपके उपयोग को नहीं मापता और कोई डेटा शेयर नहीं करता।"
+          }
         }
       }
     },
@@ -1338,6 +1938,36 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy Plus"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy Plus"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy Plus"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy Plus"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy Plus"
+          }
+        },
+        "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minglezy Plus"
@@ -1406,6 +2036,36 @@
             "state" : "translated",
             "value" : "Minglezy Plus добавляет расширенные функции. Заметки, задачи, синхронизация с iCloud и экспорт остаются бесплатными навсегда."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy Plusでは高度な機能を使えます。メモ、タスク、iCloud同期、書き出しはずっと無料です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy Plus는 고급 기능을 제공합니다. 메모, 할 일, iCloud 동기화 및 내보내기는 계속 무료입니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy Plus 提供高级功能。笔记、任务、iCloud 同步和导出永久免费。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy Plus 提供進階功能。筆記、任務、iCloud 同步和輸出永久免費。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy Plus में उन्नत सुविधाएँ मिलती हैं। आपके नोट्स, कार्य, iCloud सिंक और एक्सपोर्ट हमेशा मुफ़्त रहेंगे।"
+          }
         }
       }
     },
@@ -1469,6 +2129,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minglezy запрашивает разрешение на уведомления, только когда вы добавляете первое напоминание, впервые делитесь чем-то или принимаете первое приглашение. Напоминания и уведомления об общем доступе планируются на вашем iPhone. Камера, микрофон, ваши фото и геопозиция используются, только когда вы добавляете в заметку фото, видео, аудио или место. Когда вы ищете место, запрос отправляется в Apple Карты. Когда вы добавляете ссылку, Minglezy запрашивает ее название у соответствующего сайта."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezyが通知の許可を求めるのは、最初のリマインダーを追加したとき、初めて共有したとき、または初めて招待を受け入れたときだけです。リマインダーと共有の通知はiPhone上で予約されます。カメラ、マイク、写真、位置情報は、メモに写真、ビデオ、オーディオ、場所を追加するときだけ使用されます。場所を検索すると、検索内容はAppleのマップに送信されます。リンクを追加すると、Minglezyはそのサイトにタイトルを問い合わせます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy는 처음으로 알림을 추가하거나, 처음으로 공유하거나, 처음으로 초대를 수락할 때만 알림 허용을 요청합니다. 알림과 공유 알림은 iPhone에서 예약됩니다. 카메라, 마이크, 사진 및 위치는 메모에 사진, 비디오, 오디오 또는 장소를 추가할 때만 사용됩니다. 장소를 검색하면 검색어가 Apple 지도로 전송됩니다. 링크를 추가하면 Minglezy가 해당 웹사이트에 제목을 요청합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只有在你添加第一个提醒、首次共享或首次接受邀请时，Minglezy 才会请求通知权限。提醒和共享通知都在 iPhone 上安排。只有在你向笔记添加照片、视频、音频或地点时，才会使用相机、麦克风、照片和位置。搜索地点时，你的搜索内容会发送到 Apple 地图。添加链接时，Minglezy 会向相应网站请求其标题。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只有在你加入第一個提醒、第一次共享或第一次接受邀請時，Minglezy 才會請求通知權限。提醒和共享通知都在 iPhone 上排程。只有在你為筆記加入照片、影片、音訊或地點時，才會使用相機、麥克風、照片和位置。搜尋地點時，你的搜尋內容會傳送到 Apple 地圖。加入連結時，Minglezy 會向該網站請求其標題。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy नोटिफ़िकेशन की अनुमति सिर्फ़ तब माँगता है जब आप अपना पहला रिमाइंडर जोड़ते हैं, पहली बार कुछ शेयर करते हैं या पहला आमंत्रण स्वीकार करते हैं। रिमाइंडर और शेयरिंग नोटिफ़िकेशन आपके iPhone पर शेड्यूल होते हैं। कैमरा, माइक्रोफ़ोन, आपकी फ़ोटो और आपका स्थान सिर्फ़ तब इस्तेमाल होते हैं जब आप किसी नोट में फ़ोटो, वीडियो, ऑडियो या स्थान जोड़ते हैं। जब आप कोई स्थान खोजते हैं, तो आपकी खोज Apple मैप्स को भेजी जाती है। जब आप कोई लिंक जोड़ते हैं, तो Minglezy उस वेबसाइट से उसका शीर्षक माँगता है।"
           }
         }
       }
@@ -1534,6 +2224,36 @@
             "state" : "translated",
             "value" : "Делитесь и пишите вместе"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共有して一緒に書く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공유하고 함께 작성하기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共享并一起编写"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共享並一起編寫"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शेयर करें और साथ मिलकर लिखें"
+          }
         }
       }
     },
@@ -1597,6 +2317,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Несколько напоминаний для задачи"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1つのタスクに複数の通知"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "할 일당 여러 개의 알림"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每个任务多个提醒"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每項任務多個提醒"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर कार्य के लिए कई रिमाइंडर"
           }
         }
       }
@@ -1662,6 +2412,36 @@
             "state" : "translated",
             "value" : "Задайте до пяти напоминаний для задачи, чтобы ничего не забыть."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1つのタスクに最大5つの通知を設定して、忘れ物をなくせます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "할 일 하나에 최대 5개의 알림을 설정하여 잊지 않도록 하십시오."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为一个任务设置最多五个提醒，再也不会忘事。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "為一項任務設定最多五個提醒，再也不會忘記。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी कार्य पर पाँच तक रिमाइंडर लगाएँ, ताकि कुछ न भूलें।"
+          }
         }
       }
     },
@@ -1725,6 +2505,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Защитите заметку паролем, Face ID или Touch ID."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パスワード、Face ID、Touch IDでメモを保護できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "암호, Face ID 또는 Touch ID로 메모를 보호할 수 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用密码、面容 ID 或触控 ID 保护笔记。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用密碼、Face ID 或 Touch ID 保護筆記。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पासवर्ड, Face ID या Touch ID से नोट सुरक्षित करें।"
           }
         }
       }
@@ -1790,6 +2600,36 @@
             "state" : "translated",
             "value" : "Когда вы делитесь"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共有するとき"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공유할 때"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共享时"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共享時"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जब आप शेयर करते हैं"
+          }
         }
       }
     },
@@ -1853,6 +2693,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Находите заметки по тексту на фото, в скане или PDF."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真、スキャン、PDFの中のテキストからメモを見つけられます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진, 스캔 또는 PDF 속 텍스트로 메모를 찾을 수 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通过照片、扫描件或 PDF 中的文字找到笔记。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "透過照片、掃描文件或 PDF 中的文字找到筆記。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी फ़ोटो, स्कैन या PDF के टेक्स्ट से नोट ढूँढें।"
           }
         }
       }
@@ -1918,6 +2788,36 @@
             "state" : "translated",
             "value" : "Находите прежние версии общей заметки и восстанавливайте их при необходимости."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共有メモの以前のバージョンを見つけて、必要に応じて復元できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공유 메모의 이전 버전을 찾고 필요하면 복원할 수 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "找到共享笔记的早期版本，并在需要时恢复。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "找到共享筆記的早期版本，並在需要時回復。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शेयर किए गए नोट का पुराना संस्करण ढूँढें और ज़रूरत हो तो उसे वापस लाएँ।"
+          }
         }
       }
     },
@@ -1981,6 +2881,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Если подписка закончится, ничего не пропадет. Заблокированные заметки по-прежнему открываются вашим паролем. Смарт-папки и смарт-списки, расчеты, графики и расшифровки остаются на месте. Напоминания продолжают срабатывать, а общий доступ сохраняется."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サブスクリプションが終了しても、何も消えません。ロックされたメモはこれまでどおりパスワードで開けます。スマートフォルダやスマートリスト、計算、グラフ、文字起こしはそのまま残ります。通知も引き続き届き、共有も続きます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "구독이 종료되어도 아무것도 사라지지 않습니다. 잠긴 메모는 계속 암호로 열 수 있습니다. 스마트 폴더와 스마트 목록, 계산, 그래프, 받아쓰기는 그대로 남습니다. 알림도 계속 울리고 공유도 유지됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "即使订阅结束，也不会丢失任何内容。已锁定的笔记仍可用你的密码打开。智能文件夹、智能列表、计算、图表和转写都会保留。提醒照常响起，共享也会继续。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "即使訂閱結束，也不會遺失任何內容。已鎖定的筆記仍可用你的密碼打開。智慧型資料夾、智慧型列表、計算、圖表和轉寫都會保留。提醒照常響起，共享也會繼續。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अगर आपका सब्सक्रिप्शन खत्म हो जाए, तो कुछ भी गायब नहीं होगा। आपके लॉक किए गए नोट्स आपके पासवर्ड से खुलते रहेंगे। आपके स्मार्ट फ़ोल्डर और सूचियाँ, गणनाएँ, ग्राफ़ और ट्रांसक्रिप्शन बने रहेंगे। आपके रिमाइंडर बजते रहेंगे और शेयरिंग जारी रहेगी।"
           }
         }
       }
@@ -2046,6 +2976,36 @@
             "state" : "translated",
             "value" : "Если подписка закончится, ничего не пропадет. Заблокированные заметки по-прежнему открываются вашим паролем. Смарт-папки и смарт-списки, расчеты, графики и расшифровки остаются на месте. Напоминания продолжают срабатывать."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サブスクリプションが終了しても、何も消えません。ロックされたメモはこれまでどおりパスワードで開けます。スマートフォルダやスマートリスト、計算、グラフ、文字起こしはそのまま残ります。通知も引き続き届きます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "구독이 종료되어도 아무것도 사라지지 않습니다. 잠긴 메모는 계속 암호로 열 수 있습니다. 스마트 폴더와 스마트 목록, 계산, 그래프, 받아쓰기는 그대로 남습니다. 알림도 계속 울립니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "即使订阅结束，也不会丢失任何内容。已锁定的笔记仍可用你的密码打开。智能文件夹、智能列表、计算、图表和转写都会保留。提醒照常响起。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "即使訂閱結束，也不會遺失任何內容。已鎖定的筆記仍可用你的密碼打開。智慧型資料夾、智慧型列表、計算、圖表和轉寫都會保留。提醒照常響起。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अगर आपका सब्सक्रिप्शन खत्म हो जाए, तो कुछ भी गायब नहीं होगा। आपके लॉक किए गए नोट्स आपके पासवर्ड से खुलते रहेंगे। आपके स्मार्ट फ़ोल्डर और सूचियाँ, गणनाएँ, ग्राफ़ और ट्रांसक्रिप्शन बने रहेंगे। आपके रिमाइंडर बजते रहेंगे।"
+          }
         }
       }
     },
@@ -2109,6 +3069,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Если вы вошли в iCloud, Minglezy отправляет ваши данные в ваше личное хранилище iCloud, чтобы они были доступны на других устройствах. Текст заметок и задач и названия папок защищены сквозным шифрованием, и прочитать их могут только ваши устройства. У Minglezy нет сервера и нет доступа к вашим данным. Синхронизацию можно отключить, а данные в iCloud удалить в любой момент в настройках приложения. Заметки при этом остаются на каждом устройстве. Вложенные файлы тоже синхронизируются, до 100 МБ каждый. Файл большего размера остается на iPhone, на котором его добавили."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloudにサインインしている場合、Minglezyはデータをあなた専用のiCloudに送信し、ほかのデバイスでも使えるようにします。メモとタスクのテキスト、フォルダの名前はエンドツーエンドで暗号化され、あなたのデバイスだけが読み取れます。Minglezyにはサーバがなく、あなたのデータにアクセスすることもできません。同期のオフやiCloudデータの削除は、Appの設定でいつでも行えます。その場合、メモはそれぞれのデバイスに残ります。添付ファイルも1つにつき100 MBまで同期されます。それより大きいファイルは、追加したiPhoneに残ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud에 로그인되어 있으면 Minglezy는 다른 기기에서도 사용할 수 있도록 데이터를 회원님의 개인 iCloud 공간으로 보냅니다. 메모와 할 일의 텍스트 및 폴더 이름은 종단간 암호화되며, 회원님의 기기만 읽을 수 있습니다. Minglezy에는 서버가 없으며 회원님의 데이터에 접근할 수 없습니다. 앱 설정에서 언제든지 동기화를 끄거나 iCloud 데이터를 삭제할 수 있습니다. 이 경우 메모는 각 기기에 남습니다. 첨부 파일도 파일당 100MB까지 동기화됩니다. 더 큰 파일은 해당 파일을 추가한 iPhone에 남습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果你已登录 iCloud，Minglezy 会将你的数据发送到你的私人 iCloud 空间，以便你在其他设备上使用。笔记和任务的文本以及文件夹名称均经过端到端加密，只有你的设备可以读取。Minglezy 没有服务器，也无法访问你的数据。你可以随时在 App 设置中关闭同步或删除 iCloud 数据。届时笔记会保留在每台设备上。附件也会同步，每个最大 100 MB。更大的文件会保留在添加它的 iPhone 上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果你已登入 iCloud，Minglezy 會將你的資料傳送到你的私人 iCloud 空間，讓你在其他裝置上也能使用。筆記和任務的文字以及資料夾名稱都經過端對端加密，只有你的裝置可以讀取。Minglezy 沒有伺服器，也無法取用你的資料。你可以隨時在 App 設定中關閉同步或刪除 iCloud 資料。屆時筆記會保留在每部裝置上。附件也會同步，每個最大 100 MB。更大的檔案會保留在加入它的 iPhone 上。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अगर आप iCloud में साइन इन हैं, तो Minglezy आपका डेटा आपकी निजी iCloud जगह में भेजता है ताकि वह आपके दूसरे डिवाइस पर भी मिले। आपके नोट्स और कार्यों का टेक्स्ट और आपके फ़ोल्डरों के नाम एंड टू एंड एन्क्रिप्टेड होते हैं, और सिर्फ़ आपके डिवाइस उन्हें पढ़ सकते हैं। Minglezy का कोई सर्वर नहीं है और उसे आपके डेटा तक कोई पहुँच नहीं है। आप किसी भी समय ऐप की सेटिंग्ज़ में सिंक बंद कर सकते हैं या अपना iCloud डेटा डिलीट कर सकते हैं। तब आपके नोट्स हर डिवाइस पर बने रहते हैं। अटैच की गई फ़ाइलें भी सिंक होती हैं, हर फ़ाइल 100 MB तक। इससे बड़ी फ़ाइल उसी iPhone पर रहती है जिस पर उसे जोड़ा गया था।"
           }
         }
       }
@@ -2174,6 +3164,36 @@
             "state" : "translated",
             "value" : "На вашем iPhone"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone上で"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone에서"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你的 iPhone 上"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你的 iPhone 上"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके iPhone पर"
+          }
         }
       }
     },
@@ -2237,6 +3257,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ваши данные принадлежат вам. Их можно экспортировать в Markdown и CSV в настройках, а также изменять или удалять когда угодно. Удаление приложения стирает его данные с iPhone, а удаление данных iCloud стирает их из iCloud."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "データはあなたのものです。設定からMarkdownとCSVで書き出したり、いつでも編集や削除をしたりできます。Appを削除するとiPhoneからデータが消去され、iCloudデータを削除するとiCloudから消去されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "데이터는 회원님의 것입니다. 설정에서 Markdown과 CSV로 내보낼 수 있고, 언제든지 편집하거나 삭제할 수 있습니다. 앱을 삭제하면 iPhone에서 데이터가 지워지고, iCloud 데이터를 삭제하면 iCloud에서 지워집니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的数据属于你。你可以在设置中将其导出为 Markdown 和 CSV，也可以随时编辑或删除。删除 App 会从 iPhone 中抹掉其数据，删除 iCloud 数据会将其从 iCloud 中抹掉。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的資料屬於你。你可以在設定中將其輸出為 Markdown 和 CSV，也可以隨時編輯或刪除。刪除 App 會從 iPhone 中清除其資料，刪除 iCloud 資料會從 iCloud 中清除。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपका डेटा आपका है। आप उसे सेटिंग्ज़ से Markdown और CSV में एक्सपोर्ट कर सकते हैं, और जब चाहें उसमें बदलाव कर सकते हैं या उसे डिलीट कर सकते हैं। ऐप डिलीट करने से उसका डेटा iPhone से मिट जाता है, और iCloud डेटा डिलीट करने से वह iCloud से मिट जाता है।"
           }
         }
       }
@@ -2302,6 +3352,36 @@
             "state" : "translated",
             "value" : "Ваши права"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなたの権利"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "회원님의 권리"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的权利"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的權利"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके अधिकार"
+          }
         }
       }
     },
@@ -2365,6 +3445,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Стройте график функции, например y = 2x + 1, прямо в заметке."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "y = 2x + 1 のような関数をメモの中で直接グラフにできます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "y = 2x + 1 같은 함수를 메모에서 바로 그래프로 그릴 수 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直接在笔记中绘制 y = 2x + 1 这样的函数。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直接在筆記中繪製 y = 2x + 1 這類函數。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "y = 2x + 1 जैसे फ़ंक्शन का ग्राफ़ सीधे नोट में बनाएँ।"
           }
         }
       }
@@ -2430,6 +3540,36 @@
             "state" : "translated",
             "value" : "Расшифровывайте записи"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "録音を文字起こし"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "녹음 받아쓰기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "转写你的录音"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轉寫你的錄音"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अपनी रिकॉर्डिंग ट्रांसक्राइब करें"
+          }
         }
       }
     },
@@ -2493,6 +3633,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Вы можете поделиться заметкой или папкой с другими людьми через меню общего доступа iCloud. У этих людей есть учетная запись iCloud и Minglezy. Они видят то, чем вы делитесь, и могут изменять это, только если вы разрешите. Их имена берутся из iCloud, и Minglezy хранит их только на вашем iPhone, чтобы показывать, кто что сделал. Уведомления об изменениях создаются на вашем iPhone, а не на сервере. Вы можете в любой момент удалить участника или закрыть доступ, и общее содержимое исчезнет с iPhone этого человека. Заблокированными заметками поделиться нельзя."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メモやフォルダは、iCloudの共有シートからほかの人と共有できます。共有相手はiCloudアカウントとMinglezyを持っている必要があります。共有相手はあなたが共有したものを閲覧でき、あなたが許可した場合だけ編集できます。名前はiCloudから取得され、誰が何をしたかを表示するためにあなたのiPhoneだけに保存されます。変更の通知はサーバではなくあなたのiPhone上で作成されます。共有相手の削除や共有の停止はいつでもでき、その人のiPhoneから共有内容が削除されます。ロックされたメモは共有できません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud 공유 시트에서 메모나 폴더를 다른 사람과 공유할 수 있습니다. 공유 대상자는 iCloud 계정과 Minglezy가 있어야 합니다. 대상자는 공유된 항목을 볼 수 있으며, 회원님이 허용한 경우에만 편집할 수 있습니다. 대상자의 이름은 iCloud에서 가져오며, Minglezy는 누가 무엇을 했는지 알려 주기 위해 회원님의 iPhone에만 이름을 보관합니다. 변경 알림은 서버가 아닌 회원님의 iPhone에서 생성됩니다. 언제든지 대상자를 제거하거나 공유를 중단할 수 있으며, 그러면 해당 사람의 iPhone에서 공유된 내용이 제거됩니다. 잠긴 메모는 공유할 수 없습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你可以通过 iCloud 共享表单与他人共享笔记或文件夹。对方需要有 iCloud 账户和 Minglezy。他们可以查看你共享的内容，只有在你授权后才能编辑。他们的名字来自 iCloud，Minglezy 仅在你的 iPhone 上保存这些名字，以便告诉你谁做了什么。更改通知在你的 iPhone 上生成，从不由服务器生成。你可以随时移除某人或停止共享，共享内容随即会从对方的 iPhone 上移除。已锁定的笔记无法共享。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你可以透過 iCloud 分享表單與其他人共享筆記或資料夾。對方需要有 iCloud 帳號和 Minglezy。他們可以檢視你共享的內容，只有在你授權後才能編輯。他們的名字來自 iCloud，Minglezy 只會將名字保留在你的 iPhone 上，用來告訴你誰做了什麼。變更通知是在你的 iPhone 上產生，絕不是由伺服器產生。你可以隨時移除某人或停止共享，共享內容就會從對方的 iPhone 上移除。已鎖定的筆記無法共享。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आप iCloud शेयर शीट से किसी नोट या फ़ोल्डर को दूसरे लोगों के साथ शेयर कर सकते हैं। इन लोगों के पास iCloud खाता और Minglezy होना चाहिए। वे देख सकते हैं कि आपने क्या शेयर किया है, और आपकी अनुमति होने पर ही उसमें बदलाव कर सकते हैं। उनका नाम iCloud से आता है, और Minglezy उसे सिर्फ़ आपके iPhone पर रखता है ताकि आपको बता सके कि किसने क्या किया। बदलाव के नोटिफ़िकेशन आपके iPhone पर बनते हैं, किसी सर्वर पर कभी नहीं। आप किसी भी समय किसी को हटा सकते हैं या शेयरिंग बंद कर सकते हैं, जिससे शेयर की गई सामग्री उस व्यक्ति के iPhone से हट जाती है। लॉक किए गए नोट्स शेयर नहीं किए जा सकते।"
           }
         }
       }
@@ -2558,6 +3728,36 @@
             "state" : "translated",
             "value" : "Папка, которая сама наполняется по выбранным вами условиям."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選んだ条件に合うものが自動で集まるフォルダです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선택한 조건에 따라 자동으로 채워지는 폴더입니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根据你选择的条件自动填充的文件夹。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "依照你選擇的條件自動填入的資料夾。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एक फ़ोल्डर जो आपकी चुनी हुई शर्तों के अनुसार अपने आप भरता है।"
+          }
         }
       }
     },
@@ -2622,6 +3822,36 @@
             "state" : "translated",
             "value" : "Список, который сам наполняется по приоритету, папке или сроку."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "優先度、フォルダ、期限に合うものが自動で集まるリストです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "우선순위, 폴더 또는 마감일에 따라 자동으로 채워지는 목록입니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根据优先级、文件夹或截止日期自动填充的列表。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "依照優先順序、資料夾或截止日期自動填入的列表。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एक सूची जो प्राथमिकता, फ़ोल्डर या नियत तिथि के अनुसार अपने आप भरती है।"
+          }
         }
       }
     },
@@ -2685,6 +3915,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Блокируйте заметки"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メモをロック"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메모 잠그기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "锁定你的笔记"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鎖定你的筆記"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अपने नोट्स लॉक करें"
           }
         }
       }

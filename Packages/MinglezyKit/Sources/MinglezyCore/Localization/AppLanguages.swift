@@ -13,7 +13,9 @@ import Foundation
 public enum AppLanguages {
     /// Les langues entièrement traduites, telles que les catalogues les nomment. Une langue n'entre ici
     /// que quand toutes ses chaînes sont traduites : le test des catalogues le vérifie.
-    public static let supported = ["en", "en-GB", "fr", "de", "es", "es-419", "it", "pt-BR", "pt-PT", "ru"]
+    public static let supported = [
+        "en", "en-GB", "fr", "de", "es", "es-419", "it", "pt-BR", "pt-PT", "ru", "ja", "ko", "zh-Hans", "zh-Hant", "hi",
+    ]
 
     /// La langue de repli, quand aucune langue de l'iPhone n'est traduite.
     public static let fallback = "en"

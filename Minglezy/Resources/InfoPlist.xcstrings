@@ -41,30 +41,23 @@
     },
     "NSCalendarsFullAccessUsageDescription" : {
       "comment" : "Privacy - Calendars Full Access Usage Description",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy liest deine Termine, um sie neben deinen Aufgaben anzuzeigen. Es ändert keinen davon."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minglezy reads your events to show them alongside your tasks. It never changes any of them."
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Minglezy lit tes événements pour les montrer avec tes tâches. Il n'en modifie aucun."
-          }
-        },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minglezy reads your events to show them alongside your tasks. It never changes any of them."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Minglezy liest deine Termine, um sie neben deinen Aufgaben anzuzeigen. Es ändert keinen davon."
           }
         },
         "es" : {
@@ -79,10 +72,34 @@
             "value" : "Minglezy lee tus eventos para mostrarlos junto a tus tareas. No modifica ninguno."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy lit tes événements pour les montrer avec tes tâches. Il n'en modifie aucun."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy आपके इवेंट पढ़ता है ताकि उन्हें आपके कार्यों के साथ दिखा सके। यह उनमें कोई बदलाव नहीं करता।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minglezy legge i tuoi eventi per mostrarli insieme alle tue attività. Non ne modifica nessuno."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezyはイベントを読み取り、タスクと一緒に表示します。イベントを変更することはありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy는 일정을 읽어 할 일과 함께 표시합니다. 일정은 변경하지 않습니다."
           }
         },
         "pt-BR" : {
@@ -102,35 +119,40 @@
             "state" : "translated",
             "value" : "Minglezy читает ваши события, чтобы показывать их рядом с задачами. Приложение ничего в них не меняет."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy 会读取你的日程，以便与任务一起显示。它不会修改任何日程。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy 會讀取你的行程，以便和任務一起顯示。它不會修改任何行程。"
+          }
         }
       }
     },
     "NSCameraUsageDescription" : {
       "comment" : "Privacy - Camera Usage Description",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy verwendet die Kamera, um deinen Notizen ein Foto, ein Video oder Text hinzuzufügen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minglezy uses the camera to add a photo, a video or text to your notes."
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Minglezy utilise l'appareil photo pour ajouter une photo, une vidéo ou du texte à tes notes."
-          }
-        },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minglezy uses the camera to add a photo, a video or text to your notes."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Minglezy verwendet die Kamera, um deinen Notizen ein Foto, ein Video oder Text hinzuzufügen."
           }
         },
         "es" : {
@@ -145,10 +167,34 @@
             "value" : "Minglezy usa la cámara para agregar una foto, un video o texto a tus notas."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy utilise l'appareil photo pour ajouter une photo, une vidéo ou du texte à tes notes."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy आपके नोट्स में फ़ोटो, वीडियो या टेक्स्ट जोड़ने के लिए कैमरा का उपयोग करता है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minglezy usa la fotocamera per aggiungere una foto, un video o del testo alle tue note."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezyはメモに写真、ビデオ、テキストを追加するためにカメラを使用します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy는 메모에 사진, 비디오 또는 텍스트를 추가하기 위해 카메라를 사용합니다."
           }
         },
         "pt-BR" : {
@@ -168,35 +214,40 @@
             "state" : "translated",
             "value" : "Minglezy использует камеру, чтобы добавлять в заметки фото, видео или текст."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy 使用相机为你的笔记添加照片、视频或文本。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy 會使用相機為你的筆記加入照片、影片或文字。"
+          }
         }
       }
     },
     "NSFaceIDUsageDescription" : {
       "comment" : "Privacy - Face ID Usage Description",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy verwendet Face ID, um deine gesperrten Notizen zu öffnen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minglezy uses Face ID to open your locked notes."
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Minglezy utilise Face ID pour ouvrir tes notes verrouillées."
-          }
-        },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minglezy uses Face ID to open your locked notes."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Minglezy verwendet Face ID, um deine gesperrten Notizen zu öffnen."
           }
         },
         "es" : {
@@ -211,10 +262,34 @@
             "value" : "Minglezy usa Face ID para abrir tus notas bloqueadas."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy utilise Face ID pour ouvrir tes notes verrouillées."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy आपके लॉक किए गए नोट्स खोलने के लिए Face ID का उपयोग करता है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minglezy usa Face ID per aprire le tue note bloccate."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezyはロックされたメモを開くためにFace IDを使用します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy는 잠긴 메모를 열기 위해 Face ID를 사용합니다."
           }
         },
         "pt-BR" : {
@@ -234,35 +309,40 @@
             "state" : "translated",
             "value" : "Minglezy использует Face ID, чтобы открывать заблокированные заметки."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy 使用面容 ID 打开你已锁定的笔记。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy 會使用 Face ID 打開你已鎖定的筆記。"
+          }
         }
       }
     },
     "NSLocationWhenInUseUsageDescription" : {
       "comment" : "Privacy - Location When In Use Usage Description",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy verwendet deinen Standort nur, wenn du einer Notiz hinzufügst, wo du gerade bist."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minglezy uses your location only when you add where you are to a note."
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Minglezy utilise ta position seulement quand tu ajoutes l'endroit où tu es à une note."
-          }
-        },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minglezy uses your location only when you add where you are to a note."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Minglezy verwendet deinen Standort nur, wenn du einer Notiz hinzufügst, wo du gerade bist."
           }
         },
         "es" : {
@@ -277,10 +357,34 @@
             "value" : "Minglezy usa tu ubicación solo cuando agregas a una nota el lugar donde estás."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy utilise ta position seulement quand tu ajoutes l'endroit où tu es à une note."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy आपके स्थान का उपयोग केवल तब करता है जब आप किसी नोट में अपनी मौजूदा जगह जोड़ते हैं।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minglezy usa la tua posizione solo quando aggiungi a una nota il luogo in cui ti trovi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezyは、現在地をメモに追加するときだけ位置情報を使用します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy는 현재 있는 장소를 메모에 추가할 때만 위치를 사용합니다."
           }
         },
         "pt-BR" : {
@@ -300,35 +404,40 @@
             "state" : "translated",
             "value" : "Minglezy использует вашу геопозицию, только когда вы добавляете в заметку место, где находитесь."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只有在你将所在位置添加到笔记时，Minglezy 才会使用你的位置。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只有在你將所在位置加入筆記時，Minglezy 才會使用你的位置。"
+          }
         }
       }
     },
     "NSMicrophoneUsageDescription" : {
       "comment" : "Privacy - Microphone Usage Description",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy verwendet das Mikrofon, um in deinen Notizen Audio oder den Ton eines Videos aufzunehmen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minglezy uses the microphone to record audio or the sound of a video in your notes."
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Minglezy utilise le micro pour enregistrer un son ou le son d'une vidéo dans tes notes."
-          }
-        },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minglezy uses the microphone to record audio or the sound of a video in your notes."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Minglezy verwendet das Mikrofon, um in deinen Notizen Audio oder den Ton eines Videos aufzunehmen."
           }
         },
         "es" : {
@@ -343,10 +452,34 @@
             "value" : "Minglezy usa el micrófono para grabar audio o el sonido de un video en tus notas."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy utilise le micro pour enregistrer un son ou le son d'une vidéo dans tes notes."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy आपके नोट्स में ऑडियो या वीडियो की आवाज़ रिकॉर्ड करने के लिए माइक्रोफ़ोन का उपयोग करता है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minglezy usa il microfono per registrare audio o il suono di un video nelle tue note."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezyはメモにオーディオやビデオの音声を録音するためにマイクを使用します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy는 메모에 오디오나 비디오의 소리를 녹음하기 위해 마이크를 사용합니다."
           }
         },
         "pt-BR" : {
@@ -365,6 +498,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minglezy использует микрофон, чтобы записывать в заметки аудио или звук видео."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy 使用麦克风在笔记中录制音频或视频的声音。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy 會使用麥克風在筆記中錄製音訊或影片的聲音。"
           }
         }
       }

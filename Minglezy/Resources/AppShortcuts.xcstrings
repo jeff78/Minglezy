@@ -2,8 +2,16 @@
   "sourceLanguage" : "en",
   "strings" : {
     "Ajoute à une note dans ${applicationName}" : {
-      "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Zu einer Notiz in ${applicationName} hinzufügen",
+              "Eine Notiz in ${applicationName} ergänzen"
+            ]
+          }
+        },
         "en" : {
           "stringSet" : {
             "state" : "translated",
@@ -13,30 +21,12 @@
             ]
           }
         },
-        "fr" : {
-          "stringSet" : {
-            "state" : "translated",
-            "values" : [
-              "Ajoute à une note dans ${applicationName}",
-              "Complète une note dans ${applicationName}"
-            ]
-          }
-        },
         "en-GB" : {
           "stringSet" : {
             "state" : "translated",
             "values" : [
               "Add to a note in ${applicationName}",
               "Append to a note in ${applicationName}"
-            ]
-          }
-        },
-        "de" : {
-          "stringSet" : {
-            "state" : "translated",
-            "values" : [
-              "Zu einer Notiz in ${applicationName} hinzufügen",
-              "Eine Notiz in ${applicationName} ergänzen"
             ]
           }
         },
@@ -58,12 +48,48 @@
             ]
           }
         },
+        "fr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Ajoute à une note dans ${applicationName}",
+              "Complète une note dans ${applicationName}"
+            ]
+          }
+        },
+        "hi" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} में नोट में जोड़ें",
+              "${applicationName} में नोट पूरा करें"
+            ]
+          }
+        },
         "it" : {
           "stringSet" : {
             "state" : "translated",
             "values" : [
               "Aggiungi a una nota in ${applicationName}",
               "Completa una nota in ${applicationName}"
+            ]
+          }
+        },
+        "ja" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}でメモに追加",
+              "${applicationName}でメモに書き足す"
+            ]
+          }
+        },
+        "ko" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}에서 메모에 추가",
+              "${applicationName}에서 메모에 덧붙이기"
             ]
           }
         },
@@ -93,12 +119,39 @@
               "Дополнить заметку в ${applicationName}"
             ]
           }
+        },
+        "zh-Hans" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "在${applicationName}中添加到笔记",
+              "在${applicationName}中补充笔记"
+            ]
+          }
+        },
+        "zh-Hant" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "在${applicationName}中加入筆記",
+              "在${applicationName}中補充筆記"
+            ]
+          }
         }
       }
     },
     "Crée une note dans ${applicationName}" : {
-      "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Erstelle eine Notiz in ${applicationName}",
+              "Neue Notiz in ${applicationName}",
+              "Schreib eine Notiz in ${applicationName}"
+            ]
+          }
+        },
         "en" : {
           "stringSet" : {
             "state" : "translated",
@@ -109,16 +162,6 @@
             ]
           }
         },
-        "fr" : {
-          "stringSet" : {
-            "state" : "translated",
-            "values" : [
-              "Crée une note dans ${applicationName}",
-              "Nouvelle note dans ${applicationName}",
-              "Écris une note dans ${applicationName}"
-            ]
-          }
-        },
         "en-GB" : {
           "stringSet" : {
             "state" : "translated",
@@ -126,16 +169,6 @@
               "Create a note in ${applicationName}",
               "New note in ${applicationName}",
               "Write a note in ${applicationName}"
-            ]
-          }
-        },
-        "de" : {
-          "stringSet" : {
-            "state" : "translated",
-            "values" : [
-              "Erstelle eine Notiz in ${applicationName}",
-              "Neue Notiz in ${applicationName}",
-              "Schreib eine Notiz in ${applicationName}"
             ]
           }
         },
@@ -159,6 +192,26 @@
             ]
           }
         },
+        "fr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Crée une note dans ${applicationName}",
+              "Nouvelle note dans ${applicationName}",
+              "Écris une note dans ${applicationName}"
+            ]
+          }
+        },
+        "hi" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} में नोट बनाएँ",
+              "${applicationName} में नया नोट",
+              "${applicationName} में नोट लिखें"
+            ]
+          }
+        },
         "it" : {
           "stringSet" : {
             "state" : "translated",
@@ -166,6 +219,26 @@
               "Crea una nota in ${applicationName}",
               "Nuova nota in ${applicationName}",
               "Scrivi una nota in ${applicationName}"
+            ]
+          }
+        },
+        "ja" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}でメモを作成",
+              "${applicationName}で新規メモ",
+              "${applicationName}でメモを書く"
+            ]
+          }
+        },
+        "ko" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}에서 메모 생성",
+              "${applicationName}에서 새로운 메모",
+              "${applicationName}에서 메모 작성"
             ]
           }
         },
@@ -196,6 +269,26 @@
               "Создать заметку в ${applicationName}",
               "Новая заметка в ${applicationName}",
               "Написать заметку в ${applicationName}"
+            ]
+          }
+        },
+        "zh-Hans" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "在${applicationName}中创建笔记",
+              "在${applicationName}中新建笔记",
+              "在${applicationName}中写笔记"
+            ]
+          }
+        },
+        "zh-Hant" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "在${applicationName}中建立筆記",
+              "在${applicationName}中新增筆記",
+              "在${applicationName}中寫筆記"
             ]
           }
         }
