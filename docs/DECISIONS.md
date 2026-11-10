@@ -1772,6 +1772,20 @@ Ce que Jeff demande contredit D61 : toutes les occurrences visibles dans le cale
 - **Tests.** Les tests de la suite « Langues » couvrent les 10 langues. Ils vérifient les variantes (Autriche et Suisse vers l'allemand, Mexique, Argentine et États-Unis vers l'espagnol d'Amérique latine, Angola vers le portugais du Portugal) et l'ordre des préférences (suédois puis allemand donne l'allemand). **Résultat le 10 novembre 2026** : les 538 tests du cœur passent. Vérifié sur le simulateur : l'écran d'accueil en allemand et en russe, sans texte coupé.
 - **Non fait dans L2** : les écrans denses (calendrier, menus, réglages) dans chaque langue sont pour L4. **Traductions faites par Claude**, sans relecteur natif. Les points à faire relire en priorité sont le russe (accords, « (а) ») et le portugais du Portugal.
 
+### D142. Cinq langues d'Asie (jalon L3)
+
+*Fait le 10 novembre 2026, à valider par Jeff.* Japonais, coréen, chinois simplifié, chinois traditionnel et hindi, complets dans les 7 catalogues. `AppLanguages.supported` compte les 15 langues demandées.
+
+- **Ton.** Forme polie des apps d'Apple : です・ます en japonais, 합니다 et 하십시오 en coréen, 你 en chinois, आप en hindi. Les noms de personnes prennent さん en japonais et 님 en coréen (« %@さんがメモを追加しました »). En hindi, la construction en ने accorde le verbe avec l'objet et non avec la personne, ce qui évite de supposer son genre (« %@ ने एक नोट जोड़ा »).
+- **Vocabulaire d'Apple dans chaque pays.** Japonais : メモ, フォルダ, タグ, 設定, 最近削除した項目, ピンで固定, フラグ. Coréen : 메모, 폴더, 할 일, 설정, 최근 삭제된 항목, 고정, 깃발. Chinois simplifié : 笔记, 文件夹, 标签, 任务, 设置, 最近删除, 置顶, 旗标, 视频, 存储. Chinois traditionnel, Taïwan : 筆記, 資料夾, 檔案, 影片, 設定, 搜尋, 釘選, 儲存, 行事曆. Hindi : les mots anglais translittérés qu'emploie Apple en Inde (नोट, फ़ोल्डर, टैग, सेटिंग्ज़) et कार्य pour les tâches.
+- **Le chinois traditionnel est traduit à part**, pas converti depuis le simplifié : le vocabulaire de Taïwan diffère, pas seulement l'écriture. Une vérification automatique confirme qu'aucun caractère simplifié courant n'y figure.
+- **Le nom de la biométrie** (« Face ID », « Touch ID », « Optic ID ») passe par le catalogue au lieu d'être écrit en dur. Il reste le même partout, sauf en chinois simplifié où Apple dit « 面容 ID » et « 触控 ID ».
+- **Ponctuation.** Les deux-points et points-virgules pleine chasse (`：`, `；`) et le tiret long sont interdits comme ailleurs. Les plages horaires s'écrivent « 10:00から11:00まで », « 10:00부터 11:00까지 », « 10:00至11:00 », « 10:00 से 11:00 तक ». Guillemets : 「」 en japonais et au chinois traditionnel, “” en coréen, en chinois simplifié et en hindi.
+- **Pluriels** : une seule forme en japonais, coréen et chinois. Une et autres en hindi.
+- **Choix de la langue.** Chine vers le chinois simplifié. Taïwan, Hong Kong et le cantonais vers le chinois traditionnel. Un iPhone réglé en anglais de l'Inde puis en hindi reste en anglais britannique, l'ordre des réglages l'emporte.
+- **Tests.** La suite « Langues » couvre les 15 langues. **Résultat le 10 novembre 2026** : les 538 tests du cœur et les 67 de Features passent. Vérifié sur le simulateur : l'écran d'accueil en japonais, chinois traditionnel et hindi, sans texte coupé. Une coupure malheureuse en hindi (« सेट अप ») a été corrigée.
+- **Non fait dans L3** : les écrans denses dans chaque langue sont pour L4. Vision ne lit pas l'hindi dans les images (D140). **Traductions faites par Claude**, sans relecteur natif. À relire en priorité : l'hindi, le coréen et le chinois traditionnel.
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.
