@@ -79,15 +79,6 @@ extension View {
     }
 }
 
-/// Une tâche « signalée », comme dans Rappels (D135). Le champ reste `isFavorite` dans la base.
-private func favoriteLabel(_ isFavorite: Bool) -> some View {
-    Label {
-        isFavorite ? Text("Retirer le signalement", bundle: .module) : Text("Signaler", bundle: .module)
-    } icon: {
-        Image(systemName: isFavorite ? "flag.slash" : "flag")
-    }
-}
-
 private func pinLabel(_ isPinned: Bool) -> some View {
     Label {
         isPinned ? Text("Désépingler", bundle: .module) : Text("Épingler", bundle: .module)
@@ -213,12 +204,6 @@ private struct TaskActionsModifier: ViewModifier {
                     moveLabel
                 }
                 .tint(.indigo)
-                Button {
-                    Task { try? await services.tasks.setFavorite(!task.isFavorite, id: task.id) }
-                } label: {
-                    favoriteLabel(task.isFavorite)
-                }
-                .tint(.orange)
             }
             // L'appui long propose le menu, pour une tâche ouverte comme pour une terminée (D112). Sur une tâche ouverte, il garde aussi son
             // premier rôle : le doigt qui bouge après la levée de la ligne la glisse (D101).
@@ -240,11 +225,6 @@ private struct TaskActionsModifier: ViewModifier {
             moving = .task(task)
         } label: {
             moveLabel
-        }
-        Button {
-            Task { try? await services.tasks.setFavorite(!task.isFavorite, id: task.id) }
-        } label: {
-            favoriteLabel(task.isFavorite)
         }
         Button(role: .destructive) {
             Task { try? await services.tasks.trash(id: task.id) }

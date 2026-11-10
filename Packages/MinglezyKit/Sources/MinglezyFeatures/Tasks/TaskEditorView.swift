@@ -71,7 +71,8 @@ public struct TaskEditorScreen: View {
                     }
                 }
 
-                // La priorité a sa ligne, avec son nom et un menu, comme dans Rappels (D135).
+                // La priorité a sa ligne, avec son nom et un menu, comme dans Rappels (D135). Son cercle prend la couleur
+                // que la case de la tâche aura dans la liste (D144).
                 Section {
                     Picker(selection: $model.priority) {
                         Text("Aucune", bundle: .module).tag(TaskItem.Priority.unset)
@@ -79,19 +80,14 @@ public struct TaskEditorScreen: View {
                         Text("Moyenne", bundle: .module).tag(TaskItem.Priority.medium)
                         Text("Haute", bundle: .module).tag(TaskItem.Priority.high)
                     } label: {
-                        Text("Priorité", bundle: .module)
+                        Label {
+                            Text("Priorité", bundle: .module)
+                        } icon: {
+                            PriorityCircle(priority: model.priority)
+                        }
                     }
                     .pickerStyle(.menu)
                     .accessibilityIdentifier("task.priority")
-                    Toggle(isOn: $model.isFavorite) {
-                        Label {
-                            Text("Signalée", bundle: .module)
-                        } icon: {
-                            Image(systemName: "flag.fill")
-                                .foregroundStyle(.orange)
-                        }
-                    }
-                    .accessibilityIdentifier("task.flag")
                 }
 
                 TaskRemindersSection(model: model, plusGate: plusGate, services: services)

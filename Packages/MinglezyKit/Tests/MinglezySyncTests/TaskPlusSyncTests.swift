@@ -88,14 +88,14 @@ struct TaskPlusSyncTests {
         let phone = try FakeDevice("iPhone")
         let tablet = try FakeDevice("iPad")
         var filter = TaskFilter()
-        filter.favoriteOnly = true
-        let list = SmartTaskList(name: "Mes favorites", filter: filter, now: moment(0))
+        filter.recurringOnly = true
+        let list = SmartTaskList(name: "Qui se répètent", filter: filter, now: moment(0))
         try await phone.services.smartTaskLists.save(list, now: moment(1))
 
         try await phone.sync(with: cloud)
         try await tablet.sync(with: cloud)
         let received = try #require(try await tablet.services.smartTaskLists.smartTaskList(id: list.id))
-        #expect(received.name == "Mes favorites")
+        #expect(received.name == "Qui se répètent")
         #expect(received.filter == filter)
 
         try await tablet.services.smartTaskLists.delete(id: list.id, now: moment(10))

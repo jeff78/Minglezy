@@ -63,7 +63,6 @@ struct TaskFilterForm: View {
         }
 
         Section {
-            Toggle(isOn: $filter.favoriteOnly) { Text("Signalées", bundle: .module) }
             Toggle(isOn: $filter.hasReminder) { Text("Avec un rappel", bundle: .module) }
             Toggle(isOn: $filter.hasTimeBlock) { Text("Avec une heure", bundle: .module) }
             Toggle(isOn: $filter.recurringOnly) { Text("Qui se répètent", bundle: .module) }
@@ -80,7 +79,11 @@ struct TaskFilterForm: View {
                     if isOn { filter.priorities.insert(priority) } else { filter.priorities.remove(priority) }
                 })
         ) {
-            title
+            Label {
+                title
+            } icon: {
+                PriorityCircle(priority: priority)
+            }
         }
         .accessibilityIdentifier("taskfilter.priority.\(priority.rawValue)")
     }

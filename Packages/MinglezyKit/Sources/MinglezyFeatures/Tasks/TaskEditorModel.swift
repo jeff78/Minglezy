@@ -32,7 +32,6 @@ final class TaskEditorModel {
     /// L'heure de début, en minutes depuis minuit le jour de l'échéance (D128).
     var startMinute: Int? { didSet { if startMinute != oldValue { markDirty() } } }
     var durationMinutes: Int? { didSet { if durationMinutes != oldValue { markDirty() } } }
-    var isFavorite: Bool { didSet { if isFavorite != oldValue { markDirty() } } }
     /// Les éléments de la liste de la tâche (D65).
     var checklist: [ChecklistItem] { didSet { if checklist != oldValue { markDirty() } } }
     /// La note liée à la tâche : celle d'où elle vient, ou celle qu'on lui a ajoutée (D65).
@@ -81,7 +80,6 @@ final class TaskEditorModel {
         self.extraReminders = extras
         self.startMinute = task.startMinute
         self.durationMinutes = task.durationMinutes
-        self.isFavorite = task.isFavorite
         self.spaceId = task.spaceId
         self.checklist = task.checklist
         self.sourceNoteId = task.sourceNoteId
@@ -275,7 +273,6 @@ final class TaskEditorModel {
         task.extraReminders = extraReminders
         task.startMinute = dueDate == nil ? nil : startMinute
         task.durationMinutes = dueDate == nil || startMinute == nil ? nil : durationMinutes
-        task.isFavorite = isFavorite
         task.spaceId = spaceId
         task.checklist = checklist
         task.sourceNoteId = sourceNoteId
@@ -310,7 +307,6 @@ final class TaskEditorModel {
         take(\.extraReminders, current: extraReminders) { extraReminders = $0 }
         take(\.startMinute, current: startMinute) { startMinute = $0 }
         take(\.durationMinutes, current: durationMinutes) { durationMinutes = $0 }
-        take(\.isFavorite, current: isFavorite) { isFavorite = $0 }
         take(\.spaceId, current: spaceId) { spaceId = $0 }
         take(\.checklist, current: checklist) { checklist = $0 }
         take(\.sourceNoteId, current: sourceNoteId) { sourceNoteId = $0 }

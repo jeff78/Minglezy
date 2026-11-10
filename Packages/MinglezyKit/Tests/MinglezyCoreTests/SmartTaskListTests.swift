@@ -102,10 +102,8 @@ struct SmartTaskFilterTests {
         #expect(!matches(filter, TaskItem(title: "Dans le dossier", spaceId: parent.id), tree: tree))
     }
 
-    @Test("Favorites, rappel, heure et répétition")
+    @Test("Rappel, heure et répétition")
     func flags() {
-        var favorite = TaskItem(title: "Favorite")
-        favorite.isFavorite = true
         var extraOnly = TaskItem(title: "Rappel en plus")
         extraOnly.extraReminders = [now.addingTimeInterval(3_600)]
         let reminder = TaskItem(title: "Rappel", reminderAt: now.addingTimeInterval(3_600))
@@ -116,9 +114,8 @@ struct SmartTaskFilterTests {
         func titles(_ configure: (inout TaskFilter) -> Void) -> [String] {
             var filter = TaskFilter()
             configure(&filter)
-            return [favorite, extraOnly, reminder, timed, recurring, plain].filter { matches(filter, $0) }.map(\.title)
+            return [extraOnly, reminder, timed, recurring, plain].filter { matches(filter, $0) }.map(\.title)
         }
-        #expect(titles { $0.favoriteOnly = true } == ["Favorite"])
         #expect(titles { $0.hasReminder = true } == ["Rappel en plus", "Rappel"])
         #expect(titles { $0.hasTimeBlock = true } == ["Heure"])
         #expect(titles { $0.recurringOnly = true } == ["Répétée"])
@@ -159,7 +156,6 @@ struct SmartTaskFilterTests {
         filter.priorities = [.high, .low]
         filter.spaceId = UUID()
         filter.due = .week
-        filter.favoriteOnly = true
         filter.hasReminder = true
         filter.hasTimeBlock = true
         filter.recurringOnly = true
@@ -173,6 +169,8 @@ struct SmartTaskFilterTests {
         #expect(TaskFilter(json: #"{"due":"dans-un-an","state":"inconnu","priorities":[2,99]}"#).due == nil)
         #expect(TaskFilter(json: #"{"state":"inconnu"}"#).state == .open)
         #expect(TaskFilter(json: #"{"priorities":[2,99]}"#).priorities == [.medium])
+        // « Signalées » n'existe plus (D144) : une liste qui l'avait garde ses autres critères.
+        #expect(TaskFilter(json: #"{"favoriteOnly":true,"recurringOnly":true}"#).json == #"{"recurringOnly":true}"#)
     }
 }
 

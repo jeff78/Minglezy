@@ -55,9 +55,11 @@ struct TaskRow: View {
         HStack(spacing: 12) {
             if !hidesCheckbox {
                 Button(action: onToggle) {
+                    // La case d'une tâche ouverte porte sa priorité, en couleur et en épaisseur de trait (D144).
                     Image(systemName: isDone ? "checkmark.circle.fill" : "circle")
                         .font(.title2)
-                        .foregroundStyle(isDone ? Color.accentColor : Color.secondary)
+                        .fontWeight(isDone ? .regular : task.priority.checkboxWeight)
+                        .foregroundStyle(isDone ? Color.accentColor : task.priority.checkboxColor)
                         .frame(minWidth: 44, minHeight: isCompact ? 34 : 44)
                         .contentShape(Rectangle())
                 }
@@ -79,13 +81,6 @@ struct TaskRow: View {
                         comfortableText(isDone: isDone)
                     }
                     Spacer(minLength: 0)
-                    // Une tâche signalée porte le drapeau orange de Rappels (D135).
-                    if task.isFavorite {
-                        Image(systemName: "flag.fill")
-                            .font(.subheadline)
-                            .foregroundStyle(.orange)
-                            .accessibilityLabel(Text("Signalée", bundle: .module))
-                    }
                     if task.recurrence != nil, !isDone {
                         Image(systemName: "repeat")
                             .foregroundStyle(.readableSecondary)
@@ -118,7 +113,6 @@ struct TaskRow: View {
             case .unset: break
             }
         }
-        if task.isFavorite { parts.append(String(localized: "Signalée", bundle: .module)) }
         if task.recurrence != nil, task.status == .todo { parts.append(String(localized: "Se répète", bundle: .module)) }
         if !task.reminders.isEmpty, task.status == .todo { parts.append(String(localized: "Rappel programmé", bundle: .module)) }
         if !task.checklist.isEmpty {
@@ -134,14 +128,11 @@ struct TaskRow: View {
 
     private func comfortableText(isDone: Bool) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                if !isDone { priorityMarks }
-                Text(task.title)
-                    .strikethrough(isDone)
-                    .foregroundStyle(isDone ? .secondary : .primary)
-                    .adaptiveLineLimit(2)
-                    .multilineTextAlignment(.leading)
-            }
+            Text(task.title)
+                .strikethrough(isDone)
+                .foregroundStyle(isDone ? .secondary : .primary)
+                .adaptiveLineLimit(2)
+                .multilineTextAlignment(.leading)
             if showsDue, let due = task.dueAt {
                 // La même taille que le titre : la date se lit aussi vite que la tâche.
                 Text(TaskDueText.text(for: due))
@@ -184,7 +175,6 @@ struct TaskRow: View {
     /// Le titre sur une ligne, l'échéance et l'avancement de la liste à sa droite (D106).
     private func compactText(isDone: Bool) -> some View {
         HStack(spacing: 8) {
-            if !isDone { priorityMarks }
             Text(task.title)
                 .strikethrough(isDone)
                 .foregroundStyle(isDone ? .secondary : .primary)
@@ -221,22 +211,4 @@ struct TaskRow: View {
         }
     }
 
-    /// La priorité devant le titre, en points d'exclamation de la couleur d'accent, comme dans Rappels : « ! » basse,
-    /// « !! » moyenne, « !!! » haute (D135). Le drapeau est réservé aux tâches signalées. VoiceOver dit le nom de la priorité.
-    @ViewBuilder
-    private var priorityMarks: some View {
-        switch task.priority {
-        case .high: marks("!!!", spoken: Text("Priorité haute", bundle: .module))
-        case .medium: marks("!!", spoken: Text("Priorité moyenne", bundle: .module))
-        case .low: marks("!", spoken: Text("Priorité basse", bundle: .module))
-        case .unset: EmptyView()
-        }
-    }
-
-    private func marks(_ symbols: String, spoken: Text) -> some View {
-        Text(verbatim: symbols)
-            .fontWeight(.semibold)
-            .foregroundStyle(Color.accentColor)
-            .accessibilityLabel(spoken)
-    }
 }

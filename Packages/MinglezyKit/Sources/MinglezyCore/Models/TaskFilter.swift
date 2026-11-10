@@ -26,7 +26,6 @@ public struct TaskFilter: Codable, Sendable, Equatable, Hashable {
     /// Le dossier demandé, avec ses sous-dossiers.
     public var spaceId: UUID?
     public var due: Due?
-    public var favoriteOnly = false
     public var hasReminder = false
     public var hasTimeBlock = false
     public var recurringOnly = false
@@ -41,7 +40,7 @@ public struct TaskFilter: Codable, Sendable, Equatable, Hashable {
     /// Le nombre de critères posés, pour l'afficher sur le bouton de filtre.
     public var activeCount: Int {
         [
-            state != .open, !priorities.isEmpty, spaceId != nil, due != nil, favoriteOnly, hasReminder, hasTimeBlock, recurringOnly,
+            state != .open, !priorities.isEmpty, spaceId != nil, due != nil, hasReminder, hasTimeBlock, recurringOnly,
         ].filter { $0 }.count
     }
 
@@ -58,10 +57,9 @@ public struct TaskFilter: Codable, Sendable, Equatable, Hashable {
         }
     }
 
-    /// La priorité, le favori, le rappel, l'heure et la répétition.
+    /// La priorité, le rappel, l'heure et la répétition.
     private func matchesFlags(_ task: TaskItem) -> Bool {
         if !priorities.isEmpty, !priorities.contains(task.priority) { return false }
-        if favoriteOnly, !task.isFavorite { return false }
         if hasReminder, task.reminders.isEmpty { return false }
         if hasTimeBlock, !task.hasTimeBlock { return false }
         if recurringOnly, task.recurrence == nil { return false }
@@ -103,10 +101,11 @@ public struct TaskFilter: Codable, Sendable, Equatable, Hashable {
     // MARK: - Enregistrement
 
     private enum CodingKeys: String, CodingKey {
-        case state, priorities, spaceId, due, favoriteOnly, hasReminder, hasTimeBlock, recurringOnly
+        case state, priorities, spaceId, due, hasReminder, hasTimeBlock, recurringOnly
     }
 
-    /// Un champ absent ou inconnu (venu d'une version plus récente) vaut « pas de critère ».
+    /// Un champ absent ou inconnu (venu d'une version plus récente) vaut « pas de critère ». C'est aussi le sort de
+    /// « Signalées » (`favoriteOnly`), retiré avec le signalement des tâches (D144) : une liste qui l'avait le perd.
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         state = (try? container.decodeIfPresent(State.self, forKey: .state)) ?? .open
@@ -114,7 +113,6 @@ public struct TaskFilter: Codable, Sendable, Equatable, Hashable {
         priorities = Set(raw.compactMap(TaskItem.Priority.init(rawValue:)))
         spaceId = try? container.decodeIfPresent(UUID.self, forKey: .spaceId)
         due = (try? container.decodeIfPresent(Due.self, forKey: .due)) ?? nil
-        favoriteOnly = (try? container.decodeIfPresent(Bool.self, forKey: .favoriteOnly)) ?? false
         hasReminder = (try? container.decodeIfPresent(Bool.self, forKey: .hasReminder)) ?? false
         hasTimeBlock = (try? container.decodeIfPresent(Bool.self, forKey: .hasTimeBlock)) ?? false
         recurringOnly = (try? container.decodeIfPresent(Bool.self, forKey: .recurringOnly)) ?? false
@@ -127,7 +125,6 @@ public struct TaskFilter: Codable, Sendable, Equatable, Hashable {
         if !priorities.isEmpty { try container.encode(priorities.map(\.rawValue).sorted(), forKey: .priorities) }
         try container.encodeIfPresent(spaceId, forKey: .spaceId)
         try container.encodeIfPresent(due, forKey: .due)
-        if favoriteOnly { try container.encode(true, forKey: .favoriteOnly) }
         if hasReminder { try container.encode(true, forKey: .hasReminder) }
         if hasTimeBlock { try container.encode(true, forKey: .hasTimeBlock) }
         if recurringOnly { try container.encode(true, forKey: .recurringOnly) }
