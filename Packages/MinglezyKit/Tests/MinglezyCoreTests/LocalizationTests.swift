@@ -178,6 +178,15 @@ struct LocalizationTests {
         #expect(Self.chosen(["pt-PT"]) == "pt-PT")
         #expect(Self.chosen(["pt-AO"]) == "pt-PT")
         #expect(Self.chosen(["ru-RU"]) == "ru")
+        #expect(Self.chosen(["ja-JP"]) == "ja")
+        #expect(Self.chosen(["ko-KR"]) == "ko")
+        #expect(Self.chosen(["zh-Hans-CN"]) == "zh-Hans")
+        #expect(Self.chosen(["zh-CN"]) == "zh-Hans")
+        #expect(Self.chosen(["zh-Hant-TW"]) == "zh-Hant")
+        #expect(Self.chosen(["zh-TW"]) == "zh-Hant")
+        #expect(Self.chosen(["zh-HK"]) == "zh-Hant")
+        #expect(Self.chosen(["yue-Hant-HK"]) == "zh-Hant")
+        #expect(Self.chosen(["hi-IN"]) == "hi")
     }
 
     @Test("Sans langue traduite, c'est l'anglais américain")
@@ -192,6 +201,9 @@ struct LocalizationTests {
         #expect(Self.chosen(["sv-SE", "fr-FR", "en-US"]) == "fr")
         #expect(Self.chosen(["sv-SE", "de-DE", "fr-FR"]) == "de")
         #expect(Self.chosen(["nl-NL", "pt-BR"]) == "pt-BR")
+        #expect(Self.chosen(["th-TH", "ja-JP", "en-US"]) == "ja")
+        #expect(Self.chosen(["hi-IN", "en-IN"]) == "hi")
+        #expect(Self.chosen(["en-IN", "hi-IN"]) == "en-GB")
         #expect(Self.chosen(["en-GB", "fr-FR"]) == "en-GB")
         #expect(Self.chosen(["nl-NL", "en-AU", "fr-FR"]) == "en-GB")
     }
