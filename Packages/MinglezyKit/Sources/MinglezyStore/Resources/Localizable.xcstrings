@@ -1,59 +1,929 @@
 {
-  "sourceLanguage" : "fr",
+  "sourceLanguage" : "en",
   "strings" : {
+    "Blocs de temps" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocs de temps"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time Blocks"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time Blocks"
+          }
+        }
+      }
+    },
+    "Calcule dans tes notes" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calcule dans tes notes"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calculate in Your Notes"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calculate in Your Notes"
+          }
+        }
+      }
+    },
     "Ce que Minglezy ne fait pas" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce que Minglezy ne fait pas"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What Minglezy Doesn’t Do"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What Minglezy Doesn’t Do"
+          }
+        }
+      }
+    },
+    "Cherche dans tes images et tes PDF" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cherche dans tes images et tes PDF"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search Your Images and PDFs"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search Your Images and PDFs"
+          }
+        }
+      }
     },
     "Confidentialité" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confidentialité"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy"
+          }
+        }
+      }
     },
     "Dans iCloud" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans iCloud"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In iCloud"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In iCloud"
+          }
+        }
+      }
+    },
+    "Donne une heure et une durée à une tâche, et reçois un rappel avant qu'elle commence." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donne une heure et une durée à une tâche, et reçois un rappel avant qu'elle commence."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Give a task a time and a duration, and get a reminder before it starts."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Give a task a time and a duration, and get a reminder before it starts."
+          }
+        }
+      }
+    },
+    "Dossiers intelligents" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dossiers intelligents"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smart Folders"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smart Folders"
+          }
+        }
+      }
+    },
+    "Écris 12 × 3 = et le résultat s'affiche. Les variables et les équations aussi." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écris 12 × 3 = et le résultat s'affiche. Les variables et les équations aussi."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type 12 × 3 = and the result appears. Variables and equations work too."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type 12 × 3 = and the result appears. Variables and equations work too."
+          }
+        }
+      }
     },
     "En bref" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En bref"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Short"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Short"
+          }
+        }
+      }
+    },
+    "Graphiques" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Graphiques"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Graphs"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Graphs"
+          }
+        }
+      }
+    },
+    "Historique des notes partagées" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Historique des notes partagées"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shared Note History"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shared Note History"
+          }
+        }
+      }
+    },
+    "Invite des personnes à lire ou à modifier une note ou un dossier. Elles n'ont pas besoin de Plus." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invite des personnes à lire ou à modifier une note ou un dossier. Elles n'ont pas besoin de Plus."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invite people to view or edit a note or a folder. They don’t need Plus."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invite people to view or edit a note or a folder. They don’t need Plus."
+          }
+        }
+      }
     },
     "L'abonnement passe par l'App Store et c'est Apple qui le gère. Minglezy sait seulement que ton abonnement est actif, sans connaître ton identité ni ton moyen de paiement." : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'abonnement passe par l'App Store et c'est Apple qui le gère. Minglezy sait seulement que ton abonnement est actif, sans connaître ton identité ni ton moyen de paiement."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your subscription goes through the App Store and is managed by Apple. Minglezy only knows that your subscription is active, without knowing who you are or how you pay."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your subscription goes through the App Store and is managed by Apple. Minglezy only knows that your subscription is active, without knowing who you are or how you pay."
+          }
+        }
+      }
+    },
+    "Le texte d'un son s'écrit sur ton iPhone, sans rien envoyer." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le texte d'un son s'écrit sur ton iPhone, sans rien envoyer."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio is turned into text right on your iPhone, without sending anything."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio is turned into text right on your iPhone, without sending anything."
+          }
+        }
+      }
     },
     "Les autorisations" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les autorisations"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permissions"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permissions"
+          }
+        }
+      }
+    },
+    "Listes de tâches intelligentes" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listes de tâches intelligentes"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smart Task Lists"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smart Task Lists"
+          }
+        }
+      }
     },
     "Minglezy enregistre sur ton iPhone les notes, les tâches, les dossiers, les images, les vidéos, les sons et les fichiers que tu crées ou que tu joins. Elles sont protégées par le chiffrement de l'iPhone." : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy enregistre sur ton iPhone les notes, les tâches, les dossiers, les images, les vidéos, les sons et les fichiers que tu crées ou que tu joins. Elles sont protégées par le chiffrement de l'iPhone."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy stores the notes, tasks, folders, images, videos, audio and files you create or attach on your iPhone. They’re protected by your iPhone’s encryption."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy stores the notes, tasks, folders, images, videos, audio and files you create or attach on your iPhone. They’re protected by your iPhone’s encryption."
+          }
+        }
+      }
     },
     "Minglezy ne collecte aucune donnée sur toi. Tes notes, tes tâches, tes images et tes fichiers restent sur ton iPhone et, si tu le veux, dans ton propre espace iCloud." : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy ne collecte aucune donnée sur toi. Tes notes, tes tâches, tes images et tes fichiers restent sur ton iPhone et, si tu le veux, dans ton propre espace iCloud."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy doesn’t collect any data about you. Your notes, tasks, images and files stay on your iPhone and, if you want, in your own iCloud storage."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy doesn’t collect any data about you. Your notes, tasks, images and files stay on your iPhone and, if you want, in your own iCloud storage."
+          }
+        }
+      }
     },
     "Minglezy ne te demande pas de créer un compte, n'affiche aucune publicité, ne te suit pas, ne mesure pas ton usage et ne partage aucune donnée." : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy ne te demande pas de créer un compte, n'affiche aucune publicité, ne te suit pas, ne mesure pas ton usage et ne partage aucune donnée."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy doesn’t ask you to create an account, shows no ads, doesn’t track you, doesn’t measure how you use it and doesn’t share any data."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy doesn’t ask you to create an account, shows no ads, doesn’t track you, doesn’t measure how you use it and doesn’t share any data."
+          }
+        }
+      }
     },
     "Minglezy Plus" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy Plus"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy Plus"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy Plus"
+          }
+        }
+      }
+    },
+    "Minglezy Plus ajoute des fonctions avancées. Tes notes, tes tâches, la synchronisation iCloud et l'export restent gratuits, pour toujours." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy Plus ajoute des fonctions avancées. Tes notes, tes tâches, la synchronisation iCloud et l'export restent gratuits, pour toujours."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy Plus adds advanced features. Your notes, tasks, iCloud sync and export stay free, forever."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy Plus adds advanced features. Your notes, tasks, iCloud sync and export stay free, forever."
+          }
+        }
+      }
     },
     "Minglezy te demande d'autoriser les notifications seulement quand tu ajoutes ton premier rappel, que tu partages pour la première fois ou que tu acceptes une première invitation. Les rappels et les notifications de partage sont programmés sur ton iPhone. L'appareil photo, le micro, tes photos et ta position ne servent que quand tu ajoutes une photo, une vidéo, un son ou un lieu à une note. Quand tu cherches un lieu, ta recherche est envoyée à Plans d'Apple. Quand tu ajoutes un lien, Minglezy demande son titre au site concerné." : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy te demande d'autoriser les notifications seulement quand tu ajoutes ton premier rappel, que tu partages pour la première fois ou que tu acceptes une première invitation. Les rappels et les notifications de partage sont programmés sur ton iPhone. L'appareil photo, le micro, tes photos et ta position ne servent que quand tu ajoutes une photo, une vidéo, un son ou un lieu à une note. Quand tu cherches un lieu, ta recherche est envoyée à Plans d'Apple. Quand tu ajoutes un lien, Minglezy demande son titre au site concerné."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy asks you to allow notifications only when you add your first reminder, share for the first time or accept your first invitation. Reminders and sharing notifications are scheduled on your iPhone. The camera, microphone, your photos and your location are used only when you add a photo, a video, audio or a place to a note. When you search for a place, your search is sent to Apple Maps. When you add a link, Minglezy asks that website for its title."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy asks you to allow notifications only when you add your first reminder, share for the first time or accept your first invitation. Reminders and sharing notifications are scheduled on your iPhone. The camera, microphone, your photos and your location are used only when you add a photo, a video, audio or a place to a note. When you search for a place, your search is sent to Apple Maps. When you add a link, Minglezy asks that website for its title."
+          }
+        }
+      }
+    },
+    "Partage et écris à plusieurs" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partage et écris à plusieurs"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share and Write Together"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share and Write Together"
+          }
+        }
+      }
+    },
+    "Plusieurs rappels par tâche" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plusieurs rappels par tâche"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Multiple Reminders per Task"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Multiple Reminders per Task"
+          }
+        }
+      }
+    },
+    "Pose jusqu'à cinq rappels sur une tâche, pour ne plus rien oublier." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pose jusqu'à cinq rappels sur une tâche, pour ne plus rien oublier."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set up to five reminders on a task, so you never forget a thing."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set up to five reminders on a task, so you never forget a thing."
+          }
+        }
+      }
+    },
+    "Protège une note avec un mot de passe, Face ID ou Touch ID." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protège une note avec un mot de passe, Face ID ou Touch ID."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protect a note with a password, Face ID or Touch ID."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protect a note with a password, Face ID or Touch ID."
+          }
+        }
+      }
     },
     "Quand tu partages" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand tu partages"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When You Share"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When You Share"
+          }
+        }
+      }
     },
-    "Si tu es connecté à iCloud, Minglezy envoie tes données dans ton espace iCloud privé pour que tu les retrouves sur tes autres appareils. Le texte de tes notes et de tes tâches et le nom de tes dossiers sont chiffrés de bout en bout, seuls tes appareils peuvent les lire. Minglezy n'a pas de serveur et n'a aucun accès à tes données. Tu peux couper la synchronisation ou supprimer tes données iCloud à tout moment dans les réglages de l'app. Tes notes restent alors sur chaque appareil. Les fichiers joints voyagent aussi, jusqu'à 100 Mo chacun : un fichier plus gros reste sur l'iPhone qui l'a ajouté." : {
-
+    "Retrouve une note grâce au texte d'une photo, d'un scan ou d'un PDF." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retrouve une note grâce au texte d'une photo, d'un scan ou d'un PDF."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find a note from the text in a photo, a scan or a PDF."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find a note from the text in a photo, a scan or a PDF."
+          }
+        }
+      }
+    },
+    "Retrouve une version d'avant d'une note partagée, et remets-la si besoin." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retrouve une version d'avant d'une note partagée, et remets-la si besoin."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find an earlier version of a shared note and restore it if you need to."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find an earlier version of a shared note and restore it if you need to."
+          }
+        }
+      }
+    },
+    "Si ton abonnement s'arrête, rien ne disparaît. Tes notes verrouillées s'ouvrent toujours avec ton mot de passe. Tes dossiers et tes listes intelligents, tes calculs, tes graphiques et tes transcriptions restent là. Tes rappels sonnent encore et tes partages continuent." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si ton abonnement s'arrête, rien ne disparaît. Tes notes verrouillées s'ouvrent toujours avec ton mot de passe. Tes dossiers et tes listes intelligents, tes calculs, tes graphiques et tes transcriptions restent là. Tes rappels sonnent encore et tes partages continuent."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If your subscription ends, nothing disappears. Your locked notes still open with your password. Your smart folders and lists, calculations, graphs and transcriptions stay put. Your reminders still go off and your shares continue."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If your subscription ends, nothing disappears. Your locked notes still open with your password. Your smart folders and lists, calculations, graphs and transcriptions stay put. Your reminders still go off and your shares continue."
+          }
+        }
+      }
+    },
+    "Si ton abonnement s'arrête, rien ne disparaît. Tes notes verrouillées s'ouvrent toujours avec ton mot de passe. Tes dossiers et tes listes intelligents, tes calculs, tes graphiques et tes transcriptions restent là. Tes rappels sonnent encore." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si ton abonnement s'arrête, rien ne disparaît. Tes notes verrouillées s'ouvrent toujours avec ton mot de passe. Tes dossiers et tes listes intelligents, tes calculs, tes graphiques et tes transcriptions restent là. Tes rappels sonnent encore."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If your subscription ends, nothing disappears. Your locked notes still open with your password. Your smart folders and lists, calculations, graphs and transcriptions stay put. Your reminders still go off."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If your subscription ends, nothing disappears. Your locked notes still open with your password. Your smart folders and lists, calculations, graphs and transcriptions stay put. Your reminders still go off."
+          }
+        }
+      }
+    },
+    "Si tu es connecté à iCloud, Minglezy envoie tes données dans ton espace iCloud privé pour que tu les retrouves sur tes autres appareils. Le texte de tes notes et de tes tâches et le nom de tes dossiers sont chiffrés de bout en bout, seuls tes appareils peuvent les lire. Minglezy n'a pas de serveur et n'a aucun accès à tes données. Tu peux couper la synchronisation ou supprimer tes données iCloud à tout moment dans les réglages de l'app. Tes notes restent alors sur chaque appareil. Les fichiers joints voyagent aussi, jusqu'à 100 Mo chacun. Un fichier plus gros reste sur l'iPhone qui l'a ajouté." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si tu es connecté à iCloud, Minglezy envoie tes données dans ton espace iCloud privé pour que tu les retrouves sur tes autres appareils. Le texte de tes notes et de tes tâches et le nom de tes dossiers sont chiffrés de bout en bout, seuls tes appareils peuvent les lire. Minglezy n'a pas de serveur et n'a aucun accès à tes données. Tu peux couper la synchronisation ou supprimer tes données iCloud à tout moment dans les réglages de l'app. Tes notes restent alors sur chaque appareil. Les fichiers joints voyagent aussi, jusqu'à 100 Mo chacun. Un fichier plus gros reste sur l'iPhone qui l'a ajouté."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you’re signed in to iCloud, Minglezy sends your data to your private iCloud storage so you can find it on your other devices. The text of your notes and tasks and the names of your folders are end-to-end encrypted, and only your devices can read them. Minglezy has no server and no access to your data. You can turn off sync or delete your iCloud data at any time in the app’s settings. Your notes then stay on each device. Attached files sync too, up to 100 MB each. A larger file stays on the iPhone that added it."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you’re signed in to iCloud, Minglezy sends your data to your private iCloud storage so you can find it on your other devices. The text of your notes and tasks and the names of your folders are end-to-end encrypted, and only your devices can read them. Minglezy has no server and no access to your data. You can turn off sync or delete your iCloud data at any time in the app’s settings. Your notes then stay on each device. Attached files sync too, up to 100 MB each. A larger file stays on the iPhone that added it."
+          }
+        }
+      }
     },
     "Sur ton iPhone" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur ton iPhone"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On Your iPhone"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On Your iPhone"
+          }
+        }
+      }
     },
     "Tes données t'appartiennent. Tu peux les exporter en Markdown et en CSV depuis les réglages, les modifier ou les supprimer quand tu veux. Supprimer l'app efface ses données de l'iPhone, et supprimer tes données iCloud les efface d'iCloud." : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes données t'appartiennent. Tu peux les exporter en Markdown et en CSV depuis les réglages, les modifier ou les supprimer quand tu veux. Supprimer l'app efface ses données de l'iPhone, et supprimer tes données iCloud les efface d'iCloud."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your data belongs to you. You can export it as Markdown and CSV from Settings, and edit or delete it whenever you want. Deleting the app erases its data from your iPhone, and deleting your iCloud data erases it from iCloud."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your data belongs to you. You can export it as Markdown and CSV from Settings, and edit or delete it whenever you want. Deleting the app erases its data from your iPhone, and deleting your iCloud data erases it from iCloud."
+          }
+        }
+      }
     },
     "Tes droits" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes droits"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Rights"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Rights"
+          }
+        }
+      }
     },
-    "Tout le reste reste gratuit pour toujours, tes notes, tes tâches, la synchronisation iCloud et l'export. Si ton abonnement s'arrête, tu gardes tout ce que tu as créé." : {
-
+    "Trace une fonction comme y = 2x + 1 directement dans une note." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trace une fonction comme y = 2x + 1 directement dans une note."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plot a function like y = 2x + 1 right in a note."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plot a function like y = 2x + 1 right in a note."
+          }
+        }
+      }
+    },
+    "Transcris tes enregistrements" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transcris tes enregistrements"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transcribe Your Recordings"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transcribe Your Recordings"
+          }
+        }
+      }
     },
     "Tu peux partager une note ou un dossier avec d'autres personnes, depuis la feuille de partage d'iCloud. Ces personnes ont un compte iCloud et Minglezy. Elles voient ce que tu partages, et le modifient seulement si tu leur en donnes le droit. Leur nom vient d'iCloud, et Minglezy ne le garde que sur ton iPhone pour te dire qui a fait quoi. Les notifications de modification sont créées sur ton iPhone, jamais par un serveur. Tu peux retirer quelqu'un ou arrêter le partage à tout moment, ce qui retire le contenu partagé de l'iPhone de cette personne. Tes notes verrouillées ne se partagent pas." : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu peux partager une note ou un dossier avec d'autres personnes, depuis la feuille de partage d'iCloud. Ces personnes ont un compte iCloud et Minglezy. Elles voient ce que tu partages, et le modifient seulement si tu leur en donnes le droit. Leur nom vient d'iCloud, et Minglezy ne le garde que sur ton iPhone pour te dire qui a fait quoi. Les notifications de modification sont créées sur ton iPhone, jamais par un serveur. Tu peux retirer quelqu'un ou arrêter le partage à tout moment, ce qui retire le contenu partagé de l'iPhone de cette personne. Tes notes verrouillées ne se partagent pas."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can share a note or a folder with other people from the iCloud share sheet. These people have an iCloud account and Minglezy. They see what you share, and edit it only if you give them permission. Their name comes from iCloud, and Minglezy keeps it only on your iPhone to tell you who did what. Change notifications are created on your iPhone, never by a server. You can remove someone or stop sharing at any time, which removes the shared content from that person’s iPhone. Locked notes can’t be shared."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can share a note or a folder with other people from the iCloud share sheet. These people have an iCloud account and Minglezy. They see what you share, and edit it only if you give them permission. Their name comes from iCloud, and Minglezy keeps it only on your iPhone to tell you who did what. Change notifications are created on your iPhone, never by a server. You can remove someone or stop sharing at any time, which removes the shared content from that person’s iPhone. Locked notes can’t be shared."
+          }
+        }
+      }
+    },
+    "Un dossier qui se remplit tout seul selon les critères que tu choisis." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un dossier qui se remplit tout seul selon les critères que tu choisis."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A folder that fills itself based on the criteria you choose."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A folder that fills itself based on the criteria you choose."
+          }
+        }
+      }
+    },
+    "Une liste qui se remplit toute seule selon la priorité, le dossier ou l'échéance." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une liste qui se remplit toute seule selon la priorité, le dossier ou l'échéance."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A list that fills itself based on priority, folder or due date."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A list that fills itself based on priority, folder or due date."
+          }
+        }
+      }
+    },
+    "Verrouille tes notes" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verrouille tes notes"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lock Your Notes"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lock Your Notes"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

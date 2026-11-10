@@ -1,0 +1,73 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Ajoute à une note dans ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Add to a note in ${applicationName}",
+              "Append to a note in ${applicationName}"
+            ]
+          }
+        },
+        "fr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Ajoute à une note dans ${applicationName}",
+              "Complète une note dans ${applicationName}"
+            ]
+          }
+        },
+        "en-GB" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Add to a note in ${applicationName}",
+              "Append to a note in ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Crée une note dans ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Create a note in ${applicationName}",
+              "New note in ${applicationName}",
+              "Write a note in ${applicationName}"
+            ]
+          }
+        },
+        "fr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Crée une note dans ${applicationName}",
+              "Nouvelle note dans ${applicationName}",
+              "Écris une note dans ${applicationName}"
+            ]
+          }
+        },
+        "en-GB" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Create a note in ${applicationName}",
+              "New note in ${applicationName}",
+              "Write a note in ${applicationName}"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

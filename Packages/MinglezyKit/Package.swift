@@ -4,7 +4,8 @@ import PackageDescription
 
 let package = Package(
     name: "MinglezyKit",
-    defaultLocalization: "fr",
+    // La langue de repli des modules, comme celle de l'app : l'anglais américain (décision D140).
+    defaultLocalization: "en",
     platforms: [.iOS(.v26)],
     products: [
         .library(name: "MinglezyCore", targets: ["MinglezyCore"]),
@@ -20,7 +21,8 @@ let package = Package(
     targets: [
         .target(
             name: "MinglezyCore",
-            dependencies: [.product(name: "GRDB", package: "GRDB.swift")]
+            dependencies: [.product(name: "GRDB", package: "GRDB.swift")],
+            resources: [.process("Resources")]
         ),
         .target(
             name: "MinglezySync",
