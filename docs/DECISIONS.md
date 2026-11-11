@@ -1917,6 +1917,18 @@ Ce que Jeff demande contredit D61 : toutes les occurrences visibles dans le cale
 - **Test d'interface.** L'audit d'accessibilité de l'écran vide des notes passe (D147). `NotesTests.testAnyColorCanBePickedFromTheSystemPicker` est instable, avec ou sans l'audit : le sélecteur de couleurs du système ne s'ouvre pas toujours. Mesuré sur l'ancien code (avant l'audit) : 3 réussites sur 4. Un délai plus long, un réessai de la présentation et un autre choix de fenêtre n'ont pas aidé, et ont été retirés. À reprendre à part, avec un iPhone. `SpacesTests.testDraggingATaskInAFolderKeepsItsPlace` l'est aussi (1 réussite sur 2 quand on le lance seul), comme D144 le notait déjà.
 - **Résultat le 11 novembre 2026.** Les 68 tests de Features, les parcours du partage et des dossiers, et l'audit de l'écran vide passent, hors ces deux tests instables.
 
+### D149. Le partage passe par la feuille de partage ordinaire, sans « Copier le lien »
+
+*Fait le 11 novembre 2026, après un essai de Jeff sur le simulateur (iOS 27.0, deux comptes iCloud) : le membre invité n'apparaissait jamais dans « Voir le partage ».*
+
+- **Ce qui a été établi dans les logs.** « Accorder l'accès » ouvre l'écran d'ajout de personnes du système, et la personne est bien ajoutée au partage sur le serveur (2 personnes, dont le propriétaire). Chaque erreur « Impossible d'ajouter des personnes, aucun lien n'a pu être créé » (`CKErrorDomain` 1, « No optionsGroups provided to addToCloudKitSharing ») venait du bouton **« Copier le lien »** (et d'« Ouvrir dans Safari »), avec ou sans personne déjà invitée. Notre partage est nominatif (D114) : le système ne sait pas créer de lien à copier. La cause exacte n'est pas établie.
+- **Feuille.** `UICloudSharingController(preparationHandler:)` est déprécié depuis iOS 17. Un premier partage et un partage existant passent maintenant par `UIActivityViewController` et `NSItemProvider.registerCKShare`, avec `CKAllowedSharingOptions` (lecture ou modification au choix, invitations nominatives seulement). `ShareControllerDelegate` est retiré : quand le propriétaire arrête le partage, l'app l'apprend à la synchronisation suivante, plus par un rappel de l'écran. **Ce changement n'a pas réglé l'erreur** : il suit la documentation d'Apple, et reste à confirmer sur un iPhone.
+- **« Copier le lien » est retiré** de la feuille (`excludedActivityTypes`). Il ne reste que « Accorder l'accès ».
+- **Journal.** Les échecs de partage ne sont plus avalés : l'écran du système, la création du `CKShare`, la relecture d'un partage connu et la liste des personnes reçue du serveur écrivent dans le journal (catégorie `sync`).
+- **Tests.** `SharingInvitationTests` (4) : une invitation en attente apparaît chez la propriétaire, son acceptation remplace l'adresse par le nom, une modification de la note ne fait pas oublier les personnes, un deuxième appareil les reçoit. Contre le faux iCloud : ils ne disent rien du vrai CloudKit.
+- **Non vérifié.** L'acceptation de l'invitation par le second compte, l'envoi de l'invitation par Mail ou Messages sur un iPhone, la feuille sur un iPhone (D148).
+- **À décider.** Un lien d'invitation à copier une fois la personne ajoutée (`CKShare.url`), à nous, dans l'interface.
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.
