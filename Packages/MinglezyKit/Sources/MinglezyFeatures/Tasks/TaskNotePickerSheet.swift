@@ -80,7 +80,9 @@ struct TaskNotePickerSheet: View {
                 notes = []
             }
         } else {
-            let found = (try? await services.search.search(trimmedQuery, limit: 50)) ?? []
+            // Le texte des images et des PDF n'est cherché qu'avec Minglezy Plus, ici comme dans l'onglet Recherche (D127).
+            let includesMedia = await services.entitlements.canUse(.attachmentTextSearch)
+            let found = (try? await services.search.search(trimmedQuery, limit: 50, includingMediaText: includesMedia)) ?? []
             notes = found.compactMap { result in
                 if case .note(let note) = result.item { note } else { nil }
             }

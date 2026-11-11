@@ -11,6 +11,12 @@ struct SpacePickerSheet: View {
     @State private var model = SpaceOverviewModel()
     @Environment(\.dismiss) private var dismiss
 
+    private var choices: [(space: Space, depth: Int)] {
+        model.overview.tree.flattened.filter { entry in
+            entry.space.id == currentSpaceId || services.shares.infoNow(forSpace: entry.space.id)?.isReceived != true
+        }
+    }
+
     var body: some View {
         NavigationStack {
             List {
@@ -21,7 +27,8 @@ struct SpacePickerSheet: View {
                 }
                 .accessibilityIdentifier("space.choice.none")
 
-                ForEach(model.overview.tree.flattened, id: \.space.id) { entry in
+                // Un dossier reçu d'une autre personne n'accepte pas ce qui est à soi (D113) : il n'est pas proposé (D147).
+                ForEach(choices, id: \.space.id) { entry in
                     Button {
                         choose(entry.space.id)
                     } label: {

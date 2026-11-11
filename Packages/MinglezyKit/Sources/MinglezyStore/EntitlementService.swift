@@ -8,8 +8,8 @@ public enum PlusProducts {
     public static let monthly = "com.minglezy.plus.monthly"
     public static let yearly = "com.minglezy.plus.yearly"
     public static let all: Set<String> = [monthly, yearly]
-    /// Le groupe d'abonnement. Les deux formules en font partie : on ne peut être abonné qu'à l'une des deux.
-    public static let groupID = "21482910"
+    // Pas d'identifiant de groupe écrit ici : App Store Connect attribue le sien, différent de celui du fichier `.storekit`.
+    // L'écran d'abonnement et l'état passent par les produits eux-mêmes (D147).
 }
 
 /// Dit si Minglezy Plus est actif. C'est la seule source de vérité : le reste de l'app l'interroge,
@@ -33,8 +33,9 @@ public final class EntitlementService: EntitlementProviding {
     public func start() {
         listener.withLock { task in
             guard task == nil else { return }
+            // Les transactions sont écoutées tout de suite, sans attendre la première lecture des droits qui passe par le réseau.
+            Task { [weak self] in await self?.refresh() }
             task = Task { [weak self] in
-                await self?.refresh()
                 for await update in Transaction.updates {
                     if case .verified(let transaction) = update {
                         await transaction.finish()
@@ -69,11 +70,13 @@ public final class EntitlementService: EntitlementProviding {
 
     /// L'état du groupe d'abonnement, tel que le voit l'App Store : abonné ou en période de grâce de facturation
     /// donnent accès, expiré ou remboursé non. Si l'état ne peut pas être lu, par exemple sans réseau, ou si l'App Store
-    /// ne connaît pas ce groupe (identifiant pas encore remplacé par celui d'App Store Connect, décision D43), on se rabat
+    /// ne rend pas les produits, on se rabat
     /// sur les transactions déjà vérifiées et gardées sur l'appareil. Sans ce repli, une liste vide refusait Plus
     /// à un abonné qui a bien payé.
     private func hasActiveSubscription() async -> Bool {
-        if let statuses = try? await Product.SubscriptionInfo.status(for: PlusProducts.groupID), !statuses.isEmpty {
+        let products = (try? await Product.products(for: PlusProducts.all)) ?? []
+        let subscription = products.lazy.compactMap(\.subscription).first
+        if let subscription, let statuses = try? await subscription.status, !statuses.isEmpty {
             return statuses.contains { status in
                 guard case .verified(let transaction) = status.transaction, PlusProducts.all.contains(transaction.productID) else {
                     return false
@@ -88,8 +91,9 @@ public final class EntitlementService: EntitlementProviding {
     private func hasVerifiedEntitlement() async -> Bool {
         for await result in Transaction.currentEntitlements {
             guard case .verified(let transaction) = result, PlusProducts.all.contains(transaction.productID) else { continue }
-            let isExpired = transaction.expirationDate.map { $0 <= .now } ?? false
-            if transaction.revocationDate == nil, !isExpired {
+            // `currentEntitlements` ne rend que les abonnements actifs, période de grâce comprise : la date d'expiration n'est pas
+            // relue ici, sinon un abonné en période de grâce et hors ligne perdrait Plus (D44).
+            if transaction.revocationDate == nil {
                 return true
             }
         }

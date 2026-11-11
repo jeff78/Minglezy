@@ -28,6 +28,8 @@ Minglezy ne te demande pas de créer un compte, n'affiche aucune publicité, ne 
 
 Minglezy te demande d'autoriser les notifications seulement quand tu ajoutes ton premier rappel, que tu partages pour la première fois ou que tu acceptes une première invitation. Les rappels et les notifications de partage sont programmés sur ton iPhone. L'appareil photo, le micro, tes photos et ta position ne servent que quand tu ajoutes une photo, une vidéo, un son ou un lieu à une note. Quand tu cherches un lieu, ta recherche est envoyée à Plans d'Apple. Quand tu ajoutes un lien, Minglezy demande son titre au site concerné.
 
+Le Calendrier n'est lu que sur ton iPhone, pour montrer tes événements avec tes tâches, sans rien y modifier ni l'envoyer ailleurs. Face ID sert seulement à ouvrir tes notes verrouillées, et Minglezy ne voit jamais ton visage. La transcription des sons et la lecture du texte des images se font aussi sur ton iPhone.
+
 ## Minglezy Plus
 
 L'abonnement passe par l'App Store et c'est Apple qui le gère. Minglezy sait seulement que ton abonnement est actif, sans connaître ton identité ni ton moyen de paiement.

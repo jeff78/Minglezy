@@ -35,30 +35,39 @@ final class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
     }
 }
 
-@main
-struct MinglezyApp: App {
-    /// Les services sont créés une seule fois, au lancement.
-    /// En cas d'échec, l'app ne bascule jamais vers une base vide en silence.
-    private let services: Result<AppServices, any Error>
-    private let notificationDelegate = NotificationDelegate()
-    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
-    @State private var invitations = InvitationCenter.shared
+/// Les services de l'app, et leur nouvel essai quand la base n'a pas pu s'ouvrir.
+///
+/// iOS peut lancer l'app avant le premier déverrouillage qui suit un redémarrage (préchauffage, notification silencieuse
+/// d'iCloud). La base, protégée jusqu'à ce déverrouillage, est alors illisible. Le même processus sert ensuite quand
+/// l'utilisateur ouvre l'app : sans nouvel essai, il resterait sur l'écran d'erreur jusqu'à ce qu'on le ferme (D147).
+@MainActor @Observable
+final class Launch {
+    private(set) var services: Result<AppServices, any Error>
 
     init() {
-        UNUserNotificationCenter.current().delegate = notificationDelegate
+        services = Self.open()
+        connect()
+    }
+
+    /// Rouvre la base si elle n'a pas pu s'ouvrir. Sans effet quand tout va bien.
+    func retry() {
+        guard case .failure = services else { return }
+        services = Self.open()
+        connect()
+    }
+
+    private static func open() -> Result<AppServices, any Error> {
         // Les tests d'interface repartent d'une base vide, et ne touchent pas à iCloud. Jamais dans l'app publiée.
         let arguments = TestLaunch.arguments
         let resetData = arguments.contains("-reset-data")
-        // L'affichage des tâches et des notes est retenu d'un lancement à l'autre : les tests repartent toujours du même (D108).
-        if resetData { DisplayDefaults.resetForTests(factory: arguments.contains("-factory-settings")) }
-        services = Result {
+        return Result {
             try AppServices.live(
                 resetData: resetData,
-                entitlements: Self.makeEntitlements(arguments),
-                biometrics: Self.makeBiometrics(arguments),
+                entitlements: MinglezyApp.makeEntitlements(arguments),
+                biometrics: MinglezyApp.makeBiometrics(arguments),
                 // Le moteur de parole n'existe pas sur le simulateur : les tests d'interface en prennent un faux (décision D119).
-                transcriber: Self.makeTranscriber(arguments),
-                calendarEvents: Self.makeCalendar(arguments)
+                transcriber: MinglezyApp.makeTranscriber(arguments),
+                calendarEvents: MinglezyApp.makeCalendar(arguments)
             ) { database, attachments, reminders in
                 if resetData { return NoSync() }
                 return CloudKitSyncService(
@@ -69,10 +78,14 @@ struct MinglezyApp: App {
                 )
             }
         }
+    }
+
+    private func connect() {
+        guard case .success(let services) = services else { return }
         // Siri et Raccourcis écrivent dans les mêmes services, sans ouvrir l'app (décision D119).
-        if case .success(let services) = services { IntentServices.current = services }
+        IntentServices.current = services
         // Une invitation de partage ouverte depuis un lien est acceptée par le service de synchronisation (décision D113).
-        if case .success(let services) = services, let sync = services.sync as? CloudKitSyncService {
+        if let sync = services.sync as? CloudKitSyncService {
             InvitationCenter.shared.start { metadata in
                 let accepted = await sync.accept(metadata)
                 // Pour être prévenu des changements des autres, l'autorisation se demande à la première invitation acceptée (D16).
@@ -81,10 +94,29 @@ struct MinglezyApp: App {
             }
         }
     }
+}
+
+@main
+struct MinglezyApp: App {
+    /// Les services sont créés au lancement, et recréés si la base n'a pas pu s'ouvrir (`Launch`).
+    /// En cas d'échec, l'app ne bascule jamais vers une base vide en silence.
+    @State private var launch: Launch
+    private let notificationDelegate = NotificationDelegate()
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+    @State private var invitations = InvitationCenter.shared
+    @Environment(\.scenePhase) private var scenePhase
+
+    init() {
+        UNUserNotificationCenter.current().delegate = notificationDelegate
+        let arguments = TestLaunch.arguments
+        // L'affichage des tâches et des notes est retenu d'un lancement à l'autre : les tests repartent toujours du même (D108).
+        if arguments.contains("-reset-data") { DisplayDefaults.resetForTests(factory: arguments.contains("-factory-settings")) }
+        _launch = State(initialValue: Launch())
+    }
 
     /// Minglezy Plus vient de l'App Store. `-fake-plus` et `-fake-plus-off` fixent l'état pour les tests d'interface,
     /// qui ne doivent pas dépendre de ce que le simulateur garde des achats de test.
-    private static func makeEntitlements(_ arguments: [String]) -> any EntitlementProviding {
+    static func makeEntitlements(_ arguments: [String]) -> any EntitlementProviding {
         if arguments.contains("-fake-plus") { return ManualEntitlements(active: true) }
         if arguments.contains("-fake-plus-off") { return ManualEntitlements(active: false) }
         return EntitlementService()
@@ -92,7 +124,7 @@ struct MinglezyApp: App {
 
     /// Le Calendrier d'Apple. `-fake-calendar` en prend un faux, avec deux événements aujourd'hui et un accès à accorder en touchant le bouton,
     /// pour les tests d'interface : le simulateur n'a pas d'événements (décision D128).
-    private static func makeCalendar(_ arguments: [String]) -> any CalendarEventsProviding {
+    static func makeCalendar(_ arguments: [String]) -> any CalendarEventsProviding {
         guard arguments.contains("-fake-calendar") else { return SystemCalendarEvents() }
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: .now)
@@ -106,21 +138,21 @@ struct MinglezyApp: App {
         )
     }
 
-    private static func makeTranscriber(_ arguments: [String]) -> any AudioTranscribing {
+    static func makeTranscriber(_ arguments: [String]) -> any AudioTranscribing {
         if arguments.contains("-fake-transcriber") { return FakeAudioTranscriber() }
         return SystemAudioTranscriber()
     }
 
     /// Face ID et Touch ID viennent du Trousseau de l'iPhone. `-fake-biometrics` les remplace par une reconnaissance simulée qui réussit
     /// toujours, pour les tests d'interface : le simulateur n'a pas de visage ou d'empreinte enregistrés.
-    private static func makeBiometrics(_ arguments: [String]) -> any BiometricKeyStoring {
+    static func makeBiometrics(_ arguments: [String]) -> any BiometricKeyStoring {
         if arguments.contains("-fake-biometrics") { return ManualBiometrics() }
         return KeychainBiometricKeyStore()
     }
 
     var body: some Scene {
         WindowGroup {
-            switch services {
+            switch launch.services {
             case .success(let services):
                 RootView(services: services)
                     .alert(
@@ -133,6 +165,12 @@ struct MinglezyApp: App {
                     }
             case .failure:
                 DatabaseErrorView()
+                    .onReceive(NotificationCenter.default.publisher(for: UIApplication.protectedDataDidBecomeAvailableNotification)) { _ in
+                        launch.retry()
+                    }
+                    .onChange(of: scenePhase) { _, phase in
+                        if phase == .active { launch.retry() }
+                    }
             }
         }
     }

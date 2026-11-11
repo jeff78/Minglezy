@@ -161,6 +161,15 @@ struct TaskCalendarView: View {
             CalendarMonthPickerSheet(current: selectedDay) { goTo(month: $0) }
         }
         .task { await origins.observe(services.notes) }
+        // Minuit, un changement de fuseau ou d'heure : si le jour choisi était « aujourd'hui », il le reste (D147).
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+            let today = Calendar.current.startOfDay(for: .now)
+            if selectedDay < today, Calendar.current.dateComponents([.day], from: selectedDay, to: today).day == 1 {
+                selectedDay = today
+            } else {
+                selectedDay = Calendar.current.startOfDay(for: selectedDay)
+            }
+        }
         .task(id: selectedDay) { events.load(day: selectedDay, provider: services.calendarEvents) }
         .task(id: days.first) {
             guard let first = days.first, let last = days.last,

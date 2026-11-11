@@ -31,7 +31,19 @@ public struct NoteSort: Codable, Sendable, Equatable, Hashable {
     }
 
     public func sorted(_ items: [NoteListItem]) -> [NoteListItem] {
-        items.sorted(by: isOrderedBefore)
+        guard key == .title else { return items.sorted(by: isOrderedBefore) }
+        // Le titre affiché se calcule une fois par note, pas à chaque comparaison : avec 10 000 notes, le tri passait de
+        // plus d'une seconde à quelques dizaines de millisecondes (D147). Même ordre qu'`isOrderedBefore`.
+        let keyed = items.map { (item: $0, title: $0.displayTitle ?? "") }
+        return keyed.sorted { lhs, rhs in
+            let order = lhs.title.localizedStandardCompare(rhs.title)
+            if order == .orderedSame {
+                let (first, second) = (lhs.item, rhs.item)
+                return first.updatedAt != second.updatedAt
+                    ? first.updatedAt > second.updatedAt : first.id.uuidString < second.id.uuidString
+            }
+            return (order == .orderedAscending) == ascending
+        }.map(\.item)
     }
 
     private static func compare(_ lhs: Date, _ rhs: Date) -> ComparisonResult {

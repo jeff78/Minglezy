@@ -24,7 +24,7 @@ struct AppDatabaseTests {
 
     @Test("Réappliquer les migrations ne change rien")
     func migrationsAreIdempotent() throws {
-        let queue = try DatabaseQueue()
+        let queue = try DatabaseQueue(configuration: AppDatabase.makeConfiguration())
         _ = try AppDatabase(queue)
         _ = try AppDatabase(queue)
         let applied = try queue.read { try AppDatabase.migrator.appliedMigrations($0) }
@@ -43,12 +43,14 @@ struct AppDatabaseTests {
                 "v19-listes-intelligentes-de-taches",
                 "v20-versions-des-notes",
                 "v21-repetitions-personnalisees",
+                "v22-recherche-toutes-langues",
+                "v23-index-notes-recentes",
             ])
     }
 
     @Test("La migration des priorités garde basse et haute, et passe « normale » à « aucune »")
     func priorityMigrationKeepsLowAndHigh() throws {
-        let queue = try DatabaseQueue()
+        let queue = try DatabaseQueue(configuration: AppDatabase.makeConfiguration())
         try AppDatabase.migrator.migrate(queue, upTo: "v1-schema")
         try queue.write { db in
             for (title, priority) in [("basse", 1), ("normale", 2), ("haute", 3)] {
@@ -70,7 +72,7 @@ struct AppDatabaseTests {
 
     @Test("La migration des tâches récurrentes garde les tâches existantes, qui ne se répètent pas")
     func recurrenceMigrationKeepsExistingTasks() throws {
-        let queue = try DatabaseQueue()
+        let queue = try DatabaseQueue(configuration: AppDatabase.makeConfiguration())
         try AppDatabase.migrator.migrate(queue, upTo: "v5-sans-projets")
         try queue.write { db in
             try db.execute(
@@ -94,7 +96,7 @@ struct AppDatabaseTests {
 
     @Test("La migration de synchronisation met en file les données déjà présentes")
     func syncMigrationQueuesExistingData() throws {
-        let queue = try DatabaseQueue()
+        let queue = try DatabaseQueue(configuration: AppDatabase.makeConfiguration())
         try AppDatabase.migrator.migrate(queue, upTo: "v3-recherche")
         let note = Note(title: "Ancienne note", plainText: "texte", now: now)
         let task = TaskItem(title: "Ancienne tâche", now: now)
@@ -123,7 +125,7 @@ struct AppDatabaseTests {
 
     @Test("La migration sans projets garde tous les espaces, leur place et leur contenu")
     func projectsBecomeFolders() throws {
-        let queue = try DatabaseQueue()
+        let queue = try DatabaseQueue(configuration: AppDatabase.makeConfiguration())
         try AppDatabase.migrator.migrate(queue, upTo: "v4-synchronisation")
         let folderId = UUID()
         let projectId = UUID()

@@ -4136,6 +4136,100 @@
           }
         }
       }
+    },
+    "Le Calendrier n'est lu que sur ton iPhone, pour montrer tes événements avec tes tâches, sans rien y modifier ni l'envoyer ailleurs. Face ID sert seulement à ouvrir tes notes verrouillées, et Minglezy ne voit jamais ton visage. La transcription des sons et la lecture du texte des images se font aussi sur ton iPhone." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Kalender wird nur auf deinem iPhone gelesen, um deine Termine bei deinen Aufgaben zu zeigen, ohne etwas daran zu ändern oder es weiterzugeben. Face ID dient nur zum Öffnen deiner gesperrten Notizen, und Minglezy sieht dein Gesicht nie. Auch das Transkribieren von Tonaufnahmen und das Lesen von Text in Bildern geschehen auf deinem iPhone."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your calendar is only read on your iPhone, to show your events with your tasks, without changing anything or sending it anywhere. Face ID is only used to open your locked notes, and Minglezy never sees your face. Transcribing recordings and reading text in images also happen on your iPhone."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your calendar is only read on your iPhone, to show your events with your tasks, without changing anything or sending it anywhere. Face ID is only used to open your locked notes, and Minglezy never sees your face. Transcribing recordings and reading text in images also happen on your iPhone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El calendario solo se lee en tu iPhone, para mostrar tus eventos junto a tus tareas, sin modificar nada ni enviarlo a ninguna parte. Face ID solo sirve para abrir tus notas bloqueadas, y Minglezy nunca ve tu cara. La transcripción de grabaciones y la lectura del texto de las imágenes también se hacen en tu iPhone."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El calendario solo se lee en tu iPhone, para mostrar tus eventos junto a tus tareas, sin modificar nada ni enviarlo a ninguna parte. Face ID solo sirve para abrir tus notas bloqueadas, y Minglezy nunca ve tu cara. La transcripción de grabaciones y la lectura del texto de las imágenes también se hacen en tu iPhone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le Calendrier n'est lu que sur ton iPhone, pour montrer tes événements avec tes tâches, sans rien y modifier ni l'envoyer ailleurs. Face ID sert seulement à ouvrir tes notes verrouillées, et Minglezy ne voit jamais ton visage. La transcription des sons et la lecture du texte des images se font aussi sur ton iPhone."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कैलेंडर सिर्फ़ आपके iPhone पर पढ़ा जाता है, ताकि आपके इवेंट आपके कामों के साथ दिखें, बिना कुछ बदले या कहीं भेजे। Face ID सिर्फ़ आपके लॉक किए गए नोट्स खोलने के लिए है, और Minglezy आपका चेहरा कभी नहीं देखता। रिकॉर्डिंग का ट्रांसक्रिप्शन और इमेज में टेक्स्ट पढ़ना भी आपके iPhone पर ही होता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il calendario viene letto solo sul tuo iPhone, per mostrare i tuoi eventi insieme alle attività, senza modificare nulla né inviarlo altrove. Face ID serve solo ad aprire le tue note bloccate, e Minglezy non vede mai il tuo volto. Anche la trascrizione delle registrazioni e la lettura del testo nelle immagini avvengono sul tuo iPhone."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カレンダーは、予定をタスクと一緒に表示するためにiPhone上でのみ読み取られ、変更したりほかへ送信したりすることはありません。Face IDはロックしたメモを開くためだけに使われ、Minglezyがあなたの顔を見ることはありません。録音の文字起こしや画像内のテキストの読み取りもiPhone上で行われます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "캘린더는 이벤트를 할 일과 함께 보여 주기 위해 iPhone에서만 읽으며, 아무것도 수정하거나 다른 곳으로 보내지 않습니다. Face ID는 잠긴 메모를 여는 데만 사용되며, Minglezy는 사용자의 얼굴을 보지 않습니다. 녹음의 텍스트 변환과 이미지 속 텍스트 읽기도 iPhone에서 이루어집니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Calendário só é lido no seu iPhone, para mostrar seus eventos junto com suas tarefas, sem alterar nada nem enviar para outro lugar. O Face ID serve apenas para abrir suas notas bloqueadas, e o Minglezy nunca vê o seu rosto. A transcrição de gravações e a leitura do texto das imagens também acontecem no seu iPhone."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Calendário só é lido no teu iPhone, para mostrar os teus eventos com as tuas tarefas, sem alterar nada nem o enviar para outro lado. O Face ID serve apenas para abrir as tuas notas bloqueadas, e o Minglezy nunca vê a tua cara. A transcrição de gravações e a leitura do texto das imagens também acontecem no teu iPhone."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Календарь читается только на твоём iPhone, чтобы показывать события вместе с задачами, ничего не меняя и никуда не отправляя. Face ID служит только для открытия заблокированных заметок, и Minglezy никогда не видит твоё лицо. Расшифровка записей и чтение текста на изображениях тоже происходят на твоём iPhone."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日历只在你的 iPhone 上读取，用于把你的日程与任务一起显示，不会修改任何内容，也不会发送到别处。面容 ID 仅用于打开你的锁定笔记，Minglezy 从不会看到你的脸。录音转写和图像文字识别也都在你的 iPhone 上完成。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "行事曆只會在你的 iPhone 上讀取，用來把你的行程與待辦事項一起顯示，不會修改任何內容，也不會傳送到別處。Face ID 只用來打開你的鎖定筆記，Minglezy 從不會看到你的臉。錄音轉寫和影像文字辨識也都在你的 iPhone 上完成。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

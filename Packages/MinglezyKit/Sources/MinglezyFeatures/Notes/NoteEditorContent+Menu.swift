@@ -17,7 +17,8 @@ extension NoteEditorContent {
             .accessibilityIdentifier("note.menu.pin")
             shareMenuButton
             activityMenuButton
-            if !isReceived { lockButtons }
+            // Une note partagée, reçue ou à soi, ne se verrouille pas : les autres ne pourraient plus la lire (D113, D147).
+            if share == nil || model.isLocked { lockButtons }
             // Dupliquer copierait le contenu ailleurs : pas pour une note verrouillée.
             if !model.isLocked {
                 Button {

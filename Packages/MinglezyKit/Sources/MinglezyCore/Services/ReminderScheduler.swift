@@ -181,7 +181,9 @@ private actor ReminderQueue {
         content.title = title
         content.sound = .default
         content.userInfo = ["taskId": taskId.uuidString]
-        let components = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: date)
+        // Avec son fuseau, le rappel sonne à l'instant prévu même si l'iPhone change de fuseau avant de relancer l'app (D147).
+        var components = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: date)
+        components.timeZone = .current
         let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
         let identifier = ReminderPlan.identifier(taskId: taskId, index: index)
         try? await center.add(UNNotificationRequest(identifier: identifier, content: content, trigger: trigger))

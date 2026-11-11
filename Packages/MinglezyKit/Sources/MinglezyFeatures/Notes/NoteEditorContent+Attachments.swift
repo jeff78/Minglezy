@@ -293,18 +293,28 @@ extension NoteEditorContent {
     func openAttachment(_ block: NoteBlock) {
         switch block.kind {
         case .file where block.attachmentId.map({ services.attachments.fileExtension(for: $0) == "pdf" }) == true:
-            annotatePDF(block)
+            // En lecture seule (partage, D114), un PDF se lit sans pouvoir être annoté : l'annotation resterait sur cet
+            // iPhone et serait refusée par iCloud sans un mot (D147).
+            if isReadOnly {
+                guard let id = block.attachmentId, let url = services.attachments.readableURL(for: id) else { return }
+                previewURL = url
+            } else {
+                annotatePDF(block)
+            }
         case .image, .video, .file:
             // Le fichier d'une note verrouillée s'ouvre par sa copie déchiffrée (D129).
             guard let id = block.attachmentId, let url = services.attachments.readableURL(for: id) else { return }
             previewURL = url
         case .drawing:
-            guard let id = block.attachmentId, let data = services.attachments.data(for: id) else { return }
+            // Le dessin se voit sur sa carte. En lecture seule, il ne s'ouvre pas pour être modifié (D147).
+            guard !isReadOnly, let id = block.attachmentId, let data = services.attachments.data(for: id) else { return }
             drawingSession = DrawingSession(attachmentId: id, data: data)
         case .link:
             if let url = block.linkURL { openURL(url) }
         case .place:
             if let url = block.mapsURL { openURL(url) }
+        case .graph where isReadOnly:
+            break
         case .graph:
             // Changer la fonction d'un graphique, comme en créer un, demande Plus (D129). Le voir reste libre.
             plusGate.perform(.graphs, entitlements: services.entitlements) {

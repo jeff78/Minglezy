@@ -27,7 +27,7 @@ public struct PlusSubscriptionView: View {
 
     public var body: some View {
         NavigationStack {
-            SubscriptionStoreView(groupID: PlusProducts.groupID) {
+            SubscriptionStoreView(productIDs: PlusProducts.all) {
                 marketing
             }
             .subscriptionStoreControlStyle(.prominentPicker)
@@ -38,7 +38,9 @@ public struct PlusSubscriptionView: View {
                 PrivacyPolicyView()
             }
             .onInAppPurchaseCompletion { _, result in
-                if case .success(.success) = result {
+                if case .success(.success(let verification)) = result {
+                    // L'achat est terminé ici, sinon il reviendrait au lancement suivant par `Transaction.updates`.
+                    if case .verified(let transaction) = verification { await transaction.finish() }
                     await onCompletion()
                     dismiss()
                 }
@@ -203,6 +205,6 @@ public struct ManageSubscriptionButton<Label: View>: View {
         } label: {
             label
         }
-        .manageSubscriptionsSheet(isPresented: $isPresented, subscriptionGroupID: PlusProducts.groupID)
+        .manageSubscriptionsSheet(isPresented: $isPresented)
     }
 }

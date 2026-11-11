@@ -381,6 +381,42 @@ extension AppDatabase {
             }
         }
 
+        // Recherche dans les quinze langues et index effacé pour de bon (D147). Le nouveau découpeur trouve un mot au milieu
+        // d'une phrase japonaise ou chinoise et garde les voyelles de l'hindi. Avec `secure-delete`, un mot retiré de l'index
+        // (note verrouillée, supprimée, texte d'image effacé) ne reste plus dans ses segments. Supprimer l'ancien index efface
+        // aussi ce qu'il gardait : `secure_delete` écrase de zéros les pages libérées.
+        migrator.registerMigration("v22-recherche-toutes-langues") { db in
+            try db.execute(
+                sql: """
+                    DROP TABLE searchIndex;
+                    CREATE VIRTUAL TABLE searchIndex USING fts5(
+                        title, body,
+                        tokenize = '\(SearchTokenizer.name)',
+                        prefix = '2 3'
+                    );
+                    INSERT INTO searchIndex (searchIndex, rank) VALUES ('secure-delete', 1);
+                    INSERT INTO searchIndex (rowid, title, body)
+                        SELECT e.id, t.title, t.plainText FROM note t
+                        JOIN searchEntry e ON e.kind = 'note' AND e.itemId = t.id
+                        WHERE t.deletedAt IS NULL AND (t.title != '' OR t.plainText != '');
+                    INSERT INTO searchIndex (rowid, title, body)
+                        SELECT e.id, t.title, t.details FROM task t
+                        JOIN searchEntry e ON e.kind = 'task' AND e.itemId = t.id
+                        WHERE t.deletedAt IS NULL AND (t.title != '' OR t.details != '');
+                    INSERT INTO searchIndex (rowid, title, body)
+                        SELECT e.id, '', a.text FROM attachmentText a
+                        JOIN searchEntry e ON e.kind = 'attachment' AND e.itemId = a.attachmentId
+                        WHERE a.text != '';
+                    """
+            )
+        }
+
+        // Les notes récentes (liste, liens, Siri) se lisent par date sans trier toute la table : sans statistiques, SQLite
+        // prenait l'index de `deletedAt` puis triait 10 000 notes (D147).
+        migrator.registerMigration("v23-index-notes-recentes") { db in
+            try db.execute(sql: "CREATE INDEX noteRecent ON note (updatedAt) WHERE deletedAt IS NULL")
+        }
+
         return migrator
     }
 }

@@ -181,9 +181,10 @@ public final class ZipWriter {
     }
 
     /// Date et heure au format MS-DOS, en heure locale.
-    private static func dosDateTime(_ date: Date) -> (time: UInt16, date: UInt16) {
-        let parts = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: date)
-        let year = max((parts.year ?? 1980) - 1980, 0)
+    static func dosDateTime(_ date: Date) -> (time: UInt16, date: UInt16) {
+        // Grégorien : avec le calendrier bouddhiste, l'année 2569 ne tient pas sur les 7 bits du format et l'app plantait.
+        let parts = ExportDates.gregorian.dateComponents([.year, .month, .day, .hour, .minute, .second], from: date)
+        let year = min(max((parts.year ?? 1980) - 1980, 0), 127)
         let dosDate = UInt16(year << 9 | (parts.month ?? 1) << 5 | (parts.day ?? 1))
         let dosTime = UInt16((parts.hour ?? 0) << 11 | (parts.minute ?? 0) << 5 | (parts.second ?? 0) / 2)
         return (dosTime, dosDate)

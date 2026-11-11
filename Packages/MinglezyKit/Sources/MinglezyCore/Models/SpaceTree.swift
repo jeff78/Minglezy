@@ -16,8 +16,15 @@ public struct SpaceTree: Sendable, Equatable {
 
         var roots: [Space] = []
         var children: [UUID: [Space]] = [:]
+        // Un dossier n'est rangé que sous une vraie racine : un parent vivant qui n'a pas lui-même de parent vivant. Sinon il
+        // remonte à la racine. Deux rangements croisés sur deux appareils (A dans B, B dans A) ou une restauration qui ferait un
+        // troisième niveau ne cachent ainsi plus aucun dossier (D147).
+        func isRoot(_ space: Space) -> Bool {
+            guard let parentId = space.parentId, parentId != space.id else { return true }
+            return byId[parentId] == nil
+        }
         for space in live {
-            if let parentId = space.parentId, parentId != space.id, byId[parentId] != nil {
+            if let parentId = space.parentId, parentId != space.id, let parent = byId[parentId], isRoot(parent) {
                 children[parentId, default: []].append(space)
             } else {
                 roots.append(space)

@@ -36,7 +36,8 @@ public enum SyncKind: String, Sendable, Codable, CaseIterable {
     public var encryptedFields: Set<String> {
         switch self {
         case .note: ["title", "blocks"]
-        case .task: ["title", "details"]
+        // La liste d'éléments est du texte de l'utilisateur, comme le titre : chiffrée de bout en bout (D147).
+        case .task: ["title", "details", "checklist"]
         case .space: ["name"]
         case .attachment: []
         case .smartFolder: ["name", "rules"]

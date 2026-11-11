@@ -106,7 +106,7 @@ struct NoteCollaborationTests {
         let old = NoteVersion(
             noteId: note.id, title: "Courses", blocks: NoteContent.encode([NoteBlock(kind: .paragraph, text: "Farine")]), savedAt: .now
         )
-        model.restore(old)
+        await model.restore(old)
         await model.flush()
 
         let stored = try #require(try await services.notes.note(id: note.id))
@@ -114,5 +114,28 @@ struct NoteCollaborationTests {
         let versions = try await services.notes.versions(ofNote: note.id)
         #expect(versions.first?.plainText == "Farine")
         #expect(versions.contains { $0.plainText == "Pain" })
+    }
+
+    @Test("Remettre une version juste après avoir écrit garde le texte d'avant dans l'historique (D147)")
+    func restoreRightAfterTypingKeepsCurrentText() async throws {
+        let services = try AppServices.inMemory()
+        let note = try await sharedNote(services, ["Pain"])
+        let model = NoteEditorModel(note: note, notes: services.notes, isNew: false)
+        model.captureContent()
+        // Une première remise écrit « Pain et lait » : c'est le texte actuel, dans la séance en cours.
+        let typed = NoteVersion(
+            noteId: note.id, title: "Courses", blocks: NoteContent.encode([NoteBlock(kind: .paragraph, text: "Pain et lait")]),
+            savedAt: .now
+        )
+        await model.restore(typed)
+        await model.flush()
+        let start = try #require(try await services.notes.versions(ofNote: note.id).first { $0.plainText == "Pain" })
+
+        await model.restore(start)
+        await model.flush()
+
+        let texts = try await services.notes.versions(ofNote: note.id).map(\.plainText)
+        #expect(texts.first == "Pain")
+        #expect(texts.contains("Pain et lait"))
     }
 }

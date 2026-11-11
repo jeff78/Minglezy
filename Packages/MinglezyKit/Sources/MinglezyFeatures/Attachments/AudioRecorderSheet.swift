@@ -81,6 +81,12 @@ struct AudioRecorderSheet: View {
         .onChange(of: scenePhase) { _, phase in
             // En arrière-plan, l'enregistrement s'arrête : on garde ce qui a été enregistré.
             if phase != .active, recorder.phase == .recording { recorder.stop() }
+            // iOS peut tuer l'app en arrière-plan : un enregistrement fini entre tout de suite dans la note, sinon il serait
+            // perdu dans un fichier temporaire (D147).
+            if phase == .background, let url = recorder.takeRecording() {
+                onFinish(url, Self.name(), transcribes)
+                dismiss()
+            }
         }
         .onDisappear { recorder.discard() }
     }
@@ -166,6 +172,7 @@ final class VoiceRecorder: NSObject, AVAudioRecorderDelegate {
     @ObservationIgnored private var recorder: AVAudioRecorder?
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private var fileURL: URL?
+    @ObservationIgnored private var interruption: (any NSObjectProtocol)?
 
     func start() async {
         guard await AVAudioApplication.requestRecordPermission() else {
@@ -192,6 +199,15 @@ final class VoiceRecorder: NSObject, AVAudioRecorderDelegate {
             fileURL = url
             elapsed = 0
             phase = .recording
+            // Un appel ou Siri met l'enregistreur en pause sans le terminer : on l'arrête en gardant ce qui a été pris (D147).
+            interruption = NotificationCenter.default.addObserver(
+                forName: AVAudioSession.interruptionNotification, object: nil, queue: .main
+            ) { [weak self] note in
+                let began = (note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt)
+                    .flatMap(AVAudioSession.InterruptionType.init(rawValue:)) == .began
+                guard began else { return }
+                MainActor.assumeIsolated { self?.stop() }
+            }
             timer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
                 MainActor.assumeIsolated { self?.tick() }
             }
@@ -209,8 +225,9 @@ final class VoiceRecorder: NSObject, AVAudioRecorderDelegate {
     }
 
     func stop() {
-        guard let recorder, recorder.isRecording else { return }
-        elapsed = recorder.currentTime
+        // Selon la phase, pas selon `isRecording` : après une interruption, l'enregistreur est en pause et `isRecording` est faux.
+        guard let recorder, phase == .recording else { return }
+        elapsed = max(elapsed, recorder.currentTime)
         recorder.stop()
         finishSession()
         phase = .recorded
@@ -239,6 +256,8 @@ final class VoiceRecorder: NSObject, AVAudioRecorderDelegate {
     private func finishSession() {
         timer?.invalidate()
         timer = nil
+        if let interruption { NotificationCenter.default.removeObserver(interruption) }
+        interruption = nil
         level = 0
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }

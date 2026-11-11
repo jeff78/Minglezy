@@ -80,7 +80,7 @@ final class SettingsTests: XCTestCase {
         reveal(delete, in: app)
         XCTAssertTrue(delete.waitForExistence(timeout: 5))
         delete.tap()
-        let confirm = app.buttons["Supprimer de iCloud"]
+        let confirm = app.buttons["Supprimer d'iCloud"]
         XCTAssertTrue(confirm.waitForExistence(timeout: 5), "Rien n'est effacé avant la confirmation")
         // Sous iOS 26 la confirmation s'ancre au bouton : un toucher à côté l'annule.
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.12)).tap()

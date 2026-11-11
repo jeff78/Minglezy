@@ -56,7 +56,8 @@ final class EntitlementServiceTests {
         #expect(trial.paymentMode == .freeTrial)
         #expect(trial.period.unit == .week && trial.period.value == 1)
         #expect(monthly.subscription?.introductoryOffer == nil)
-        #expect(monthly.subscription?.subscriptionGroupID == PlusProducts.groupID)
+        // Les deux formules sont dans le même groupe : on ne peut être abonné qu'à l'une des deux.
+        #expect(monthly.subscription?.subscriptionGroupID == yearly.subscription?.subscriptionGroupID)
     }
 
     @Test("Sans achat, Minglezy Plus n'est pas actif")

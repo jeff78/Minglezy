@@ -37,12 +37,15 @@ private struct MoveSheetModifier: ViewModifier {
             .sheet(item: $target) { item in
                 SpacePickerSheet(services: services, currentSpaceId: item.spaceId) { spaceId in
                     Task {
-                        switch item {
-                        case .note(let id, _): try? await services.notes.move(id: id, to: spaceId)
-                        case .notes(let ids): try? await services.notes.move(ids: ids, to: spaceId)
-                        case .task(let task): try? await services.tasks.move(id: task.id, to: spaceId)
-                        }
-                        moves += 1
+                        // La vibration de réussite seulement si le rangement a vraiment eu lieu (D147).
+                        do {
+                            switch item {
+                            case .note(let id, _): try await services.notes.move(id: id, to: spaceId)
+                            case .notes(let ids): try await services.notes.move(ids: ids, to: spaceId)
+                            case .task(let task): try await services.tasks.move(id: task.id, to: spaceId)
+                            }
+                            moves += 1
+                        } catch {}
                     }
                 }
             }

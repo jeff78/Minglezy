@@ -81,6 +81,15 @@ public struct PrivacyPolicyView: View {
                         """,
                         bundle: .module
                     )
+                    Text(
+                        """
+                        Le Calendrier n'est lu que sur ton iPhone, pour montrer tes événements avec tes tâches, sans rien y \
+                        modifier ni l'envoyer ailleurs. Face ID sert seulement à ouvrir tes notes verrouillées, et Minglezy ne \
+                        voit jamais ton visage. La transcription des sons et la lecture du texte des images se font aussi sur \
+                        ton iPhone.
+                        """,
+                        bundle: .module
+                    )
                 }
                 section(Text("Minglezy Plus", bundle: .module)) {
                     Text(
@@ -110,14 +119,16 @@ public struct PrivacyPolicyView: View {
         .accessibilityIdentifier("privacy.policy")
     }
 
-    private func section(_ title: Text, @ViewBuilder content: () -> Text) -> some View {
+    private func section(_ title: Text, @ViewBuilder content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             title
                 .font(.headline)
                 .accessibilityAddTraits(.isHeader)
-            content()
-                .font(.body)
-                .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 12) {
+                content()
+            }
+            .font(.body)
+            .fixedSize(horizontal: false, vertical: true)
         }
     }
 }
@@ -125,5 +136,24 @@ public struct PrivacyPolicyView: View {
 #Preview {
     NavigationStack {
         PrivacyPolicyView()
+    }
+}
+
+/// La ligne des Réglages qui ouvre la politique de confidentialité. Elle doit être facile à trouver, pour tout le monde,
+/// abonné ou non (règle 5.1.1 d'Apple, D147).
+public struct PrivacyPolicyLink: View {
+    public init() {}
+
+    public var body: some View {
+        NavigationLink {
+            PrivacyPolicyView()
+        } label: {
+            Label {
+                Text("Confidentialité", bundle: .module)
+            } icon: {
+                Image(systemName: "hand.raised")
+            }
+        }
+        .accessibilityIdentifier("settings.privacy")
     }
 }

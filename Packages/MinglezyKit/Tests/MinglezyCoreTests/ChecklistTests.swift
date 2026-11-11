@@ -31,7 +31,7 @@ struct ChecklistTests {
 
     @Test("La migration garde les tâches existantes, avec une liste vide")
     func migrationKeepsExistingTasks() throws {
-        let queue = try DatabaseQueue()
+        let queue = try DatabaseQueue(configuration: AppDatabase.makeConfiguration())
         try AppDatabase.migrator.migrate(queue, upTo: "v6-recurrence")
         try queue.write { db in
             try db.execute(

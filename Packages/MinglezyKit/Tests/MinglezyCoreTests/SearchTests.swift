@@ -199,7 +199,7 @@ struct SearchRepositoryTests {
 
     @Test("Les éléments déjà en base avant la recherche sont indexés par la migration")
     func migrationBackfillsExistingData() async throws {
-        let queue = try DatabaseQueue()
+        let queue = try DatabaseQueue(configuration: AppDatabase.makeConfiguration())
         try AppDatabase.migrator.migrate(queue, upTo: "v2-priorite-aucune")
         let item = note("Ancienne note", "Écrite avant la recherche")
         let task = TaskItem(title: "Ancienne tâche", now: now)
@@ -319,5 +319,48 @@ struct SearchTagTests {
 
         #expect(try await services.search.search("#12").count == 1)
         #expect(try await services.search.search("#").isEmpty)
+    }
+}
+
+@Suite("Recherche dans toutes les langues (D147)")
+struct SearchLanguageTests {
+    @Test("Un mot au milieu d'une phrase japonaise ou chinoise est trouvé")
+    func findsWordsInsideJapaneseAndChineseSentences() async throws {
+        let services = try AppServices.inMemory()
+        try await services.notes.save(note("旅行", "東京タワーに行きました。"))
+        try await services.notes.save(note("会议", "我们明天去北京开会"))
+
+        #expect(try await services.search.search("タワー").count == 1)
+        #expect(try await services.search.search("北京").count == 1)
+        #expect(try await services.search.search("开会").count == 1)
+        #expect(try await services.search.search("東京").count == 1)
+    }
+
+    @Test("Le coréen et l'hindi gardent leurs mots entiers")
+    func keepsKoreanAndHindiWords() async throws {
+        let services = try AppServices.inMemory()
+        try await services.notes.save(note("학교", "학교에 갑니다"))
+        try await services.notes.save(note("भाषा", "मुझे हिंदी पसंद है"))
+        try await services.notes.save(note("Autre", "हां दो"))
+
+        #expect(try await services.search.search("학교").count == 1)
+        #expect(try await services.search.search("हिंदी").count == 1)
+    }
+
+    @Test("Un mot retiré de l'index ne reste pas dans ses segments")
+    func removedWordsLeaveNoTrace() async throws {
+        let services = try AppServices.inMemory()
+        var item = note("Coffre", "code zorglubsecret 4417")
+        try await services.notes.save(item)
+        item.plainText = "rien à voir"
+        item.updatedAt = now.addingTimeInterval(1)
+        try await services.notes.save(item)
+
+        #expect(try await services.search.search("zorglubsecret").isEmpty)
+        let blobs = try await services.database.writer.read { db in
+            try Data.fetchAll(db, sql: "SELECT block FROM searchIndex_data")
+        }
+        let secret = Data("zorglubsecret".utf8)
+        #expect(!blobs.contains { $0.range(of: secret) != nil })
     }
 }

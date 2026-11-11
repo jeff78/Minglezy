@@ -189,6 +189,11 @@ public final class AttachmentStore: Sendable {
     /// Efface les copies lisibles des fichiers chiffrés.
     public func forgetOpenedFiles() {
         try? FileManager.default.removeItem(at: openedDirectory)
+        // Un export ou une annotation d'une note ouverte sont aussi en clair : ils partent avec les copies déchiffrées (D147).
+        let temporary = FileManager.default.temporaryDirectory
+        for name in ["Exports", "Annotations"] {
+            try? FileManager.default.removeItem(at: temporary.appending(path: name, directoryHint: .isDirectory))
+        }
     }
 
     /// L'adresse d'un fichier qu'on peut lire : celle du magasin pour un fichier en clair, une copie déchiffrée pour un fichier chiffré.

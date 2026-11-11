@@ -115,12 +115,16 @@ public final class EditorController {
 
     /// Remplace le contenu par `blocks`. En lecture seule, tout est remplacé. Dans une note qu'on édite, seul un contenu déjà fusionné avec
     /// la frappe en cours doit arriver ici (`keepingCaret`) : le curseur et le défilement restent où ils sont.
-    public func reload(_ blocks: [NoteBlock], keepingCaret: Bool = false) {
+    /// Rend faux si le contenu n'a pas pu être mis : pendant une saisie composée (japonais, chinois, coréen, dictée), l'éditeur
+    /// ne remplace rien. L'appelant garde alors la version reçue pour la fusionner au prochain enregistrement (D147).
+    @discardableResult
+    public func reload(_ blocks: [NoteBlock], keepingCaret: Bool = false) -> Bool {
         if keepingCaret {
-            engine?.reloadKeepingCaret(blocks)
+            return engine?.reloadKeepingCaret(blocks) ?? false
         } else if isReadOnly {
             engine?.load(blocks)
         }
+        return true
     }
 
     /// Le contenu actuel, ou `nil` si l'éditeur n'est plus à l'écran.

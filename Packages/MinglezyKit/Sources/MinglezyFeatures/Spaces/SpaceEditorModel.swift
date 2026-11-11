@@ -50,8 +50,8 @@ final class SpaceEditorModel {
 
     func update(_ overview: SpaceOverview) {
         self.overview = overview
-        // Si le dossier d'origine est à la corbeille, l'espace est déjà à la racine.
-        if let parentId, overview.tree.space(id: parentId) == nil { self.parentId = nil }
+        // Si le dossier d'origine est à la corbeille, l'espace est montré à la racine, mais son parent n'est pas effacé :
+        // il revient dedans quand le parent est restauré (D20, D147).
     }
 
     func markDirty() {

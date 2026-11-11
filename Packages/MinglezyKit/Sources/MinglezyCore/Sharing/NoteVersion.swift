@@ -115,7 +115,15 @@ public enum NoteVersions {
             last = start
         }
         if let last, last.title == content.title, last.blocks == content.blocks { return }
-        if var last, !last.isStart, last.personId == personId, content.at >= last.savedAt,
+        // Une version remise (D129) ne remplace jamais la dernière, même dans la même séance : ce qu'il y avait juste avant la
+        // remise doit rester dans l'historique (D147).
+        let isRestore = try last.map { last in
+            try NoteVersion.filter(
+                Column("noteId") == noteId && Column("id") != last.id && Column("title") == content.title
+                    && Column("blocks") == content.blocks
+            ).fetchCount(db) > 0
+        } ?? false
+        if var last, !isRestore, !last.isStart, last.personId == personId, content.at >= last.savedAt,
             content.at.timeIntervalSince(last.savedAt) < sessionLength
         {
             last.title = content.title

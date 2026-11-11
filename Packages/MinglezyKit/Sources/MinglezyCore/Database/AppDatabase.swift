@@ -57,6 +57,8 @@ extension AppDatabase {
             // Ce qui est effacé est écrasé de zéros, au lieu de rester lisible dans les pages libérées du fichier : le texte d'une
             // note qu'on verrouille, ou celui lu dans ses images, ne doit pas survivre à son effacement (D129).
             try db.execute(sql: "PRAGMA secure_delete = ON")
+            // Le découpeur de l'index de recherche, connu de chaque connexion (D147).
+            db.add(tokenizer: SearchTokenizer.self)
         }
         return configuration
     }

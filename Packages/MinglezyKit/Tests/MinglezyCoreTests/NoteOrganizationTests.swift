@@ -368,3 +368,24 @@ struct NoteOrganizationDatabaseTests {
         #expect(try await services.spaces.space(id: space.id) == nil)
     }
 }
+
+@Suite("Arbre des dossiers et rangements croisés (D147)")
+struct SpaceTreeCycleTests {
+    @Test("Deux dossiers rangés l'un dans l'autre restent visibles")
+    func crossedParentsStayVisible() {
+        let first = UUID(), second = UUID()
+        let tree = SpaceTree(spaces: [Space(id: first, name: "A", parentId: second), Space(id: second, name: "B", parentId: first)])
+        #expect(Set(tree.flattened.map(\.space.id)) == [first, second])
+    }
+
+    @Test("Un troisième niveau remonte à la racine au lieu de disparaître")
+    func thirdLevelComesBackToRoot() {
+        let root = UUID(), middle = UUID(), deep = UUID()
+        let tree = SpaceTree(spaces: [
+            Space(id: root, name: "Racine"), Space(id: middle, name: "Milieu", parentId: root),
+            Space(id: deep, name: "Profond", parentId: middle),
+        ])
+        #expect(Set(tree.flattened.map(\.space.id)) == [root, middle, deep])
+        #expect(tree.roots.contains { $0.id == deep })
+    }
+}

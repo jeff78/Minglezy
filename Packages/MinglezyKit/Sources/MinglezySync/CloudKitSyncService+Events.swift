@@ -59,7 +59,8 @@ extension CloudKitSyncService {
         _ context: CKSyncEngine.SendChangesContext,
         syncEngine: CKSyncEngine
     ) async -> CKSyncEngine.RecordZoneChangeBatch? {
-        guard syncEngine === engine else { return nil }
+        // Les deux moteurs, celui de la base privée et celui des partages reçus, passent par ici (D113).
+        guard syncEngine === engine || syncEngine === sharedEngine else { return nil }
         let scope = context.options.scope
         let pending = syncEngine.state.pendingRecordZoneChanges.filter { scope.contains($0) }.prefix(Self.batchSize)
         guard !pending.isEmpty else { return nil }
@@ -85,9 +86,19 @@ extension CloudKitSyncService {
             guard case .saveRecord(let recordID) = change, let id = CloudKitMapping.id(of: recordID) else { return true }
             return oversized[id] == nil
         }
-        guard !sendable.isEmpty else { return nil }
-        // Un envoi sans enregistrement (élément disparu) est abandonné par le moteur.
-        return await CKSyncEngine.RecordZoneChangeBatch(pendingChanges: Array(sendable)) { records[$0] }
+        // Un envoi dont l'enregistrement ne se construit plus (élément disparu, déjà englobé par une version reçue) est retiré
+        // du moteur. Sinon il resterait en tête de file à chaque lot, et l'état ne deviendrait jamais « À jour ».
+        let orphans = sendable.filter { change in
+            guard case .saveRecord(let recordID) = change else { return false }
+            return records[recordID] == nil
+        }
+        if !orphans.isEmpty { syncEngine.state.remove(pendingRecordZoneChanges: Array(orphans)) }
+        let batch = sendable.filter { change in
+            guard case .saveRecord(let recordID) = change else { return true }
+            return records[recordID] != nil
+        }
+        guard !batch.isEmpty else { return nil }
+        return await CKSyncEngine.RecordZoneChangeBatch(pendingChanges: Array(batch)) { records[$0] }
     }
 
     /// Faux pour un élément trop gros pour CloudKit, même compressé : le serveur le refuserait, et il pourrait être

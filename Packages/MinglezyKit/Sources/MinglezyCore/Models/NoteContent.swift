@@ -11,9 +11,38 @@ public enum NoteContent {
         return json
     }
 
+    /// Les blocs lisibles. Un bloc illisible (version plus récente de l'app, donnée abîmée) est écarté seul, au lieu de vider
+    /// toute la note (D147). `isFullyReadable` dit si tout a pu être lu.
     public static func decode(_ json: String) -> [NoteBlock] {
-        guard let data = json.data(using: .utf8) else { return [] }
-        return (try? JSONDecoder().decode([NoteBlock].self, from: data)) ?? []
+        guard let data = json.data(using: .utf8),
+            let lossy = try? JSONDecoder().decode([LossyBlock].self, from: data)
+        else { return [] }
+        return lossy.compactMap(\.block)
+    }
+
+    /// Faux si le JSON enregistré contient au moins un bloc que cette version de l'app ne sait pas lire. Une telle note s'ouvre
+    /// en lecture seule et n'est jamais réenregistrée, sinon ce qui n'a pas été lu serait perdu (D147).
+    public static func isFullyReadable(_ json: String) -> Bool {
+        guard let data = json.data(using: .utf8) else { return false }
+        guard let lossy = try? JSONDecoder().decode([LossyBlock].self, from: data) else {
+            return json.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }
+        return lossy.allSatisfy { $0.block != nil && $0.hasKnownKind }
+    }
+
+    /// Un bloc lu sans faire échouer les autres. Un genre inconnu se montre comme un paragraphe, mais la note n'est alors pas
+    /// lisible en entier : la réenregistrer perdrait ce bloc et son fichier.
+    private struct LossyBlock: Decodable {
+        let block: NoteBlock?
+        let hasKnownKind: Bool
+
+        private enum Keys: String, CodingKey { case kind }
+
+        init(from decoder: any Decoder) throws {
+            block = try? NoteBlock(from: decoder)
+            let kind = try? decoder.container(keyedBy: Keys.self).decodeIfPresent(String.self, forKey: .kind)
+            hasKnownKind = kind.flatMap { $0 }.map { NoteBlock.Kind(rawValue: $0) != nil } ?? true
+        }
     }
 
     /// Retire les blocs vides de la fin. Une note sans aucun contenu devient une liste vide.

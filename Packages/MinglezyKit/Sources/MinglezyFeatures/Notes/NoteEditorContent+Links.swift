@@ -15,6 +15,8 @@ extension NoteEditorContent {
         Task {
             if let note = try? await services.notes.note(id: id), note.deletedAt == nil {
                 // La note qu'on quitte est enregistrée avant d'ouvrir l'autre : le lien vers elle y trouvera son titre à jour.
+                // La frappe des dernières 0,5 s n'est pas encore dans le modèle : sans cette capture, elle serait perdue (D147).
+                model.captureContent()
                 await model.flush()
                 openedLinkedNote = note
             } else {

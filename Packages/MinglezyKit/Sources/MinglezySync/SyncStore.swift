@@ -187,6 +187,12 @@ public final class SyncStore: Sendable {
 
     private func applyOne(_ remote: SyncRecord, in db: Database, report: inout ApplyReport, tasks: inout [TaskItem]) throws {
         let key = remote.key
+        // Ce qui vient d'une zone partagée est écrit par une autre personne, qui peut envoyer n'importe quoi (D147) :
+        // seulement des notes, tâches, dossiers et pièces jointes, et jamais par-dessus un élément à soi qui a le même numéro.
+        if remote.origin != nil {
+            guard [.note, .task, .space, .attachment].contains(key.kind) else { return }
+            if try Self.loadFields(key, in: db) != nil, try !Self.isReceived(key, in: db) { return }
+        }
         let pending = try Self.pendingOperation(key, in: db)
         // Supprimé ici pour de bon : la suppression part au serveur, on ne ressuscite rien.
         if pending == .delete { return }

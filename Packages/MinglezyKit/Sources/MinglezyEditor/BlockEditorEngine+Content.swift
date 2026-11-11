@@ -51,8 +51,9 @@ extension BlockEditorEngine {
     /// Remplace le contenu par une version fusionnée avec ce que d'autres ont écrit, sans déplacer le curseur ni le défilement
     /// (décision D113). Le curseur reste dans le même paragraphe, au même endroit, même si des paragraphes ont été ajoutés avant lui.
     /// Sans effet pendant une saisie en cours (texte composé).
-    func reloadKeepingCaret(_ blocks: [NoteBlock]) {
-        guard textView.markedTextRange == nil else { return }
+    @discardableResult
+    func reloadKeepingCaret(_ blocks: [NoteBlock]) -> Bool {
+        guard textView.markedTextRange == nil else { return false }
         let paragraphs = (textView.textStorage.string as NSString).components(separatedBy: "\n")
         let selection = textView.selectedRange
         let offset = textView.contentOffset
@@ -82,8 +83,12 @@ extension BlockEditorEngine {
         let targetLength = (fresh[target] as NSString).length
         location += min(inside, targetLength)
         let total = textView.textStorage.length
-        textView.selectedRange = NSRange(location: min(location, total), length: min(selectedLength, max(0, total - location)))
+        // Jamais au milieu d'un emoji ou d'une lettre accentuée composée : la frappe suivante la couperait en deux (D147).
+        var caret = min(location, total)
+        if caret < total { caret = (textView.textStorage.string as NSString).rangeOfComposedCharacterSequence(at: caret).location }
+        textView.selectedRange = NSRange(location: caret, length: min(selectedLength, max(0, total - caret)))
         textView.contentOffset = offset
+        return true
     }
 
     /// Le contenu actuel sous forme de blocs.

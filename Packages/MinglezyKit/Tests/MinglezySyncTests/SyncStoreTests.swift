@@ -137,3 +137,36 @@ struct SyncStoreTests {
         #expect(try await device.store.meta("isEnabled") == nil)
     }
 }
+
+@Suite("Ce qu'une zone partagée peut écrire (D147)")
+struct SharedZoneInputTests {
+    @Test("Un élément venu d'un partage ne remplace jamais un élément à soi qui a le même numéro")
+    func sharedZoneCannotOverwriteOwnItems() async throws {
+        let device = try FakeDevice()
+        let mine = Note(title: "À moi", blocks: #"[{"kind":"paragraph","text":"secret"}]"#, plainText: "secret")
+        try await device.services.notes.save(mine)
+        var forged = SyncCodec.fields(of: mine)
+        forged["title"] = .text("Écrasée")
+
+        _ = try await device.store.apply(saves: [SyncRecord(key: RecordKey(.note, mine.id), fields: forged, origin: "autre")])
+
+        #expect(try await device.note(mine.id)?.title == "À moi")
+    }
+
+    @Test("Un partage ne peut pas envoyer de trousseau ni de dossier intelligent")
+    func sharedZoneCannotSendPrivateKinds() async throws {
+        let device = try FakeDevice()
+        let folder = SmartFolder(name: "Injecté")
+        let record = SyncRecord(key: RecordKey(.smartFolder, folder.id), fields: SyncCodec.fields(of: folder), origin: "autre")
+
+        _ = try await device.store.apply(saves: [record])
+
+        let count = try await device.services.database.writer.read { try SmartFolder.fetchCount($0) }
+        #expect(count == 0)
+    }
+
+    @Test("La liste d'éléments d'une tâche part chiffrée")
+    func checklistIsEncrypted() {
+        #expect(SyncKind.task.encryptedFields.contains("checklist"))
+    }
+}

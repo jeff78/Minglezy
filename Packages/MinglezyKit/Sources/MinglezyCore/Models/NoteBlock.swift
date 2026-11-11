@@ -269,7 +269,9 @@ public struct NoteBlock: Codable, Sendable, Equatable, Hashable {
         var result: [Span] = []
         for span in spans.sorted(by: { $0.location < $1.location }) {
             let start = max(0, span.location)
-            let end = min(textLength, span.location + span.length)
+            // Une plage reçue d'un partage peut être n'importe quoi : l'addition ne doit jamais déborder (D147).
+            let (sum, overflow) = span.location.addingReportingOverflow(max(0, span.length))
+            let end = overflow ? textLength : min(textLength, sum)
             guard end > start, !span.style.isEmpty || span.color != nil || span.mention != nil || span.noteLink != nil || span.isCalculation
             else { continue }
             // Deux mentions, deux liens ou deux résultats voisins ne se fondent jamais en un.

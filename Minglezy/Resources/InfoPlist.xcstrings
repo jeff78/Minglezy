@@ -513,6 +513,101 @@
           }
         }
       }
+    },
+    "NSPhotoLibraryAddUsageDescription" : {
+      "comment" : "Privacy - Photo Library Additions Usage Description",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy fügt das Bild oder Video, das du aus einer Notiz sicherst, zu Fotos hinzu."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy adds the image or video you save from a note to Photos."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy adds the image or video you save from a note to Photos."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy añade a Fotos la imagen o el vídeo que guardas desde una nota."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy agrega a Fotos la imagen o el video que guardas desde una nota."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy ajoute à Photos l'image ou la vidéo que tu enregistres depuis une note."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy आपके नोट से सहेजी गई इमेज या वीडियो को फ़ोटो में जोड़ता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy aggiunge a Foto l'immagine o il video che salvi da una nota."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezyは、メモから保存した画像やビデオを写真に追加します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy는 메모에서 저장한 이미지나 비디오를 사진에 추가합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Minglezy adiciona ao app Fotos a imagem ou o vídeo que você salva de uma nota."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Minglezy adiciona às Fotografias a imagem ou o vídeo que guardas a partir de uma nota."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy добавляет в «Фото» изображение или видео, которое ты сохраняешь из заметки."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy 会将你从笔记中存储的图像或视频添加到“照片”。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy 會將你從筆記中儲存的影像或影片加入「照片」。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

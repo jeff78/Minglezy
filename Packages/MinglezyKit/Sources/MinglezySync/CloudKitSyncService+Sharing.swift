@@ -102,10 +102,13 @@ extension CloudKitSyncService: SharingControlling {
 
     /// L'utilisateur a ouvert une invitation. Renvoie faux si elle n'a pas pu être acceptée : synchronisation éteinte, ou erreur.
     public func accept(_ metadata: CKShare.Metadata) async -> Bool {
-        guard let sharedEngine else { return false }
+        // Ouverte app fermée, l'invitation arrive avant le démarrage du moteur : on l'accepte quand même si la synchronisation
+        // est allumée. Le moteur des partages récupère la nouvelle zone à son démarrage (D147).
+        let enabled = sharedEngine != nil ? true : await isEnabled()
+        guard enabled else { return false }
         do {
             _ = try await container.accept(metadata)
-            try await sharedEngine.fetchChanges()
+            try await sharedEngine?.fetchChanges()
             return true
         } catch {
             logger.error("Invitation non acceptée : \(error.localizedDescription, privacy: .public)")

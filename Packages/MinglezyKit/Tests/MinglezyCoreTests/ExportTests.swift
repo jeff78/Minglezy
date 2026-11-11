@@ -390,3 +390,40 @@ struct ExportServiceTests {
         #expect(try ZipReader(url: url).names == ["Taches.csv", "Taches.md"])
     }
 }
+
+@Suite("Dates de l'export dans tous les calendriers (D147)")
+struct ExportCalendarTests {
+    @Test("Une année hors du format zip ne fait pas planter l'export")
+    func zipDateOutOfRangeDoesNotCrash() {
+        // 2300 donne 320 ans après 1980, plus que les 7 bits du format : c'est ce que donnait le calendrier bouddhiste (2569).
+        let far = Calendar(identifier: .gregorian).date(from: DateComponents(year: 2300, month: 6, day: 1))!
+        let (_, date) = ZipWriter.dosDateTime(far)
+        #expect(date >> 9 == 127)
+    }
+
+    @Test("Le jour s'écrit en grégorien")
+    func dayIsGregorian() {
+        let date = Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: 11, day: 10, hour: 12))!
+        #expect(ExportDates.day(date) == "2026-11-10")
+        #expect(ExportDates.gregorian.identifier == .gregorian)
+    }
+}
+
+@Suite("Blocs illisibles et plages forgées (D147)")
+struct UnreadableBlockTests {
+    @Test("Un bloc illisible est écarté seul, et la note est dite incomplète")
+    func unreadableBlockIsDroppedAlone() {
+        let json = #"[{"kind":"paragraph","text":"Gardé"},{"kind":"paragraph","text":5},{"kind":"futur","text":"Plus tard"}]"#
+        let blocks = NoteContent.decode(json)
+        #expect(blocks.map(\.text).contains("Gardé"))
+        #expect(!NoteContent.isFullyReadable(json))
+        #expect(NoteContent.isFullyReadable(#"[{"kind":"paragraph","text":"Gardé"}]"#))
+        #expect(NoteContent.isFullyReadable("[]"))
+    }
+
+    @Test("Une plage qui déborde ne fait pas planter")
+    func overflowingSpanDoesNotCrash() {
+        let span = NoteBlock.Span(location: .max, length: 1, style: [.bold])
+        #expect(NoteBlock.cleaned([span], textLength: 3).isEmpty)
+    }
+}

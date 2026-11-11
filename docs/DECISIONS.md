@@ -1832,6 +1832,81 @@ Ce que Jeff demande contredit D61 : toutes les occurrences visibles dans le cale
 
 *Fait le 10 novembre 2026, à la demande de Jeff.* Quand l'onglet Recherche montre des étiquettes ou des pièces jointes à parcourir, iOS rangeait le champ sous le titre, et il fallait tirer la liste vers le bas pour le trouver. Il reste maintenant en haut, visible, même quand la liste défile (`navigationBarDrawer(displayMode: .always)`). Le clavier ne s'ouvre pas d'office, comme dans les apps d'Apple. Un parcours d'interface le vérifie avec beaucoup d'étiquettes.
 
+### D147. Audit avant la soumission à l'App Store, et ses corrections
+
+*Fait les 10 et 11 novembre 2026, à la demande de Jeff : audit complet (rapport dans `docs/AUDIT.md`), puis toutes les corrections en un seul commit, sur `main`. Jeff a choisi de ne pas ajouter de bouton « Signaler » et de garder le partage dans la v1.*
+
+- **Envoi.** Le manifeste de confidentialité déclare les dates de fichiers (`C617.1`) et le temps depuis le démarrage (`35F9.1`), utilisés par les pièces jointes et le dessin. Sans eux, App Store Connect refusait le build.
+- **Partage.** Le moteur de la base partagée recevait toujours un lot vide : rien de ce qu'on écrivait dans un partage ne partait. Il est servi comme celui de la base privée, et un envoi dont l'enregistrement ne se construit plus est retiré du moteur. Une zone partagée ne peut plus écrire qu'une note, une tâche, un dossier ou une pièce jointe, et jamais par-dessus un élément à soi qui porte le même numéro (trousseau, dossier intelligent ou note injectés). Le nombre de tours de PBKDF2 est borné. Une note partagée, reçue ou à soi, ne se verrouille plus (D113). Une invitation ouverte app fermée est acceptée sans attendre le moteur. La liste d'éléments des tâches est chiffrée comme leur titre, et se relit encore en clair sur un ancien enregistrement.
+- **Recherche dans les quinze langues.** Un découpeur FTS5 (`SearchTokenizer`, migration v22) part de `unicode61` sans accents, garde les signes combinants (l'hindi n'est plus coupé à chaque voyelle) et découpe le japonais et le chinois caractère par caractère, à l'index comme à la recherche. Un mot au milieu d'une phrase est trouvé, même de deux caractères (« 北京 »). Un découpage par dictionnaire (`CFStringTokenizer`) a été essayé : il coupait « 東京 » différemment selon que la phrase avait des kana ou non. L'index a l'option `secure-delete`, et il est reconstruit : les mots d'une note verrouillée ou supprimée ne restent plus dans ses segments, ce que `PRAGMA secure_delete` ne faisait pas.
+- **Plantages.** L'export écrit ses dates en grégorien : avec le calendrier bouddhiste, l'année 2569 dépassait le format zip et l'app plantait. Une plage de mise en forme forgée ne fait plus déborder l'addition.
+- **Démarrage.** Si la base ne s'ouvre pas (app lancée avant le premier déverrouillage après un redémarrage), l'app réessaie quand les données deviennent lisibles ou qu'elle revient au premier plan, au lieu de rester sur l'écran d'erreur. Siri et Raccourcis demandent un iPhone déverrouillé.
+- **Minglezy Plus.** Plus d'identifiant de groupe écrit dans le code : l'écran d'abonnement part des produits (`SubscriptionStoreView(productIDs:)`) et l'état se lit sur le produit. L'achat fait depuis l'écran est terminé (`finish()`). Hors ligne, la période de grâce garde Plus. La recherche dans les images reste réservée à Plus aussi depuis « Lier une note ».
+- **Pertes de texte.**
+  - Toucher un lien juste après avoir tapé enregistre la dernière phrase.
+  - Une version reçue pendant une saisie composée (japonais, chinois, coréen, dictée) n'est plus perdue : la version connue n'avance pas, et le prochain enregistrement refait la fusion.
+  - Un bloc illisible ou d'un genre inconnu ne vide plus la note. Elle s'ouvre en lecture seule et n'est jamais réécrite ni mise à la corbeille.
+  - Remettre une version juste après avoir écrit garde le texte d'avant dans l'historique.
+  - Ranger dans un dossier reçu n'est plus proposé. Un refus remet le dossier d'avant, au lieu de faire échouer tous les enregistrements suivants.
+  - Un enregistrement fini entre dans la note au passage en arrière-plan. Un appel l'arrête en gardant ce qui a été pris.
+  - En lecture seule, un PDF s'ouvre en aperçu, et ni le dessin ni le graphique ne s'ouvrent pour être modifiés.
+  - Le curseur ne tombe plus au milieu d'un emoji après une fusion.
+- **Confidentialité.** Les exports et les annotations en clair sont effacés avec les copies déchiffrées au verrouillage. Un mot de passe qui ouvre une autre clé ne laisse rien d'ouvert. Les rappels du contrôleur de l'éditeur sont défaits à la fermeture, pour que le modèle et la clé d'une note fermée soient libérés.
+- **Réglages et textes.**
+  - Une ligne « Confidentialité » ouvre la politique (règle 5.1.1), pour tout le monde.
+  - Nouvelle clé `NSPhotoLibraryAddUsageDescription` (« Enregistrer l'image » depuis un aperçu), traduite dans les quinze langues.
+  - La politique dit ce que deviennent le Calendrier, Face ID, la transcription et la lecture du texte des images. Ce paragraphe est traduit, et identique dans l'app et dans `docs/PRIVACY.md`.
+  - « Supprimer d'iCloud ».
+  - Le titre de l'export est traduit.
+  - Une vidéo filmée dans l'app est en haute qualité.
+- **Temps et tâches.**
+  - « Le dernier vendredi » n'est plus réécrit à chaque enregistrement.
+  - Le calendrier passe à aujourd'hui à minuit.
+  - Une tâche qui n'a que des rappels en plus garde ses rappels au lancement.
+  - Les rappels sont programmés avec leur fuseau.
+- **Dossiers.** Un dossier n'est rangé que sous une vraie racine. Deux rangements croisés ou un troisième niveau ne cachent plus de dossiers. L'éditeur d'un sous-dossier dont le parent est à la corbeille ne le détache plus (D20).
+- **Performances.** Le tri par titre calcule chaque titre une fois. La liste des notes ne refait pas son tri quand les dossiers n'ont pas changé. Un index partiel des notes vivantes par date (migration v23) sert la liste récente, les liens et Siri. La file d'envoi n'est plus parcourue à chaque écriture quand rien n'est reçu d'un partage. Les liens et Siri cherchent dans toutes les notes, pas seulement les 500 plus récentes, et un raccourci retrouve sa note par son identifiant.
+- **Fiche App Store** (`docs/APPSTORE.md`).
+  - Retiré : les fonctions disparues et le mot-clé « projets ».
+  - Ajouté :
+    - le contenu et le prix de Plus, et le lien vers le contrat de licence d'Apple ;
+    - toutes les autorisations ;
+    - les notes pour la relecture (Plus, partage) ;
+    - le schéma CloudKit complet ;
+    - l'étape des abonnements sans identifiant de groupe.
+  - La description de l'abonnement annuel tient en 45 caractères.
+- **Pas fait, à trancher par Jeff ou à reprendre.**
+  - Une échéance gardée comme un jour sans heure, au lieu d'un instant qui change de jour avec le fuseau (migration).
+  - La purge de la corbeille quand l'horloge de l'iPhone saute.
+  - Les fichiers d'une copie en conflit d'une note verrouillée, et un dessin modifié des deux côtés : il faut une copie en conflit pour les fichiers.
+  - Le voile du sélecteur d'apps sur Coup d'œil et les feuilles.
+  - `limitExceeded` renvoyé sans fin.
+  - Le coût par frappe dans une très longue note.
+  - Le calcul des 5 000 tâches dans `body`.
+  - Les constats de faible gravité listés dans `docs/AUDIT.md`.
+- **Hors code, avant l'envoi.**
+  - Supprimer `Task.checklist` du schéma de Développement s'il y existe en clair, puis déployer le schéma.
+  - Remplir le contact et la date de la politique.
+  - Refaire les captures.
+  - Toutes les démarches d'App Store Connect listées dans `docs/AUDIT.md`.
+- **Tests.** Nouveaux tests :
+  - la recherche en japonais, chinois, coréen et hindi ;
+  - l'index sans trace d'un mot retiré ;
+  - l'année hors du format zip ;
+  - les blocs illisibles et les plages forgées ;
+  - la version remise juste après avoir écrit ;
+  - ce qu'une zone partagée peut écrire, et la liste chiffrée ;
+  - les dossiers croisés et le troisième niveau.
+
+  **Résultat le 11 novembre 2026** : les 561 tests du cœur, les 131 de la synchronisation, les 161 de l'éditeur, les 68 de Features et les 13 de la boutique passent. Le build Release compile. Parmi 105 parcours d'interface (lancement, réglages, Plus, notes, verrou, recherche, partage, pièces jointes, dossiers, tâches Plus, accessibilité), seul `AccessibilityTests.testEmptyNotes` échoue, comme avant l'audit. L'export d'une note avait échoué une fois et passe quand on le relance seul. L'audit d'affichage dans les quinze langues n'a pas été relancé.
+- **Non vérifié.**
+  - L'envoi réel du partage et l'acceptation à froid (deux comptes iCloud).
+  - Le lancement avant le premier déverrouillage.
+  - Un appel pendant un enregistrement.
+  - « Enregistrer l'image ».
+  - La recherche japonaise sur de vraies notes.
+  - L'écran d'abonnement avec les produits d'App Store Connect.
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.

@@ -151,7 +151,7 @@ struct CustomRecurrenceTests {
 
     @Test("La migration garde les tâches existantes, sans règle")
     func migration() throws {
-        let queue = try DatabaseQueue()
+        let queue = try DatabaseQueue(configuration: AppDatabase.makeConfiguration())
         try AppDatabase.migrator.migrate(queue, upTo: "v20-versions-des-notes")
         try queue.write { db in
             try db.execute(

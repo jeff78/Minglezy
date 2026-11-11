@@ -87,7 +87,7 @@ struct NoteEditorContent: View {
         let editorModel = NoteEditorModel(note: note, notes: services.notes, isNew: isNew, unlocked: unlocked)
         // Une note en lecture seule doit l'être dès le premier dessin de l'éditeur, pour que le clavier ne s'ouvre pas.
         let info = services.shares.infoNow(forNote: note.id)
-        editorModel.controller.isReadOnly = info?.canEdit == false
+        editorModel.controller.isReadOnly = info?.canEdit == false || editorModel.isUnreadable
         editorModel.controller.setHighlights(services.activity.highlightsNow(noteId: note.id))
         editorModel.controller.canMention = Self.canMention(info)
         _model = State(initialValue: editorModel)
@@ -158,7 +158,7 @@ struct NoteEditorContent: View {
         .sheet(isPresented: $showsActivity) { ShareActivityView(itemId: model.noteId, services: services) }
         .sheet(isPresented: $showsVersions) {
             NoteVersionsSheet(noteId: model.noteId, services: services, canRestore: !isReadOnly) { version in
-                model.restore(version)
+                Task { await model.restore(version) }
             }
         }
         .modifier(
@@ -338,6 +338,14 @@ struct NoteEditorContent: View {
             let seenId = model.noteId
             Task { try? await services.activity.markSeen(itemId: seenId) }
             model.captureContent()
+            // Ces rappels retiennent la vue, donc le modèle et la clé d'une note verrouillée : ils sont défaits ici et remis à
+            // chaque apparition, sinon le modèle d'une note fermée ne serait jamais libéré (D147).
+            model.controller.onRequestMention = nil
+            model.controller.onRequestNoteLink = nil
+            model.controller.onOpenNoteLink = nil
+            model.controller.onRequestImage = nil
+            model.controller.onOpenAttachment = nil
+            model.controller.onLinkedCheckboxToggled = nil
             // Quitter une note verrouillée la referme : la clé n'est gardée que pendant qu'on la lit.
             if model.isLocked { lockNotes() }
             let center = suggestionCenter

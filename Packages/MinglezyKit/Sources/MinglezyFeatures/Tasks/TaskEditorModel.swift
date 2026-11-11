@@ -282,7 +282,9 @@ final class TaskEditorModel {
         task.recurrenceRule = recurrence.flatMap { recurrence in
             // « Le deuxième mardi » suit l'échéance si on l'a changée depuis (D145).
             var rule = recurrenceRule
-            if rule?.monthlyWeekday != nil, let dueDate {
+            // Seulement si l'échéance a changé : sinon « le dernier vendredi » deviendrait « le quatrième » au premier
+            // enregistrement (D147).
+            if rule?.monthlyWeekday != nil, let dueDate, dueDate != known?.dueAt {
                 rule?.monthlyWeekday = RecurrenceRule.MonthlyWeekday(of: dueDate, calendar: .current)
             }
             return rule?.normalized(for: recurrence)
@@ -303,6 +305,12 @@ final class TaskEditorModel {
             task = saved
             isPersisted = true
             adopt(saved, sent: sent)
+        } catch is SharedStructureError {
+            // Le dossier choisi refuse la tâche (dossier reçu d'une autre personne) : elle reste où elle était, et le reste de
+            // ce qui a été écrit est enregistré au lieu d'échouer à chaque fois (D147).
+            spaceId = known?.spaceId
+            task.spaceId = known?.spaceId
+            isDirty = true
         } catch {
             isDirty = true
         }

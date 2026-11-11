@@ -9,11 +9,11 @@ Textes à copier dans App Store Connect, écrits au tutoiement comme l'app (déc
 | Nom | Minglezy | 30 |
 | Sous-titre | Notes, tâches et dossiers | 30 (25 utilisés) |
 | Texte promotionnel | Écris tout de suite. Minglezy range avec toi tes notes, tes tâches et tes dossiers, retrouve tout en un instant et marche sans connexion. | 170 (137 utilisés) |
-| Mots-clés | `notes,tâches,projets,organiser,rappels,dossiers,markdown,hors ligne,icloud,idées,étudiant,todo,photo` | 100 (100 utilisés) |
+| Mots-clés | `notes,tâches,agenda,organiser,rappels,dossiers,markdown,hors ligne,icloud,idées,étudiant,todo,photo` | 100 (99 utilisés) |
 | Catégorie principale | Productivité | |
 | Catégorie secondaire | Professionnel | |
-| Classification d'âge | 4+ (aucun contenu sensible, aucun accès web libre) | |
-| Prix | Gratuit | |
+| Classification d'âge | 4+ probable, à refaire avec le questionnaire actuel, dont « Shared Location » à partir du 16 novembre 2026 (voir `docs/AUDIT.md`) | |
+| Prix | Gratuit, avec achats intégrés (Minglezy Plus) | |
 | Langue principale | Français | |
 
 ### Description
@@ -22,7 +22,7 @@ Textes à copier dans App Store Connect, écrits au tutoiement comme l'app (déc
 >
 > **Écris tout de suite.** Tu ouvres l'app, tu tapes. Pas de compte, pas de réglage, pas de modèle à choisir. Ta note s'enregistre toute seule.
 >
-> **Range sans te prendre la tête.** Mets tes notes et tes tâches dans des dossiers, avec les tâches ouvertes en haut et les notes dessous. Minglezy te propose parfois un rangement, et tu peux toujours l'ignorer.
+> **Range sans te prendre la tête.** Mets tes notes et tes tâches dans des dossiers, avec les tâches ouvertes en haut et les notes dessous.
 >
 > **Passe à l'action.** Transforme une note, ou juste une case à cocher, en tâche d'un geste. Une tâche a une échéance, une priorité et un rappel qui sonne même sans connexion.
 >
@@ -30,18 +30,23 @@ Textes à copier dans App Store Connect, écrits au tutoiement comme l'app (déc
 >
 > **Disponible partout, même sans réseau.** Tout est sur ton iPhone. Avec iCloud, tes notes se retrouvent sur tes autres appareils, et si deux versions d'une même note se croisent, Minglezy garde les deux au lieu d'en perdre une.
 >
-> **Tes données t'appartiennent.** Tes notes sont chiffrées dans ton espace iCloud privé, personne d'autre que toi ne peut les lire, pas même nous. À tout moment, tu les exportes en Markdown, avec tes images, tes tâches comprises en CSV.
+> **Tes données t'appartiennent.** Le texte de tes notes et de tes tâches est chiffré de bout en bout dans ton espace iCloud privé. Seuls toi et les personnes avec qui tu partages pouvez le lire, pas même nous. À tout moment, tu les exportes en Markdown, avec tes images, tes tâches comprises en CSV.
 >
 > Au programme
 > • Notes avec titres, listes, cases à cocher, photos et liens
 > • Tâches avec échéance, priorité et rappel
-> • Dossiers, notes épinglées, tâches signalées, suppressions récentes gardées trente jours
+> • Dossiers, notes épinglées, suppressions récentes gardées trente jours
+> • Partage d'une note ou d'un dossier avec d'autres personnes, en lecture ou en modification
 > • Recherche plein texte instantanée
 > • Synchronisation iCloud, sans compte Minglezy
 > • Export complet en Markdown et en CSV
 > • Mode sombre, texte agrandi et VoiceOver
 >
 > Minglezy est gratuit, sans publicité, sans limite de notes. La synchronisation et l'export le restent toujours.
+>
+> **Minglezy Plus**, un abonnement facultatif, ajoute les notes verrouillées, les dossiers intelligents, la recherche dans les images et les PDF, plusieurs rappels par tâche, les listes intelligentes de tâches, les blocs de temps, les répétitions personnalisées, les calculs, les graphiques, la transcription des sons et l'historique des versions. Il coûte 2,99 € par mois ou 24,99 € par an, avec une semaine d'essai gratuite sur l'abonnement annuel. Il se renouvelle tout seul et se gère dans les réglages de ton compte App Store. Ce que tu as créé avec Plus reste lisible et exportable si tu arrêtes.
+>
+> Conditions d'utilisation (contrat de licence standard d'Apple) sur https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 
 ### Nouveautés de la version 1.0.0
 
@@ -51,14 +56,17 @@ Textes à copier dans App Store Connect, écrits au tutoiement comme l'app (déc
 
 - **Étiquette de confidentialité** : « Données non collectées ». Minglezy n'a aucun serveur et aucune analytique. Le partage (D113) ne change rien : il passe par CloudKit, les noms des personnes viennent d'iCloud et restent dans la base de l'iPhone, rien n'est envoyé au développeur. Les données de l'utilisateur ne vont que dans son propre iCloud, que le développeur ne peut pas lire (CloudKit, base privée, champs de texte chiffrés de bout en bout).
 - **Suivi** : aucun. `PrivacyInfo.xcprivacy` le déclare, avec l'accès à `UserDefaults` pour le seul usage de l'app (raison `CA92.1`, mémoriser que la bienvenue a été vue et les suggestions ignorées).
-- **Permissions** : notifications (demandées au premier rappel seulement) et appareil photo (à la première photo). Textes dans `project.yml`.
+- **Permissions**, chacune demandée au moment où elle sert : notifications (premier rappel, premier partage), appareil photo, micro, position (« Ma position » dans un lieu), Calendrier en lecture (« Afficher mes événements »), Face ID (notes verrouillées), ajout à Photos (« Enregistrer l'image »). Textes dans `project.yml` et `Minglezy/Resources/InfoPlist.xcstrings`.
+- **URL d'assistance** : à créer, avec une adresse de contact (champ obligatoire).
 - **URL de politique de confidentialité** : à héberger. Un brouillon est dans [PRIVACY.md](PRIVACY.md).
 
 ## Notes pour l'équipe de relecture
 
 > Minglezy fonctionne sans compte et sans réseau, il n'y a rien à saisir pour le tester. Ouvre l'app, appuie sur le crayon en haut à droite et écris.
 > La synchronisation utilise le compte iCloud de l'appareil. Sans compte iCloud, l'app fonctionne en local et l'explique dans Réglages (dernière ligne du menu « … » de l'onglet Notes).
-> Les notifications ne sont demandées que lorsqu'on ajoute un rappel à une tâche. L'appareil photo n'est demandé que pour ajouter une photo à une note.
+> Les notifications ne sont demandées que lorsqu'on ajoute un rappel à une tâche ou qu'on partage. L'appareil photo, le micro, la position, le Calendrier et Face ID ne sont demandés qu'au moment où l'on s'en sert.
+> Minglezy Plus se découvre dans Réglages, ligne « Découvrir Minglezy Plus », ou en touchant une fonction réservée, par exemple « Verrouiller la note » dans le menu d'une note.
+> Le partage passe par iCloud et seulement avec des personnes invitées par leur compte iCloud. Rien n'est public et l'app n'a pas de fil ni de messagerie. Chaque personne peut quitter un partage, et le propriétaire peut retirer quelqu'un ou arrêter le partage.
 
 ## Captures d'écran
 
@@ -78,6 +86,8 @@ TEST_RUNNER_SHOTS_DIR=docs/appstore/screenshots xcodebuild test -project Minglez
 | 5-note.png | Écris, coche, ajoute une photo |
 | 6-recherche.png | Retrouve tout en quelques lettres |
 
+**À refaire avant la soumission** : les fichiers actuels datent du 4 novembre 2026 (avant D130 à D146) et ne portent pas les noms du tableau. App Store Connect demande aussi au moins une capture en 1206 × 2622 (simulateur iPhone 18 Pro).
+
 Les captures sont faites sur un simulateur, avec des données d'exemple. Elles ne montrent pas le bandeau de suggestion ni la synchronisation. À refaire si l'interface change. App Store Connect exige aussi une taille 6,5 pouces si le 6,9 pouces n'est pas accepté seul : relancer la commande sur un simulateur de cette taille.
 
 ## Icône
@@ -93,10 +103,18 @@ Ce qui demande ton compte Apple Developer, dans cet ordre :
 1. **Équipe de signature** : dans Xcode, cible Minglezy, *Signing & Capabilities*, choisir l'équipe. Le dépôt n'en contient pas volontairement.
 2. **Conteneur iCloud** : cocher `iCloud.com.minglezy.app` (CloudKit). Il est déclaré dans `project.yml`, il doit exister dans le portail.
 3. **Essai sur deux iPhone** connectés au même compte iCloud (voir D33) : c'est la première fois que la synchronisation parle à CloudKit.
-4. **Schéma CloudKit** : après l'essai, dans la console CloudKit, *Deploy Schema Changes* de Development vers Production. Sans cela, la synchronisation ne marche pas pour les testeurs TestFlight. Vérifie avant que le type `Note` a bien le champ `blocksPacked` : synchronise une fois une note de plus de 200 Ko, ou crée-le à la main (voir D52). Vérifie aussi le type `NoteLock` et son champ `keys` (texte) : crée un mot de passe de notes verrouillées sur un appareil de développement, ou ajoute-les à la main (voir D97). Vérifie enfin que le type `Task` a le champ `sortOrder` (nombre à virgule) : déplace une tâche sur un appareil de développement et synchronise, ou ajoute-le à la main (voir D101).
+4. **Schéma CloudKit** : après l'essai, dans la console CloudKit, *Deploy Schema Changes* de Development vers Production. Sans cela, la synchronisation ne marche pas pour les testeurs TestFlight. Vérifie avant que chaque type a tous ses champs (un champ absent de Production fait échouer l'envoi). Aucun index n'est nécessaire, l'app ne fait pas de requête. Tous les types ont `createdAt`, `updatedAt` et `deletedAt` (date). Champs chiffrés en *italique* :
+   - `Note` : *`title`*, *`blocks`*, *`blocksPacked`* (octets, D52), `spaceId`, `isFavorite`.
+   - `Task` : *`title`*, *`details`*, *`checklist`* (D147), `dueAt`, `reminderAt`, `completedAt`, `priority`, `status`, `spaceId`, `sourceNoteId`, `isFavorite`, `recurrence`, `recurrenceRule` (D145), `sortOrder` (nombre à virgule), `extraReminders`, `startMinute`, `durationMinutes` (D128).
+   - `Space` : *`name`*, `parentId`, `color`, `sortOrder`, `isPinned`.
+   - `SmartFolder` et `SmartTaskList` : *`name`*, *`rules`*, `sortOrder`.
+   - `NoteLock` : *`keys`* (D97).
+   - `Attachment` : `noteId`, `mimeType`, `localFileName`, `width`, `height`, `asset` (fichier).
+   - `cloudkit.share`, créé au premier partage.
+   - **Avant ce déploiement**, `Task.checklist` doit être chiffré (D147). S'il existe déjà en clair dans le schéma de Développement, supprime ce champ dans la console (ou réinitialise l'environnement de Développement) pour qu'il soit recréé chiffré.
 5. **App Store Connect** : créer l'app (identifiant `com.minglezy.app`), remplir la fiche ci-dessus, l'étiquette de confidentialité et l'adresse de la politique de confidentialité. Héberge le texte de `docs/PRIVACY.md` sur un domaine qui t'appartient : `minglezy.app` n'était enregistré par personne au 4 novembre 2026. L'app, elle, affiche sa propre copie (voir D54).
 6. **Xcode Cloud** : *Integrate, Create Workflow*, relier le dépôt GitLab, action Archive puis distribution TestFlight interne. Xcode Cloud incrémente le numéro de build.
-7. **Minglezy Plus** : créer les deux abonnements dans App Store Connect avec les identifiants de `StoreKit/Minglezy.storekit`, puis **remplacer `PlusProducts.groupID`** par l'identifiant numérique du groupe donné par App Store Connect (voir D43).
+7. **Minglezy Plus** : signer le contrat des apps payantes (banque et fiscalité). Créer le groupe et les deux abonnements avec les identifiants de `StoreKit/Minglezy.storekit`, une description de 45 caractères au plus et le nom du groupe dans chaque langue, puis une capture de l'écran d'achat pour la relecture. Soumettre les abonnements avec la version 1.0. L'app ne dépend plus de l'identifiant du groupe (D147).
 8. **Programme App Store Small Business** : à demander pour la commission de 15 %.
 
 Ce que la bêta TestFlight doit vérifier, car le simulateur ne le dit pas : le démarrage à froid sur un iPhone de trois ans (principe « ouverture instantanée », moins d'une seconde jusqu'à la saisie), la synchronisation entre deux appareils, les rappels qui sonnent app fermée, la prise de photo avec l'appareil photo, l'ouverture d'une très longue note.

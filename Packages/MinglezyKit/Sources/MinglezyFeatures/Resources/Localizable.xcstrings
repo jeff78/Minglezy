@@ -38301,7 +38301,7 @@
         }
       }
     },
-    "Supprimer de iCloud" : {
+    "Supprimer d'iCloud" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -38336,7 +38336,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Supprimer de iCloud"
+            "value" : "Supprimer d'iCloud"
           }
         },
         "hi" : {

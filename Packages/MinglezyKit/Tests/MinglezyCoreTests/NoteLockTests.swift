@@ -405,7 +405,7 @@ struct NoteLockPasswordChangeTests {
 
     @Test("Le mot de passe créé avant la migration du trousseau est repris")
     func migrationKeepsExistingPassword() async throws {
-        let queue = try DatabaseQueue()
+        let queue = try DatabaseQueue(configuration: AppDatabase.makeConfiguration())
         try AppDatabase.migrator.migrate(queue, upTo: "v11-mot-de-passe-des-notes")
         let noteKey = SymmetricKey(size: .bits256)
         let salt = Data("0123456789abcdef".utf8)

@@ -225,7 +225,8 @@ enum CloudKitMapping {
 
         var fields = SyncFields()
         for (name, type) in schema[key.kind] ?? [:] {
-            let raw: Any? = encrypted.contains(name) ? record.encryptedValues[name] : record[name]
+            // Un champ devenu chiffré (la liste d'éléments, D147) se relit encore en clair sur un ancien enregistrement.
+            let raw: Any? = encrypted.contains(name) ? (record.encryptedValues[name] ?? record[name]) : record[name]
             if let value = syncValue(raw, as: type) {
                 fields[name] = value
             }

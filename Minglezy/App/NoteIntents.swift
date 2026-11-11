@@ -95,8 +95,15 @@ struct NoteQuery: EntityStringQuery {
     func entities(for identifiers: [UUID]) async throws -> [NoteEntity] {
         let services = try await IntentServices.ready()
         // Seules les notes qu'on peut écrire : une note verrouillée ou en lecture seule n'est jamais rendue à Siri.
-        let targets = try await services.notes.quickNoteTargets(matching: "")
-        return targets.filter { identifiers.contains($0.id) }.map { NoteEntity(id: $0.id, title: $0.title) }
+        // Par identifiant, sans limite : un raccourci enregistré retrouve sa note même si 50 autres ont été modifiées depuis (D147).
+        var entities: [NoteEntity] = []
+        for id in identifiers {
+            guard let note = try await services.notes.note(id: id), note.deletedAt == nil, !note.isLocked,
+                services.shares.infoNow(forNote: id)?.canEdit != false, let title = note.suggestedTitle
+            else { continue }
+            entities.append(NoteEntity(id: note.id, title: title))
+        }
+        return entities
     }
 
     func entities(matching string: String) async throws -> [NoteEntity] {
@@ -113,6 +120,8 @@ struct NoteQuery: EntityStringQuery {
 struct CreateNoteIntent: AppIntent {
     static let title: LocalizedStringResource = "Créer une note"
     static let description = IntentDescription("Crée une note dans Minglezy avec le texte que tu donnes.")
+    /// Les titres des notes et l'écriture dans une note demandent un iPhone déverrouillé (D147).
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
     @Parameter(title: "Texte", requestValueDialog: "Que veux-tu écrire dans la note ?")
     var text: String
@@ -145,6 +154,8 @@ struct CreateNoteIntent: AppIntent {
 struct AppendToNoteIntent: AppIntent {
     static let title: LocalizedStringResource = "Ajouter à une note"
     static let description = IntentDescription("Ajoute du texte à la fin d'une note de Minglezy.")
+    /// Les titres des notes et l'écriture dans une note demandent un iPhone déverrouillé (D147).
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
     @Parameter(title: "Note", requestValueDialog: "Dans quelle note ?")
     var note: NoteEntity

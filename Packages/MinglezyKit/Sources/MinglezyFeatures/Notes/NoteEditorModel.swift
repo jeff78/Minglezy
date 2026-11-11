@@ -63,6 +63,9 @@ final class NoteEditorModel {
     /// La clé qui chiffre les fichiers ajoutés à la note pendant qu'elle est verrouillée (D129). `nil` sinon.
     var attachmentKey: SymmetricKey? { lockKey }
 
+    /// Vrai si la note contient des blocs que cette version de l'app ne sait pas lire : elle s'ouvre en lecture seule.
+    let isUnreadable: Bool
+
     init(note: Note, notes: NoteRepository, isNew: Bool, unlocked: UnlockedNote? = nil) {
         self.note = unlocked?.note ?? note
         self.notes = notes
@@ -75,6 +78,7 @@ final class NoteEditorModel {
         self.known = isNew ? nil : (unlocked?.sealed ?? note)
         self.title = self.note.title
         self.blocks = self.note.blockList
+        self.isUnreadable = !NoteContent.isFullyReadable(self.note.blocks)
         controller.onChange = { [weak self] in self?.markDirty() }
     }
 
@@ -103,6 +107,12 @@ final class NoteEditorModel {
         next.setBlocks(merged)
         next.title = mergedTitle
         let editorChanges = next.blocks != note.blocks
+        // Pendant une saisie composée, l'éditeur ne peut rien remplacer. On garde alors ce qu'on a tapé et l'ancienne version
+        // connue : le prochain enregistrement verra le changement reçu et refera la fusion, au lieu de l'effacer (D147).
+        if editorChanges, !controller.reload(merged, keepingCaret: true) {
+            requestSave()
+            return
+        }
         showsReceivedChange = true
         title = mergedTitle
         showsReceivedChange = false
@@ -110,7 +120,6 @@ final class NoteEditorModel {
         note = next
         isFavorite = next.isFavorite
         spaceId = next.spaceId
-        if editorChanges { controller.reload(merged, keepingCaret: true) }
         // Ce qu'on a tapé et que les autres n'ont pas encore : à envoyer.
         if next.blocks != remote.blocks || next.title != remote.title { requestSave() }
     }
@@ -205,9 +214,11 @@ final class NoteEditorModel {
 
     /// Remet le contenu d'une ancienne version de la note partagée (D129). C'est une modification comme une autre : elle part chez
     /// les autres personnes et devient à son tour une version. Ce qu'il y avait juste avant reste dans l'historique.
-    func restore(_ version: NoteVersion) {
+    func restore(_ version: NoteVersion) async {
         guard !isLocked, !controller.isReadOnly else { return }
+        // Ce qui vient d'être tapé est enregistré d'abord, pour devenir la version d'avant la remise (D147).
         captureContent()
+        await flush()
         let blocks = version.blockList
         title = version.title
         note.title = version.title
@@ -244,7 +255,8 @@ final class NoteEditorModel {
     }
 
     private func save() async {
-        guard isDirty, !isDeleted else { return }
+        // Une note que cette version ne lit pas en entier n'est jamais réécrite : ce qui n'a pas été lu serait perdu (D147).
+        guard isDirty, !isDeleted, !isUnreadable else { return }
         isDirty = false
         guard isPersisted || !note.isBlank else { return }
         note.updatedAt = .now
@@ -266,6 +278,13 @@ final class NoteEditorModel {
             } else {
                 adopt(shown, sent: sent)
             }
+        } catch is SharedStructureError {
+            // Le dossier choisi refuse la note (dossier reçu d'une autre personne) : elle reste où elle était, et le texte est
+            // enregistré au prochain essai au lieu d'échouer à chaque fois (D147).
+            spaceId = known?.spaceId
+            note.spaceId = known?.spaceId
+            isDirty = true
+            saveFailed = true
         } catch {
             isDirty = true
             saveFailed = true
@@ -314,7 +333,7 @@ final class NoteEditorModel {
     func finish() async {
         saveTask?.cancel()
         await flush()
-        if isPersisted, !isDeleted, note.isBlank {
+        if isPersisted, !isDeleted, !isUnreadable, note.isBlank {
             try? await notes.trash(id: note.id)
         }
     }

@@ -174,18 +174,20 @@ public final class NoteRepository: Sendable {
     /// Les notes qu'on peut lier : vivantes, non verrouillées, avec un titre qui contient `query` (sans tenir compte des accents ni
     /// de la casse). Les plus récentes d'abord, 50 au plus. `excluding` est la note qu'on écrit : elle ne se lie pas à elle-même.
     public func linkCandidates(matching query: String, excluding: UUID?) async throws -> [NoteLinkCandidate] {
-        let notes = try await database.reader.read { db in
-            try Note.filter(Column("deletedAt") == nil).order(Column("updatedAt").desc).limit(500).fetchAll(db)
-        }
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        return notes
-            .filter { $0.id != excluding && !$0.isLocked && !$0.isBlank }
-            .compactMap { note -> NoteLinkCandidate? in
-                guard let title = note.suggestedTitle, trimmed.isEmpty || title.localizedStandardContains(trimmed) else { return nil }
-                return NoteLinkCandidate(id: note.id, title: title, updatedAt: note.updatedAt)
+        // Toutes les notes sont parcourues, des plus récentes aux plus anciennes, jusqu'à 50 trouvées : une note ancienne se
+        // retrouve aussi par son titre (avant, seules les 500 plus récentes étaient lues, D147).
+        return try await database.reader.read { db in
+            var found: [NoteLinkCandidate] = []
+            let cursor = try Note.filter(Column("deletedAt") == nil).order(Column("updatedAt").desc).fetchCursor(db)
+            while found.count < 50, let note = try cursor.next() {
+                guard note.id != excluding, !note.isLocked, !note.isBlank, let title = note.suggestedTitle,
+                    trimmed.isEmpty || title.localizedStandardContains(trimmed)
+                else { continue }
+                found.append(NoteLinkCandidate(id: note.id, title: title, updatedAt: note.updatedAt))
             }
-            .prefix(50)
-            .map { $0 }
+            return found
+        }
     }
 
     /// Suit une note : chaque version que la base garde, y compris celles qui arrivent d'ailleurs.

@@ -135,7 +135,8 @@ public final class TaskRepository: Sendable {
                 try TaskItem
                     .filter(
                         Column("deletedAt") == nil && Column("status") == TaskItem.Status.todo.rawValue
-                            && Column("reminderAt") != nil)
+                            // Une tâche peut n'avoir que des rappels en plus (deux appareils qui se croisent, D128) : ils sonnent aussi (D147).
+                            && (Column("reminderAt") != nil || (Column("extraReminders") != nil && Column("extraReminders") != "[]")))
                     .fetchAll(db)
             }) ?? []
         await reminders.refreshAll(tasks)

@@ -240,6 +240,14 @@ extension SyncStore {
     /// on retire sa demande d'envoi. Sinon chaque favori ferait croire aux autres que l'élément a été modifié.
     public func dropUnchangedReceivedSaves() async throws {
         try await database.writer.write { db in
+            // Sans rien de reçu d'une autre personne, il n'y a rien à retirer : on évite de parcourir toute la file à chaque
+            // écriture, ce qui ralentissait l'envoi initial de 10 000 éléments (D147).
+            let hasReceived =
+                try Bool.fetchOne(
+                    db,
+                    sql: "SELECT EXISTS (SELECT 1 FROM shareInfo WHERE origin IS NOT NULL) OR EXISTS (SELECT 1 FROM syncRecord WHERE origin IS NOT NULL)"
+                ) ?? false
+            guard hasReceived else { return }
             let rows = try Row.fetchAll(
                 db,
                 sql: "SELECT kind, recordId FROM syncPending WHERE operation = 'save' AND kind IN ('note', 'task', 'space')"

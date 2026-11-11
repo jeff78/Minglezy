@@ -135,6 +135,7 @@ public struct SettingsView: View {
                 lockSection
                 exportSection
                 plusSection
+                Section { PrivacyPolicyLink() }
             }
             .navigationTitle(Text("Réglages", bundle: .module))
             .navigationBarTitleDisplayMode(.inline)
@@ -289,7 +290,7 @@ public struct SettingsView: View {
         Section {
             ShareLink(
                 item: ExportArchive(service: services.export),
-                preview: SharePreview("Mes données Minglezy")
+                preview: SharePreview(String(localized: "Mes données Minglezy", bundle: .module))
             ) {
                 Label {
                     Text("Exporter mes notes et mes tâches", bundle: .module)
@@ -368,7 +369,7 @@ public struct SettingsView: View {
             Button(role: .destructive) {
                 Task { await sync.deleteCloudData() }
             } label: {
-                Text("Supprimer de iCloud", bundle: .module)
+                Text("Supprimer d'iCloud", bundle: .module)
             }
             Button(role: .cancel) {
             } label: {

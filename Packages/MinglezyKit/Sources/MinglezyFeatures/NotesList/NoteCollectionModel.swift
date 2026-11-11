@@ -33,7 +33,8 @@ enum NoteListPreferences {
 @Observable
 final class NoteCollectionModel {
     private(set) var items: [NoteListItem] = [] { didSet { refresh() } }
-    private(set) var tree = SpaceTree() { didSet { refresh() } }
+    // Les dossiers sont relus à chaque changement de note : on ne refait le filtre et le tri que s'ils ont vraiment changé (D147).
+    private(set) var tree = SpaceTree() { didSet { if tree != oldValue { refresh() } } }
     private(set) var hasLoaded = false
     private(set) var sections: [NoteSection] = []
     private(set) var matchCount = 0

@@ -290,6 +290,8 @@ public final class NoteLockService: Sendable {
     }
 
     static func derive(_ password: String, salt: Data, iterations: Int) throws -> SymmetricKey {
+        // Le nombre de tours vient d'un trousseau synchronisé : une valeur absurde ne doit ni planter (`UInt32`) ni figer l'app (D147).
+        guard (1...50_000_000).contains(iterations) else { throw Failure.wrongPassword }
         var derived = [UInt8](repeating: 0, count: 32)
         let status = derived.withUnsafeMutableBufferPointer { output in
             salt.withUnsafeBytes { saltBytes in

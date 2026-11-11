@@ -27,6 +27,8 @@ struct CameraPicker: UIViewControllerRepresentable {
         picker.sourceType = .camera
         let available = UIImagePickerController.availableMediaTypes(for: .camera) ?? []
         picker.mediaTypes = [UTType.image.identifier, UTType.movie.identifier].filter(available.contains)
+        // Sans ce réglage, une vidéo filmée ici sort en qualité moyenne, environ 480 × 360 (D147).
+        picker.videoQuality = .typeHigh
         picker.delegate = context.coordinator
         return picker
     }

@@ -243,7 +243,7 @@ extension NoteEditorContent {
         do {
             for try await info in services.shares.observe(note: model.noteId) {
                 share = info
-                model.controller.isReadOnly = info?.canEdit == false
+                model.controller.isReadOnly = info?.canEdit == false || model.isUnreadable
                 model.controller.canMention = Self.canMention(info)
             }
         } catch {}

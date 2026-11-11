@@ -77,6 +77,8 @@ struct LockedNoteView: View {
     @discardableResult
     private func open() -> Bool {
         guard let key = services.noteLock.key(opening: note), let unlocked = UnlockedNote(sealed: note, key: key) else {
+            // Le mot de passe a ouvert une autre clé que celle de cette note : rien ne reste ouvert pour autant (D147).
+            services.noteLock.lock()
             showsForeignNote = true
             return false
         }
