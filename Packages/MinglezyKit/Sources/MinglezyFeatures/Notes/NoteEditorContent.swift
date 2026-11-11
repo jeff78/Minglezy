@@ -46,7 +46,6 @@ struct NoteEditorContent: View {
     @State var offersBiometrics = false
     /// L'état de partage de la note, `nil` si elle n'est pas partagée (décision D113).
     @State var share: ShareInfo?
-    @State var sharePresentation: SharePresentation?
     @State var shareProblem: ShareProblem?
     @State var showsActivity = false
     /// L'historique des versions d'une note partagée (D129).
@@ -178,9 +177,6 @@ struct NoteEditorContent: View {
             }
         }
         .task(id: [isReadOnly, share != nil]) { await observeReceivedContent() }
-        .sheet(item: $sharePresentation) { presentation in
-            ShareControllerHost(controller: presentation.controller)
-        }
         .alert(
             Text("Partage impossible", bundle: .module),
             isPresented: Binding(get: { shareProblem != nil }, set: { if !$0 { shareProblem = nil } }),

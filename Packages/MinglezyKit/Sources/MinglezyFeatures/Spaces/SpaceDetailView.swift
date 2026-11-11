@@ -49,7 +49,6 @@ struct SpaceDetailView: View {
     @State var share: ShareInfo?
     /// L'écran d'abonnement de la fonction Plus du dossier : commencer un partage (décision D127).
     @State var plusGate = PlusGate()
-    @State var sharePresentation: SharePresentation?
     @State var shareProblem: ShareProblem?
     @State var showsActivity = false
     @Environment(\.dismiss) var dismiss
@@ -106,9 +105,6 @@ struct SpaceDetailView: View {
         .task { await observeSharing() }
         .plusGated(by: plusGate, services: services)
         .sheet(isPresented: $showsActivity) { ShareActivityView(itemId: spaceId, services: services) }
-        .sheet(item: $sharePresentation) { presentation in
-            ShareControllerHost(controller: presentation.controller)
-        }
         .alert(
             Text("Partage impossible", bundle: .module),
             isPresented: Binding(get: { shareProblem != nil }, set: { if !$0 { shareProblem = nil } }),

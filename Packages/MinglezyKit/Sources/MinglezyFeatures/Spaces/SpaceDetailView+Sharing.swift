@@ -74,7 +74,7 @@ extension SpaceDetailView {
                 shareProblem = .unavailable
                 return
             }
-            sharePresentation = SharePresentation(controller: controller)
+            SystemSharingPresenter.present(controller)
         }
     }
 

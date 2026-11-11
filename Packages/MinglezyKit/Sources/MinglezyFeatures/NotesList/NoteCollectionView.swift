@@ -155,7 +155,6 @@ struct NoteCollectionView: View {
                 .accessibilityIdentifier("notes.empty.create")
             }
             .padding(.horizontal, 32)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .scrollsWhenTooTall()
         } else if model.sections.isEmpty {
             ContentUnavailableView {

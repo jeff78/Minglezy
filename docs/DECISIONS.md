@@ -1907,6 +1907,16 @@ Ce que Jeff demande contredit D61 : toutes les occurrences visibles dans le cale
   - La recherche japonaise sur de vraies notes.
   - L'écran d'abonnement avec les produits d'App Store Connect.
 
+### D148. L'écran de partage d'iCloud s'ouvre en UIKit
+
+*Fait le 11 novembre 2026, après un retour de Jeff : l'écran était blanc quand il touchait « Partager » sur une note ou un dossier.*
+
+- **Cause probable.** `UICloudSharingController` était enveloppé dans une feuille SwiftUI (`UIViewControllerRepresentable`). Ce contrôleur se présente lui-même, avec sa propre barre et son propre fond : dans une feuille SwiftUI, il restait blanc.
+- **Correction.** `SystemSharingPresenter` le présente depuis le dernier écran présenté de la fenêtre active, comme le sélecteur de couleurs (D131). `SharePresentation`, `ShareControllerHost` et les deux feuilles qui l'enveloppaient sont retirés. Le partage d'une note, d'un dossier et l'écran des personnes d'une note reçue passent par là.
+- **Non vérifié.** Aucun test ne peut ouvrir l'écran réel : il demande un compte iCloud, absent du simulateur. La correction suit le diagnostic, et reste à essayer sur un iPhone avec iCloud.
+- **Test d'interface.** L'audit d'accessibilité de l'écran vide des notes passe (D147). `NotesTests.testAnyColorCanBePickedFromTheSystemPicker` est instable, avec ou sans l'audit : le sélecteur de couleurs du système ne s'ouvre pas toujours. Mesuré sur l'ancien code (avant l'audit) : 3 réussites sur 4. Un délai plus long, un réessai de la présentation et un autre choix de fenêtre n'ont pas aidé, et ont été retirés. À reprendre à part, avec un iPhone. `SpacesTests.testDraggingATaskInAFolderKeepsItsPlace` l'est aussi (1 réussite sur 2 quand on le lance seul), comme D144 le notait déjà.
+- **Résultat le 11 novembre 2026.** Les 68 tests de Features, les parcours du partage et des dossiers, et l'audit de l'écran vide passent, hors ces deux tests instables.
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.

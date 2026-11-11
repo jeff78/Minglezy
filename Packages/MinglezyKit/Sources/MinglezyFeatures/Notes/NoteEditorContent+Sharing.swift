@@ -2,17 +2,17 @@ import MinglezyCore
 import SwiftUI
 import UIKit
 
-/// L'écran de partage du système, présenté dans une feuille.
-struct SharePresentation: Identifiable {
-    let id = UUID()
-    let controller: UIViewController
-}
-
-struct ShareControllerHost: UIViewControllerRepresentable {
-    let controller: UIViewController
-
-    func makeUIViewController(context: Context) -> UIViewController { controller }
-    func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
+/// L'écran de partage d'iCloud (`UICloudSharingController`) se présente lui-même, en UIKit, depuis le dernier écran présenté
+/// de la fenêtre. Enveloppé dans une feuille SwiftUI, il restait blanc sur un iPhone (D148).
+@MainActor
+enum SystemSharingPresenter {
+    static func present(_ controller: UIViewController) {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        let scene = scenes.first { $0.activationState == .foregroundActive } ?? scenes.first
+        guard var presenter = scene?.keyWindow?.rootViewController else { return }
+        while let presented = presenter.presentedViewController, !presented.isBeingDismissed { presenter = presented }
+        presenter.present(controller, animated: true)
+    }
 }
 
 /// Ce qui empêche de partager, ou de quitter, une note (décision D113).
@@ -77,7 +77,7 @@ extension NoteEditorContent {
                 shareProblem = .unavailable
                 return
             }
-            sharePresentation = SharePresentation(controller: controller)
+            SystemSharingPresenter.present(controller)
         }
     }
 
@@ -90,7 +90,7 @@ extension NoteEditorContent {
                 shareProblem = .unavailable
                 return
             }
-            sharePresentation = SharePresentation(controller: controller)
+            SystemSharingPresenter.present(controller)
         }
     }
 
