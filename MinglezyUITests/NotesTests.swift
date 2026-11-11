@@ -393,9 +393,17 @@ extension NotesTests {
         body.typeText("Samedi, marché puis cinéma")
 
         for (format, label) in [("pdf", "PDF"), ("markdown", "Markdown")] {
-            app.buttons["Plus d'actions"].tap()
+            // Pendant que le clavier ou la feuille de partage s'en va, le bouton peut ne pas être touchable (point de toucher
+            // hors de l'écran) : le menu ne s'ouvre pas. On attend qu'il le soit, et on retouche si le menu n'est pas venu.
+            let more = app.buttons["Plus d'actions"]
             let export = app.buttons["note.menu.export"]
-            XCTAssertTrue(export.waitForExistence(timeout: 5), "Le menu « Exporter » manque")
+            for _ in 0..<3 where !export.exists {
+                _ = XCTWaiter.wait(
+                    for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "isHittable == true"), object: more)], timeout: 5)
+                more.tap()
+                _ = export.waitForExistence(timeout: 3)
+            }
+            XCTAssertTrue(export.exists, "Le menu « Exporter » manque")
             export.tap()
             // Les éléments d'un sous-menu ne gardent que leur libellé pour le système.
             let item = app.buttons[label]

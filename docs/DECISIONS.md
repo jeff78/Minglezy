@@ -1898,7 +1898,7 @@ Ce que Jeff demande contredit D61 : toutes les occurrences visibles dans le cale
   - ce qu'une zone partagée peut écrire, et la liste chiffrée ;
   - les dossiers croisés et le troisième niveau.
 
-  **Résultat le 11 novembre 2026** : les 561 tests du cœur, les 131 de la synchronisation, les 161 de l'éditeur, les 68 de Features et les 13 de la boutique passent. Le build Release compile. Parmi 105 parcours d'interface (lancement, réglages, Plus, notes, verrou, recherche, partage, pièces jointes, dossiers, tâches Plus, accessibilité), seul `AccessibilityTests.testEmptyNotes` échoue, comme avant l'audit. L'export d'une note avait échoué une fois et passe quand on le relance seul. L'audit d'affichage dans les quinze langues n'a pas été relancé.
+  **Résultat le 11 novembre 2026** : les 561 tests du cœur, les 131 de la synchronisation, les 161 de l'éditeur, les 68 de Features et les 13 de la boutique passent. Le build Release compile. Parmi 105 parcours d'interface (lancement, réglages, Plus, notes, verrou, recherche, partage, pièces jointes, dossiers, tâches Plus, accessibilité), seul `AccessibilityTests.testEmptyNotes` échouait, comme avant l'audit, et l'export d'une note avait échoué une fois. Les deux sont réglés. L'écran vide des notes est construit à la main, car `ContentUnavailableView` met l'icône dans l'élément du titre et l'audit de contraste échouait sur ce titre quelle que soit la couleur de l'icône. Le test d'export attend que « Plus d'actions » soit touchable : pendant que le clavier se ferme, XCTest le touchait hors de l'écran. L'audit d'affichage dans les quinze langues n'a pas été relancé.
 - **Non vérifié.**
   - L'envoi réel du partage et l'acceptation à froid (deux comptes iCloud).
   - Le lancement avant le premier déverrouillage.

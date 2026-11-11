@@ -132,15 +132,20 @@ struct NoteCollectionView: View {
             // Un dossier intelligent attend ses critères, sinon il montrerait toutes les notes un instant.
             Color.clear
         } else if model.isEmptyLibrary {
-            ContentUnavailableView {
-                Label {
+            // Construit à la main, comme `ContentUnavailableView` : dans celui-ci, l'icône fait partie du titre pour
+            // l'accessibilité, et l'audit de contraste échouait toujours sur ce titre, quelle que soit la couleur de l'icône (D147).
+            VStack(spacing: 16) {
+                Image(systemName: "note.text")
+                    .font(.system(size: 48))
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+                VStack(spacing: 4) {
                     Text("Tout commence ici", bundle: .module)
-                } icon: {
-                    Image(systemName: "note.text")
+                        .font(.title2.bold())
+                    Text("Tes notes apparaîtront ici.", bundle: .module)
+                        .foregroundStyle(.secondary)
                 }
-            } description: {
-                Text("Tes notes apparaîtront ici.", bundle: .module)
-            } actions: {
+                .multilineTextAlignment(.center)
                 Button {
                     createNote()
                 } label: {
@@ -149,6 +154,8 @@ struct NoteCollectionView: View {
                 .buttonStyle(.borderedProminent)
                 .accessibilityIdentifier("notes.empty.create")
             }
+            .padding(.horizontal, 32)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .scrollsWhenTooTall()
         } else if model.sections.isEmpty {
             ContentUnavailableView {
@@ -156,6 +163,10 @@ struct NoteCollectionView: View {
                     Text("Aucune note ne correspond", bundle: .module)
                 } icon: {
                     Image(systemName: "line.3.horizontal.decrease.circle")
+                        // En une seule teinte, du gris lisible : le gris du système et ses parties plus claires échouaient à l'audit de
+                        // contraste, qui mêle l'icône au titre (D147).
+                        .symbolRenderingMode(.monochrome)
+                        .foregroundStyle(.readableSecondary)
                 }
             } description: {
                 Text("Change les critères pour en voir plus.", bundle: .module)
