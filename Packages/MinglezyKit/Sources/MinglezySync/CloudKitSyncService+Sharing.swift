@@ -1,6 +1,7 @@
 import CloudKit
 import Foundation
 import MinglezyCore
+import ObjectiveC
 import UIKit
 
 /// Le partage d'une note par CloudKit (décision D113). Tout ce qui est propre à CloudKit est ici : un autre transport pourra
@@ -43,29 +44,44 @@ extension CloudKitSyncService: SharingControlling {
         // `UICloudSharingController(preparationHandler:)` est déprécié depuis iOS 17 : Apple demande la feuille de partage ordinaire, avec
         // le `CKShare` enregistré sur un `NSItemProvider` et ses options (D149). Ce changement n'est pas ce qui a réglé l'erreur vue
         // sur le simulateur (voir « Copier le lien » plus bas) : il suit seulement la documentation.
+        // Des invitations nominatives seulement (D114) : pas de lien public que n'importe qui pourrait ouvrir. Chaque personne reçoit
+        // le droit de lire ou de modifier, choisi à l'invitation ou dans ses détails.
         let options = CKAllowedSharingOptions(
             allowedParticipantPermissionOptions: .any,
-            // Seulement des invitations nominatives : pas de lien public que n'importe qui pourrait ouvrir.
             allowedParticipantAccessOptions: .specifiedRecipientsOnly
         )
-        let provider = NSItemProvider()
+        // Un partage qui existe : l'écran du système liste les personnes, change le droit de chacune, en retire, et arrête le partage.
+        // Je n'ai pas pu vérifier ce que la feuille ordinaire offre au propriétaire pour cela : on garde l'écran qu'on connaît (D149).
         if let share = await existingShare(for: target) {
-            // Le propriétaire gère les personnes, un invité voit les réglages et peut quitter.
-            provider.registerCKShare(share, container: container, allowedSharingOptions: options)
-        } else {
-            provider.registerCKShare(container: container, allowedSharingOptions: options) { [weak self] in
-                do {
-                    guard let share = try await self?.createShare(for: target, title: title) else { throw SharingFailure.unavailable }
-                    return share
-                } catch {
-                    self?.logger.error("Création du partage impossible : \(Self.describe(error), privacy: .public)")
-                    throw error
-                }
+            let delegate = ShareControllerDelegate(title: title) { [weak self] in
+                Task { await self?.syncNow() }
+            } onStop: { [weak self] token in
+                Task { try? await self?.store.removeShare(token: token) }
+            } onFailure: { [weak self] error in
+                self?.logger.error("Partage non enregistré par l'écran du système : \(Self.describe(error), privacy: .public)")
+            }
+            delegate.token = share.recordID.recordName
+            let manager = UICloudSharingController(share: share, container: container)
+            manager.availablePermissions = [.allowPrivate, .allowReadOnly, .allowReadWrite]
+            manager.delegate = delegate
+            // Le contrôleur ne retient pas son délégué.
+            objc_setAssociatedObject(manager, &Self.delegateKey, delegate, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+            return manager
+        }
+
+        let provider = NSItemProvider()
+        provider.registerCKShare(container: container, allowedSharingOptions: options) { [weak self] in
+            do {
+                guard let share = try await self?.createShare(for: target, title: title) else { throw SharingFailure.unavailable }
+                return share
+            } catch {
+                self?.logger.error("Création du partage impossible : \(Self.describe(error), privacy: .public)")
+                throw error
             }
         }
         let controller = UIActivityViewController(activityItemsConfiguration: UIActivityItemsConfiguration(itemProviders: [provider]))
-        // « Copier le lien » échoue chaque fois (« No optionsGroups provided to addToCloudKitSharing », « Aucun lien n'a pu être
-        // créé »), avec ou sans personne invitée, sur le simulateur (D149). On n'offre que « Accorder l'accès », qui ajoute des personnes.
+        // « Copier le lien » échoue chaque fois sur un partage nominatif (« No optionsGroups provided to addToCloudKitSharing »,
+        // D149) : on n'offre que « Accorder l'accès », qui ajoute des personnes.
         controller.excludedActivityTypes = [.collaborationCopyLink]
         controller.completionWithItemsHandler = { [weak self] _, completed, _, error in
             if let error { self?.logger.error("Partage non terminé : \(Self.describe(error), privacy: .public)") }
@@ -73,6 +89,8 @@ extension CloudKitSyncService: SharingControlling {
         }
         return controller
     }
+
+    nonisolated(unsafe) private static var delegateKey = 0
 
     public func leave(noteId: UUID) async -> Bool {
         await leave(info: try? await store.shareDetails(forNote: noteId))
@@ -159,7 +177,15 @@ extension CloudKitSyncService: SharingControlling {
 
         let key = target.key
         guard let outgoing = try await store.outgoing([key])[key] else { throw SharingFailure.unavailable }
-        let root = CloudKitMapping.record(from: outgoing)
+        // La version du serveur, relue maintenant : le moteur vient de l'envoyer, mais son accusé n'est pas encore reçu, et nos
+        // métadonnées locales gardent l'ancien numéro de version. Enregistrée avec elles, la racine était refusée (« client oplock
+        // error », CKError 14) et le partage avec elle (« Atomic failure », CKError 22).
+        let root: CKRecord
+        do {
+            root = try await container.privateCloudDatabase.record(for: CloudKitMapping.recordID(for: key))
+        } catch let error as CKError where error.code == .unknownItem {
+            root = CloudKitMapping.record(from: outgoing)
+        }
         let share = CKShare(rootRecord: root)
         share[CKShare.SystemFieldKey.title] = title
         share.publicPermission = .none
@@ -188,4 +214,39 @@ extension CloudKitSyncService: SharingControlling {
 enum SharingFailure: Error {
     case unavailable
     case notSaved
+}
+
+/// Le délégué de l'écran de gestion d'un partage existant : le titre de l'invitation, et ce qui se passe quand on arrête de partager.
+@MainActor
+final class ShareControllerDelegate: NSObject, UICloudSharingControllerDelegate {
+    let title: String
+    var token: String?
+    private let onSave: @Sendable () -> Void
+    private let onStop: @Sendable (String) -> Void
+    private let onFailure: @Sendable (any Error) -> Void
+
+    init(
+        title: String,
+        onSave: @escaping @Sendable () -> Void,
+        onStop: @escaping @Sendable (String) -> Void,
+        onFailure: @escaping @Sendable (any Error) -> Void
+    ) {
+        self.title = title
+        self.onSave = onSave
+        self.onStop = onStop
+        self.onFailure = onFailure
+    }
+
+    func itemTitle(for csc: UICloudSharingController) -> String? { title }
+
+    /// L'écran du système n'a pas pu enregistrer le partage ou ses personnes : c'est ici qu'on le sait.
+    func cloudSharingController(_ csc: UICloudSharingController, failedToSaveShareWithError error: any Error) { onFailure(error) }
+
+    /// Une personne a été ajoutée, retirée, ou son droit a changé.
+    func cloudSharingControllerDidSaveShare(_ csc: UICloudSharingController) { onSave() }
+
+    /// Le propriétaire a arrêté de partager, ou un invité a quitté depuis cet écran.
+    func cloudSharingControllerDidStopSharing(_ csc: UICloudSharingController) {
+        if let token { onStop(token) }
+    }
 }
