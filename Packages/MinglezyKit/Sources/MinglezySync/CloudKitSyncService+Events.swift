@@ -181,6 +181,8 @@ extension CloudKitSyncService {
         for modification in changes.modifications {
             // L'enregistrement du partage lui-même : qui est dedans, et ce que l'utilisateur peut y faire.
             if let share = modification.record as? CKShare {
+                let statuses = share.participants.map { String(describing: $0.acceptanceStatus.rawValue) }.joined(separator: ",")
+                logger.notice("Partage reçu du serveur (\(shared ? "base partagée" : "base privée")) : états des personnes [\(statuses, privacy: .public)]")
                 snapshots.append(CloudKitMapping.snapshot(from: share))
             } else if let record = CloudKitMapping.syncRecord(from: modification.record, shared: shared) {
                 saves.append(record)
