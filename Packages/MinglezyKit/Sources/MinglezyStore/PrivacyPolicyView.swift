@@ -1,3 +1,4 @@
+import MinglezyCore
 import SwiftUI
 
 /// La politique de confidentialité, affichée dans l'app depuis l'écran d'abonnement (règle 3.1.2 de l'App Store).
@@ -46,19 +47,22 @@ public struct PrivacyPolicyView: View {
                         bundle: .module
                     )
                 }
-                section(Text("Quand tu partages", bundle: .module)) {
-                    Text(
-                        """
-                        Tu peux partager une note ou un dossier avec d'autres personnes, depuis la feuille de partage \
-                        d'iCloud. Ces personnes ont un compte iCloud et Minglezy. Elles voient ce que tu partages, et le \
-                        modifient seulement si tu leur en donnes le droit. Leur nom vient d'iCloud, et Minglezy ne le garde \
-                        que sur ton iPhone pour te dire qui a fait quoi. Les notifications de modification sont créées sur \
-                        ton iPhone, jamais par un serveur. Tu peux retirer quelqu'un ou arrêter le partage à tout moment, ce \
-                        qui retire le contenu partagé de l'iPhone de cette personne. Tes notes verrouillées ne se partagent \
-                        pas.
-                        """,
-                        bundle: .module
-                    )
+                // Section rétablie avec la collaboration (D151) : son texte est dans docs/DECISIONS.md.
+                if Collaboration.isEnabled {
+                    section(Text("Quand tu partages", bundle: .module)) {
+                        Text(
+                            """
+                            Tu peux partager une note ou un dossier avec d'autres personnes, depuis la feuille de partage \
+                            d'iCloud. Ces personnes ont un compte iCloud et Minglezy. Elles voient ce que tu partages, et le \
+                            modifient seulement si tu leur en donnes le droit. Leur nom vient d'iCloud, et Minglezy ne le garde \
+                            que sur ton iPhone pour te dire qui a fait quoi. Les notifications de modification sont créées sur \
+                            ton iPhone, jamais par un serveur. Tu peux retirer quelqu'un ou arrêter le partage à tout moment, ce \
+                            qui retire le contenu partagé de l'iPhone de cette personne. Tes notes verrouillées ne se partagent \
+                            pas.
+                            """,
+                            bundle: .module
+                        )
+                    }
                 }
                 section(Text("Ce que Minglezy ne fait pas", bundle: .module)) {
                     Text(

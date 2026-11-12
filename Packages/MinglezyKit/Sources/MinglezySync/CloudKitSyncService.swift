@@ -195,13 +195,16 @@ public actor CloudKitSyncService: SyncControlling, CKSyncEngineDelegate {
         let savedShared = (try? await store.meta(MetaKey.sharedEngineState)).flatMap {
             try? JSONDecoder().decode(CKSyncEngine.State.Serialization.self, from: $0)
         }
-        var sharedConfiguration = CKSyncEngine.Configuration(
-            database: container.sharedCloudDatabase,
-            stateSerialization: savedShared,
-            delegate: self
-        )
-        sharedConfiguration.automaticallySync = true
-        sharedEngine = CKSyncEngine(sharedConfiguration)
+        // Sans collaboration (V1, D151), personne ne partage avec l'utilisateur : le moteur de la base partagée n'est pas lancé.
+        if Collaboration.isEnabled {
+            var sharedConfiguration = CKSyncEngine.Configuration(
+                database: container.sharedCloudDatabase,
+                stateSerialization: savedShared,
+                delegate: self
+            )
+            sharedConfiguration.automaticallySync = true
+            sharedEngine = CKSyncEngine(sharedConfiguration)
+        }
         observePendingChanges()
     }
 

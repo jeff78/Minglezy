@@ -85,7 +85,7 @@ final class Launch {
         // Siri et Raccourcis écrivent dans les mêmes services, sans ouvrir l'app (décision D119).
         IntentServices.current = services
         // Une invitation de partage ouverte depuis un lien est acceptée par le service de synchronisation (décision D113).
-        if let sync = services.sync as? CloudKitSyncService {
+        if Collaboration.isEnabled, let sync = services.sync as? CloudKitSyncService {
             InvitationCenter.shared.start { metadata in
                 let accepted = await sync.accept(metadata)
                 // Pour être prévenu des changements des autres, l'autorisation se demande à la première invitation acceptée (D16).
@@ -109,6 +109,8 @@ struct MinglezyApp: App {
     init() {
         UNUserNotificationCenter.current().delegate = notificationDelegate
         let arguments = TestLaunch.arguments
+        // La collaboration est sortie de la V1 (D151) : seuls les tests d'interface la rouvrent, avant que les services existent.
+        if arguments.contains("-enable-collaboration") { Collaboration.isEnabled = true }
         // L'affichage des tâches et des notes est retenu d'un lancement à l'autre : les tests repartent toujours du même (D108).
         if arguments.contains("-reset-data") { DisplayDefaults.resetForTests(factory: arguments.contains("-factory-settings")) }
         _launch = State(initialValue: Launch())

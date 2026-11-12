@@ -9,7 +9,7 @@ final class SharingTests: XCTestCase {
     @MainActor
     private func launch() -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-reset-data", "-demo-shared"]
+        app.launchArguments = ["-reset-data", "-demo-shared", "-enable-collaboration"]
         app.launch()
         return app
     }
@@ -82,6 +82,21 @@ final class SharingTests: XCTestCase {
         XCTAssertTrue(app.buttons["note.menu.share"].exists)
     }
 
+    /// La collaboration est sortie de la V1 (D151) : sans `-enable-collaboration`, aucune porte d'entrée n'est visible.
+    @MainActor
+    func testCollaborationIsHiddenInVersionOne() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-reset-data", "-demo-shared"]
+        app.launch()
+        open("Liste de courses", in: app)
+        XCTAssertFalse(app.buttons["note.share"].exists, "Pas de bouton « Partagée avec … »")
+        app.buttons["Plus d'actions"].tap()
+        XCTAssertTrue(app.buttons["note.menu.pin"].waitForExistence(timeout: 5), "Le menu s'ouvre")
+        for identifier in ["note.menu.share", "note.menu.invitationLink", "note.menu.activity", "note.menu.versions"] {
+            XCTAssertFalse(app.buttons[identifier].exists, "\(identifier) n'existe pas en V1")
+        }
+    }
+
     @MainActor
     func testSharingNeedsICloud() {
         let app = launch()
@@ -94,7 +109,7 @@ final class SharingTests: XCTestCase {
     @MainActor
     func testReceivedFolderIsReadOnlyAndCanBeLeft() {
         let app = XCUIApplication()
-        app.launchArguments = ["-reset-data", "-demo-shared-folder"]
+        app.launchArguments = ["-reset-data", "-demo-shared-folder", "-enable-collaboration"]
         app.launch()
         app.tabBars.buttons["Dossiers"].tap()
         let row = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "Voyage en Sicile")).firstMatch
@@ -117,7 +132,7 @@ final class SharingTests: XCTestCase {
     @MainActor
     func testNoteInsideAReceivedFolderIsReadOnly() {
         let app = XCUIApplication()
-        app.launchArguments = ["-reset-data", "-demo-shared-folder"]
+        app.launchArguments = ["-reset-data", "-demo-shared-folder", "-enable-collaboration"]
         app.launch()
         let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Itinéraire")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 20))

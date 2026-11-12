@@ -121,8 +121,8 @@ final class PlusTests: XCTestCase {
         XCTAssertTrue(text("Calcule dans tes notes").exists, "Les calculs sont annoncés")
         XCTAssertTrue(text("Graphiques").exists, "Les graphiques sont annoncés")
         XCTAssertTrue(text("Transcris tes enregistrements").exists, "La transcription est annoncée")
-        XCTAssertTrue(text("Historique des notes partagées").exists, "L'historique est annoncé")
-        // La collaboration n'est pas encore réservée : on ne vend pas ce qui reste gratuit.
+        // La collaboration est sortie de la V1 (D151) : on ne vend ni le partage, ni l'historique des notes partagées.
+        XCTAssertFalse(text("Historique des notes partagées").exists, "L'historique n'est pas vendu sans partage")
         XCTAssertFalse(text("Partage et écris à plusieurs").exists)
         XCTAssertTrue(text("Si ton abonnement s'arrête, rien ne disparaît").exists, "La garantie de fin d'abonnement est écrite")
     }
@@ -300,7 +300,7 @@ final class PlusTests: XCTestCase {
     }
 
     func testVersionHistoryNeedsPlus() {
-        let app = launch(["-demo-shared", "-fake-plus-off"])
+        let app = launch(["-demo-shared", "-enable-collaboration", "-fake-plus-off"])
         _ = openSharedNote("Liste de courses partagée", in: app)
         app.buttons["Plus d'actions"].tap()
         let item = app.buttons["note.menu.versions"]
@@ -310,7 +310,7 @@ final class PlusTests: XCTestCase {
     }
 
     func testVersionHistoryListsAndRestoresAVersion() {
-        let app = launch(["-demo-shared", "-fake-plus"])
+        let app = launch(["-demo-shared", "-enable-collaboration", "-fake-plus"])
         let body = openSharedNote("Liste de courses partagée", in: app)
         body.tap()
         body.typeText(" complet")

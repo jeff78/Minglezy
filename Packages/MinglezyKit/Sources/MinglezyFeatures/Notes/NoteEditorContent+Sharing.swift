@@ -126,7 +126,7 @@ extension NoteEditorContent {
     /// Le bouton sous le titre qui dit avec qui la note est partagée, et ouvre le partage.
     @ViewBuilder
     var shareButton: some View {
-        if let share {
+        if Collaboration.isEnabled, let share {
             let others = max(0, share.participants.count - 1)
             Button {
                 isReceived ? openReceivedSharing() : openSharing()
@@ -166,26 +166,28 @@ extension NoteEditorContent {
     /// Le menu « Partager » : partager la note, ou voir ceux avec qui elle l'est.
     @ViewBuilder
     var shareMenuButton: some View {
-        Button {
-            isReceived ? openReceivedSharing() : openSharing()
-        } label: {
-            Label {
-                if share == nil {
-                    Text("Partager", bundle: .module)
-                } else {
-                    Text("Voir le partage", bundle: .module)
+        if Collaboration.isEnabled {
+            Button {
+                isReceived ? openReceivedSharing() : openSharing()
+            } label: {
+                Label {
+                    if share == nil {
+                        Text("Partager", bundle: .module)
+                    } else {
+                        Text("Voir le partage", bundle: .module)
+                    }
+                } icon: {
+                    Image(systemName: "person.crop.circle.badge.plus")
                 }
-            } icon: {
-                Image(systemName: "person.crop.circle.badge.plus")
             }
+            .accessibilityIdentifier("note.menu.share")
         }
-        .accessibilityIdentifier("note.menu.share")
     }
 
     /// Le menu « Envoyer le lien d'invitation » : seulement pour le propriétaire d'une note déjà partagée.
     @ViewBuilder
     var invitationLinkMenuButton: some View {
-        if share != nil, !isReceived {
+        if Collaboration.isEnabled, share != nil, !isReceived {
             Button {
                 sendInvitationLink()
             } label: {
@@ -213,7 +215,7 @@ extension NoteEditorContent {
     /// Voir ce que les autres ont fait dans la note, et couper ou rétablir les notifications.
     @ViewBuilder
     var activityMenuButton: some View {
-        if share != nil {
+        if Collaboration.isEnabled, share != nil {
             Button {
                 showsActivity = true
             } label: {

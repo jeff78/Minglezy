@@ -49,10 +49,15 @@ public enum PlusFeature: String, CaseIterable, Sendable, Hashable {
     /// Les fonctions réellement réservées à Plus. **`collaboration` n'y est pas encore** : elle n'a jamais été essayée avec deux
     /// iPhone (D113), et on ne fait pas payer une fonction qu'on n'a pas vérifiée. L'ajouter ici suffit à la réserver, à la
     /// montrer sur l'écran d'abonnement et à faire passer ses tests.
-    public static let enforced: Set<PlusFeature> = [
-        .noteLock, .smartFolders, .attachmentTextSearch, .extraReminders, .smartTaskFilters, .timeBlocks,
-        .customRecurrence, .calculations, .graphs, .transcription, .noteVersions,
-    ]
+    public static var enforced: Set<PlusFeature> {
+        var features: Set<PlusFeature> = [
+            .noteLock, .smartFolders, .attachmentTextSearch, .extraReminders, .smartTaskFilters, .timeBlocks,
+            .customRecurrence, .calculations, .graphs, .transcription,
+        ]
+        // L'historique des versions ne s'ouvre que depuis une note partagée : sans collaboration (V1, D151), on ne le vend pas.
+        if Collaboration.isEnabled { features.insert(.noteVersions) }
+        return features
+    }
 }
 
 extension EntitlementProviding {

@@ -78,21 +78,24 @@ struct TaskPlusFeatureTests {
         }
     }
 
-    @Test("La collaboration reste la seule fonction pas encore réservée")
-    func collaborationStillOpen() {
+    @Test("V1 : la collaboration et l'historique des notes partagées ne sont pas vendus (D151)")
+    func collaborationLeftOutOfV1() {
+        // `Collaboration.isEnabled` est fermé sauf dans les tests d'interface : on ne le bascule pas ici, d'autres tests lisent
+        // `enforced` en même temps.
+        #expect(Collaboration.isEnabled == false)
         let notEnforced = Set(PlusFeature.allCases).subtracting(PlusFeature.enforced)
-        #expect(notEnforced == [.collaboration])
+        #expect(notEnforced == [.collaboration, .noteVersions])
     }
 }
 
 /// Les fonctions de notes ajoutées à Minglezy Plus par D129.
 @Suite("Fonctions Plus des notes (D129)")
 struct NotePlusFeatureTests {
-    @Test("Les calculs, les graphiques, la transcription et l'historique sont réservés, fermés sans Plus et ouverts avec")
+    @Test("Les calculs, les graphiques et la transcription sont réservés, fermés sans Plus et ouverts avec")
     func gating() async {
         let free = ManualEntitlements(active: false)
         let plus = ManualEntitlements(active: true)
-        for feature in [PlusFeature.calculations, .graphs, .transcription, .noteVersions] {
+        for feature in [PlusFeature.calculations, .graphs, .transcription] {
             #expect(PlusFeature.enforced.contains(feature), "\(feature)")
             #expect(await free.canUse(feature) == false, "\(feature)")
             #expect(await plus.canUse(feature), "\(feature)")

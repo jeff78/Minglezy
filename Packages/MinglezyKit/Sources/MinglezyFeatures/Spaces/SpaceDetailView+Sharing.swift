@@ -20,7 +20,7 @@ extension SpaceDetailView {
     /// Le bouton en haut du dossier qui dit avec qui il est partagé, et ouvre le partage.
     @ViewBuilder
     var shareBanner: some View {
-        if let share {
+        if Collaboration.isEnabled, let share {
             let others = max(0, share.participants.count - 1)
             VStack(alignment: .leading, spacing: 6) {
                 Button {
@@ -81,7 +81,7 @@ extension SpaceDetailView {
 
     @ViewBuilder
     var shareMenuButton: some View {
-        if share?.isReceived != true || isReceivedRoot {
+        if Collaboration.isEnabled, share?.isReceived != true || isReceivedRoot {
             Button {
                 openSharing()
             } label: {
@@ -113,7 +113,7 @@ extension SpaceDetailView {
     /// Le menu « Envoyer le lien d'invitation » : seulement pour le propriétaire d'un dossier déjà partagé.
     @ViewBuilder
     var invitationLinkMenuButton: some View {
-        if share != nil, share?.isReceived != true {
+        if Collaboration.isEnabled, share != nil, share?.isReceived != true {
             Button {
                 sendInvitationLink()
             } label: {
@@ -129,7 +129,7 @@ extension SpaceDetailView {
 
     @ViewBuilder
     var activityMenuButton: some View {
-        if share != nil {
+        if Collaboration.isEnabled, share != nil {
             Button {
                 showsActivity = true
             } label: {

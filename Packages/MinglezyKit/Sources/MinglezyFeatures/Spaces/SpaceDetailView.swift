@@ -153,7 +153,7 @@ struct SpaceDetailView: View {
 
     private func content(of contents: SpaceContents, space: Space) -> some View {
         List {
-            if share != nil {
+            if Collaboration.isEnabled, share != nil {
                 Section { shareBanner }
             }
             childrenSection(of: contents)
