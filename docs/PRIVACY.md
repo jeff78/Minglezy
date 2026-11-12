@@ -1,8 +1,6 @@
 # Politique de confidentialité de Minglezy
 
-> Brouillon à relire et à adapter avant publication, puis à héberger sur une page web à toi, dont l'adresse va dans App Store Connect. L'app en affiche une copie depuis l'écran d'abonnement (`PrivacyPolicyView`, voir D54) : les deux textes doivent rester identiques. Ce n'est pas un avis juridique.
-
-*Dernière mise à jour : à compléter à la publication.*
+*Mise à jour le 12 novembre 2026.*
 
 ## En bref
 
@@ -36,4 +34,4 @@ Tes données t'appartiennent. Tu peux les exporter en Markdown et en CSV depuis 
 
 ## Contact
 
-À compléter : adresse de contact du développeur.
+Pour toute question sur tes données, écris à jeff75080@gmail.com.

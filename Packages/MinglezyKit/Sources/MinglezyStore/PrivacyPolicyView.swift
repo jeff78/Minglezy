@@ -1,4 +1,5 @@
 import MinglezyCore
+import MinglezyUI
 import SwiftUI
 
 /// La politique de confidentialité, affichée dans l'app depuis l'écran d'abonnement (règle 3.1.2 de l'App Store).
@@ -14,6 +15,9 @@ public struct PrivacyPolicyView: View {
     public var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
+                Text("Mise à jour le 12 novembre 2026.", bundle: .module)
+                    .font(.footnote)
+                    .foregroundStyle(.readableSecondary)
                 section(Text("En bref", bundle: .module)) {
                     Text(
                         """
@@ -127,6 +131,9 @@ public struct PrivacyPolicyView: View {
                         """,
                         bundle: .module
                     )
+                }
+                section(Text("Contact", bundle: .module)) {
+                    Text("Pour toute question sur tes données, écris à jeff75080@gmail.com.", bundle: .module)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
