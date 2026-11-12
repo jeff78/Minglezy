@@ -1979,6 +1979,19 @@ Ce que Jeff demande contredit D61 : toutes les occurrences visibles dans le cale
 - **Suite d'interface complète (12 novembre 2026).** 250 tests passent, 3 échouent : `NotesTests.testAnyColorCanBePickedFromTheSystemPicker` (instable, D148, passe 2 fois sur 2 seul), `NotesTests.testFormatMenuTurnsLinesIntoRichBlocks` (échoue à sa dernière ligne, qui cherche le texte « Détails » dans la liste après avoir quitté la note) et `TasksTests.testTaskCanGetANoteAndLoseIt` (échoue en ouvrant le menu du bouton plus). Ces deux derniers échouaient à chaque fois (4 fois sur 4), **aussi sur le commit D148**, puis passent 3 fois sur 3 plus tard, sans changement de code. Cause non établie : état du simulateur (levé depuis plus d'un jour) ou charge du Mac (moyenne de 10, suite très lente). Si un échec se répète à froid, garder la capture d'écran de l'échec (`-resultBundlePath`, puis `xcresulttool export attachments`) avant de chercher dans le code.
 - **Cas limite connu.** Avec la collaboration fermée, une modification d'une note déjà reçue (partage de test) reste dans la file sans partir. Sans effet pour un utilisateur de la V1.
 
+### D153. Un site statique pour la politique de confidentialité, dans les quinze langues
+
+*Demande de Jeff le 12 novembre 2026 : un dossier pour héberger le site de l'app, qui ne contient que les politiques dans toutes les langues. Détails et mode d'emploi dans `docs/SITE.md`.*
+
+- **Contenu.** Seulement la politique de confidentialité (huit sections, date, contact), en quinze langues, une page par langue (`site/fr/`, `site/ja/`, …) et une racine qui ouvre la langue du navigateur (liste des langues sans JavaScript).
+- **Changement de langue.** Un sélecteur compact en haut à droite : un bouton avec le globe et la langue courante, qui déroule la liste des quinze langues, chacune écrite dans sa langue, avec une coche sur la langue active. Il repose sur `<details>`, donc il marche sans JavaScript ; un petit script le referme en touchant ailleurs ou avec Échap. Libellé lu par un lecteur d'écran dans la langue de la page, cibles de 44 points, mode sombre et impression gérés. (Une première version affichait quinze pastilles et prenait la moitié de l'écran d'un téléphone.)
+- **Même texte que l'app.** `Scripts/build_site.py` lit `docs/PRIVACY.md` et cherche chaque phrase dans le catalogue de l'app pour ses traductions. Il s'arrête si une phrase ou une traduction manque. Le titre de page est écrit dans le script (l'app n'affiche que « Confidentialité »).
+- **Fidèle à la politique.** Aucun suivi, aucun cookie, aucune ressource extérieure, `Content-Security-Policy` restrictive, `referrer` coupé. Une page qui contredirait « ne te suit pas » serait absurde.
+- **Rien n'est hébergé.** Le dossier `site/` est prêt à publier sur n'importe quel hébergeur de fichiers statiques. Le choix de l'hébergeur et du nom de domaine reste à faire, ainsi que l'adresse à saisir dans App Store Connect.
+- **Vérifié.** Structure et liens des seize pages par script, redirection par langue sur 22 cas, rendu dans Safari du simulateur (français, japonais, hindi, clair et sombre). Un défaut de style (liste des langues en puces) a été trouvé et corrigé.
+- **Non vérifié.** Un vrai hébergeur ; la page d'assistance (URL obligatoire pour App Store Connect, que ce site ne fournit pas).
+- **À refaire à chaque changement de la politique** : `python3 Scripts/build_site.py`, puis commiter `site/`.
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.
