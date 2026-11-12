@@ -2187,6 +2187,16 @@ Ce que Jeff demande contredit D61 : toutes les occurrences visibles dans le cale
 - **L'app n'a rien d'autre à changer.** L'écran d'abonnement (`PlusSubscriptionView`) n'écrit aucun texte sur l'essai : il montre ce que l'App Store lui donne. Sans offre, il ne propose que le prix.
 - **À faire dans App Store Connect.** Créer les deux abonnements **sans offre d'introduction** (étape 7 de `docs/APPSTORE.md`). C'est là que se décide l'essai de l'app publiée : le fichier StoreKit ne sert qu'au simulateur et aux tests.
 
+### D172. Les conditions d'utilisation dans les réglages, à côté de la confidentialité
+
+*Demande de Jeff le 12 novembre 2026, après la question « y a-t-il un lien vers l'EULA dans l'app ? ».*
+
+- **Avant.** Le lien vers le contrat de licence standard d'Apple (`PlusLinks.termsOfService`) n'était que sur l'écran d'abonnement, où `SubscriptionStoreView` l'affiche avec la politique de confidentialité. Un abonné ne revoit pas cet écran : il n'avait aucun moyen de relire les conditions. La confidentialité avait déjà sa ligne dans les réglages (D147, audit A23).
+- **Fait.** `TermsOfServiceLink` (module `MinglezyStore`, dans `PrivacyPolicyView.swift`, à côté de `PrivacyPolicyLink`) est une ligne « Conditions d'utilisation » avec l'icône `doc.text`, juste après « Confidentialité » dans la dernière section des réglages. C'est un `Link` : il ouvre la page d'Apple dans Safari, puisque ce contrat est une page web et non un texte de l'app. Identifiant d'accessibilité `settings.terms`.
+- **Textes.** « Conditions d'utilisation » est ajouté à `MinglezyStore/Resources/Localizable.xcstrings` dans les quinze langues, avec les libellés de `Scripts/build_site.py` (ceux du site et de la fiche App Store), pour que l'app, le site et la fiche disent la même chose. Le catalogue a été complété à la main, avec le format d'Xcode (même mise en forme, une ligne de fin).
+- **Tests.** `SettingsTests.testTermsOfUseAreInSettingsNextToPrivacy` vérifie que la ligne existe, que son libellé est exact et qu'elle vient après la confidentialité. Elle n'est pas touchée dans le test, puisqu'elle ouvre Safari. **Résultat le 12 novembre 2026** : ce test passe, ainsi que `testSupportOpensInsideTheAppAndQuestionsUnfold` (même liste) et la suite « Langues » (11 tests : le catalogue est complet dans les quinze langues). Le reste des parcours d'interface n'a pas été relancé.
+- **Non vérifié.** L'ouverture réelle de Safari sur la page d'Apple, qui demande le réseau. L'affichage de la ligne aux plus grandes tailles de texte et dans chaque langue (le libellé est plus long en russe et en allemand que « Confidentialité »).
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.

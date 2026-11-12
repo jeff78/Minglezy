@@ -138,6 +138,7 @@ public struct SettingsView: View {
                 Section {
                     SupportLink()
                     PrivacyPolicyLink()
+                    TermsOfServiceLink()
                 }
             }
             .navigationTitle(Text("Réglages", bundle: .module))

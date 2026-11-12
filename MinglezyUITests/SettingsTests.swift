@@ -100,6 +100,21 @@ final class SettingsTests: XCTestCase {
         add(attachment)
     }
 
+    /// Les conditions d'utilisation (règle 3.1.2) sont dans les réglages, à côté de la confidentialité, pour tout le monde.
+    /// On ne touche pas la ligne : elle ouvre Safari.
+    func testTermsOfUseAreInSettingsNextToPrivacy() {
+        let app = launch(reset: true)
+        openSettings(in: app)
+
+        let privacy = app.buttons["settings.privacy"]
+        let terms = app.links["settings.terms"]
+        reveal(terms, in: app)
+        XCTAssertTrue(privacy.waitForExistence(timeout: 5))
+        XCTAssertTrue(terms.waitForExistence(timeout: 5), "Les conditions d'utilisation ont leur ligne dans les réglages")
+        XCTAssertEqual(terms.label, "Conditions d'utilisation")
+        XCTAssertGreaterThan(terms.frame.minY, privacy.frame.minY, "La ligne vient juste après la confidentialité")
+    }
+
     func testDeleteICloudDataAsksForConfirmation() {
         let app = launch(reset: false)
         openSettings(in: app)

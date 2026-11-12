@@ -182,3 +182,22 @@ public struct PrivacyPolicyLink: View {
         .accessibilityIdentifier("settings.privacy")
     }
 }
+
+/// La ligne des Réglages qui ouvre les conditions d'utilisation, le contrat de licence standard d'Apple. Comme la politique,
+/// elle doit se trouver sans passer par l'écran d'abonnement, pour un abonné aussi (règle 3.1.2 d'Apple). Les conditions
+/// sont une page web : la ligne ouvre Safari.
+public struct TermsOfServiceLink: View {
+    public init() {}
+
+    public var body: some View {
+        Link(destination: PlusLinks.termsOfService) {
+            Label {
+                Text("Conditions d'utilisation", bundle: .module)
+            } icon: {
+                Image(systemName: "doc.text")
+            }
+        }
+        .tint(.primary)
+        .accessibilityIdentifier("settings.terms")
+    }
+}
