@@ -72,6 +72,10 @@ struct RootView: View {
             if TestLaunch.contains("-demo-attachments") {
                 try? await DemoData.installAttachments(into: services)
             }
+            // De quoi remplir le schéma CloudKit de développement avant de le déployer en production (D170), jamais chez un utilisateur.
+            if TestLaunch.contains("-demo-schema") {
+                try? await DemoData.installSchema(into: services)
+            }
         }
         #endif
         .task(priority: .utility) {
