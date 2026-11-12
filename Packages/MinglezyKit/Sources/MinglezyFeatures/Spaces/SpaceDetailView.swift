@@ -317,6 +317,7 @@ struct SpaceDetailView: View {
                         }
                     }
                     shareMenuButton
+                    invitationLinkMenuButton
                     activityMenuButton
                     if !(model.contents?.isEmpty ?? true) {
                         Button {

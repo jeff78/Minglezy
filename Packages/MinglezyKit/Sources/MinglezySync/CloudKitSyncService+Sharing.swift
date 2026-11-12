@@ -44,12 +44,15 @@ extension CloudKitSyncService: SharingControlling {
         // `UICloudSharingController(preparationHandler:)` est déprécié depuis iOS 17 : Apple demande la feuille de partage ordinaire, avec
         // le `CKShare` enregistré sur un `NSItemProvider` et ses options (D149). Ce changement n'est pas ce qui a réglé l'erreur vue
         // sur le simulateur (voir « Copier le lien » plus bas) : il suit seulement la documentation.
-        // Des invitations nominatives seulement (D114) : pas de lien public que n'importe qui pourrait ouvrir. Chaque personne reçoit
-        // le droit de lire ou de modifier, choisi à l'invitation ou dans ses détails.
+        // Le partage reste nominatif (D114, pas de lien public). La feuille propose en plus de laisser une personne non invitée
+        // demander l'accès : le propriétaire le règle lui-même dans les options (D150). On ne le fixe PAS sur le `CKShare` à sa
+        // création : `CKShare.allowsAccessRequests` lève une exception tant que le propriétaire n'est pas connu, ce qui a fait
+        // planter l'app (12 novembre 2026).
         let options = CKAllowedSharingOptions(
             allowedParticipantPermissionOptions: .any,
             allowedParticipantAccessOptions: .specifiedRecipientsOnly
         )
+        options.allowsAccessRequests = true
         // Un partage qui existe : l'écran du système liste les personnes, change le droit de chacune, en retire, et arrête le partage.
         // Je n'ai pas pu vérifier ce que la feuille ordinaire offre au propriétaire pour cela : on garde l'écran qu'on connaît (D149).
         if let share = await existingShare(for: target) {
@@ -80,9 +83,6 @@ extension CloudKitSyncService: SharingControlling {
             }
         }
         let controller = UIActivityViewController(activityItemsConfiguration: UIActivityItemsConfiguration(itemProviders: [provider]))
-        // « Copier le lien » échoue chaque fois sur un partage nominatif (« No optionsGroups provided to addToCloudKitSharing »,
-        // D149) : on n'offre que « Accorder l'accès », qui ajoute des personnes.
-        controller.excludedActivityTypes = [.collaborationCopyLink]
         controller.completionWithItemsHandler = { [weak self] _, completed, _, error in
             if let error { self?.logger.error("Partage non terminé : \(Self.describe(error), privacy: .public)") }
             if completed { Task { await self?.syncNow() } }
@@ -91,6 +91,17 @@ extension CloudKitSyncService: SharingControlling {
     }
 
     nonisolated(unsafe) private static var delegateKey = 0
+
+    public func invitationURL(forNote id: UUID) async -> URL? { await invitationURL(for: .note(id)) }
+
+    public func invitationURL(forSpace id: UUID) async -> URL? { await invitationURL(for: .space(id)) }
+
+    /// L'adresse que CloudKit donne au partage une fois enregistré (`CKShare.url`).
+    private func invitationURL(for target: ShareTarget) async -> URL? {
+        guard let share = await existingShare(for: target) else { return nil }
+        if share.url == nil { logger.error("Le partage n'a pas d'adresse d'invitation sur le serveur") }
+        return share.url
+    }
 
     public func leave(noteId: UUID) async -> Bool {
         await leave(info: try? await store.shareDetails(forNote: noteId))

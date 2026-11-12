@@ -21,6 +21,13 @@ public protocol SharingControlling: Sendable {
         @MainActor func sharingController(forSpace id: UUID, title: String) async -> UIViewController?
     #endif
 
+    /// L'adresse d'invitation du partage de cette note, à envoyer par le canal de son choix. Elle n'ouvre le partage qu'aux
+    /// personnes déjà invitées. `nil` sans partage, ou si le serveur n'a pas (encore) donné d'adresse.
+    func invitationURL(forNote id: UUID) async -> URL?
+
+    /// L'adresse d'invitation du partage de ce dossier.
+    func invitationURL(forSpace id: UUID) async -> URL?
+
     /// Quitte un dossier reçu : il disparaît d'ici avec ce qu'il contient, les autres le gardent.
     func leave(spaceId: UUID) async -> Bool
 
@@ -36,6 +43,8 @@ public struct NoSharing: SharingControlling {
     #if canImport(UIKit)
         @MainActor public func sharingController(forNote id: UUID, title: String) async -> UIViewController? { nil }
     #endif
+    public func invitationURL(forNote id: UUID) async -> URL? { nil }
+    public func invitationURL(forSpace id: UUID) async -> URL? { nil }
     public func leave(noteId: UUID) async -> Bool { false }
     public func leave(spaceId: UUID) async -> Bool { false }
     #if canImport(UIKit)

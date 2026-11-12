@@ -21,6 +21,7 @@ enum ShareProblem {
     case unavailable
     case empty
     case leaveFailed
+    case noInvitationLink
 
     var message: String {
         switch self {
@@ -28,6 +29,11 @@ enum ShareProblem {
         case .unavailable: String(localized: "Pour partager, allume d'abord la synchronisation iCloud dans les réglages.", bundle: .module)
         case .empty: String(localized: "Écris d'abord quelque chose dans la note pour la partager.", bundle: .module)
         case .leaveFailed: String(localized: "Tu n'as pas pu quitter cette note. Vérifie ta connexion puis réessaie.", bundle: .module)
+        case .noInvitationLink:
+            String(
+                localized: "Le lien d'invitation n'est pas disponible pour l'instant. Vérifie ta connexion puis réessaie.",
+                bundle: .module
+            )
         }
     }
 }
@@ -78,6 +84,18 @@ extension NoteEditorContent {
                 return
             }
             SystemSharingPresenter.present(controller)
+        }
+    }
+
+    /// Envoie l'adresse d'invitation de la note, par Messages, WhatsApp, Mail ou le canal de son choix. Seules les personnes déjà
+    /// invitées (« Accorder l'accès ») peuvent s'en servir.
+    func sendInvitationLink() {
+        Task {
+            guard let url = await services.sharing.invitationURL(forNote: model.noteId) else {
+                shareProblem = .noInvitationLink
+                return
+            }
+            SystemSharingPresenter.present(UIActivityViewController(activityItems: [url], applicationActivities: nil))
         }
     }
 
@@ -162,6 +180,23 @@ extension NoteEditorContent {
             }
         }
         .accessibilityIdentifier("note.menu.share")
+    }
+
+    /// Le menu « Envoyer le lien d'invitation » : seulement pour le propriétaire d'une note déjà partagée.
+    @ViewBuilder
+    var invitationLinkMenuButton: some View {
+        if share != nil, !isReceived {
+            Button {
+                sendInvitationLink()
+            } label: {
+                Label {
+                    Text("Envoyer le lien d'invitation", bundle: .module)
+                } icon: {
+                    Image(systemName: "link")
+                }
+            }
+            .accessibilityIdentifier("note.menu.invitationLink")
+        }
     }
 
     /// Les personnes qu'on peut mentionner : celles du partage, sauf soi.

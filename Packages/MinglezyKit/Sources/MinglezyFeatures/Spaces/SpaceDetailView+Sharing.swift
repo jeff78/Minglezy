@@ -1,5 +1,6 @@
 import MinglezyCore
 import SwiftUI
+import UIKit
 
 /// Partager un dossier entier, voir avec qui il l'est, le quitter (décision D113).
 extension SpaceDetailView {
@@ -95,6 +96,34 @@ extension SpaceDetailView {
                 }
             }
             .accessibilityIdentifier("space.menu.share")
+        }
+    }
+
+    /// Envoie l'adresse d'invitation du dossier. Seules les personnes déjà invitées (« Accorder l'accès ») peuvent s'en servir.
+    func sendInvitationLink() {
+        Task {
+            guard let url = await services.sharing.invitationURL(forSpace: spaceId) else {
+                shareProblem = .noInvitationLink
+                return
+            }
+            SystemSharingPresenter.present(UIActivityViewController(activityItems: [url], applicationActivities: nil))
+        }
+    }
+
+    /// Le menu « Envoyer le lien d'invitation » : seulement pour le propriétaire d'un dossier déjà partagé.
+    @ViewBuilder
+    var invitationLinkMenuButton: some View {
+        if share != nil, share?.isReceived != true {
+            Button {
+                sendInvitationLink()
+            } label: {
+                Label {
+                    Text("Envoyer le lien d'invitation", bundle: .module)
+                } icon: {
+                    Image(systemName: "link")
+                }
+            }
+            .accessibilityIdentifier("space.menu.invitationLink")
         }
     }
 
