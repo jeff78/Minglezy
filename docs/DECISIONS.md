@@ -2120,6 +2120,16 @@ Ce que Jeff demande contredit D61 : toutes les occurrences visibles dans le cale
 - **Montage.** `simctl recordVideo` n'écrit pas d'image quand l'écran ne bouge pas : ni le début ni la fin du fichier ne donnent l'heure. Le script fait passer la barre d'état de 9:40 à 9:41 pendant l'enregistrement, détecte ce changement dans la vidéo et cale la chronologie du test dessus. Les attentes de XCUITest sont accélérées (`speed`), les appuis restent à vitesse normale. Le brut est d'abord mis à 30 images par seconde, sans quoi les passages immobiles disparaissaient.
 - **Non vérifié.** L'acceptation par App Store Connect et par la relecture. Risques connus : enregistrement du simulateur et non d'un iPhone, dates visibles dans le calendrier de la vidéo A (voir `docs/APPSTORE.md`). Aucun designer n'a regardé les légendes.
 
+### D168. Rallumer la synchronisation après une suppression de la zone iCloud
+
+*Retour de Jeff le 12 novembre 2026 : après « Tes données iCloud ont été supprimées depuis un autre appareil », l'interrupteur « Synchroniser avec iCloud » ne reste pas allumé.*
+
+- **Ce qui est établi.** La zone CloudKit avait disparu : l'app s'arrête exprès (D48) et garde tout sur l'iPhone. Une remise à zéro de l'environnement de développement CloudKit, ou « Supprimer mes données iCloud » sur un autre appareil du même compte, produit cet état.
+- **Cause probable, non confirmée par un journal.** `stopAfterCloudDeletion` oubliait l'état du serveur, mais un dernier `stateUpdate` du moteur pouvait le réécrire juste après. En rallumant, le moteur repartait de ce jeton d'avant la suppression, CloudKit signalait de nouveau la zone supprimée, et l'app s'arrêtait aussitôt.
+- **Correction.** `stopAfterCloudDeletion` met `discardsEngineState` à vrai avant d'arrêter le moteur, et `setEnabled(true)` repart toujours de zéro (`stopEngine`, `forgetServer`) : tout ce qui est sur l'iPhone est renvoyé et fusionné avec le compte, comme le promettait D48. Contrepartie : rallumer à la main renvoie tout, y compris les fichiers joints (jusqu'à 100 Mo chacun). Le démarrage de l'app, lui, reprend là où il en était.
+- **Vérifié.** Les 135 tests de synchronisation passent. Ils n'exercent pas `CloudKitSyncService` (il faut CloudKit réel) : la correction n'est pas testée.
+- **À vérifier sur l'iPhone.** Rallumer l'interrupteur doit donner « Synchronisation en cours » puis « Tout est à jour ». Si l'interrupteur se rééteint encore, il faut le journal `com.minglezy.app`, catégorie `sync`.
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.

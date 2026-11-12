@@ -169,6 +169,8 @@ extension CloudKitSyncService {
     /// effacer de l'iPhone, et rien ne repart vers iCloud tant que l'utilisateur ne rallume pas la synchronisation.
     func stopAfterCloudDeletion(_ source: CloudDataDeletion) async {
         logger.notice("Zone iCloud supprimée : synchronisation arrêtée, données locales conservées")
+        // Un dernier message du moteur ne doit pas réécrire l'ancien état après qu'on l'a oublié (D168).
+        discardsEngineState = true
         await stopEngine()
         await forgetServer()
         try? await store.setMeta(MetaKey.isEnabled, Data("0".utf8))

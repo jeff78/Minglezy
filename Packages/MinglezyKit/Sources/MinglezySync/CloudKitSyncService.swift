@@ -80,6 +80,11 @@ public actor CloudKitSyncService: SyncControlling, CKSyncEngineDelegate {
         try? await store.setMeta(MetaKey.isEnabled, Data((enabled ? "1" : "0").utf8))
         if enabled {
             hasStarted = true
+            // Allumer à la main repart de zéro : tout ce qui est sur l'iPhone est renvoyé et fusionné avec ce que le compte contient.
+            // Sans cela, un moteur relancé avec l'ancien état (jeton d'avant la suppression de la zone) apprenait de nouveau que la
+            // zone avait été supprimée, et s'arrêtait aussitôt : l'interrupteur ne restait pas allumé (D168).
+            await stopEngine()
+            await forgetServer()
             watchAccount()
             watchNetwork()
             await launchEngine()
