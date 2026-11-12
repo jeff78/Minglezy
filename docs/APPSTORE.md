@@ -24,7 +24,7 @@ Textes à copier dans App Store Connect, écrits au tutoiement comme l'app (déc
 >
 > ÉCRIS TOUT DE SUITE
 >
-> Un toucher sur le bouton plus et tu écris. Pas de compte à créer. Tu peux partir d'un modèle (études, travail, projets) ou d'une page vide. Ta note s'enregistre toute seule.
+> Un toucher sur le crayon et tu écris. Pas de compte à créer. Tu peux partir d'un modèle (personnel, études, travail ou projets) ou d'une page vide. Ta note s'enregistre toute seule.
 >
 > RANGE SANS TE PRENDRE LA TÊTE
 >
@@ -40,7 +40,7 @@ Textes à copier dans App Store Connect, écrits au tutoiement comme l'app (déc
 >
 > DISPONIBLE PARTOUT, MÊME SANS RÉSEAU
 >
-> Tout est sur ton iPhone. Avec iCloud, tes notes se retrouvent sur tes autres appareils, et si deux versions d'une même note se croisent, Minglezy garde les deux au lieu d'en perdre une.
+> Tout est sur ton iPhone. Avec iCloud, tes notes se retrouvent sur tes autres iPhone. Si tu modifies la même note sur deux iPhone avant qu'ils se synchronisent, Minglezy garde les deux versions au lieu d'en perdre une.
 >
 > TES DONNÉES T'APPARTIENNENT
 >
@@ -89,7 +89,7 @@ Textes à copier dans App Store Connect, écrits au tutoiement comme l'app (déc
 
 ### Description (en-US)
 
-> Minglezy is the notes and to-do list app where you write first and organize later. Tap plus, start typing, and your note saves itself. No account to create, and you can start from a template for school, work or projects, or from a blank page.
+> Minglezy is the notes and to-do list app where you write first and organize later. Tap the pencil, start typing, and your note saves itself. No account to create, and you can start from a template for personal life, school, work or projects, or from a blank page.
 >
 > NOTES THAT DO MORE
 >
@@ -109,7 +109,7 @@ Textes à copier dans App Store Connect, écrits au tutoiement comme l'app (déc
 >
 > WORKS OFFLINE, SYNCS WITH ICLOUD
 >
-> Everything lives on your iPhone. Turn on iCloud and your notes follow you to your other devices. If two versions of a note collide, Minglezy keeps both instead of losing one.
+> Everything lives on your iPhone. Turn on iCloud and your notes follow you to your other iPhones. If you edit the same note on two iPhones before they sync, Minglezy keeps both versions instead of losing one.
 >
 > YOUR DATA IS YOURS
 >
@@ -158,7 +158,7 @@ Textes à copier dans App Store Connect, écrits au tutoiement comme l'app (déc
 
 ## Captures d'écran
 
-Dix captures **en anglais américain** (D161), avec des **photos libres de droit** dans les notes et les notes **en galerie** (D164), une par fonction mise en avant (D158). Elles sont générées par `MinglezyUITests/ScreenshotTests` avec les données d'exemple anglaises (`-demo-data -demo-english -demo-photos`) dans un simulateur dont la barre d'état est réglée (9:41, batterie pleine). Une seule taille, celle qu'exige App Store Connect : [appstore/screenshots/en-US](appstore/screenshots/en-US), 1320 × 2868 (iPhone 6,9 pouces, iPhone 18 Pro Max). App Store Connect la réduit pour les autres iPhone.
+Dix captures **en anglais américain** (D161), avec des **photos libres de droit** dans les notes et les notes **en galerie** (D164), une par fonction mise en avant (D158). Elles sont générées par `MinglezyUITests/ScreenshotTests` avec les données d'exemple anglaises (`-demo-data -demo-english -demo-photos`) dans un simulateur dont la barre d'état est réglée (9:41, batterie pleine). Une seule taille : [appstore/screenshots/en-US](appstore/screenshots/en-US). **Les captures commitées sont en 1206 × 2622** (iPhone 6,3 pouces, iPhone 18 Pro, commit `2c075b6`). App Store Connect demande la série 6,9 pouces (1320 × 2868, iPhone 18 Pro Max), ou 6,5 pouces à défaut, et la réduit pour les autres iPhone : **à refaire sur l'iPhone 18 Pro Max avant la soumission**, avec la commande ci-dessous.
 
 | Fichier | Ce qu'on y voit | Légende proposée (anglais américain) | Plus |
 |---|---|---|---|
