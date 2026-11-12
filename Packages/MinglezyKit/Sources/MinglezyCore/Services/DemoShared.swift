@@ -1,3 +1,4 @@
+#if DEBUG
 import Foundation
 
 extension DemoData {
@@ -52,3 +53,4 @@ extension DemoData {
         )
     }
 }
+#endif

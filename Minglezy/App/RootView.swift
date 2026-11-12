@@ -41,6 +41,8 @@ struct RootView: View {
             // Une archive d'export déjà partagée est une copie complète des notes : elle ne reste pas sur l'iPhone.
             await services.export.removeLeftoverArchives()
         }
+        // Données d'exemple et situations de test : uniquement dans les versions de développement, jamais dans l'app publiée (D152).
+        #if DEBUG
         .task {
             // Données d'exemple pour les captures de la fiche App Store (`-demo-data`), jamais chez un utilisateur.
             if TestLaunch.contains("-demo-data") {
@@ -68,6 +70,7 @@ struct RootView: View {
                 try? await DemoData.installAttachments(into: services)
             }
         }
+        #endif
         .task(priority: .utility) {
             // Le texte des images, des scans et des PDF est lu sur l'appareil, en tâche de fond, pour la recherche (D93).
             await services.attachmentText.run()

@@ -110,7 +110,9 @@ struct MinglezyApp: App {
         UNUserNotificationCenter.current().delegate = notificationDelegate
         let arguments = TestLaunch.arguments
         // La collaboration est sortie de la V1 (D151) : seuls les tests d'interface la rouvrent, avant que les services existent.
-        if arguments.contains("-enable-collaboration") { Collaboration.isEnabled = true }
+        #if DEBUG
+            if arguments.contains("-enable-collaboration") { Collaboration.isEnabled = true }
+        #endif
         // L'affichage des tâches et des notes est retenu d'un lancement à l'autre : les tests repartent toujours du même (D108).
         if arguments.contains("-reset-data") { DisplayDefaults.resetForTests(factory: arguments.contains("-factory-settings")) }
         _launch = State(initialValue: Launch())

@@ -1,3 +1,4 @@
+#if DEBUG
 import Foundation
 
 /// Des données d'exemple pour les captures d'écran de la fiche App Store et les démonstrations.
@@ -182,3 +183,4 @@ public enum DemoData {
         ]
     }
 }
+#endif

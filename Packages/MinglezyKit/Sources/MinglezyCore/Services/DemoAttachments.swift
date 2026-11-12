@@ -1,3 +1,4 @@
+#if DEBUG
 import AVFoundation
 import CoreGraphics
 import CoreText
@@ -196,3 +197,4 @@ extension DemoData {
         if let error = writer.error { throw error }
     }
 }
+#endif
