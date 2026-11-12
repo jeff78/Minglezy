@@ -40,6 +40,8 @@ extension CloudKitSyncService {
     private func handleProgress(_ event: CKSyncEngine.Event, of syncEngine: CKSyncEngine) {
         switch event {
         case .sentDatabaseChanges(let sent):
+            // La zone existe de nouveau : une suppression signalée à partir de maintenant est une vraie (D168).
+            if sent.savedZones.contains(where: { $0.zoneID == CloudKitMapping.zoneID }) { recreatesZone = false }
             for failure in sent.failedZoneSaves {
                 logger.error("Zone non créée : \(failure.error.localizedDescription, privacy: .public)")
                 noteFailure(failure.error)
@@ -145,15 +147,33 @@ extension CloudKitSyncService {
                 await stopEngine()
                 await forgetServer()
                 await launchEngine()
+            case .deleted where recreatesZone, .purged where recreatesZone:
+                // Le serveur rappelle, à la première lecture après l'allumage, la suppression qui avait arrêté la synchronisation.
+                // L'utilisateur vient de demander de repartir : on recrée la zone au lieu de s'arrêter de nouveau (D168).
+                logger.notice("Suppression de la zone signalée, mais d'avant l'allumage : la zone est recréée")
+                await restartZoneAfterStaleDeletion()
             case .deleted:
                 // « Supprimer mes données iCloud » sur un autre appareil : on s'arrête sans rien effacer d'ici.
+                logger.notice("Arrêt demandé par le serveur : la zone est signalée supprimée (raison deleted)")
                 await stopAfterCloudDeletion(.otherDevice)
             case .purged:
                 // Effacées depuis la gestion du stockage d'iCloud, sur cet iPhone ou ailleurs.
+                logger.notice("Arrêt demandé par le serveur : la zone est signalée supprimée (raison purged)")
                 await stopAfterCloudDeletion(.iCloudSettings)
             @unknown default:
                 break
             }
+        }
+    }
+
+    /// Redemande la création de la zone et remet dans le moteur tout ce qui est à envoyer : il a pu oublier ses envois en
+    /// apprenant que la zone avait disparu.
+    func restartZoneAfterStaleDeletion() async {
+        guard let engine else { return }
+        engine.state.add(pendingDatabaseChanges: [.saveZone(CKRecordZone(zoneID: CloudKitMapping.zoneID))])
+        registered.removeAll()
+        if let pending = try? await store.pendingChanges() {
+            await register(pending)
         }
     }
 
@@ -171,6 +191,7 @@ extension CloudKitSyncService {
         logger.notice("Zone iCloud supprimée : synchronisation arrêtée, données locales conservées")
         // Un dernier message du moteur ne doit pas réécrire l'ancien état après qu'on l'a oublié (D168).
         discardsEngineState = true
+        recreatesZone = false
         await stopEngine()
         await forgetServer()
         try? await store.setMeta(MetaKey.isEnabled, Data("0".utf8))
@@ -283,7 +304,10 @@ extension CloudKitSyncService {
                 await handleMissingZone(for: record.recordID)
             }
         case .zoneDeletedByUser:
-            if !shared { await stopAfterCloudDeletion(.iCloudSettings) }
+            if !shared {
+                logger.notice("Arrêt demandé par le serveur : zone supprimée par l'utilisateur (élément \(record.recordType, privacy: .public))")
+                await stopAfterCloudDeletion(.iCloudSettings)
+            }
         case .quotaExceeded:
             problem = .quotaExceeded
             broadcaster.send(.quotaExceeded)
@@ -292,7 +316,11 @@ extension CloudKitSyncService {
         case .transient:
             noteFailure(error)
         case .other:
-            logger.error("Envoi refusé : \(error.localizedDescription, privacy: .public)")
+            // Le code et le type de l'élément disent d'où vient le refus, ce que la phrase seule ne dit pas (D168).
+            let code = (error as? CKError).map { "\($0.code.rawValue)" } ?? "?"
+            logger.error(
+                "Envoi refusé (code \(code, privacy: .public), élément \(record.recordType, privacy: .public)) : \(error.localizedDescription, privacy: .public)"
+            )
             problem = .failed
         }
     }
@@ -301,6 +329,7 @@ extension CloudKitSyncService {
     /// annulerait l'effacement voulu par l'utilisateur. Sinon, elle n'a jamais été créée : on la crée, puis on renvoie.
     func handleMissingZone(for recordID: CKRecord.ID) async {
         if let id = CloudKitMapping.id(of: recordID), (try? await store.hasServerRecord(id: id)) == true {
+            logger.notice("Arrêt : zone introuvable pour un élément que le serveur avait déjà reçu (\(recordID.recordName, privacy: .public))")
             await stopAfterCloudDeletion(.otherDevice)
             return
         }

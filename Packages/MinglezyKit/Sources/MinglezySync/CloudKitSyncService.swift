@@ -42,6 +42,9 @@ public actor CloudKitSyncService: SyncControlling, CKSyncEngineDelegate {
     /// Vrai quand des changements reçus n'ont pas pu être appliqués : l'état du moteur n'est plus enregistré,
     /// pour que le prochain démarrage relise toute la zone au lieu de reprendre après eux.
     var discardsEngineState = false
+    /// Vrai de l'allumage à la main jusqu'à ce que la zone soit de nouveau créée sur le serveur : une suppression de la zone
+    /// signalée dans cet intervalle date d'avant l'allumage, et l'utilisateur vient justement de demander à la recréer (D168).
+    var recreatesZone = false
     /// Les éléments trop gros pour un enregistrement CloudKit, même compressés, gardés sur l'iPhone, avec la version
     /// (`updatedAt` en millisecondes) jugée trop grosse. Une version modifiée est mesurée de nouveau.
     var oversized: [UUID: Int64] = [:]
@@ -79,12 +82,14 @@ public actor CloudKitSyncService: SyncControlling, CKSyncEngineDelegate {
     public func setEnabled(_ enabled: Bool) async {
         try? await store.setMeta(MetaKey.isEnabled, Data((enabled ? "1" : "0").utf8))
         if enabled {
+            logger.notice("Allumage demandé (D168) : le moteur repart de zéro")
             hasStarted = true
             // Allumer à la main repart de zéro : tout ce qui est sur l'iPhone est renvoyé et fusionné avec ce que le compte contient.
             // Sans cela, un moteur relancé avec l'ancien état (jeton d'avant la suppression de la zone) apprenait de nouveau que la
             // zone avait été supprimée, et s'arrêtait aussitôt : l'interrupteur ne restait pas allumé (D168).
             await stopEngine()
             await forgetServer()
+            recreatesZone = true
             watchAccount()
             watchNetwork()
             await launchEngine()
@@ -191,6 +196,7 @@ public actor CloudKitSyncService: SyncControlling, CKSyncEngineDelegate {
         // Le nouveau moteur part de l'état qu'on vient de lire : le sien peut de nouveau être enregistré.
         discardsEngineState = false
         problem = nil
+        logger.notice("Moteur lancé (état enregistré : \(saved == nil ? "aucun" : "ancien", privacy: .public))")
         broadcaster.send(isOnline ? .syncing : .offline)
 
         if saved == nil {
