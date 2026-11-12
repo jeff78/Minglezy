@@ -8,8 +8,8 @@ Textes à copier dans App Store Connect, écrits au tutoiement comme l'app (déc
 |---|---|---|
 | Nom | Minglezy | 30 |
 | Sous-titre | Notes, tâches et dossiers | 30 (25 utilisés) |
-| Texte promotionnel | Écris tout de suite. Minglezy range avec toi tes notes, tes tâches et tes dossiers, retrouve tout en un instant et marche sans connexion. | 170 (137 utilisés) |
-| Mots-clés | `notes,tâches,agenda,organiser,rappels,dossiers,markdown,hors ligne,icloud,idées,étudiant,todo,photo` | 100 (99 utilisés) |
+| Texte promotionnel | Écris d'abord, organise ensuite. Notes, tâches et calendrier dans un espace serein qui marche hors connexion, se synchronise avec iCloud et n'exige aucun compte. | 170 (161 utilisés) |
+| Mots-clés | `calendrier,agenda,rappels,todo,liste,bloc-notes,organiser,journal,markdown,icloud,étudiant,scanner` | 100 (98 utilisés) |
 | Catégorie principale | Productivité | |
 | Catégorie secondaire | Professionnel | |
 | Classification d'âge | 4+ probable, à refaire avec le questionnaire actuel, dont « Shared Location » à partir du 16 novembre 2026 (voir `docs/AUDIT.md`). Le partage étant sorti de la V1, aucun lieu n'est partagé avec quelqu'un | |
@@ -18,75 +18,77 @@ Textes à copier dans App Store Connect, écrits au tutoiement comme l'app (déc
 
 ### Description
 
-**Mise en page.** App Store Connect affiche la description en **texte brut** : ni gras ni Markdown. Les titres sont donc en majuscules, seuls sur leur ligne, suivis d'une ligne vide puis de leur texte, avec une ligne vide entre les blocs, et les puces sont des « - ». Les blocs ci-dessous se copient tels quels, sans le « > » du début de ligne. Les liens sont en fin de description, la politique d'abord, puis les conditions standard d'Apple (règle 3.1.2). `python3 Scripts/appstore_links.py https://minglezy.pages.dev` écrit ce bloc, titres en majuscules, pour chacune des quinze langues.
+**Mise en page.** App Store Connect affiche la description en **texte brut** : ni gras ni Markdown. Les titres sont donc en majuscules, seuls sur leur ligne, suivis d'une ligne vide puis de leur texte, avec une ligne vide entre les blocs, et les puces sont des « - ». Chaque description est dans un **bloc de code** : copie-la depuis le bloc (bouton de copie ou sélection), **pas depuis l'aperçu Markdown rendu**, qui transforme les « - » en puces dessinées et ne les copie pas. Les liens sont en fin de description, la politique d'abord, puis les conditions standard d'Apple (règle 3.1.2). `python3 Scripts/appstore_links.py https://minglezy.pages.dev` écrit ce bloc, titres en majuscules, pour chacune des quinze langues.
 
-> Minglezy, c'est l'endroit où tu poses tes idées, tes notes et tes tâches. Tout au même endroit, sans te demander où les ranger.
->
-> ÉCRIS LIBREMENT
->
-> Un toucher sur le crayon et tu peux écrire. Aucun compte à créer. Au premier lancement, choisis un modèle adapté à tes besoins, que ce soit pour ta vie personnelle, tes études, ton travail ou tes projets, ou commence avec une page vierge. Tes notes s'enregistrent automatiquement.
->
-> ORGANISE À TA FAÇON
->
-> Regroupe tes notes et tes tâches dans des dossiers pour garder tes idées bien organisées. Tes tâches en cours restent toujours accessibles en haut de chaque dossier, suivies de tes notes.
->
-> PASSE DE L'IDÉE À L'ACTION
->
-> Crée une tâche en un instant. Ajoute une échéance, une priorité, un rappel qui fonctionne même sans connexion et une répétition. Retrouve tes tâches datées dans un calendrier, avec tes événements à côté si tu l'autorises.
->
-> RETROUVE CE QUE TU CHERCHES
->
-> La recherche explore instantanément les titres et le contenu de tes notes et de tes tâches, même hors connexion. Elle reconnaît les mots sans tenir compte des accents ni des majuscules.
->
-> EMPORTE TOUT AVEC TOI
->
-> Tes données restent sur ton iPhone et sont accessibles même sans réseau. Active iCloud pour retrouver tes notes sur tes autres iPhone. Si tu modifies la même note sur deux iPhone avant leur synchronisation, Minglezy conserve les deux versions.
->
-> TES DONNÉES RESTENT PRIVÉES
->
-> Le texte de tes notes et de tes tâches est chiffré de bout en bout dans ton espace iCloud privé. Toi seul peux le lire, pas même nous. Tu peux exporter tes notes en Markdown avec leurs images et tes tâches au format CSV. Tu peux aussi exporter une note individuelle en PDF.
->
-> TOUTES LES FONCTIONNALITÉS
->
-> - Notes avec titres, listes, cases à cocher, tableaux, photos, dessins, sons, PDF et liens.
-> - Tâches avec échéances, priorités, rappels et répétitions.
-> - Calendrier des tâches et intégration de tes événements si tu l'autorises.
-> - Dossiers, notes épinglées et suppression récente avec conservation pendant 30 jours.
-> - Recherche instantanée dans tes notes et tes tâches.
-> - Synchronisation iCloud sans compte Minglezy.
-> - Export en Markdown, CSV et PDF.
-> - 15 langues, mode sombre et texte agrandi.
->
-> GRATUIT, SANS COMPROMIS
->
-> Minglezy est gratuit, sans publicité et sans limite de notes. La synchronisation iCloud et l'export restent gratuits, même sans abonnement.
->
-> MINGLEZY PLUS
->
-> Envie d'aller plus loin ? Minglezy Plus débloque des fonctionnalités avancées pour une organisation encore plus poussée.
->
-> - Notes verrouillées dont seul le titre reste accessible à la recherche.
-> - Dossiers intelligents.
-> - Recherche dans les images et les PDF.
-> - Plusieurs rappels par tâche.
-> - Listes intelligentes de tâches.
-> - Blocs de temps.
-> - Répétitions personnalisées.
-> - Calculs intégrés.
-> - Graphiques.
-> - Transcription audio.
->
-> Choisis entre un abonnement mensuel ou annuel. Les tarifs sont affichés dans l'App Store dans ta devise locale. L'abonnement se renouvelle automatiquement et peut être géré ou annulé depuis les réglages de ton compte Apple.
->
-> Même après la résiliation, tes contenus créés avec Plus restent accessibles.
->
-> POLITIQUE DE CONFIDENTIALITÉ
->
-> https://minglezy.pages.dev/fr/
->
-> CONDITIONS D'UTILISATION (EULA)
->
-> https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+```
+Minglezy, c'est l'endroit où tu poses tes idées, tes notes et tes tâches. Tout au même endroit, sans te demander où les ranger.
+
+ÉCRIS LIBREMENT
+
+Un toucher sur le crayon et tu peux écrire. Aucun compte à créer. Au premier lancement, choisis un modèle adapté à tes besoins, que ce soit pour ta vie personnelle, tes études, ton travail ou tes projets, ou commence avec une page vierge. Tes notes s'enregistrent automatiquement.
+
+ORGANISE À TA FAÇON
+
+Regroupe tes notes et tes tâches dans des dossiers pour garder tes idées bien organisées. Tes tâches en cours restent toujours accessibles en haut de chaque dossier, suivies de tes notes.
+
+PASSE DE L'IDÉE À L'ACTION
+
+Crée une tâche en un instant. Ajoute une échéance, une priorité, un rappel qui fonctionne même sans connexion et une répétition. Retrouve tes tâches datées dans un calendrier, avec tes événements à côté si tu l'autorises.
+
+RETROUVE CE QUE TU CHERCHES
+
+La recherche explore instantanément les titres et le contenu de tes notes et de tes tâches, même hors connexion. Elle reconnaît les mots sans tenir compte des accents ni des majuscules.
+
+EMPORTE TOUT AVEC TOI
+
+Tes données restent sur ton iPhone et sont accessibles même sans réseau. Active iCloud pour retrouver tes notes sur tes autres iPhone. Si tu modifies la même note sur deux iPhone avant leur synchronisation, Minglezy conserve les deux versions.
+
+TES DONNÉES RESTENT PRIVÉES
+
+Le texte de tes notes et de tes tâches est chiffré de bout en bout dans ton espace iCloud privé. Toi seul peux le lire, pas même nous. Tu peux exporter tes notes en Markdown avec leurs images et tes tâches au format CSV. Tu peux aussi exporter une note individuelle en PDF.
+
+TOUTES LES FONCTIONNALITÉS
+
+- Notes avec titres, listes, cases à cocher, tableaux, photos, dessins, sons, PDF et liens.
+- Tâches avec échéances, priorités, rappels et répétitions.
+- Calendrier des tâches et intégration de tes événements si tu l'autorises.
+- Dossiers, notes épinglées et suppression récente avec conservation pendant 30 jours.
+- Recherche instantanée dans tes notes et tes tâches.
+- Synchronisation iCloud sans compte Minglezy.
+- Export en Markdown, CSV et PDF.
+- 15 langues, mode sombre et texte agrandi.
+
+GRATUIT, SANS COMPROMIS
+
+Minglezy est gratuit, sans publicité et sans limite de notes. La synchronisation iCloud et l'export restent gratuits, même sans abonnement.
+
+MINGLEZY PLUS
+
+Envie d'aller plus loin ? Minglezy Plus débloque des fonctionnalités avancées pour une organisation encore plus poussée.
+
+- Notes verrouillées dont seul le titre reste accessible à la recherche.
+- Dossiers intelligents.
+- Recherche dans les images et les PDF.
+- Plusieurs rappels par tâche.
+- Listes intelligentes de tâches.
+- Blocs de temps.
+- Répétitions personnalisées.
+- Calculs intégrés.
+- Graphiques.
+- Transcription audio.
+
+Choisis entre un abonnement mensuel ou annuel. Les tarifs sont affichés dans l'App Store dans ta devise locale. L'abonnement se renouvelle automatiquement et peut être géré ou annulé depuis les réglages de ton compte Apple.
+
+Même après la résiliation, tes contenus créés avec Plus restent accessibles.
+
+POLITIQUE DE CONFIDENTIALITÉ
+
+https://minglezy.pages.dev/fr/
+
+CONDITIONS D'UTILISATION (EULA)
+
+https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+```
 
 ### Nouveautés de la version 1.0.0
 
@@ -105,75 +107,77 @@ Textes à copier dans App Store Connect, écrits au tutoiement comme l'app (déc
 
 ### Description (en-US)
 
-> Minglezy is where you capture your ideas, notes, and tasks. Everything in one place, without having to figure out where it belongs.
->
-> WRITE FREELY
->
-> Tap the pencil and start writing. No account required. When you first open the app, choose a template that fits your needs, whether it's for personal life, school, work, or your projects. Or simply start with a blank page. Your notes are saved automatically.
->
-> ORGANIZE YOUR WAY
->
-> Group your notes and tasks into folders to keep everything organized. Active tasks always stay at the top of each folder, followed by your notes.
->
-> TURN IDEAS INTO ACTION
->
-> Create a task in seconds. Add a due date, priority, an offline-capable reminder, and a repeat schedule. See all your dated tasks in a calendar, alongside your events if you choose to allow calendar access.
->
-> FIND WHAT YOU NEED
->
-> Search instantly across the titles and contents of your notes and tasks, even offline. Search recognizes words regardless of accents or capitalization.
->
-> TAKE IT WITH YOU
->
-> Your data stays on your iPhone and is always available, even without an internet connection. Turn on iCloud to access your notes on your other iPhones, too. If you edit the same note on two iPhones before they sync, Minglezy keeps both versions.
->
-> YOUR DATA STAYS PRIVATE
->
-> The text in your notes and tasks is end-to-end encrypted in your private iCloud space. Only you can read it, not even us.
->
-> Export your notes as Markdown files, including their images, and your tasks as CSV files. You can also export individual notes as PDFs.
->
-> ALL FEATURES
->
-> - Notes with titles, lists, checklists, tables, photos, drawings, audio recordings, PDFs, and links.
-> - Tasks with due dates, priorities, reminders, and repeat schedules.
-> - Task calendar with optional integration of your events.
-> - Folders, pinned notes, and Recently Deleted with 30-day retention.
-> - Instant search across notes and tasks.
-> - iCloud sync with no Minglezy account required.
-> - Markdown, CSV, and PDF exports.
-> - 15 languages, Dark Mode, and larger text support.
->
-> FREE, WITHOUT COMPROMISE
->
-> Minglezy is free, with no ads and no limit on the number of notes you can create. iCloud sync and export features are also free, even without a subscription.
->
-> MINGLEZY PLUS
->
-> Want to take your organization further? Minglezy Plus unlocks advanced features to help you get even more out of your notes and tasks.
->
-> - Locked notes, with titles still visible in search.
-> - Smart folders.
-> - Search inside images and PDFs.
-> - Multiple reminders per task.
-> - Smart task lists.
-> - Time blocking.
-> - Custom repeat schedules.
-> - Built-in calculations.
-> - Function graphs.
-> - Audio transcription.
->
-> Choose a monthly or yearly subscription. Prices are displayed in the App Store in your local currency. Subscriptions automatically renew unless canceled and can be managed or canceled in your Apple Account settings.
->
-> Even after your subscription ends, everything you created with Plus remains available.
->
-> PRIVACY POLICY
->
-> https://minglezy.pages.dev/en/
->
-> TERMS OF USE (EULA)
->
-> https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+```
+Minglezy is where you capture your ideas, notes, and tasks. Everything in one place, without having to figure out where it belongs.
+
+WRITE FREELY
+
+Tap the pencil and start writing. No account required. When you first open the app, choose a template that fits your needs, whether it's for personal life, school, work, or your projects. Or simply start with a blank page. Your notes are saved automatically.
+
+ORGANIZE YOUR WAY
+
+Group your notes and tasks into folders to keep everything organized. Active tasks always stay at the top of each folder, followed by your notes.
+
+TURN IDEAS INTO ACTION
+
+Create a task in seconds. Add a due date, priority, an offline-capable reminder, and a repeat schedule. See all your dated tasks in a calendar, alongside your events if you choose to allow calendar access.
+
+FIND WHAT YOU NEED
+
+Search instantly across the titles and contents of your notes and tasks, even offline. Search recognizes words regardless of accents or capitalization.
+
+TAKE IT WITH YOU
+
+Your data stays on your iPhone and is always available, even without an internet connection. Turn on iCloud to access your notes on your other iPhones, too. If you edit the same note on two iPhones before they sync, Minglezy keeps both versions.
+
+YOUR DATA STAYS PRIVATE
+
+The text in your notes and tasks is end-to-end encrypted in your private iCloud space. Only you can read it, not even us.
+
+Export your notes as Markdown files, including their images, and your tasks as CSV files. You can also export individual notes as PDFs.
+
+ALL FEATURES
+
+- Notes with titles, lists, checklists, tables, photos, drawings, audio recordings, PDFs, and links.
+- Tasks with due dates, priorities, reminders, and repeat schedules.
+- Task calendar with optional integration of your events.
+- Folders, pinned notes, and Recently Deleted with 30-day retention.
+- Instant search across notes and tasks.
+- iCloud sync with no Minglezy account required.
+- Markdown, CSV, and PDF exports.
+- 15 languages, Dark Mode, and larger text support.
+
+FREE, WITHOUT COMPROMISE
+
+Minglezy is free, with no ads and no limit on the number of notes you can create. iCloud sync and export features are also free, even without a subscription.
+
+MINGLEZY PLUS
+
+Want to take your organization further? Minglezy Plus unlocks advanced features to help you get even more out of your notes and tasks.
+
+- Locked notes, with titles still visible in search.
+- Smart folders.
+- Search inside images and PDFs.
+- Multiple reminders per task.
+- Smart task lists.
+- Time blocking.
+- Custom repeat schedules.
+- Built-in calculations.
+- Function graphs.
+- Audio transcription.
+
+Choose a monthly or yearly subscription. Prices are displayed in the App Store in your local currency. Subscriptions automatically renew unless canceled and can be managed or canceled in your Apple Account settings.
+
+Even after your subscription ends, everything you created with Plus remains available.
+
+PRIVACY POLICY
+
+https://minglezy.pages.dev/en/
+
+TERMS OF USE (EULA)
+
+https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+```
 
 **Prix.** Aucun prix n'est écrit dans les descriptions, ni en français ni en anglais : ils varient selon le pays et l'App Store les affiche lui-même, dans la monnaie de chacun, avec les achats intégrés. Les montants de référence sont 2,99 € par mois et 24,99 € par an (`StoreKit/Minglezy.storekit`), à choisir dans App Store Connect pour chaque pays. La règle 3.1.2 demande les liens vers la politique et les conditions, présents en fin de description, et le détail du prix dans l'écran d'achat de l'app, qui l'a.
 
@@ -186,7 +190,7 @@ Textes à copier dans App Store Connect, écrits au tutoiement comme l'app (déc
 - **Étiquette de confidentialité** : « Données non collectées ». Minglezy n'a aucun serveur et aucune analytique. Les données de l'utilisateur ne vont que dans son propre iCloud, que le développeur ne peut pas lire (CloudKit, base privée, champs de texte chiffrés de bout en bout).
 - **Suivi** : aucun. `PrivacyInfo.xcprivacy` le déclare, avec l'accès à `UserDefaults` pour le seul usage de l'app (raison `CA92.1`, mémoriser que la bienvenue a été vue et les suggestions ignorées).
 - **Permissions**, chacune demandée au moment où elle sert : notifications (premier rappel), appareil photo, micro, position (« Ma position » dans un lieu), Calendrier en lecture (« Afficher mes événements »), Face ID (notes verrouillées), ajout à Photos (« Enregistrer l'image »). Textes dans `project.yml` et `Minglezy/Resources/InfoPlist.xcstrings`.
-- **Liens dans la description** (règle 3.1.2, abonnement) : la politique de confidentialité **et** les conditions d'utilisation, en fin de description, dans chaque langue. Seuls ces deux liens y figurent : le site n'est pas mis en avant. `python3 Scripts/appstore_links.py https://minglezy.pages.dev` écrit le bloc de chaque langue. Les conditions sont celles, standard, d'Apple (`PlusLinks.termsOfService` dans l'app).
+- **Liens dans la description** (règle 3.1.2, abonnement) : la politique de confidentialité **et** les conditions d'utilisation, en fin de description, dans chaque langue. Seuls ces deux liens y figurent : le site n'est pas mis en avant. `python3 Scripts/appstore_links.py https://minglezy.pages.dev` écrit le bloc de chaque langue. Les conditions sont celles, standard, d'Apple (`PlusLinks.termsOfService` dans l'app, sur l'écran d'abonnement et dans les Réglages, D172). Les treize autres langues de la fiche sont dans [APPSTORE-LANGUES.md](APPSTORE-LANGUES.md) (D173).
 - **URL de politique de confidentialité** : la page de la langue de la fiche (`https://minglezy.pages.dev/fr/`, `/en/`, …), ou la racine (la politique en anglais). Le site est dans `site/` (D153, D154, [SITE.md](SITE.md)).
 - **URL d'assistance** (champ obligatoire) : `https://minglezy.pages.dev/fr/support/`, la page d'aide et de contact de la langue (D156). Elle n'est pas la page de la politique : elle donne l'adresse e-mail et répond aux questions fréquentes.
 - **Avant de saisir ces adresses** : `python3 Scripts/check_site.py https://minglezy.pages.dev` doit tout passer. Le site en ligne doit d'abord être republié depuis `site/` : il garde les anciens en-têtes de sécurité tant que D160 n'est pas déployé.
