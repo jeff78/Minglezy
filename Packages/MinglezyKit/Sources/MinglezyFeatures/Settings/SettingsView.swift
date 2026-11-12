@@ -135,7 +135,10 @@ public struct SettingsView: View {
                 lockSection
                 exportSection
                 plusSection
-                Section { PrivacyPolicyLink() }
+                Section {
+                    SupportLink()
+                    PrivacyPolicyLink()
+                }
             }
             .navigationTitle(Text("Réglages", bundle: .module))
             .navigationBarTitleDisplayMode(.inline)

@@ -72,6 +72,34 @@ final class SettingsTests: XCTestCase {
         add(attachment)
     }
 
+    /// L'aide et le contact sont dans l'app (D157) : la ligne des réglages l'ouvre, et les questions se déplient.
+    func testSupportOpensInsideTheAppAndQuestionsUnfold() {
+        let app = launch(reset: true)
+        openSettings(in: app)
+
+        let link = app.buttons["settings.support"]
+        reveal(link, in: app)
+        XCTAssertTrue(link.waitForExistence(timeout: 5))
+        link.tap()
+
+        XCTAssertTrue(app.navigationBars["Aide et contact de Minglezy"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["support.write"].exists)
+        XCTAssertTrue(app.staticTexts["Pour t'aider plus vite"].exists)
+
+        // Une réponse n'est pas visible tant que sa question est fermée.
+        let answer = app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Apple qui gère'")).firstMatch
+        XCTAssertFalse(answer.exists)
+        let question = app.buttons["Comment gérer ou arrêter mon abonnement ?"]
+        XCTAssertTrue(question.waitForExistence(timeout: 5))
+        question.tap()
+        XCTAssertTrue(answer.waitForExistence(timeout: 5))
+
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = "aide-et-contact"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
     func testDeleteICloudDataAsksForConfirmation() {
         let app = launch(reset: false)
         openSettings(in: app)

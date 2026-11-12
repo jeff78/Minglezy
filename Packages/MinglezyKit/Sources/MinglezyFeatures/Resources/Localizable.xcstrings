@@ -2770,6 +2770,194 @@
         }
       }
     },
+    "Aide et contact de Minglezy" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hilfe und Kontakt für Minglezy"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy Help and Contact"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy Help and Contact"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayuda y contacto de Minglezy"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayuda y contacto de Minglezy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aide et contact de Minglezy"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy सहायता और संपर्क"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aiuto e contatti di Minglezy"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezyのヘルプとお問い合わせ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy 도움말 및 문의"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajuda e contato do Minglezy"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajuda e contacto do Minglezy"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Помощь и контакты Minglezy"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy 帮助与联系"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy 說明與聯絡"
+          }
+        }
+      }
+    },
+    "Aide pour Minglezy" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hilfe zu Minglezy"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy help"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy help"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayuda con Minglezy"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayuda con Minglezy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aide pour Minglezy"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy के बारे में सहायता"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aiuto con Minglezy"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezyについて"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy 도움 요청"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajuda com o Minglezy"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajuda com o Minglezy"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Помощь по Minglezy"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy 帮助"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy 說明"
+          }
+        }
+      }
+    },
     "Ajouter" : {
       "localizations" : {
         "de" : {
@@ -5378,6 +5566,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "還沒有標籤。若要建立標籤，請在筆記中輸入以井字號開頭的字詞，例如 #旅行。"
+          }
+        }
+      }
+    },
+    "Aucune messagerie n'est prête sur cet iPhone. L'adresse est copiée, colle-la dans une autre app pour écrire." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf diesem iPhone ist keine Mail-App eingerichtet. Die Adresse ist kopiert, füge sie in eine andere App ein, um zu schreiben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No mail app is ready on this iPhone. The address is copied, paste it into another app to write."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No mail app is ready on this iPhone. The address is copied, paste it into another app to write."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay ninguna app de correo lista en este iPhone. La dirección está copiada, pégala en otra app para escribir."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay ninguna app de correo lista en este iPhone. La dirección está copiada, pégala en otra app para escribir."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune messagerie n'est prête sur cet iPhone. L'adresse est copiée, colle-la dans une autre app pour écrire."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस iPhone पर कोई मेल ऐप तैयार नहीं है। पता कॉपी कर लिया गया है, लिखने के लिए उसे किसी दूसरे ऐप में पेस्ट करें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna app di posta è pronta su questo iPhone. L'indirizzo è copiato, incollalo in un'altra app per scrivere."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このiPhoneではメールを使える状態になっていません。アドレスをコピーしたので、別のアプリに貼り付けて送ってください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 iPhone에서 사용할 수 있는 메일 앱이 없습니다. 주소를 복사했으니 다른 앱에 붙여넣어 보내 주세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum app de e-mail está pronto neste iPhone. O endereço foi copiado, cole-o em outro app para escrever."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhuma app de e-mail está pronta neste iPhone. O endereço foi copiado, cola-o noutra app para escrever."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На этом iPhone нет готового почтового приложения. Адрес скопирован, вставьте его в другое приложение, чтобы написать."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这部 iPhone 上没有可用的邮件应用。地址已复制，请粘贴到其他应用中发送。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這部 iPhone 上沒有可用的郵件 App。地址已拷貝，請貼到其他 App 中傳送。"
           }
         }
       }
@@ -10928,6 +11210,476 @@
         }
       }
     },
+    "Comment exporter mes notes ?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie exportiere ich meine Notizen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How do I export my notes?"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How do I export my notes?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cómo exporto mis notas?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cómo exporto mis notas?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment exporter mes notes ?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मैं अपने नोट्स कैसे एक्सपोर्ट करूँ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come esporto le mie note?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メモを書き出すにはどうすればよいですか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메모는 어떻게 내보내나요?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como exporto minhas notas?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como exporto as minhas notas?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как экспортировать заметки?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如何导出我的笔记？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如何匯出我的筆記？"
+          }
+        }
+      }
+    },
+    "Comment gérer ou arrêter mon abonnement ?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie verwalte oder beende ich mein Abonnement?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How do I manage or cancel my subscription?"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How do I manage or cancel my subscription?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cómo gestiono o cancelo mi suscripción?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cómo gestiono o cancelo mi suscripción?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment gérer ou arrêter mon abonnement ?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मैं अपनी सदस्यता कैसे प्रबंधित करूँ या बंद करूँ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come gestisco o annullo il mio abbonamento?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サブスクリプションの管理や解約はどうすればよいですか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "구독은 어떻게 관리하거나 해지하나요?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como gerencio ou cancelo minha assinatura?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como giro ou cancelo a minha subscrição?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как управлять подпиской или отменить её?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如何管理或取消订阅？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如何管理或取消訂閱？"
+          }
+        }
+      }
+    },
+    "Comment restaurer mes achats ?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie stelle ich meine Käufe wieder her?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How do I restore my purchases?"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How do I restore my purchases?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cómo restauro mis compras?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cómo restauro mis compras?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment restaurer mes achats ?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मैं अपनी खरीदारियाँ कैसे पुनर्स्थापित करूँ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come ripristino i miei acquisti?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "購入を復元するにはどうすればよいですか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "구입 항목은 어떻게 복원하나요?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como restauro minhas compras?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como restauro as minhas compras?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как восстановить покупки?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如何恢复购买？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如何回復購買項目？"
+          }
+        }
+      }
+    },
+    "Comment retrouver une note supprimée ?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie finde ich eine gelöschte Notiz wieder?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How do I find a deleted note?"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How do I find a deleted note?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cómo recupero una nota eliminada?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cómo recupero una nota eliminada?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment retrouver une note supprimée ?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मैं हटाया गया नोट कैसे ढूँढूँ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come ritrovo una nota eliminata?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除したメモを見つけるにはどうすればよいですか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "삭제한 메모는 어떻게 찾나요?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como encontro uma nota apagada?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como encontro uma nota apagada?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как найти удалённую заметку?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如何找回已删除的笔记？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如何找回已刪除的筆記？"
+          }
+        }
+      }
+    },
+    "Comment supprimer mes données ?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie lösche ich meine Daten?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How do I delete my data?"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How do I delete my data?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cómo elimino mis datos?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cómo elimino mis datos?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment supprimer mes données ?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मैं अपना डेटा कैसे हटाऊँ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come elimino i miei dati?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "データを削除するにはどうすればよいですか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 데이터는 어떻게 삭제하나요?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como apago meus dados?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como apago os meus dados?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как удалить мои данные?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如何删除我的数据？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如何刪除我的資料？"
+          }
+        }
+      }
+    },
     "Compactes" : {
       "localizations" : {
         "de" : {
@@ -12052,6 +12804,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "所在資料夾"
+          }
+        }
+      }
+    },
+    "Dans Minglezy, ouvre %@ depuis le menu … de l'onglet %@, puis touche %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne in Minglezy %1$@ über das Menü … im Tab %2$@ und tippe dann auf %3$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Minglezy, open %1$@ from the … menu of the %2$@ tab, then tap %3$@."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Minglezy, open %1$@ from the … menu of the %2$@ tab, then tap %3$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En Minglezy, abre %1$@ desde el menú … de la pestaña %2$@ y toca %3$@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En Minglezy, abre %1$@ desde el menú … de la pestaña %2$@ y toca %3$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans Minglezy, ouvre %1$@ depuis le menu … de l'onglet %2$@, puis touche %3$@."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy में %2$@ टैब के … मेनू से %1$@ खोलें और %3$@ पर टैप करें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Minglezy apri %1$@ dal menu … della scheda %2$@ e tocca %3$@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezyで、%2$@タブの…メニューから%1$@を開き、%3$@をタップします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy에서 %2$@ 탭의 … 메뉴로 %1$@을(를) 열고 %3$@을(를) 탭하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Minglezy, abra %1$@ pelo menu … da aba %2$@ e toque em %3$@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Minglezy, abre %1$@ a partir do menu … do separador %2$@ e toca em %3$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В Minglezy откройте %1$@ в меню … на вкладке %2$@ и нажмите %3$@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Minglezy 中，从%2$@标签的 … 菜单打开%1$@，然后轻点%3$@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Minglezy 中，從%2$@標籤的 … 選單打開%1$@，然後點一下%3$@。"
           }
         }
       }
@@ -14500,6 +15346,100 @@
         }
       }
     },
+    "Dis-moi le modèle de ton iPhone, ta version d'iOS, la version de Minglezy et ce que tu as vu à l'écran." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenne mir dein iPhone-Modell, deine iOS-Version, die Minglezy-Version und was du auf dem Bildschirm gesehen hast."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tell me your iPhone model, your iOS version, the Minglezy version and what you saw on the screen."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tell me your iPhone model, your iOS version, the Minglezy version and what you saw on the screen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dime el modelo de tu iPhone, tu versión de iOS, la versión de Minglezy y lo que viste en la pantalla."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dime el modelo de tu iPhone, tu versión de iOS, la versión de Minglezy y lo que viste en la pantalla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dis-moi le modèle de ton iPhone, ta version d'iOS, la version de Minglezy et ce que tu as vu à l'écran."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अपने iPhone का मॉडल, iOS का वर्शन, Minglezy का वर्शन और स्क्रीन पर जो दिखा, वह बताएँ।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dimmi il modello del tuo iPhone, la versione di iOS, la versione di Minglezy e cosa hai visto sullo schermo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お使いのiPhoneの機種、iOSのバージョン、Minglezyのバージョン、画面で見た内容をお知らせください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone 모델, iOS 버전, Minglezy 버전, 화면에서 본 내용을 알려 주세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conte qual é o modelo do seu iPhone, a sua versão do iOS, a versão do Minglezy e o que você viu na tela."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diz-me o modelo do teu iPhone, a versão do iOS, a versão do Minglezy e o que viste no ecrã."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сообщите модель вашего iPhone, версию iOS, версию Minglezy и то, что вы увидели на экране."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请告诉我你的 iPhone 型号、iOS 版本、Minglezy 版本，以及你在屏幕上看到的内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請告訴我你的 iPhone 型號、iOS 版本、Minglezy 版本，以及你在螢幕上看到的內容。"
+          }
+        }
+      }
+    },
     "Disparaît dans %lld jours" : {
       "localizations" : {
         "de" : {
@@ -15886,6 +16826,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "時長"
+          }
+        }
+      }
+    },
+    "Écrire un e-mail" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-Mail schreiben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send an email"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send an email"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribir un correo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribir un correo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écrire un e-mail"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ईमेल भेजें"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scrivi un'e-mail"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メールを送る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이메일 보내기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escrever um e-mail"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escrever um e-mail"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Написать письмо"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发送电子邮件"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "傳送電子郵件"
           }
         }
       }
@@ -25292,6 +26326,100 @@
         }
       }
     },
+    "Mes notes ne se synchronisent pas, que faire ?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meine Notizen werden nicht synchronisiert. Was kann ich tun?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My notes aren't syncing. What should I do?"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My notes aren't syncing. What should I do?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mis notas no se sincronizan. ¿Qué puedo hacer?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mis notas no se sincronizan. ¿Qué puedo hacer?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mes notes ne se synchronisent pas, que faire ?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मेरे नोट्स सिंक नहीं हो रहे हैं। मैं क्या करूँ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le mie note non si sincronizzano. Cosa posso fare?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メモが同期されません。どうすればよいですか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메모가 동기화되지 않아요. 어떻게 하나요?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minhas notas não estão sincronizando. O que fazer?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As minhas notas não sincronizam. O que posso fazer?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заметки не синхронизируются. Что делать?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我的笔记没有同步，怎么办？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我的筆記沒有同步，怎麼辦？"
+          }
+        }
+      }
+    },
     "Minglezy lit ton Calendrier pour les montrer avec tes tâches. Il n'en modifie aucun." : {
       "localizations" : {
         "de" : {
@@ -25946,6 +27074,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minglezy 依然免費。即使訂閱結束，你建立的內容也都會保留。"
+          }
+        }
+      }
+    },
+    "Modèle de mon iPhone\n\nVersion d'iOS\n\nVersion de Minglezy\n\nCe que j'ai vu à l'écran\n\n" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mein iPhone-Modell\n\niOS-Version\n\nMinglezy-Version\n\nWas ich auf dem Bildschirm gesehen habe\n\n"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My iPhone model\n\niOS version\n\nMinglezy version\n\nWhat I saw on the screen\n\n"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My iPhone model\n\niOS version\n\nMinglezy version\n\nWhat I saw on the screen\n\n"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelo de mi iPhone\n\nVersión de iOS\n\nVersión de Minglezy\n\nLo que vi en la pantalla\n\n"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelo de mi iPhone\n\nVersión de iOS\n\nVersión de Minglezy\n\nLo que vi en la pantalla\n\n"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modèle de mon iPhone\n\nVersion d'iOS\n\nVersion de Minglezy\n\nCe que j'ai vu à l'écran\n\n"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मेरे iPhone का मॉडल\n\niOS का वर्शन\n\nMinglezy का वर्शन\n\nस्क्रीन पर जो दिखा\n\n"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modello del mio iPhone\n\nVersione di iOS\n\nVersione di Minglezy\n\nCosa ho visto sullo schermo\n\n"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhoneの機種\n\niOSのバージョン\n\nMinglezyのバージョン\n\n画面で見た内容\n\n"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone 모델\n\niOS 버전\n\nMinglezy 버전\n\n화면에서 본 내용\n\n"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelo do meu iPhone\n\nVersão do iOS\n\nVersão do Minglezy\n\nO que vi na tela\n\n"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelo do meu iPhone\n\nVersão do iOS\n\nVersão do Minglezy\n\nO que vi no ecrã\n\n"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель моего iPhone\n\nВерсия iOS\n\nВерсия Minglezy\n\nЧто я увидел на экране\n\n"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我的 iPhone 型号\n\niOS 版本\n\nMinglezy 版本\n\n我在屏幕上看到的内容\n\n"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我的 iPhone 型號\n\niOS 版本\n\nMinglezy 版本\n\n我在螢幕上看到的內容\n\n"
           }
         }
       }
@@ -28677,6 +29899,288 @@
         }
       }
     },
+    "Ouvre %@ depuis le menu … de l'onglet %@, puis choisis %@. Tu reçois un fichier ZIP avec tes notes en Markdown et tes tâches en CSV." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne %1$@ über das Menü … im Tab %2$@ und wähle %3$@. Du erhältst eine ZIP-Datei mit deinen Notizen als Markdown und deinen Aufgaben als CSV."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open %1$@ from the … menu of the %2$@ tab, then choose %3$@. You get a ZIP file with your notes in Markdown and your tasks in CSV."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open %1$@ from the … menu of the %2$@ tab, then choose %3$@. You get a ZIP file with your notes in Markdown and your tasks in CSV."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre %1$@ desde el menú … de la pestaña %2$@ y elige %3$@. Recibes un archivo ZIP con tus notas en Markdown y tus tareas en CSV."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre %1$@ desde el menú … de la pestaña %2$@ y elige %3$@. Recibes un archivo ZIP con tus notas en Markdown y tus tareas en CSV."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre %1$@ depuis le menu … de l'onglet %2$@, puis choisis %3$@. Tu reçois un fichier ZIP avec tes notes en Markdown et tes tâches en CSV."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ टैब के … मेनू से %1$@ खोलें और %3$@ चुनें। आपको एक ZIP फ़ाइल मिलती है, जिसमें आपके नोट्स Markdown में और आपके कार्य CSV में होते हैं।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri %1$@ dal menu … della scheda %2$@ e scegli %3$@. Ricevi un file ZIP con le tue note in Markdown e le tue attività in CSV."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@タブの…メニューから%1$@を開き、%3$@を選びます。MarkdownのメモとCSVのタスクが入ったZIPファイルを受け取れます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ 탭의 … 메뉴로 %1$@을(를) 열고 %3$@을(를) 선택하세요. Markdown 메모와 CSV 작업이 담긴 ZIP 파일을 받게 됩니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abra %1$@ pelo menu … da aba %2$@ e escolha %3$@. Você recebe um arquivo ZIP com suas notas em Markdown e suas tarefas em CSV."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre %1$@ a partir do menu … do separador %2$@ e escolhe %3$@. Recebes um ficheiro ZIP com as tuas notas em Markdown e as tuas tarefas em CSV."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откройте %1$@ в меню … на вкладке %2$@ и выберите %3$@. Вы получите ZIP-файл с заметками в Markdown и задачами в CSV."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从%2$@标签的 … 菜单打开%1$@，然后选择%3$@。你会收到一个 ZIP 文件，其中包含 Markdown 格式的笔记和 CSV 格式的任务。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從%2$@標籤的 … 選單打開%1$@，然後選擇%3$@。你會收到一個 ZIP 檔案，其中包含 Markdown 格式的筆記和 CSV 格式的任務。"
+          }
+        }
+      }
+    },
+    "Ouvre %@ sur ton iPhone, touche ton nom, puis Abonnements, et choisis Minglezy Plus. C'est Apple qui gère l'abonnement, et rien de ce que tu as créé ne disparaît si tu l'arrêtes." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne %@ auf deinem iPhone, tippe auf deinen Namen, dann auf Abonnements und wähle Minglezy Plus. Apple verwaltet das Abonnement, und nichts von dem, was du erstellt hast, geht verloren, wenn du es beendest."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open %@ on your iPhone, tap your name, then Subscriptions, and choose Minglezy Plus. Apple manages the subscription, and nothing you created disappears if you cancel it."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open %@ on your iPhone, tap your name, then Subscriptions, and choose Minglezy Plus. Apple manages the subscription, and nothing you created disappears if you cancel it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre %@ en tu iPhone, toca tu nombre, luego Suscripciones y elige Minglezy Plus. Apple gestiona la suscripción, y nada de lo que has creado desaparece si la cancelas."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre %@ en tu iPhone, toca tu nombre, luego Suscripciones y elige Minglezy Plus. Apple gestiona la suscripción, y nada de lo que has creado desaparece si la cancelas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre %@ sur ton iPhone, touche ton nom, puis Abonnements, et choisis Minglezy Plus. C'est Apple qui gère l'abonnement, et rien de ce que tu as créé ne disparaît si tu l'arrêtes."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अपने iPhone पर %@ खोलें, अपने नाम पर टैप करें, फिर सदस्यताएँ चुनें और Minglezy Plus चुनें। सदस्यता Apple प्रबंधित करता है, और बंद करने पर भी आपका बनाया कुछ नहीं हटता।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri %@ sul tuo iPhone, tocca il tuo nome, poi Abbonamenti e scegli Minglezy Plus. L'abbonamento è gestito da Apple e nulla di ciò che hai creato scompare se lo annulli."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhoneで%@を開き、自分の名前をタップして、サブスクリプションからMinglezy Plusを選びます。サブスクリプションはAppleが管理し、解約しても作成したものは何も消えません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone에서 %@을(를) 열고 이름을 탭한 다음 구독에서 Minglezy Plus를 선택하세요. 구독은 Apple이 관리하며, 해지해도 만든 내용은 사라지지 않습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abra %@ no seu iPhone, toque no seu nome, depois em Assinaturas e escolha Minglezy Plus. A Apple gerencia a assinatura, e nada do que você criou desaparece se você cancelar."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre %@ no teu iPhone, toca no teu nome, depois em Subscrições e escolhe Minglezy Plus. A Apple gere a subscrição e nada do que criaste desaparece se a cancelares."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откройте %@ на iPhone, нажмите на своё имя, затем Подписки и выберите Minglezy Plus. Подпиской управляет Apple, и ничто из созданного вами не исчезнет, если вы её отмените."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 iPhone 上打开%@，轻点你的姓名，再选择订阅，然后选择 Minglezy Plus。订阅由 Apple 管理，即使取消，你创建的内容也不会消失。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 iPhone 上打開%@，點一下你的姓名，再選擇訂閱項目，然後選擇 Minglezy Plus。訂閱由 Apple 管理，即使取消，你建立的內容也不會消失。"
+          }
+        }
+      }
+    },
+    "Ouvre l'onglet %@, descends tout en bas de la liste et touche %@. Les notes, les tâches et les dossiers supprimés depuis moins de 30 jours y sont, et tu peux les restaurer." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne den Tab %1$@, scrolle ganz nach unten und tippe auf %2$@. Notizen, Aufgaben und Ordner, die vor weniger als 30 Tagen gelöscht wurden, sind dort, und du kannst sie wiederherstellen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the %1$@ tab, scroll to the bottom of the list and tap %2$@. Notes, tasks and folders deleted less than 30 days ago are there, and you can restore them."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the %1$@ tab, scroll to the bottom of the list and tap %2$@. Notes, tasks and folders deleted less than 30 days ago are there, and you can restore them."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre la pestaña %1$@, baja hasta el final de la lista y toca %2$@. Las notas, tareas y carpetas eliminadas hace menos de 30 días están ahí, y puedes restaurarlas."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre la pestaña %1$@, baja hasta el final de la lista y toca %2$@. Las notas, tareas y carpetas eliminadas hace menos de 30 días están ahí, y puedes restaurarlas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre l'onglet %1$@, descends tout en bas de la liste et touche %2$@. Les notes, les tâches et les dossiers supprimés depuis moins de 30 jours y sont, et tu peux les restaurer."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ टैब खोलें, सूची के सबसे नीचे जाएँ और %2$@ पर टैप करें। 30 दिन से कम पहले हटाए गए नोट्स, कार्य और फ़ोल्डर वहाँ मिलते हैं, और आप उन्हें पुनर्स्थापित कर सकते हैं।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri la scheda %1$@, scorri fino in fondo all'elenco e tocca %2$@. Le note, le attività e le cartelle eliminate da meno di 30 giorni sono lì e puoi ripristinarle."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@タブを開き、リストの一番下までスクロールして%2$@をタップします。30日以内に削除したメモ、タスク、フォルダがあり、復元できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 탭을 열고 목록 맨 아래로 내려가 %2$@을(를) 탭하세요. 30일 이내에 삭제한 메모, 작업, 폴더가 있으며 복원할 수 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abra a aba %1$@, role até o fim da lista e toque em %2$@. As notas, tarefas e pastas apagadas há menos de 30 dias estão lá, e você pode restaurá-las."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre o separador %1$@, desce até ao fim da lista e toca em %2$@. As notas, tarefas e pastas apagadas há menos de 30 dias estão lá e podes restaurá-las."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откройте вкладку %1$@, прокрутите список до конца и нажмите %2$@. Заметки, задачи и папки, удалённые менее 30 дней назад, находятся там, и их можно восстановить."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开%1$@标签，滚动到列表最底部，轻点%2$@。30 天内删除的笔记、任务和文件夹都在那里，你可以将它们恢复。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開%1$@標籤，捲動到列表最底部，點一下%2$@。30 天內刪除的筆記、任務和資料夾都在那裡，你可以將它們還原。"
+          }
+        }
+      }
+    },
     "Ouvrir" : {
       "localizations" : {
         "de" : {
@@ -30894,6 +32398,100 @@
         }
       }
     },
+    "Personne ne peut lire une note verrouillée sans son mot de passe, pas même moi, et c'est ce qui la protège. Si tu as activé Face ID ou Touch ID pour tes notes verrouillées, utilise-le, il ouvre la note sans taper le mot de passe." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne ihr Passwort kann niemand eine gesperrte Notiz lesen, auch ich nicht, und genau das schützt sie. Wenn du Face ID oder Touch ID für deine gesperrten Notizen aktiviert hast, nutze es, damit öffnet sich die Notiz ohne Passworteingabe."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody can read a locked note without its password, not even me, and that's what protects it. If you turned on Face ID or Touch ID for your locked notes, use it, it opens the note without typing the password."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody can read a locked note without its password, not even me, and that's what protects it. If you turned on Face ID or Touch ID for your locked notes, use it, it opens the note without typing the password."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nadie puede leer una nota bloqueada sin su contraseña, ni siquiera yo, y eso es lo que la protege. Si activaste Face ID o Touch ID para tus notas bloqueadas, úsalo, abre la nota sin escribir la contraseña."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nadie puede leer una nota bloqueada sin su contraseña, ni siquiera yo, y eso es lo que la protege. Si activaste Face ID o Touch ID para tus notas bloqueadas, úsalo, abre la nota sin escribir la contraseña."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personne ne peut lire une note verrouillée sans son mot de passe, pas même moi, et c'est ce qui la protège. Si tu as activé Face ID ou Touch ID pour tes notes verrouillées, utilise-le, il ouvre la note sans taper le mot de passe."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लॉक किए गए नोट को उसके पासवर्ड के बिना कोई नहीं पढ़ सकता, मैं भी नहीं, और यही उसे सुरक्षित रखता है। अगर आपने अपने लॉक किए गए नोट्स के लिए Face ID या Touch ID चालू किया है, तो उसका उपयोग करें, वह पासवर्ड टाइप किए बिना नोट खोल देता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuno può leggere una nota bloccata senza la sua password, nemmeno io, ed è ciò che la protegge. Se hai attivato Face ID o Touch ID per le tue note bloccate, usalo, apre la nota senza digitare la password."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ロックしたメモは、パスワードがなければ誰にも読めません。私にも読めません。それがメモを守る仕組みです。ロックしたメモにFace IDまたはTouch IDを設定していれば、それを使うとパスワードを入力せずにメモを開けます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "잠근 메모는 암호 없이는 누구도 읽을 수 없으며, 저도 읽을 수 없습니다. 그것이 메모를 지키는 방법입니다. 잠근 메모에 Face ID나 Touch ID를 설정했다면 그것을 사용하세요. 암호를 입력하지 않고도 메모가 열립니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguém consegue ler uma nota bloqueada sem a senha dela, nem eu, e é isso que a protege. Se você ativou o Face ID ou o Touch ID para suas notas bloqueadas, use-o, ele abre a nota sem digitar a senha."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguém consegue ler uma nota bloqueada sem a palavra-passe, nem eu, e é isso que a protege. Se ativaste o Face ID ou o Touch ID para as tuas notas bloqueadas, usa-o, abre a nota sem escreveres a palavra-passe."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без пароля никто не сможет прочитать заблокированную заметку, даже я, и именно это её защищает. Если вы включили Face ID или Touch ID для заблокированных заметок, используйте их, они открывают заметку без ввода пароля."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有密码，任何人都无法阅读锁定的笔记，我也不能，这正是它受到保护的原因。如果你已为锁定的笔记开启 Face ID 或触控 ID，请使用它，无需输入密码即可打开笔记。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有密碼，任何人都無法閱讀鎖定的筆記，我也不能，這正是它受到保護的原因。如果你已為鎖定的筆記開啟 Face ID 或 Touch ID，請使用它，無需輸入密碼即可打開筆記。"
+          }
+        }
+      }
+    },
     "Personnel" : {
       "localizations" : {
         "de" : {
@@ -31834,6 +33432,100 @@
         }
       }
     },
+    "Pour t'aider plus vite" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Damit ich dir schneller helfen kann"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To help you faster"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To help you faster"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para ayudarte más rápido"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para ayudarte más rápido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour t'aider plus vite"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी जल्दी मदद करने के लिए"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per aiutarti più in fretta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "より早くお手伝いするために"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "더 빨리 도와드리려면"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para ajudar você mais rápido"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para te ajudar mais depressa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы помочь вам быстрее"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为了更快帮到你"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "為了更快幫到你"
+          }
+        }
+      }
+    },
     "Prendre une photo ou une vidéo" : {
       "localizations" : {
         "de" : {
@@ -32680,6 +34372,100 @@
         }
       }
     },
+    "Que faire si j'oublie le mot de passe d'une note verrouillée ?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was tun, wenn ich das Passwort einer gesperrten Notiz vergesse?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What if I forget the password of a locked note?"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What if I forget the password of a locked note?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué hago si olvido la contraseña de una nota bloqueada?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué hago si olvido la contraseña de una nota bloqueada?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Que faire si j'oublie le mot de passe d'une note verrouillée ?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लॉक किए गए नोट का पासवर्ड भूल जाऊँ तो क्या करूँ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cosa faccio se dimentico la password di una nota bloccata?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ロックしたメモのパスワードを忘れたらどうすればよいですか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "잠근 메모의 암호를 잊어버리면 어떻게 하나요?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que fazer se eu esquecer a senha de uma nota bloqueada?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que fazer se me esquecer da palavra-passe de uma nota bloqueada?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Что делать, если я забыл пароль заблокированной заметки?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "忘记锁定笔记的密码怎么办？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "忘記鎖定筆記的密碼怎麼辦？"
+          }
+        }
+      }
+    },
     "quelqu'un" : {
       "localizations" : {
         "de" : {
@@ -32864,6 +34650,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "某人"
+          }
+        }
+      }
+    },
+    "Questions fréquentes" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Häufige Fragen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequently Asked Questions"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequently Asked Questions"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preguntas frecuentes"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preguntas frecuentes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questions fréquentes"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अक्सर पूछे जाने वाले सवाल"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Domande frequenti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "よくある質問"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자주 묻는 질문"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perguntas frequentes"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perguntas frequentes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Частые вопросы"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "常见问题"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "常見問題"
           }
         }
       }
@@ -38579,6 +40459,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "從 iCloud 刪除"
+          }
+        }
+      }
+    },
+    "Supprimer l'app efface ses données de ton iPhone. Pour effacer aussi celles d'iCloud, ouvre %@ depuis le menu … de l'onglet %@, puis choisis %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn du die App löschst, werden ihre Daten von deinem iPhone entfernt. Um auch die Daten in iCloud zu löschen, öffne %1$@ über das Menü … im Tab %2$@ und wähle %3$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleting the app erases its data from your iPhone. To erase the data in iCloud as well, open %1$@ from the … menu of the %2$@ tab, then choose %3$@."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleting the app erases its data from your iPhone. To erase the data in iCloud as well, open %1$@ from the … menu of the %2$@ tab, then choose %3$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar la app borra sus datos de tu iPhone. Para borrar también los de iCloud, abre %1$@ desde el menú … de la pestaña %2$@ y elige %3$@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar la app borra sus datos de tu iPhone. Para borrar también los de iCloud, abre %1$@ desde el menú … de la pestaña %2$@ y elige %3$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer l'app efface ses données de ton iPhone. Pour effacer aussi celles d'iCloud, ouvre %1$@ depuis le menu … de l'onglet %2$@, puis choisis %3$@."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ऐप हटाने से उसका डेटा आपके iPhone से मिट जाता है। iCloud का डेटा भी मिटाने के लिए %2$@ टैब के … मेनू से %1$@ खोलें और %3$@ चुनें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminare l'app cancella i suoi dati dal tuo iPhone. Per cancellare anche quelli di iCloud, apri %1$@ dal menu … della scheda %2$@ e scegli %3$@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリを削除すると、iPhoneからそのデータが消えます。iCloudのデータも消すには、%2$@タブの…メニューから%1$@を開き、%3$@を選びます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱을 삭제하면 iPhone에서 앱 데이터가 지워집니다. iCloud 데이터도 지우려면 %2$@ 탭의 … 메뉴로 %1$@을(를) 열고 %3$@을(를) 선택하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apagar o app remove os dados dele do seu iPhone. Para apagar também os do iCloud, abra %1$@ pelo menu … da aba %2$@ e escolha %3$@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apagar a app remove os dados dela do teu iPhone. Para apagar também os do iCloud, abre %1$@ a partir do menu … do separador %2$@ e escolhe %3$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удаление приложения стирает его данные с iPhone. Чтобы стереть и данные в iCloud, откройте %1$@ в меню … на вкладке %2$@ и выберите %3$@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除 App 会从你的 iPhone 上抹掉它的数据。若要同时抹掉 iCloud 中的数据，请从%2$@标签的 … 菜单打开%1$@，然后选择%3$@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除 App 會從你的 iPhone 上抹除它的資料。若要同時抹除 iCloud 中的資料，請從%2$@標籤的 … 選單打開%1$@，然後選擇%3$@。"
           }
         }
       }
@@ -45239,6 +47213,100 @@
         }
       }
     },
+    "Une question, un problème ou une idée sur Minglezy ? Écris à jeff75080@gmail.com." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hast du eine Frage, ein Problem oder eine Idee zu Minglezy? Schreib an jeff75080@gmail.com."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Have a question, a problem or an idea about Minglezy? Write to jeff75080@gmail.com."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Have a question, a problem or an idea about Minglezy? Write to jeff75080@gmail.com."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Tienes una pregunta, un problema o una idea sobre Minglezy? Escribe a jeff75080@gmail.com."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Tienes una pregunta, un problema o una idea sobre Minglezy? Escribe a jeff75080@gmail.com."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une question, un problème ou une idée sur Minglezy ? Écris à jeff75080@gmail.com."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy के बारे में कोई सवाल, समस्या या विचार हो तो jeff75080@gmail.com पर लिखें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai una domanda, un problema o un'idea su Minglezy? Scrivi a jeff75080@gmail.com."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezyについての質問、問題、アイデアがあれば、jeff75080@gmail.com までご連絡ください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy에 대한 질문, 문제 또는 아이디어가 있다면 jeff75080@gmail.com로 보내 주세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tem uma dúvida, um problema ou uma ideia sobre o Minglezy? Escreva para jeff75080@gmail.com."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tens uma dúvida, um problema ou uma ideia sobre o Minglezy? Escreve para jeff75080@gmail.com."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Есть вопрос, проблема или идея по поводу Minglezy? Напишите на jeff75080@gmail.com."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "对 Minglezy 有问题、困扰或想法？请发邮件至 jeff75080@gmail.com。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "對 Minglezy 有問題、困擾或想法嗎？請寄信至 jeff75080@gmail.com。"
+          }
+        }
+      }
+    },
     "Une version est gardée chaque fois que la note change." : {
       "localizations" : {
         "de" : {
@@ -45611,6 +47679,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "請檢查位址，然後再試一次。"
+          }
+        }
+      }
+    },
+    "Vérifie que tu es connecté à iCloud sur ton iPhone. Ouvre %@ depuis le menu … de l'onglet %@ et vérifie que %@ est allumé. Sans réseau, tout reste sur ton iPhone et part dès que la connexion revient." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfe, ob du auf deinem iPhone bei iCloud angemeldet bist. Öffne %1$@ über das Menü … im Tab %2$@ und prüfe, ob %3$@ eingeschaltet ist. Ohne Verbindung bleibt alles auf deinem iPhone und wird gesendet, sobald du wieder online bist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check that you're signed in to iCloud on your iPhone. Open %1$@ from the … menu of the %2$@ tab and check that %3$@ is on. Without a connection, everything stays on your iPhone and is sent as soon as you're back online."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check that you're signed in to iCloud on your iPhone. Open %1$@ from the … menu of the %2$@ tab and check that %3$@ is on. Without a connection, everything stays on your iPhone and is sent as soon as you're back online."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprueba que has iniciado sesión en iCloud en tu iPhone. Abre %1$@ desde el menú … de la pestaña %2$@ y comprueba que %3$@ está activado. Sin conexión, todo se queda en tu iPhone y se envía en cuanto vuelve la conexión."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprueba que has iniciado sesión en iCloud en tu iPhone. Abre %1$@ desde el menú … de la pestaña %2$@ y comprueba que %3$@ está activado. Sin conexión, todo se queda en tu iPhone y se envía en cuanto vuelve la conexión."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifie que tu es connecté à iCloud sur ton iPhone. Ouvre %1$@ depuis le menu … de l'onglet %2$@ et vérifie que %3$@ est allumé. Sans réseau, tout reste sur ton iPhone et part dès que la connexion revient."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जाँचें कि आप अपने iPhone पर iCloud में साइन इन हैं। %2$@ टैब के … मेनू से %1$@ खोलें और जाँचें कि %3$@ चालू है। नेटवर्क न होने पर सब कुछ आपके iPhone पर रहता है और कनेक्शन लौटते ही भेज दिया जाता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controlla di aver effettuato l'accesso a iCloud sul tuo iPhone. Apri %1$@ dal menu … della scheda %2$@ e controlla che %3$@ sia attivo. Senza connessione, tutto resta sul tuo iPhone e viene inviato appena torna la rete."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhoneでiCloudにサインインしているか確認してください。%2$@タブの…メニューから%1$@を開き、%3$@がオンになっているか確認します。ネットワークがないときは、すべてiPhoneに残り、接続が戻りしだい送信されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone에서 iCloud에 로그인되어 있는지 확인하세요. %2$@ 탭의 … 메뉴로 %1$@을(를) 열고 %3$@이(가) 켜져 있는지 확인하세요. 네트워크가 없으면 모든 내용이 iPhone에 남아 있다가 연결이 돌아오면 바로 전송됩니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confira se você está conectado ao iCloud no seu iPhone. Abra %1$@ pelo menu … da aba %2$@ e confira se %3$@ está ativado. Sem conexão, tudo fica no seu iPhone e é enviado assim que a conexão voltar."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirma que tens sessão iniciada no iCloud no teu iPhone. Abre %1$@ a partir do menu … do separador %2$@ e confirma que %3$@ está ativado. Sem ligação, tudo fica no teu iPhone e é enviado assim que a ligação voltar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверьте, что на iPhone выполнен вход в iCloud. Откройте %1$@ в меню … на вкладке %2$@ и проверьте, что включено %3$@. Без сети всё остаётся на iPhone и отправится, как только появится соединение."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请确认你已在 iPhone 上登录 iCloud。从%2$@标签的 … 菜单打开%1$@，并确认%3$@已开启。没有网络时，所有内容都保留在你的 iPhone 上，连接恢复后会立即发送。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請確認你已在 iPhone 上登入 iCloud。從%2$@標籤的 … 選單打開%1$@，並確認%3$@已開啟。沒有網路時，所有內容都保留在你的 iPhone 上，連線恢復後會立即傳送。"
           }
         }
       }
