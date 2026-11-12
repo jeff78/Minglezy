@@ -60,13 +60,13 @@ final class ScreenshotTests: XCTestCase {
         let card = app.buttons["Weekend ideas"]
         XCTAssertTrue(card.waitForExistence(timeout: 10))
         settle(3)  // le temps de charger les vignettes
-        snapshot("01-galerie", app)
+        snapshot("01-gallery", app)
 
         // 2. Écrire, avec une photo dans la note.
         card.tap()
         XCTAssertTrue(app.textViews["note.body"].waitForExistence(timeout: 5))
         settle(2)
-        snapshot("02-ecrire", app)
+        snapshot("02-write", app)
         app.leaveNote()
 
         // 3. Les tâches, de la plus urgente à la plus tranquille.
@@ -74,7 +74,7 @@ final class ScreenshotTests: XCTestCase {
         let firstTask = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Send chapter 2")).firstMatch
         XCTAssertTrue(firstTask.waitForExistence(timeout: 5))
         settle()
-        snapshot("03-taches", app)
+        snapshot("03-tasks", app)
 
         // 4. Les tâches en haut, les notes dessous.
         app.tabBars.buttons["Folders"].tap()
@@ -82,7 +82,7 @@ final class ScreenshotTests: XCTestCase {
         app.staticTexts["Lisbon trip"].tap()
         XCTAssertTrue(app.staticTexts["Lisbon itinerary"].firstMatch.waitForExistence(timeout: 5))
         settle(2)
-        snapshot("04-dossier", app)
+        snapshot("04-folder", app)
 
         // 5. Retrouver tout en quelques lettres.
         app.tabBars.buttons["Search"].tap()
@@ -95,7 +95,7 @@ final class ScreenshotTests: XCTestCase {
         field.typeText("\n")
         XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 5))
         settle(2)
-        snapshot("05-recherche", app)
+        snapshot("05-search", app)
     }
 
     // MARK: - 6. Le calendrier des tâches
@@ -109,7 +109,7 @@ final class ScreenshotTests: XCTestCase {
         show.tap()
         XCTAssertTrue(app.staticTexts["Team meeting"].waitForExistence(timeout: 5))
         settle()
-        snapshot("06-calendrier", app)
+        snapshot("06-calendar", app)
     }
 
     // MARK: - 7. Une note verrouillée dans la galerie (Plus)
@@ -148,7 +148,7 @@ final class ScreenshotTests: XCTestCase {
         showGallery(app)
         XCTAssertTrue(app.buttons["Private journal"].waitForExistence(timeout: 5))
         settle(3)
-        snapshot("07-verrou", app)
+        snapshot("07-lock", app)
     }
 
     // MARK: - 8. Calculer et tracer dans une note (Plus)
@@ -177,7 +177,7 @@ final class ScreenshotTests: XCTestCase {
         let dismiss = app.buttons["toolbar.dismiss"]
         if dismiss.exists { dismiss.tap() }
         settle()
-        snapshot("08-calculs", app)
+        snapshot("08-calculations", app)
     }
 
     // MARK: - 9. Transcrire un son (Plus)
@@ -215,6 +215,6 @@ final class ScreenshotTests: XCTestCase {
         showGallery(app)
         XCTAssertTrue(app.buttons["Weekend ideas"].waitForExistence(timeout: 10))
         settle(3)
-        snapshot("10-sombre", app)
+        snapshot("10-dark", app)
     }
 }

@@ -137,16 +137,16 @@ Dix captures **en anglais américain** (D161), avec des **photos libres de droit
 
 | Fichier | Ce qu'on y voit | Légende proposée (anglais américain) | Plus |
 |---|---|---|---|
-| 01-galerie.png | Les notes en galerie, une photo par note | All your notes, at a glance | |
-| 02-ecrire.png | Une note avec une photo, des listes et des cases | Write it down, with photos | |
-| 03-taches.png | Tâches avec échéance, priorité et rappel | From most urgent to most relaxed | |
-| 04-dossier.png | Un dossier : tâches en haut, notes dessous | Tasks on top, notes below | |
-| 05-recherche.png | Recherche dans les notes et les tâches | Find anything in a few letters | |
-| 06-calendrier.png | Tâches et événements du Calendrier | Your month at a glance | |
-| 07-verrou.png | Galerie avec une note verrouillée (cadenas) | Your secrets stay yours | oui |
-| 08-calculs.png | Calculs, équation et graphique dans une note | Calculate and graph right in your notes | oui |
+| 01-gallery.png | Les notes en galerie, une photo par note | All your notes, at a glance | |
+| 02-write.png | Une note avec une photo, des listes et des cases | Write it down, with photos | |
+| 03-tasks.png | Tâches avec échéance, priorité et rappel | From most urgent to most relaxed | |
+| 04-folder.png | Un dossier : tâches en haut, notes dessous | Tasks on top, notes below | |
+| 05-search.png | Recherche dans les notes et les tâches | Find anything in a few letters | |
+| 06-calendar.png | Tâches et événements du Calendrier | Your month at a glance | |
+| 07-lock.png | Galerie avec une note verrouillée (cadenas) | Your secrets stay yours | oui |
+| 08-calculations.png | Calculs, équation et graphique dans une note | Calculate and graph right in your notes | oui |
 | 09-transcription.png | Transcrire un son, au-dessus d'une note avec photo | Talk, and Minglezy writes it down | oui |
-| 10-sombre.png | La galerie en mode sombre | Day and night | |
+| 10-dark.png | La galerie en mode sombre | Day and night | |
 
 La capture des réglages (iCloud, export) de D158 n'est plus dans la série : la galerie vend mieux l'app. Si tu veux dire « chiffré, exportable, sans compte », c'est le rôle de la description.
 
