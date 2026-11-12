@@ -1968,6 +1968,16 @@ Ce que Jeff demande contredit D61 : toutes les occurrences visibles dans le cale
   - Un testeur qui a déjà reçu ou créé un partage garde ses données, sans interface pour les gérer.
   - Les captures d'écran de `docs/appstore/screenshots` n'ont pas été revues : aucune ne devrait montrer le partage, à confirmer à l'œil.
 
+### D152. Dernier audit avant la soumission : code de démonstration et politique complétée
+
+*Fait le 12 novembre 2026, à la demande de Jeff (« analyse une dernière fois le code source »). Constats détaillés dans la réponse de l'audit ; seuls les changements retenus sont ici.*
+
+- **Rien de bloquant dans le code.** Build Release réussi, 925 tests unitaires, aucun `try!`, `as!`, `print` ni `TODO`, manifeste de confidentialité cohérent avec les API utilisées, permissions cohérentes avec le code, quinze langues complètes, abonnement conforme à 3.1.2 (`SubscriptionStoreView`, « Restaurer », conditions et confidentialité).
+- **Code de démonstration hors de l'app publiée.** `DemoData`, `DemoShared` et `DemoAttachments` sont sous `#if DEBUG`, ainsi que les appels de `RootView` (`-demo-data`, `-demo-shared`, `-many-folders`, `-many-tags`, `-demo-attachments`) et la lecture de `-enable-collaboration`. Le binaire Release ne contient plus ces chaînes ni ce code. Les tests unitaires et d'interface tournent en Debug.
+- **Politique de confidentialité complétée.** Date (« Mise à jour le 12 novembre 2026 », sans deux-points : règle des textes, D6) et contact (`jeff75080@gmail.com`, publié avec l'accord de Jeff), dans `docs/PRIVACY.md` et dans l'écran de l'app, à l'identique et en quinze langues. Le brouillon d'avertissement est retiré. Cela solde A42 de `docs/AUDIT.md`.
+- **Reste hors code.** Héberger la politique sur une page web et saisir son adresse dans App Store Connect ; vérifier `aps-environment` (`production`) sur l'archive signée ; la reconnaissance vocale (`SpeechTranscriber`) ne demande aucune autorisation dans le code, à confirmer sur iPhone ; le reste de la liste de `docs/AUDIT.md` (contrats, abonnements, URL d'assistance, captures, classification d'âge).
+- **Cas limite connu.** Avec la collaboration fermée, une modification d'une note déjà reçue (partage de test) reste dans la file sans partir. Sans effet pour un utilisateur de la V1.
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.
