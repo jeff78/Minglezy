@@ -2068,6 +2068,17 @@ Ce que Jeff demande contredit D61 : toutes les occurrences visibles dans le cale
 - **Choix écartés.** `security.txt` : il exige une date d'expiration à renouveler, une charge pour un site sans donnée. `includeSubDomains` et `preload` pour HSTS : à reconsidérer quand le nom de domaine sera choisi, car `preload` est presque irréversible.
 - **Non vérifié.** Que Cloudflare applique la ligne `! Access-Control-Allow-Origin` (la syntaxe est celle de sa documentation, mais seul un déploiement le montre) ; l'affichage des pages dans un vrai navigateur avec ces en-têtes (le serveur local d'essai les envoie et le contrôleur lit la bonne réponse, mais les pages n'y ont pas été ouvertes). **Le site en ligne n'a pas été redéployé** : tant qu'il ne l'est pas, rien ne change pour les visiteurs.
 
+### D161. Les captures de la fiche sont en anglais américain
+
+*Demande de Jeff le 12 novembre 2026 : « les screen doivent être en anglais US ». Remplace la série française de D158.*
+
+- **Les dix images** de D158, en anglais américain, dans `docs/appstore/screenshots/en-US` (1320 × 2868). Le dossier français `6.9` est retiré (il reste dans l'historique, commit `70b29ea`).
+- **Comment.** L'app est lancée en anglais (`-AppleLanguages (en) -AppleLocale en_US`) avec `-demo-english` : les données d'exemple (`DemoData`, `DemoAttachments`) ont une version anglaise (`DemoData.tr(français, anglais)`), ainsi que les deux événements du faux calendrier et le texte du faux moteur de transcription (« Pick up the train tickets, then call Anna about Friday dinner. »). Sans l'argument, tout reste en français : les autres tests ne changent pas. `ScreenshotTests` n'existe plus qu'en anglais.
+- **Une recherche qui marche en anglais** : « plan », dans « Chapter 3 plan », « Product meeting notes » et la tâche « Send the revised plan to the team ».
+- **Erreur trouvée et corrigée : la capture « sombre » de D158 était claire.** Je ne l'avais pas regardée assez. `-AppleInterfaceStyle`, `XCUIDevice.appearance` et `simctl ui appearance dark` n'ont aucun effet sur le simulateur iOS 27 (même l'app Réglages d'Apple reste claire). Le mode sombre vient de `-force-dark` (`RootView`, `preferredColorScheme`, nul sans l'argument donc sans effet dans l'app publiée). Vérifié à l'œil : fond noir, cartes grises.
+- **Autres correctifs de test.** L'aide `showTasks(asCalendar:)` accepte « Calendar » et « List » en plus des mots français (D161 a révélé qu'elle ne marchait qu'en français). Une capture ne montre plus la pastille de retour de l'app d'où l'on vient (« Réglages », « Safari ») : le simulateur doit avoir l'app au premier plan avant le test.
+- **Limites** (celles de D158) : heures des listes réelles contre 9:41 de la barre d'état ; synchronisation et transcription simulées ; textes d'exemple anglais écrits par moi, sans relecture par un anglophone ; pas de légendes dans les images ; pas de série française.
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.

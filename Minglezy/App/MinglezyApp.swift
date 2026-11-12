@@ -147,19 +147,27 @@ struct MinglezyApp: App {
     static func makeCalendar(_ arguments: [String]) -> any CalendarEventsProviding {
         guard arguments.contains("-fake-calendar") else { return SystemCalendarEvents() }
         let calendar = Calendar.current
+        // `-demo-english` : les événements en anglais, pour les captures de la fiche App Store en anglais.
+        let english = arguments.contains("-demo-english")
         let today = calendar.startOfDay(for: .now)
         func at(_ hour: Int) -> Date { calendar.date(byAdding: .hour, value: hour, to: today) ?? today }
         return ManualCalendarEvents(
             access: .notDetermined,
             events: [
-                CalendarEvent(id: "fake-allday", title: "Anniversaire de Léa", start: today, end: at(24), isAllDay: true),
-                CalendarEvent(id: "fake-meeting", title: "Réunion d'équipe", start: at(10), end: at(11)),
+                CalendarEvent(id: "fake-allday", title: english ? "Lea's birthday" : "Anniversaire de Léa", start: today, end: at(24), isAllDay: true),
+                CalendarEvent(id: "fake-meeting", title: english ? "Team meeting" : "Réunion d'équipe", start: at(10), end: at(11)),
             ]
         )
     }
 
     static func makeTranscriber(_ arguments: [String]) -> any AudioTranscribing {
-        if arguments.contains("-fake-transcriber") { return FakeAudioTranscriber() }
+        if arguments.contains("-fake-transcriber") {
+            // En anglais (`-demo-english`), un texte qui ressemble à une vraie note vocale, pour les captures de la fiche.
+            if arguments.contains("-demo-english") {
+                return FakeAudioTranscriber(result: .success("Pick up the train tickets, then call Anna about Friday dinner."))
+            }
+            return FakeAudioTranscriber()
+        }
         return SystemAudioTranscriber()
     }
 

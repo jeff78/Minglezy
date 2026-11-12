@@ -29,6 +29,9 @@ struct RootView: View {
                 tabs
             }
         }
+        // `-force-dark` : le mode sombre pour la capture de la fiche App Store, car le simulateur ne suit pas son réglage d'apparence.
+        // Sans argument (toujours le cas dans l'app publiée, D152), l'app suit l'iPhone.
+        .preferredColorScheme(TestLaunch.contains("-force-dark") ? .dark : nil)
         .task {
             // Ce qui est à la corbeille depuis plus de 30 jours disparaît pour de bon.
             _ = try? await services.trash.purgeExpired()

@@ -77,7 +77,9 @@ extension XCUIApplication {
         let menu = buttons["tasks.options"]
         XCTAssertTrue(menu.waitForExistence(timeout: 10), "Le menu « … » est dans la barre")
         menu.tap()
-        buttons[asCalendar ? "Calendrier" : "Liste"].firstMatch.tap()
+        // Les captures de la fiche se font en anglais (D161) : le même bouton s'appelle « Calendar » ou « List ».
+        let names = asCalendar ? ["Calendrier", "Calendar"] : ["Liste", "List"]
+        buttons.matching(NSPredicate(format: "label IN %@", names)).firstMatch.tap()
     }
 
     /// Choisit une présentation des tâches (lignes, calendrier, contenu des jours) dans le menu « … » de l'onglet Tâches.

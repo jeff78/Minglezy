@@ -76,36 +76,37 @@ Textes à copier dans App Store Connect, écrits au tutoiement comme l'app (déc
 
 ## Captures d'écran
 
-Dix captures, une par fonction mise en avant (D158), générées par `MinglezyUITests/ScreenshotTests` à partir des données d'exemple (`-demo-data`) dans un simulateur dont la barre d'état est réglée (9:41, batterie pleine). Une seule taille, celle qu'exige App Store Connect : [appstore/screenshots/6.9](appstore/screenshots/6.9), 1320 × 2868, iPhone 6,9 pouces (iPhone 18 Pro Max). App Store Connect la réduit pour les autres iPhone.
+Dix captures **en anglais américain** (D161), une par fonction mise en avant (D158), générées par `MinglezyUITests/ScreenshotTests` avec les données d'exemple anglaises (`-demo-data -demo-english`) dans un simulateur dont la barre d'état est réglée (9:41, batterie pleine). Une seule taille, celle qu'exige App Store Connect : [appstore/screenshots/en-US](appstore/screenshots/en-US), 1320 × 2868 (iPhone 6,9 pouces, iPhone 18 Pro Max). App Store Connect la réduit pour les autres iPhone.
 
-| Fichier | Fonction | Légende proposée | Plus |
+| Fichier | Fonction | Légende proposée (anglais américain) | Plus |
 |---|---|---|---|
-| 01-ecrire.png | Écrire tout de suite | Écris, coche, range d'un geste | |
-| 02-dossier.png | Notes et tâches ensemble | Les tâches en haut, les notes dessous | |
-| 03-taches.png | Tâches avec échéance, priorité et rappel | De la plus urgente à la plus tranquille | |
-| 04-recherche.png | Recherche dans les notes et les tâches | Retrouve tout en quelques lettres | |
-| 05-calendrier.png | Tâches et événements du Calendrier | Ton mois, d'un coup d'œil | |
-| 06-verrou.png | Note verrouillée dans la liste | Tes secrets restent à toi | oui |
-| 07-calculs.png | Calculs, équation et graphique dans une note | Calcule et dessine dans tes notes | oui |
-| 08-transcription.png | Transcrire un son | Dicte, l'iPhone écrit | oui |
-| 09-reglages.png | Synchronisation iCloud, export, aucune donnée collectée | Chiffré, exportable, sans compte | |
-| 10-sombre.png | Mode sombre | Jour et nuit | |
+| 01-ecrire.png | Écrire tout de suite | Write it down, right away | |
+| 02-dossier.png | Notes et tâches ensemble | Tasks on top, notes below | |
+| 03-taches.png | Tâches avec échéance, priorité et rappel | From most urgent to most relaxed | |
+| 04-recherche.png | Recherche dans les notes et les tâches | Find anything in a few letters | |
+| 05-calendrier.png | Tâches et événements du Calendrier | Your month at a glance | |
+| 06-verrou.png | Note verrouillée dans la liste | Your secrets stay yours | oui |
+| 07-calculs.png | Calculs, équation et graphique dans une note | Calculate and graph right in your notes | oui |
+| 08-transcription.png | Transcrire un son | Talk, and Minglezy writes it down | oui |
+| 09-reglages.png | Synchronisation iCloud, export, aucune donnée collectée | Encrypted, exportable, no account | |
+| 10-sombre.png | Mode sombre | Day and night | |
 
 Pour les refaire (environ cinq minutes) :
 
 ```sh
-TEST_RUNNER_SHOTS_DIR=docs/appstore/screenshots/6.9 xcodebuild test -project Minglezy.xcodeproj -scheme Minglezy \
-  -destination 'platform=iOS Simulator,name=iPhone 18 Pro Max' -only-testing:MinglezyUITests/ScreenshotTests
 xcrun simctl status_bar booted override --time 9:41 --batteryState charged --batteryLevel 100 --cellularMode active --cellularBars 4 --wifiBars 3
+TEST_RUNNER_SHOTS_DIR=docs/appstore/screenshots/en-US xcodebuild test -project Minglezy.xcodeproj -scheme Minglezy \
+  -destination 'platform=iOS Simulator,name=iPhone 18 Pro Max' -only-testing:MinglezyUITests/ScreenshotTests
 ```
 
-(La barre d'état se règle avant le test, sur le simulateur démarré.)
+(La barre d'état se règle avant le test, sur le simulateur démarré. L'iPhone 18 Pro Max n'existe pas par défaut : le créer avec `xcrun simctl create`.)
 
 **À savoir avant de les envoyer**
 - Les captures 06, 07 et 08 montrent des fonctions de **Minglezy Plus** (D127, D129). Apple demande de le dire : mettre « Minglezy Plus » dans la légende ou la description de ces images, ou les placer en dernier.
-- Elles sont en **français**, la langue principale de la fiche. Dans les autres localisations, App Store Connect reprend celles de la langue principale tant qu'on n'en envoie pas d'autres. Les données d'exemple sont en français : des captures dans une autre langue demandent des données d'exemple traduites.
-- La synchronisation de la capture 09 est simulée (`-fake-sync`, DEBUG seulement) : le simulateur n'a pas d'iCloud. La transcription de la capture 08 est le texte du faux moteur de parole (« Bonjour, ceci est une transcription. »).
-- Les heures dans les listes sont celles de l'exécution, pas 9:41. Les légendes ne sont pas dans les images : App Store Connect accepte les captures brutes, et les légendes se composent ensuite si tu le souhaites.
+- Elles sont en **anglais américain**. Pour la localisation française de la fiche, il faut une série en français : l'ancienne série est dans l'historique (commit `70b29ea`, dossier `docs/appstore/screenshots/6.9`, avec la version française de `ScreenshotTests`). Sans `-demo-english`, les données d'exemple restent en français. Dans les autres localisations, App Store Connect reprend les captures de la langue principale tant qu'on n'en envoie pas d'autres.
+- Le mode sombre de la capture 10 vient de `-force-dark` (DEBUG seulement) : le simulateur iOS 27 ne suit pas son réglage d'apparence, ni `simctl ui appearance dark`, ni `XCUIDevice.appearance`.
+- La synchronisation de la capture 09 est simulée (`-fake-sync`, DEBUG seulement) : le simulateur n'a pas d'iCloud. La transcription de la capture 08 est un texte fixé du faux moteur de parole (« Pick up the train tickets, then call Anna about Friday dinner. »).
+- Les heures dans les listes sont celles de l'exécution, pas 9:41. Les légendes ne sont pas dans les images : App Store Connect accepte les captures brutes.
 
 ## Icône
 

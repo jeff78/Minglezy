@@ -11,34 +11,34 @@ extension DemoData {
     /// une vidéo de deux secondes, un lien, un lieu et un fichier texte. Les fichiers sont fabriqués ici, sans rien télécharger.
     /// Jamais chez un utilisateur (décision D47).
     public static func installAttachments(into services: AppServices, now: Date = .now) async throws {
-        var note = Note(title: "Pièces jointes", now: now)
+        var note = Note(title: tr("Pièces jointes", "Attachments"), now: now)
         let temporary = FileManager.default.temporaryDirectory
             .appending(path: "demo-\(UUID().uuidString)", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: temporary, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: temporary) }
 
-        var blocks = [NoteBlock(kind: .paragraph, text: "Tout ce qu'on peut joindre à une note.")]
+        var blocks = [NoteBlock(kind: .paragraph, text: tr("Tout ce qu'on peut joindre à une note.", "Everything you can attach to a note."))]
 
-        let pdf = temporary.appending(path: "Contrat de location.pdf")
+        let pdf = temporary.appending(path: tr("Contrat de location.pdf", "Rental agreement.pdf"))
         try samplePDF().write(to: pdf)
-        let sound = temporary.appending(path: "Mémo vocal.wav")
+        let sound = temporary.appending(path: tr("Mémo vocal.wav", "Voice memo.wav"))
         try sampleWAV(seconds: 3).write(to: sound)
-        let video = temporary.appending(path: "Balade au parc.mp4")
+        let video = temporary.appending(path: tr("Balade au parc.mp4", "Walk in the park.mp4"))
         try await sampleVideo(at: video)
-        let text = temporary.appending(path: "Liste de courses.txt")
-        try Data("Pain\nLait\nPommes\n".utf8).write(to: text)
+        let text = temporary.appending(path: tr("Liste de courses.txt", "Shopping list.txt"))
+        try Data(tr("Pain\nLait\nPommes\n", "Bread\nMilk\nApples\n").utf8).write(to: text)
 
         let files = [
-            (video, "Balade au parc.mp4"), (sound, "Mémo vocal"),
-            (pdf, "Contrat de location.pdf"), (text, "Liste de courses.txt"),
+            (video, tr("Balade au parc.mp4", "Walk in the park.mp4")), (sound, tr("Mémo vocal", "Voice memo")),
+            (pdf, tr("Contrat de location.pdf", "Rental agreement.pdf")), (text, tr("Liste de courses.txt", "Shopping list.txt")),
         ]
         for (url, name) in files {
             if let imported = try await services.notes.addAttachment(fileAt: url, name: name, noteId: note.id) {
                 blocks.append(imported.block)
             }
         }
-        blocks.append(NoteBlock(kind: .link, text: "Apple", url: "https://www.apple.com/fr/"))
-        blocks.append(NoteBlock(kind: .place, text: "Tour Eiffel, Paris", latitude: 48.8584, longitude: 2.2945))
+        blocks.append(NoteBlock(kind: .link, text: "Apple", url: tr("https://www.apple.com/fr/", "https://www.apple.com/")))
+        blocks.append(NoteBlock(kind: .place, text: tr("Tour Eiffel, Paris", "Eiffel Tower, Paris"), latitude: 48.8584, longitude: 2.2945))
         let drawingData = sampleDrawing().dataRepresentation()
         let drawingId = try await services.notes.addDrawing(drawingData, noteId: note.id)
         let drawingSize = DrawingRenderer.size(of: drawingData)
@@ -47,7 +47,7 @@ extension DemoData {
         if let scanId = try await services.notes.addImage(sampleScan(), noteId: note.id) {
             blocks.append(NoteBlock(kind: .image, attachmentId: scanId))
         }
-        blocks.append(NoteBlock(kind: .paragraph, text: "Fin de la note."))
+        blocks.append(NoteBlock(kind: .paragraph, text: tr("Fin de la note.", "End of the note.")))
         note.setBlocks(blocks)
         try await services.notes.save(note)
     }
@@ -60,7 +60,7 @@ extension DemoData {
         let image = UIGraphicsImageRenderer(size: size).image { context in
             UIColor.white.setFill()
             context.fill(CGRect(origin: .zero, size: size))
-            for (index, line) in ["Facture électricité", "Numéro 4821"].enumerated() {
+            for (index, line) in [tr("Facture électricité", "Electricity bill"), tr("Numéro 4821", "Number 4821")].enumerated() {
                 (line as NSString).draw(
                     at: CGPoint(x: 60, y: 60 + 220 * CGFloat(index)),
                     withAttributes: [.font: UIFont.systemFont(ofSize: 130), .foregroundColor: UIColor.black]

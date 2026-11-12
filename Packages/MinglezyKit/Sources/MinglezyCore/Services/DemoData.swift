@@ -4,6 +4,11 @@ import Foundation
 /// Des données d'exemple pour les captures d'écran de la fiche App Store et les démonstrations.
 /// Elles ne sont installées que par l'argument de lancement `-demo-data`, jamais chez un utilisateur.
 public enum DemoData {
+    /// Les textes d'exemple en anglais américain (`-demo-english`), pour les captures de la fiche App Store en anglais.
+    static let isEnglish = ProcessInfo.processInfo.arguments.contains("-demo-english")
+
+    static func tr(_ french: String, _ english: String) -> String { isEnglish ? english : french }
+
     private struct Spaces {
         let home: Space
         let work: Space
@@ -11,10 +16,10 @@ public enum DemoData {
         let thesis: Space
 
         init(now: Date) {
-            home = Space(name: "Maison", now: now)
-            work = Space(name: "Travail", now: now)
-            trip = Space(name: "Voyage à Lisbonne", now: now)
-            thesis = Space(name: "Mémoire de master", now: now)
+            home = Space(name: tr("Maison", "Home"), now: now)
+            work = Space(name: tr("Travail", "Work"), now: now)
+            trip = Space(name: tr("Voyage à Lisbonne", "Lisbon trip"), now: now)
+            thesis = Space(name: tr("Mémoire de master", "Master's thesis"), now: now)
         }
 
         var all: [Space] { [home, work, trip, thesis] }
@@ -81,34 +86,34 @@ public enum DemoData {
 
         return [
             note(
-                "Idées pour le week-end",
+                tr("Idées pour le week-end", "Weekend ideas"),
                 [
-                    NoteBlock(text: "Quelques envies pour samedi et dimanche."),
-                    NoteBlock(kind: .heading, text: "Sorties"),
-                    NoteBlock(kind: .bullet, text: "Marché de producteurs au bord du canal"),
-                    NoteBlock(kind: .bullet, text: "Exposition de photos au musée"),
-                    NoteBlock(kind: .bullet, text: "Pique-nique si le temps le permet"),
-                    NoteBlock(kind: .heading, text: "À préparer"),
-                    NoteBlock(kind: .checkbox, text: "Réserver une table pour dimanche midi"),
-                    NoteBlock(kind: .checkbox, text: "Recharger la batterie de l'appareil photo", isChecked: true),
-                    NoteBlock(kind: .checkbox, text: "Préparer le pique-nique"),
-                    NoteBlock(kind: .heading, text: "Si on a le temps"),
-                    NoteBlock(kind: .bullet, text: "Passer à la librairie du coin"),
-                    NoteBlock(kind: .bullet, text: "Appeler les cousins pour dimanche soir"),
-                    NoteBlock(text: "#weekend #idées"),
+                    NoteBlock(text: tr("Quelques envies pour samedi et dimanche.", "A few ideas for Saturday and Sunday.")),
+                    NoteBlock(kind: .heading, text: tr("Sorties", "Outings")),
+                    NoteBlock(kind: .bullet, text: tr("Marché de producteurs au bord du canal", "Farmers market by the canal")),
+                    NoteBlock(kind: .bullet, text: tr("Exposition de photos au musée", "Photo exhibition at the museum")),
+                    NoteBlock(kind: .bullet, text: tr("Pique-nique si le temps le permet", "Picnic if the weather allows")),
+                    NoteBlock(kind: .heading, text: tr("À préparer", "To prepare")),
+                    NoteBlock(kind: .checkbox, text: tr("Réserver une table pour dimanche midi", "Book a table for Sunday lunch")),
+                    NoteBlock(kind: .checkbox, text: tr("Recharger la batterie de l'appareil photo", "Charge the camera battery"), isChecked: true),
+                    NoteBlock(kind: .checkbox, text: tr("Préparer le pique-nique", "Pack the picnic")),
+                    NoteBlock(kind: .heading, text: tr("Si on a le temps", "If we have time")),
+                    NoteBlock(kind: .bullet, text: tr("Passer à la librairie du coin", "Stop by the corner bookstore")),
+                    NoteBlock(kind: .bullet, text: tr("Appeler les cousins pour dimanche soir", "Call the cousins about Sunday night")),
+                    NoteBlock(text: tr("#weekend #idées", "#weekend #ideas")),
                 ],
                 favorite: true,
                 minutesAgo: 5
             ),
             note(
-                "Compte rendu de la réunion produit",
+                tr("Compte rendu de la réunion produit", "Product meeting notes"),
                 [
-                    NoteBlock(text: "Présents : toute l'équipe, en visio."),
-                    NoteBlock(kind: .heading, text: "Décisions"),
-                    NoteBlock(kind: .bullet, text: "Sortie de la version 2 repoussée d'une semaine"),
-                    NoteBlock(kind: .bullet, text: "Priorité à la recherche et aux rappels"),
-                    NoteBlock(kind: .checkbox, text: "Envoyer le planning mis à jour"),
-                    NoteBlock(text: "#travail"),
+                    NoteBlock(text: tr("Présents : toute l'équipe, en visio.", "Attendees: the whole team, on video.")),
+                    NoteBlock(kind: .heading, text: tr("Décisions", "Decisions")),
+                    NoteBlock(kind: .bullet, text: tr("Sortie de la version 2 repoussée d'une semaine", "Version 2 release pushed back a week")),
+                    NoteBlock(kind: .bullet, text: tr("Priorité à la recherche et aux rappels", "Priority on search and reminders")),
+                    NoteBlock(kind: .checkbox, text: tr("Envoyer le planning mis à jour", "Send the revised plan to the team")),
+                    NoteBlock(text: tr("#travail", "#work")),
                 ],
                 space: work,
                 minutesAgo: 90
@@ -128,36 +133,36 @@ public enum DemoData {
 
         return [
             note(
-                "Itinéraire Lisbonne",
+                tr("Itinéraire Lisbonne", "Lisbon itinerary"),
                 [
-                    NoteBlock(kind: .heading, text: "Jour 1"),
-                    NoteBlock(kind: .bullet, text: "Arrivée en fin de matinée, dépôt des valises"),
-                    NoteBlock(kind: .bullet, text: "Balade dans l'Alfama et dîner à Bairro Alto"),
-                    NoteBlock(kind: .heading, text: "Jour 2"),
-                    NoteBlock(kind: .bullet, text: "Belém et ses pastéis, puis la tour"),
-                    NoteBlock(text: "#voyage"),
+                    NoteBlock(kind: .heading, text: tr("Jour 1", "Day 1")),
+                    NoteBlock(kind: .bullet, text: tr("Arrivée en fin de matinée, dépôt des valises", "Arrive late morning, drop off the bags")),
+                    NoteBlock(kind: .bullet, text: tr("Balade dans l'Alfama et dîner à Bairro Alto", "Stroll through Alfama and dinner in Bairro Alto")),
+                    NoteBlock(kind: .heading, text: tr("Jour 2", "Day 2")),
+                    NoteBlock(kind: .bullet, text: tr("Belém et ses pastéis, puis la tour", "Belém and its pastéis, then the tower")),
+                    NoteBlock(text: tr("#voyage", "#trip")),
                 ],
                 space: trip,
                 favorite: true,
                 minutesAgo: 300
             ),
             note(
-                "Plan du chapitre 3",
+                tr("Plan du chapitre 3", "Chapter 3 plan"),
                 [
-                    NoteBlock(text: "Reprendre la partie méthode avant de rédiger les résultats."),
-                    NoteBlock(kind: .checkbox, text: "Relire les trois articles de référence"),
-                    NoteBlock(kind: .checkbox, text: "Refaire le schéma de l'expérience"),
+                    NoteBlock(text: tr("Reprendre la partie méthode avant de rédiger les résultats.", "Rework the methods section before writing up the results.")),
+                    NoteBlock(kind: .checkbox, text: tr("Relire les trois articles de référence", "Reread the three reference papers")),
+                    NoteBlock(kind: .checkbox, text: tr("Refaire le schéma de l'expérience", "Redo the experiment diagram")),
                 ],
                 space: thesis,
                 minutesAgo: 1_500
             ),
             note(
-                "Liste de courses",
+                tr("Liste de courses", "Shopping list"),
                 [
-                    NoteBlock(kind: .checkbox, text: "Pain complet"),
-                    NoteBlock(kind: .checkbox, text: "Citrons et basilic"),
-                    NoteBlock(kind: .checkbox, text: "Café en grains"),
-                    NoteBlock(text: "#maison"),
+                    NoteBlock(kind: .checkbox, text: tr("Pain complet", "Whole wheat bread")),
+                    NoteBlock(kind: .checkbox, text: tr("Citrons et basilic", "Lemons and basil")),
+                    NoteBlock(kind: .checkbox, text: tr("Café en grains", "Coffee beans")),
+                    NoteBlock(text: tr("#maison", "#home")),
                 ],
                 space: home,
                 minutesAgo: 2_900
@@ -172,17 +177,17 @@ public enum DemoData {
         let thesis = spaces.thesis
         func offset(_ count: Int) -> Date { days.offset(count) }
         func at(_ hour: Int, days count: Int) -> Date { days.at(hour, days: count) }
-        var done = TaskItem(title: "Imprimer les cartes d'embarquement", dueAt: offset(-2), spaceId: trip.id, now: now)
+        var done = TaskItem(title: tr("Imprimer les cartes d'embarquement", "Print the boarding passes"), dueAt: offset(-2), spaceId: trip.id, now: now)
         done.status = .done
         done.completedAt = now.addingTimeInterval(-3_600)
 
         return [
-            TaskItem(title: "Rendre le chapitre 2 à ma directrice", dueAt: offset(-1), priority: .high, spaceId: thesis.id, now: now),
-            TaskItem(title: "Appeler le dentiste", dueAt: offset(0), reminderAt: at(17, days: 0), priority: .medium, now: now),
-            TaskItem(title: "Envoyer le planning mis à jour", dueAt: offset(0), priority: .high, spaceId: work.id, now: now),
-            TaskItem(title: "Réserver les billets de train", dueAt: offset(3), priority: .medium, spaceId: trip.id, now: now),
-            TaskItem(title: "Renouveler l'assurance habitation", dueAt: offset(9), spaceId: home.id, now: now),
-            TaskItem(title: "Ranger le bureau", priority: .low, now: now),
+            TaskItem(title: tr("Rendre le chapitre 2 à ma directrice", "Send chapter 2 to my advisor"), dueAt: offset(-1), priority: .high, spaceId: thesis.id, now: now),
+            TaskItem(title: tr("Appeler le dentiste", "Call the dentist"), dueAt: offset(0), reminderAt: at(17, days: 0), priority: .medium, now: now),
+            TaskItem(title: tr("Envoyer le planning mis à jour", "Send the revised plan to the team"), dueAt: offset(0), priority: .high, spaceId: work.id, now: now),
+            TaskItem(title: tr("Réserver les billets de train", "Book the train tickets"), dueAt: offset(3), priority: .medium, spaceId: trip.id, now: now),
+            TaskItem(title: tr("Renouveler l'assurance habitation", "Renew home insurance"), dueAt: offset(9), spaceId: home.id, now: now),
+            TaskItem(title: tr("Ranger le bureau", "Tidy the desk"), priority: .low, now: now),
             done,
         ]
     }
