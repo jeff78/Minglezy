@@ -23,15 +23,13 @@ import urllib.parse
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from site_support import KEYS as SUPPORT_KEYS, LABELS as SUPPORT_LABELS, QUESTIONS, SUPPORT  # noqa: E402
+from site_support import ARGS as SUPPORT_ARGS, KEYS as SUPPORT_KEYS, LABELS as SUPPORT_LABELS, QUESTIONS  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 PRIVACY_MD = ROOT / "docs" / "PRIVACY.md"
 CATALOG = ROOT / "Packages/MinglezyKit/Sources/MinglezyStore/Resources/Localizable.xcstrings"
-APP_CATALOGS = {
-    "features": ROOT / "Packages/MinglezyKit/Sources/MinglezyFeatures/Resources/Localizable.xcstrings",
-    "app": ROOT / "Minglezy/Resources/Localizable.xcstrings",
-}
+# La page d'aide est écrite dans l'app (`SupportView`) : son texte, et les noms des réglages qu'elle cite, sont dans ce catalogue.
+FEATURES_CATALOG = ROOT / "Packages/MinglezyKit/Sources/MinglezyFeatures/Resources/Localizable.xcstrings"
 OUT = ROOT / "site"
 
 EMAIL = "jeff75080@gmail.com"
@@ -366,52 +364,65 @@ def build_policy(strings, title_fr, updated_fr, sections, code, folder, base, ro
         + f"\n<main>\n<h1>{html.escape(title)}</h1>\n"
         + f'<p class="updated">{html.escape(updated)}</p>\n'
         + "\n".join(body)
-        + f'\n<ul class="links"><li><a href="support/">{html.escape(SUPPORT[code]["title"])}</a></li></ul>'
+        + f'\n<ul class="links"><li><a href="support/">{html.escape(support_raw(code, "title"))}</a></li></ul>'
         + f"\n</main>\n</div>\n{scripts}</body>\n</html>\n"
     )
 
 
+def features_strings():
+    return json.loads(FEATURES_CATALOG.read_text(encoding="utf-8"))["strings"]
+
+
+def support_raw(code, key):
+    """Un texte de la page d'aide dans cette langue, tel qu'il est dans le catalogue de l'app (avec ses repères `%@`)."""
+    return translate(features_strings(), SUPPORT_KEYS[key], code)
+
+
 def app_label(code, name):
     """Le nom d'un réglage tel que l'app l'affiche dans cette langue, lu dans le catalogue de l'app."""
-    catalog, key = SUPPORT_LABELS[name]
-    strings = json.loads(APP_CATALOGS[catalog].read_text(encoding="utf-8"))["strings"]
-    return translate(strings, key, code)
+    return translate(features_strings(), SUPPORT_LABELS[name], code)
 
 
 def support_text(code, key):
     """Un texte de la page d'aide : les noms de l'app en gras, l'adresse e-mail en lien."""
-    text = SUPPORT[code][key]
+    text = support_raw(code, key)
     if code == "fr":
         text = text.replace(" ?", "\u00a0?")  # le « ? » reste accroché au mot qui le précède
     out = html.escape(text, quote=False)
-    for name in SUPPORT_LABELS:
-        out = out.replace("{" + name + "}", f"<strong>{html.escape(app_label(code, name), quote=False)}</strong>")
-    out = out.replace("{email}", f'<a href="mailto:{EMAIL}">{EMAIL}</a>')
-    if "{" in out:
-        raise SystemExit(f"Repère non remplacé dans la page d'aide ({code}, {key}) : {out}")
+    names = SUPPORT_ARGS.get(key, [])
+    found = re.findall(r"%(?:(\d+)\$)?@", out)
+    if len(found) != len(names):
+        raise SystemExit(f"La page d'aide ({code}, {key}) a {len(found)} repères, {len(names)} attendus : {out}")
+
+    def label(match):
+        position = int(match.group(1)) - 1 if match.group(1) else next(order)
+        return f"<strong>{html.escape(app_label(code, names[position]), quote=False)}</strong>"
+
+    order = iter(range(len(names)))
+    out = re.sub(r"%(?:(\d+)\$)?@", label, out)
+    out = out.replace(EMAIL, f'<a href="mailto:{EMAIL}">{EMAIL}</a>')
     return out
 
 
 def mailto(code):
     """Le lien « Écrire » : un e-mail déjà adressé, avec un sujet et un modèle (modèle d'iPhone, versions, ce qui s'est passé)
     dans la langue de la page."""
-    subject = urllib.parse.quote(SUPPORT[code]["mail_subject"], safe="")
-    body = urllib.parse.quote(SUPPORT[code]["mail_body"], safe="")
+    subject = urllib.parse.quote(support_raw(code, "mail_subject"), safe="")
+    body = urllib.parse.quote(support_raw(code, "mail_body"), safe="")
     return f"mailto:{EMAIL}?subject={subject}&body={body}"
 
 
 def build_support(code, folder, base, root=False):
     """La page d'aide et de contact : l'adresse d'assistance de la fiche App Store. Dans la langue par défaut à la racine du site."""
-    missing = [key for key in SUPPORT_KEYS if key not in SUPPORT[code]]
-    if missing:
-        raise SystemExit(f"Page d'aide incomplète en {code} : {missing}")
+    for key in SUPPORT_KEYS:
+        support_raw(code, key)  # s'arrête si le texte ou sa traduction manque dans le catalogue de l'app
     # /support/ est à un niveau de la racine, /<langue>/support/ à deux.
     up = "../" if root else "../../"
     questions = "".join(
         f'<details class="faq">\n<summary>{support_text(code, "q" + n)}</summary>\n<p>{support_text(code, "a" + n)}</p>\n</details>\n'
         for n in QUESTIONS
     )
-    title = SUPPORT[code]["title"]
+    title = support_raw(code, "title")
     slug = "support/"
     links = (
         f'<ul class="links"><li><a href="../">{html.escape(PRIVACY_LABEL[code])}</a></li>'
@@ -423,7 +434,7 @@ def build_support(code, folder, base, root=False):
         + top_bar(code, up, slug)
         + f"\n<main>\n<h1>{html.escape(title)}</h1>\n"
         + f"<p>{support_text(code, 'intro')}</p>\n"
-        + f'<p><a class="button" href="{html.escape(mailto(code), quote=True)}">{html.escape(SUPPORT[code]["cta"])}</a></p>\n'
+        + f'<p><a class="button" href="{html.escape(mailto(code), quote=True)}">{html.escape(support_raw(code, "cta"))}</a></p>\n'
         + f"<h2>{support_text(code, 'h_help')}</h2>\n<p>{support_text(code, 'help')}</p>\n"
         + f"<h2>{support_text(code, 'h_faq')}</h2>\n{questions}"
         + f"{links}\n"

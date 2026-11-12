@@ -23,7 +23,7 @@ Les pages de la politique renvoient vers l'aide par un lien en bas de page, dans
 
 Les noms de l'app (« Réglages », « Exporter mes notes et mes tâches », « Restaurer les achats », « Supprimer mes données iCloud », « Synchroniser avec iCloud », « Suppressions récentes » et les onglets « Notes » et « Dossiers ») sont lus dans les catalogues de l'app, dans la langue de la page : la page dit ce que l'utilisateur voit à l'écran. Elle ne promet aucun délai de réponse. Pour le mot de passe oublié, elle dit seulement ce qui est établi : sans le mot de passe, personne ne peut lire la note, et Face ID ou Touch ID l'ouvre s'il a été activé.
 
-Les textes sont dans `Scripts/site_support.py` (quinze langues). Une langue incomplète ou un repère non remplacé arrête le générateur.
+**Le texte est écrit dans l'app**, pas dans le site (D157). L'écran « Aide et contact de Minglezy » des réglages (`SupportView`) le porte, avec ses quinze langues, dans le catalogue de `MinglezyFeatures`. `Scripts/build_site.py` l'y lit, comme il lit la politique : modifier l'aide, c'est modifier le catalogue de l'app puis relancer `python3 Scripts/build_site.py`. `Scripts/site_support.py` ne garde que les clés à lire et l'ordre des noms insérés dans chaque réponse. Une langue incomplète ou un nombre de repères inattendu arrête le générateur.
 
 ## Changer de langue
 

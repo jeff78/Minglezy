@@ -21,7 +21,7 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from build_site import EMAIL, LANGUAGES, OUT, QUESTIONS, SECTION_IDS, SUPPORT, TITLES, lang_attr  # noqa: E402
+from build_site import EMAIL, LANGUAGES, OUT, QUESTIONS, SECTION_IDS, TITLES, lang_attr, support_raw  # noqa: E402
 from appstore_links import TERMS_URL  # noqa: E402
 
 failures = 0
@@ -94,7 +94,7 @@ def check_support(base, allow_http, code, folder):
     text = body.decode("utf-8", errors="replace")
     expected_code = "en" if not folder else code
     report(f'<html lang="{lang_attr(expected_code)}">' in text, "balise lang correcte", lang_attr(expected_code))
-    report(SUPPORT[expected_code]["title"] in text, "titre de la page d'aide présent")
+    report(support_raw(expected_code, "title") in text, "titre de la page d'aide présent")
     report(f"mailto:{EMAIL}" in text, "adresse de contact présente")
     faq = text.count('<details class="faq">')
     report(faq == len(QUESTIONS), "les sept questions fréquentes sont là", f"{faq} trouvées")

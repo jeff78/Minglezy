@@ -2025,6 +2025,19 @@ Ce que Jeff demande contredit D61 : toutes les occurrences visibles dans le cale
 - **Outils.** `appstore_links.py` donne `/<langue>/support/` comme URL d'assistance. `check_site.py` contrôle aussi les 16 pages d'aide (200, HTTPS, langue, titre, e-mail, bouton d'e-mail prérempli, sept questions, liens vers la politique et les conditions, identité avec `site/`) : 450 contrôles passés en local.
 - **Non vérifié.** Que la relecture d'Apple accepte cette page ; un vrai hébergeur ; qu'un client de messagerie ouvre bien le message prérempli (le simulateur n'a pas de messagerie) ; l'ouverture et la fermeture des questions au toucher (rendu vu fermé seulement). Les traductions des 15 langues sont de moi et n'ont pas été relues par un locuteur.
 
+### D157. L'aide et le contact sont écrits dans l'app, le site les copie
+
+*Demande de Jeff le 12 novembre 2026 : le site n'aura pas de nom de domaine au début, donc la page d'aide doit être dans l'app pour que l'app reste de qualité.*
+
+- **Un écran dans les réglages.** « Aide et contact de Minglezy » (`SupportView`, module `MinglezyFeatures`), première ligne de la dernière section, au-dessus de « Confidentialité ». Il montre l'adresse (sélectionnable), un bouton « Écrire un e-mail », « Pour t'aider plus vite » et les sept questions fréquentes, qui se déplient. Rien ne dépend d'un site ni du réseau.
+- **Le bouton écrit.** Il ouvre un message adressé, avec le sujet et le modèle de la page du site, dans la langue de l'app. Si rien ne peut ouvrir un `mailto:` (pas de messagerie), l'adresse est copiée et une alerte le dit, au lieu de ne rien faire.
+- **L'app est la source, le site la copie.** Les 23 textes (22 de la page d'aide et le message d'alerte) sont dans le catalogue de `MinglezyFeatures`, en quinze langues, repris tels quels de `Scripts/site_support.py`. Les noms de réglages cités sont les chaînes de l'écran qui les affiche, passées en variables. `build_site.py` lit le catalogue : le site reconstruit est **identique octet pour octet** à l'ancien, et `check_site.py` passe. `site_support.py` ne garde que les clés et l'ordre des noms (`ARGS`). Une phrase modifiée dans l'app change le site au prochain `build_site.py`, sans seconde copie à tenir.
+- **Ordre des variables.** Dans une réponse, les noms sont passés dans l'ordre du texte français (`ARGS`) ; les traductions les placent comme elles veulent avec `%1$@`, `%2$@`. Changer l'ordre dans `SupportView` demande de changer `ARGS`.
+- **Ce qui ne change pas.** App Store Connect exige toujours une URL d'assistance : le site reste à publier avant la soumission (D153, D156), même sans nom de domaine propre. L'app, elle, n'en a plus besoin pour son aide.
+- **Défaut assumé.** Les réponses disent « ouvre Réglages depuis le menu … de l'onglet Notes », alors que l'utilisateur est déjà dans les réglages. Garder le même texte que le site évite deux versions ; c'est exact, un peu redondant.
+- **Vérifié.** Les tests de langues (quinze langues complètes, mêmes variables, pas de deux-points ni de tiret) passent. Un test d'interface ouvre l'écran depuis les réglages, déplie une question et garde une capture. Le rendu a été vu dans le simulateur en français.
+- **Non vérifié.** L'alerte sans messagerie (le simulateur a une messagerie) ; le rendu dans les autres langues, en grand texte et en mode sombre ; un VoiceOver réel sur les questions repliables. Les textes sont de moi et n'ont pas été relus par un locuteur (comme D156).
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.
