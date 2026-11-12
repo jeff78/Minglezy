@@ -14,7 +14,7 @@ public enum PlusLinks {
 }
 
 /// L'écran d'abonnement. Il n'apparaît que lorsque l'utilisateur touche une fonction Plus, ou depuis les réglages :
-/// jamais avant la première note. Prix, durée et essai gratuit viennent de l'App Store, avec le bouton
+/// jamais avant la première note. Prix et durée viennent de l'App Store (pas d'essai gratuit, D171), avec le bouton
 /// « Restaurer les achats » et les liens vers les conditions et la confidentialité.
 public struct PlusSubscriptionView: View {
     private let onCompletion: @Sendable () async -> Void

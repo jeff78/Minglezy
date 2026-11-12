@@ -39,7 +39,7 @@ final class EntitlementServiceTests {
         return false
     }
 
-    @Test("Les deux formules existent, aux prix du brief, avec sept jours d'essai sur l'annuelle")
+    @Test("Les deux formules existent, aux prix du brief, sans essai gratuit")
     func products() async throws {
         let products = try await Product.products(for: PlusProducts.all)
         #expect(Set(products.map(\.id)) == PlusProducts.all)
@@ -52,9 +52,8 @@ final class EntitlementServiceTests {
         #expect(monthly.subscription?.subscriptionPeriod.unit == .month && monthly.subscription?.subscriptionPeriod.value == 1)
         #expect(yearly.subscription?.subscriptionPeriod.unit == .year && yearly.subscription?.subscriptionPeriod.value == 1)
 
-        let trial = try #require(yearly.subscription?.introductoryOffer)
-        #expect(trial.paymentMode == .freeTrial)
-        #expect(trial.period.unit == .week && trial.period.value == 1)
+        // Pas d'essai gratuit (D171) : aucune offre d'introduction, ni sur l'annuelle ni sur la mensuelle.
+        #expect(yearly.subscription?.introductoryOffer == nil)
         #expect(monthly.subscription?.introductoryOffer == nil)
         // Les deux formules sont dans le même groupe : on ne peut être abonné qu'à l'une des deux.
         #expect(monthly.subscription?.subscriptionGroupID == yearly.subscription?.subscriptionGroupID)

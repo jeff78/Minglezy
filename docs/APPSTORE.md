@@ -62,7 +62,7 @@ Textes à copier dans App Store Connect, écrits au tutoiement comme l'app (déc
 >
 > MINGLEZY PLUS, ABONNEMENT FACULTATIF
 >
-> Plus ajoute les notes verrouillées (seul leur titre reste cherchable), les dossiers intelligents, la recherche dans les images et les PDF, plusieurs rappels par tâche, les listes intelligentes de tâches, les blocs de temps, les répétitions personnalisées, les calculs, les graphiques et la transcription des sons. Il est mensuel ou annuel, avec une semaine d'essai gratuite sur l'abonnement annuel. Les prix s'affichent dans l'App Store, dans ta monnaie. Il se renouvelle tout seul et se gère dans les réglages de ton compte App Store. Ce que tu as créé avec Plus reste lisible si tu arrêtes.
+> Plus ajoute les notes verrouillées (seul leur titre reste cherchable), les dossiers intelligents, la recherche dans les images et les PDF, plusieurs rappels par tâche, les listes intelligentes de tâches, les blocs de temps, les répétitions personnalisées, les calculs, les graphiques et la transcription des sons. Il est mensuel ou annuel. Les prix s'affichent dans l'App Store, dans ta monnaie. Il se renouvelle tout seul et se gère dans les réglages de ton compte App Store. Ce que tu as créé avec Plus reste lisible si tu arrêtes.
 >
 > POLITIQUE DE CONFIDENTIALITÉ
 >
@@ -123,7 +123,7 @@ Textes à copier dans App Store Connect, écrits au tutoiement comme l'app (déc
 >
 > MINGLEZY PLUS, OPTIONAL SUBSCRIPTION
 >
-> Plus adds locked notes (only their title stays searchable), smart folders, search inside images and PDFs, several reminders per task, smart task lists, time blocks, custom repeats, calculations, graphs and audio transcription. Anything you created with Plus stays readable if you stop. Plus is monthly or yearly, with a one-week free trial on the yearly plan. Prices are shown in the App Store in your local currency. It renews automatically and can be managed in your App Store account settings.
+> Plus adds locked notes (only their title stays searchable), smart folders, search inside images and PDFs, several reminders per task, smart task lists, time blocks, custom repeats, calculations, graphs and audio transcription. Anything you created with Plus stays readable if you stop. Plus is monthly or yearly. Prices are shown in the App Store in your local currency. It renews automatically and can be managed in your App Store account settings.
 >
 > PRIVACY POLICY
 >
@@ -240,7 +240,7 @@ Ce qui demande ton compte Apple Developer, dans cet ordre :
    - **Avant ce déploiement**, `Task.checklist` doit être chiffré (D147). S'il existe déjà en clair dans le schéma de Développement, supprime ce champ dans la console (ou réinitialise l'environnement de Développement) pour qu'il soit recréé chiffré.
 5. **App Store Connect** : créer l'app (identifiant `com.minglezy.app`), remplir la fiche ci-dessus, l'étiquette de confidentialité et l'adresse de la politique de confidentialité. Le site est publié sur `https://minglezy.pages.dev` (D159) : les adresses à saisir sont dans `python3 Scripts/appstore_links.py https://minglezy.pages.dev`. L'app, elle, affiche sa propre copie (voir D54).
 6. **Xcode Cloud** : *Integrate, Create Workflow*, relier le dépôt GitLab, action Archive puis distribution TestFlight interne. Xcode Cloud incrémente le numéro de build.
-7. **Minglezy Plus** : signer le contrat des apps payantes (banque et fiscalité). Créer le groupe et les deux abonnements avec les identifiants de `StoreKit/Minglezy.storekit`, une description de 45 caractères au plus et le nom du groupe dans chaque langue, puis une capture de l'écran d'achat pour la relecture. Soumettre les abonnements avec la version 1.0. L'app ne dépend plus de l'identifiant du groupe (D147).
+7. **Minglezy Plus** : signer le contrat des apps payantes (banque et fiscalité). Créer le groupe et les deux abonnements, **sans offre d'introduction** (pas d'essai gratuit, D171) avec les identifiants de `StoreKit/Minglezy.storekit`, une description de 45 caractères au plus et le nom du groupe dans chaque langue, puis une capture de l'écran d'achat pour la relecture. Soumettre les abonnements avec la version 1.0. L'app ne dépend plus de l'identifiant du groupe (D147).
 8. **Programme App Store Small Business** : à demander pour la commission de 15 %.
 
 Ce que la bêta TestFlight doit vérifier, car le simulateur ne le dit pas : le démarrage à froid sur un iPhone de trois ans (principe « ouverture instantanée », moins d'une seconde jusqu'à la saisie), la synchronisation entre deux appareils, les rappels qui sonnent app fermée, la prise de photo avec l'appareil photo, l'ouverture d'une très longue note.

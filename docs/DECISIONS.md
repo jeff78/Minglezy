@@ -2164,6 +2164,7 @@ Ce que Jeff demande contredit D61 : toutes les occurrences visibles dans le cale
 - **Pas fait.** L'app a quinze langues, la fiche n'en a que deux : dans les autres, App Store Connect montre la description française. Les textes anglais sont de moi et n'ont pas été relus par un anglophone.
 - **Le bouton de création d'une note (retour de Jeff).** La description disait « bouton plus » (« Tap plus » en anglais) : depuis D131 il n'y a plus de bouton flottant, et créer une note se fait par le **crayon** de la barre du haut. Le plus ne sert qu'à créer une tâche. Corrigé en « crayon » / « pencil ». Le modèle de départ « Personnel » est aussi ajouté à la liste des modèles (personnel, études, travail, projets), comme dans l'écran de bienvenue.
 - **« Tes autres appareils » et « garde les deux » précisés (question de Jeff).** L'app est iPhone seulement (D130) : « tes autres appareils » devient « tes autres iPhone » (« your other iPhones »). La copie en conflit n'existe que si le titre ou le texte d'une note a changé sur deux iPhone avant leur synchronisation (`SyncMerge`, `SyncStore.makeConflictCopy`) : la phrase le dit maintenant. Les autres champs suivent la modification la plus récente, une tâche se fusionne champ par champ, et une suppression l'emporte sur une modification. Vérifié par les tests de fusion avec le faux iCloud, pas avec deux vrais iPhone.
+- **Essai gratuit retiré des descriptions (demande de Jeff).** « Avec une semaine d'essai gratuite sur l'abonnement annuel » (« with a one-week free trial on the yearly plan ») est retiré : il reste « mensuel ou annuel ». L'essai lui-même est supprimé, voir D171.
 
 ### D170. Un jeu de données pour compléter le schéma CloudKit avant la production
 
@@ -2174,6 +2175,14 @@ Ce que Jeff demande contredit D61 : toutes les occurrences visibles dans le cale
 - **Comment l'utiliser.** Lancer l'app **une seule fois** avec cet argument sur un appareil connecté à iCloud, synchronisation allumée (le simulateur qui sert de deuxième appareil convient), attendre « Tout est à jour », puis relire les types dans la console CloudKit avant **Deploy Schema Changes**. Les données sont de vraies lignes dans la base et dans iCloud (environnement de développement) : les supprimer ensuite depuis l'app.
 - **Ce que ça ne couvre pas.** Le type `cloudkit.share` et `Users`, créés par le système, et les anciens champs `kind` et `status` de `Space`, que le schéma ne permet pas de retirer. `NoteLock.deletedAt` et `Attachment.deletedAt` ne sont jamais écrits : ils n'ont pas besoin d'exister.
 - **Vérifié.** Un test (`DemoDataTests`) contrôle la taille de la note (entre 200 000 et 800 000 octets), chaque champ des tâches et un élément à la corbeille de chaque sorte. **Non vérifié :** l'envoi réel vers CloudKit et le contenu du schéma après coup, ce qui demande la console.
+
+### D171. Pas d'essai gratuit pour Minglezy Plus
+
+*Demande de Jeff le 12 novembre 2026 : retirer complètement la période d'essai. Remplace l'essai de D43 et du brief (section 12, « 7 jours gratuits sur l'annuel »).*
+
+- **Fait.** `StoreKit/Minglezy.storekit` n'a plus d'offre d'introduction sur l'abonnement annuel (`introductoryOffer` à `null`, comme le mensuel). Le test des produits (`EntitlementServiceTests`) vérifie maintenant qu'aucune des deux formules n'a d'offre. Les descriptions de la fiche n'en parlent plus (D169).
+- **L'app n'a rien d'autre à changer.** L'écran d'abonnement (`PlusSubscriptionView`) n'écrit aucun texte sur l'essai : il montre ce que l'App Store lui donne. Sans offre, il ne propose que le prix.
+- **À faire dans App Store Connect.** Créer les deux abonnements **sans offre d'introduction** (étape 7 de `docs/APPSTORE.md`). C'est là que se décide l'essai de l'app publiée : le fichier StoreKit ne sert qu'au simulateur et aux tests.
 
 ## Leçons d'interface à retenir
 
