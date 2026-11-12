@@ -28,7 +28,7 @@ public struct PlusSubscriptionView: View {
     public var body: some View {
         NavigationStack {
             SubscriptionStoreView(productIDs: PlusProducts.all) {
-                marketing
+                marketing.environment(\.locale, appLocale)
             }
             .subscriptionStoreControlStyle(.prominentPicker)
             .subscriptionStoreButtonLabel(.multiline)
@@ -47,6 +47,12 @@ public struct PlusSubscriptionView: View {
             }
         }
         .accessibilityIdentifier("plus.sheet")
+    }
+
+    /// La langue de l'app. `SubscriptionStoreView` donne à son contenu la langue de la boutique, et non celle de l'app :
+    /// sans ce réglage, un iPhone en anglais avec un compte français montrait ces textes en français (D176).
+    private var appLocale: Locale {
+        Locale(identifier: Bundle.main.preferredLocalizations.first ?? "en")
     }
 
     private var marketing: some View {

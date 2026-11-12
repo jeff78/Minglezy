@@ -2221,6 +2221,17 @@ Ce que Jeff demande contredit D61 : toutes les occurrences visibles dans le cale
 - **À retenir.** Un champ de Production ne se retire plus et ne change plus de type. Tout nouveau champ synchronisé se crée d'abord en Development (lancer l'app, ou `-demo-schema` complété), se relit dans le *Diff View*, puis se déploie.
 - **Reste à faire de ton côté.** Retirer `-demo-schema` du scheme Xcode (`Minglezy.xcscheme` est partagé et apparaît modifié dans `git status`), et supprimer depuis l'app les données de démonstration créées dans l'iCloud de développement.
 
+### D176. L'écran d'abonnement montrait ses textes en français sur un iPhone en anglais
+
+*Signalé par Jeff le 12 novembre 2026 : après « Découvrir Minglezy Plus », le texte de l'écran était en français, l'iPhone étant réglé en anglais (anglais puis français) et les réglages de l'app en anglais.*
+
+- **Cause.** `SubscriptionStoreView` donne au contenu qu'on lui confie (`marketing` : introduction, fonctions, promesse de fin d'abonnement) la langue de la boutique, et non celle de l'app. Le compte de Jeff est français : ces textes, pourtant traduits dans le catalogue de `MinglezyStore`, s'affichaient en français. Reproduit dans le simulateur (app en anglais, boutique `FRA`).
+- **Fait.** `PlusSubscriptionView` pose la langue de l'app sur `marketing` (`appLocale`, tirée de `Bundle.main.preferredLocalizations`). Contrôlé dans le simulateur réglé en anglais puis français : l'introduction et la liste passent en anglais. Les 17 tests de `PlusTests` et ceux de `MinglezyStoreTests` passent. Une première série lancée ensemble a eu un échec que je n'ai pas identifié et qui ne s'est pas reproduit.
+- **Non réglé.** Les textes du système sur cet écran restent en français : « S'abonner », « Rétablir l'abonnement » et la phrase de renouvellement avec le prix. Ils viennent de StoreKit. **Cause non établie** : ni la boutique américaine du fichier StoreKit, ni l'anglais ajouté au groupe d'abonnement ne les ont changés dans le simulateur (essais sans conclusion ferme, le chargement étant parfois long).
+- **Pistes écartées.** Un VPN américain ne change rien (la boutique suit le compte Apple, pas l'adresse IP). Les traductions de l'app existent dans le build.
+- **Fichier StoreKit.** Les deux abonnements y ont leurs quinze langues, reprises de `docs/APPSTORE-LANGUES.md` (D175), pour le simulateur et les tests. L'app publiée lit App Store Connect, où Jeff a saisi les quinze langues de l'abonnement mensuel. Le groupe garde sa ligne française dans le fichier.
+- **À vérifier sur un vrai build TestFlight.** Le texte de l'app en anglais, et ce que montrent les noms et descriptions des formules sous le sélecteur.
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.

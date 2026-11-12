@@ -33,6 +33,76 @@
               "description": "Toutes les fonctions Plus pendant un an.",
               "displayName": "Minglezy Plus annuel",
               "locale": "fr"
+            },
+            {
+              "description": "All Plus features for a full year.",
+              "displayName": "Minglezy Plus Yearly",
+              "locale": "en_US"
+            },
+            {
+              "description": "All Plus features for a full year.",
+              "displayName": "Minglezy Plus Yearly",
+              "locale": "en_GB"
+            },
+            {
+              "description": "Alle Funktionen von Plus für ein ganzes Jahr.",
+              "displayName": "Minglezy Plus jährlich",
+              "locale": "de"
+            },
+            {
+              "description": "Todas las funciones Plus durante un año.",
+              "displayName": "Minglezy Plus anual",
+              "locale": "es_ES"
+            },
+            {
+              "description": "Todas las funciones Plus durante un año.",
+              "displayName": "Minglezy Plus anual",
+              "locale": "es_MX"
+            },
+            {
+              "description": "Tutte le funzioni Plus per un anno intero.",
+              "displayName": "Minglezy Plus annuale",
+              "locale": "it"
+            },
+            {
+              "description": "Todos os recursos Plus por um ano inteiro.",
+              "displayName": "Minglezy Plus anual",
+              "locale": "pt_BR"
+            },
+            {
+              "description": "Todas as funcionalidades Plus durante um ano.",
+              "displayName": "Minglezy Plus anual",
+              "locale": "pt_PT"
+            },
+            {
+              "description": "Все функции Plus на целый год.",
+              "displayName": "Minglezy Plus на год",
+              "locale": "ru"
+            },
+            {
+              "description": "Plusのすべての機能を1年間使えます。",
+              "displayName": "Minglezy Plus 年額",
+              "locale": "ja"
+            },
+            {
+              "description": "모든 Plus 기능을 1년 동안 이용하세요.",
+              "displayName": "Minglezy Plus 연간",
+              "locale": "ko"
+            },
+            {
+              "description": "पूरे एक साल के लिए Plus की सभी सुविधाएँ।",
+              "displayName": "Minglezy Plus वार्षिक",
+              "locale": "hi"
+            },
+            {
+              "description": "一整年使用全部 Plus 功能。",
+              "displayName": "Minglezy Plus 年度",
+              "locale": "zh_Hans"
+            },
+            {
+              "description": "一整年使用全部 Plus 功能。",
+              "displayName": "Minglezy Plus 年度",
+              "locale": "zh_Hant"
             }
           ],
           "productID": "com.minglezy.plus.yearly",
@@ -54,6 +124,76 @@
               "description": "Toutes les fonctions Plus, mois après mois.",
               "displayName": "Minglezy Plus mensuel",
               "locale": "fr"
+            },
+            {
+              "description": "All Plus features, month after month.",
+              "displayName": "Minglezy Plus Monthly",
+              "locale": "en_US"
+            },
+            {
+              "description": "All Plus features, month after month.",
+              "displayName": "Minglezy Plus Monthly",
+              "locale": "en_GB"
+            },
+            {
+              "description": "Alle Funktionen von Plus, Monat für Monat.",
+              "displayName": "Minglezy Plus monatlich",
+              "locale": "de"
+            },
+            {
+              "description": "Todas las funciones Plus, mes a mes.",
+              "displayName": "Minglezy Plus mensual",
+              "locale": "es_ES"
+            },
+            {
+              "description": "Todas las funciones Plus, mes a mes.",
+              "displayName": "Minglezy Plus mensual",
+              "locale": "es_MX"
+            },
+            {
+              "description": "Tutte le funzioni Plus, mese dopo mese.",
+              "displayName": "Minglezy Plus mensile",
+              "locale": "it"
+            },
+            {
+              "description": "Todos os recursos Plus, mês a mês.",
+              "displayName": "Minglezy Plus mensal",
+              "locale": "pt_BR"
+            },
+            {
+              "description": "Todas as funcionalidades Plus, mês a mês.",
+              "displayName": "Minglezy Plus mensal",
+              "locale": "pt_PT"
+            },
+            {
+              "description": "Все функции Plus, месяц за месяцем.",
+              "displayName": "Minglezy Plus на месяц",
+              "locale": "ru"
+            },
+            {
+              "description": "Plusのすべての機能を月ごとに使えます。",
+              "displayName": "Minglezy Plus 月額",
+              "locale": "ja"
+            },
+            {
+              "description": "모든 Plus 기능을 매달 이용하세요.",
+              "displayName": "Minglezy Plus 월간",
+              "locale": "ko"
+            },
+            {
+              "description": "हर महीने Plus की सभी सुविधाएँ।",
+              "displayName": "Minglezy Plus मासिक",
+              "locale": "hi"
+            },
+            {
+              "description": "按月使用全部 Plus 功能。",
+              "displayName": "Minglezy Plus 月度",
+              "locale": "zh_Hans"
+            },
+            {
+              "description": "按月使用全部 Plus 功能。",
+              "displayName": "Minglezy Plus 月度",
+              "locale": "zh_Hant"
             }
           ],
           "productID": "com.minglezy.plus.monthly",
