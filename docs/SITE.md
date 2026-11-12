@@ -72,10 +72,12 @@ python3 Scripts/appstore_links.py https://minglezy.pages.dev
 Le script écrit, pour chacune des quinze langues, l'adresse de la politique, l'adresse d'assistance et le bloc à coller **en fin de description** :
 
 ```
-Politique de confidentialité
+POLITIQUE DE CONFIDENTIALITÉ
+
 https://minglezy.pages.dev/fr/
 
-Conditions d'utilisation
+CONDITIONS D'UTILISATION
+
 https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 ```
 

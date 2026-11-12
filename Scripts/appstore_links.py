@@ -37,7 +37,8 @@ def main():
         print(f"- **URL d'assistance** : `{base}/{folder}/support/`\n")
         print("Fin de la description :\n")
         print("```")
-        print(f"{PRIVACY_LABEL[code]}\n{base}/{folder}/\n\n{TERMS_LABEL[code]}\n{TERMS_URL}")
+        # Les titres de la description sont en majuscules, comme les autres (texte brut, D169) : sans effet sur le japonais, le chinois, le coréen et l'hindi.
+        print(f"{PRIVACY_LABEL[code].upper()}\n\n{base}/{folder}/\n\n{TERMS_LABEL[code].upper()}\n\n{TERMS_URL}")
         print("```\n")
 
 
