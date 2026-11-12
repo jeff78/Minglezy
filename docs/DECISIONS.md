@@ -2208,6 +2208,19 @@ Ce que Jeff demande contredit D61 : toutes les occurrences visibles dans le cale
 - **Contrôlé par script.** Aucun texte ne dépasse 170 caractères (promotionnel), 100 (mots-clés) ou 4 000 (description, liens compris), aucun deux-points, point-virgule ni tiret n'y figure, aucun mot-clé n'est en double.
 - **Non fait.** Le nom et le sous-titre de chaque langue (obligatoires dans App Store Connect). **Traductions faites par Claude**, sans relecteur natif : à faire relire, surtout l'hindi, le coréen, le chinois traditionnel, le russe et le portugais du Portugal. Mots-clés choisis sans donnée de recherche réelle.
 
+### D174. Le schéma CloudKit est déployé en Production
+
+*Fait par Jeff le 12 novembre 2026, contrôlé avec lui dans la console CloudKit. Suite de D170.*
+
+- **Fait.** *Deploy Schema Changes* de Development vers Production pour `iCloud.com.minglezy.app`. Production ne contenait que `Users`. Elle a maintenant `Attachment`, `Note`, `NoteLock`, `SmartFolder`, `SmartTaskList`, `Space`, `Task` et `cloudkit.share`.
+- **Un premier essai incomplet.** La fenêtre « Confirm Deployment » a d'abord montré six types sans `SmartTaskList`, puis, après un premier passage de `-demo-schema`, sept types mais **cinq champs absents** de Development : `Note.blocksPacked`, `Task.extraReminders`, `Space.color`, `SmartFolder.deletedAt` et `SmartTaskList.deletedAt`. Rien n'a été déployé à ce stade. `Space.color` n'était pas dans la liste de D170. **La cause n'est pas établie** : le code de `-demo-schema` écrit bien une valeur dans ces champs, et la console Xcode n'a pas servi à chercher une erreur. Un second passage de `-demo-schema` a tout créé.
+- **Contrôle avant déploiement.** Le *Diff View* (Production contre Development) a été relu champ par champ contre `CloudKitMapping.schema` : les 20 champs de `Task`, les 8 de `Note` et les autres types, avec les bons types (`sortOrder` en `DOUBLE`, `isFavorite` et `isPinned` en `INT64`, `blocksPacked` en `ENCRYPTED BYTES`) et le bon chiffrement (`title`, `blocks`, `blocksPacked`, `details`, `checklist`, `name`, `rules`, `keys`). `Task.checklist` est chiffré (D147). `NoteLock` et `Attachment` n'ont pas de `deletedAt`, comme prévu.
+- **Contrôle après déploiement.** En Production, la console compte 14 champs pour `Attachment` et `Note`, 9 pour `NoteLock`, 12 pour `SmartFolder` et `SmartTaskList`, 16 pour `Space`, 26 pour `Task` (six champs système compris dans chaque nombre). Ils correspondent. Le détail n'a été ouvert que pour `Attachment`.
+- **`cloudkit.share`** a été déployé parce qu'il existait déjà en Development, créé par les essais de partage. C'est un type système, sans effet tant que le partage n'est pas offert (D151). Les anciens champs `kind` et `status` de `Space` sont aussi partis en Production : ils ne se retirent pas (D56).
+- **Non vérifié.** Un vrai envoi vers la Production : une note de plus de 200 Ko, une tâche avec rappels en plus, une liste intelligente de tâches. Il se fera avec le build TestFlight (`docs/APPSTORE.md`, étape 6). Le chiffrement n'a pas été relu dans la console de Production elle-même, seulement dans le diff de Development qui a été déployé.
+- **À retenir.** Un champ de Production ne se retire plus et ne change plus de type. Tout nouveau champ synchronisé se crée d'abord en Development (lancer l'app, ou `-demo-schema` complété), se relit dans le *Diff View*, puis se déploie.
+- **Reste à faire de ton côté.** Retirer `-demo-schema` du scheme Xcode (`Minglezy.xcscheme` est partagé et apparaît modifié dans `git status`), et supprimer depuis l'app les données de démonstration créées dans l'iCloud de développement.
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.
