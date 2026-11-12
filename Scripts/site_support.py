@@ -27,7 +27,7 @@ LABELS = {
 # dans l'ordre de `ARGS`. L'adresse e-mail est écrite telle quelle dans le texte.
 KEYS = {
     "title": "Aide et contact de Minglezy",
-    "intro": "Une question, un problème ou une idée sur Minglezy ? Écris à jeff75080@gmail.com.",
+    "intro": "Une question, un problème ou une idée sur Minglezy ? Écris à app.jeff75080@gmail.com.",
     "cta": "Écrire un e-mail",
     "mail_subject": "Aide pour Minglezy",
     "mail_body": "Modèle de mon iPhone\n\nVersion d'iOS\n\nVersion de Minglezy\n\nCe que j'ai vu à l'écran\n\n",

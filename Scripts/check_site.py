@@ -21,7 +21,7 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from build_site import EMAIL, LANGUAGES, OUT, QUESTIONS, SECTION_IDS, TITLES, lang_attr, support_raw  # noqa: E402
+from build_site import EMAIL, LANGUAGES, OUT, QUESTIONS, SECTION_IDS, SECURITY_HEADERS, TITLES, lang_attr, support_raw  # noqa: E402
 from appstore_links import TERMS_URL  # noqa: E402
 
 failures = 0
@@ -108,6 +108,35 @@ def check_support(base, allow_http, code, folder):
         report(same, "identique au fichier de site/", "différent : version périmée ou minifiée par l'hébergeur" if not same else "")
 
 
+def check_security_file():
+    """Le fichier `site/_headers` porte chaque en-tête de sécurité, avec sa valeur, et retire celui que l'hébergeur ajoute."""
+    print("\nsite/_headers")
+    path = OUT / "_headers"
+    if not path.exists():
+        report(False, "le fichier _headers existe")
+        return
+    lines = {line.strip() for line in path.read_text(encoding="utf-8").splitlines()}
+    for name, value in SECURITY_HEADERS.items():
+        report(f"{name}: {value}" in lines, f"{name} est écrit dans _headers")
+    report("! Access-Control-Allow-Origin" in lines, "Access-Control-Allow-Origin est retiré")
+
+
+def check_security_online(base):
+    """Les en-têtes reçus du site en ligne : l'hébergeur doit les envoyer sur la page, sur l'aide et sur le style."""
+    for path in ("/", "/fr/", "/support/", "/assets/style.css"):
+        print(f"\n{base}{path} (en-têtes de sécurité)")
+        status, _, headers, _, _ = fetch(base + path)
+        if status != 200:
+            report(False, "répond 200", f"obtenu {status}")
+            continue
+        for name, value in SECURITY_HEADERS.items():
+            if path.endswith(".css") and name in ("Content-Security-Policy", "X-Frame-Options", "Permissions-Policy"):
+                continue  # ces trois ne servent qu'aux pages
+            report(headers.get(name.lower(), "") == value, f"{name} reçu tel qu'attendu", headers.get(name.lower(), "absent"))
+        origin = headers.get("access-control-allow-origin", "")
+        report(origin != "*", "pas d'Access-Control-Allow-Origin ouvert à tous", origin)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("base_url")
@@ -117,6 +146,9 @@ def main():
     if not args.allow_http and not base.startswith("https://"):
         raise SystemExit("L'adresse donnée à App Store Connect doit être en https://")
 
+    check_security_file()
+    if not args.allow_http:
+        check_security_online(base)
     check_page(base, args.allow_http, "en", "")
     for code, folder, _ in LANGUAGES:
         check_page(base, args.allow_http, code, folder)

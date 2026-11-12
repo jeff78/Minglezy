@@ -46,7 +46,7 @@ python3 Scripts/build_site.py
 Avec l'adresse publique, pour ajouter les adresses complètes (`canonical`, `hreflang`, `sitemap.xml`) :
 
 ```
-python3 Scripts/build_site.py --base-url https://exemple.fr/minglezy
+python3 Scripts/build_site.py --base-url https://minglezy.pages.dev
 ```
 
 Puis commiter `site/` avec le changement de texte.
@@ -80,6 +80,24 @@ https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 ```
 
 Les conditions sont celles, standard, d'Apple : l'app les utilise déjà (`PlusLinks.termsOfService`). Si Apple n'affiche pas ces adresses comme des liens cliquables dans la description, le champ « Contrat de licence » d'App Store Connect peut porter le texte des conditions à la place : à vérifier au moment de la saisie.
+
+## Sécurité
+
+Le site n'a ni formulaire, ni compte, ni base de données, ni script venu d'ailleurs : il n'y a presque rien à attaquer. Les en-têtes ferment le reste (D160). Ils sont écrits dans `site/_headers` par `build_site.py` (`SECURITY_HEADERS`), que Cloudflare Pages et Netlify lisent.
+
+| En-tête | Ce qu'il fait |
+|---|---|
+| `Content-Security-Policy` | Rien ne se charge que de ce site (aucune image, police, script ou connexion extérieurs), pas de formulaire, pas de `<base>`, aucune page ne peut être mise dans un cadre, et tout passe en HTTPS. La balise `meta` des pages porte la même politique pour un hébergeur qui ignore `_headers`, sans `frame-ancestors` (que `meta` ne sait pas porter). |
+| `Strict-Transport-Security` | Le navigateur n'ouvre plus le site qu'en HTTPS pendant un an. Sans `includeSubDomains` ni `preload`, tant que le nom de domaine n'est pas choisi. |
+| `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` | Pas de devinette du type de fichier, pas de cadre, aucune adresse d'origine transmise. |
+| `Cross-Origin-Opener-Policy`, `-Resource-Policy`, `-Embedder-Policy` | La page est isolée : aucun autre site ne peut l'ouvrir en gardant un lien avec elle, ni la charger comme ressource. |
+| `Permissions-Policy` | Douze fonctions du navigateur coupées (appareil photo, micro, position, paiement, USB, capteurs…). |
+| `X-Permitted-Cross-Domain-Policies` | Aucune règle Flash ou PDF d'un autre domaine. |
+| `! Access-Control-Allow-Origin` | Retire l'en-tête `*` que Cloudflare Pages ajoute : le script d'un autre site ne lit pas nos pages. |
+
+Le lien vers les conditions d'Apple porte `rel="noopener noreferrer"`.
+
+`check_site.py` vérifie ces en-têtes de deux façons : dans `site/_headers` (toujours), et sur le site en ligne, sur la page d'accueil, une page de langue, l'aide et la feuille de style (sauf avec `--allow-http`). **Après un changement d'en-têtes, il faut redéployer** : le site en ligne garde les anciens tant que `site/` n'est pas republié.
 
 ## Contrôler le site en ligne, avant de saisir son adresse
 

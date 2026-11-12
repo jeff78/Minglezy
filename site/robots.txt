@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://minglezy.pages.dev/sitemap.xml

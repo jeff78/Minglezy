@@ -133,7 +133,7 @@ public struct PrivacyPolicyView: View {
                     )
                 }
                 section(Text("Contact", bundle: .module)) {
-                    Text("Pour toute question sur tes données, écris à jeff75080@gmail.com.", bundle: .module)
+                    Text("Pour toute question sur tes données, écris à app.jeff75080@gmail.com.", bundle: .module)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

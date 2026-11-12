@@ -2727,96 +2727,96 @@
         }
       }
     },
-    "Pour toute question sur tes données, écris à jeff75080@gmail.com." : {
+    "Pour toute question sur tes données, écris à app.jeff75080@gmail.com." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bei Fragen zu deinen Daten schreib an jeff75080@gmail.com."
+            "value" : "Bei Fragen zu deinen Daten schreib an app.jeff75080@gmail.com."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "If you have any question about your data, write to jeff75080@gmail.com."
+            "value" : "If you have any question about your data, write to app.jeff75080@gmail.com."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "If you have any question about your data, write to jeff75080@gmail.com."
+            "value" : "If you have any question about your data, write to app.jeff75080@gmail.com."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si tienes alguna pregunta sobre tus datos, escribe a jeff75080@gmail.com."
+            "value" : "Si tienes alguna pregunta sobre tus datos, escribe a app.jeff75080@gmail.com."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si tienes alguna pregunta sobre tus datos, escribe a jeff75080@gmail.com."
+            "value" : "Si tienes alguna pregunta sobre tus datos, escribe a app.jeff75080@gmail.com."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pour toute question sur tes données, écris à jeff75080@gmail.com."
+            "value" : "Pour toute question sur tes données, écris à app.jeff75080@gmail.com."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "अपने डेटा के बारे में कोई भी सवाल हो तो jeff75080@gmail.com पर लिखें।"
+            "value" : "अपने डेटा के बारे में कोई भी सवाल हो तो app.jeff75080@gmail.com पर लिखें।"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per qualsiasi domanda sui tuoi dati, scrivi a jeff75080@gmail.com."
+            "value" : "Per qualsiasi domanda sui tuoi dati, scrivi a app.jeff75080@gmail.com."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "データについてご質問があれば、jeff75080@gmail.com までご連絡ください。"
+            "value" : "データについてご質問があれば、app.jeff75080@gmail.com までご連絡ください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "데이터에 관한 문의는 jeff75080@gmail.com으로 보내 주세요."
+            "value" : "데이터에 관한 문의는 app.jeff75080@gmail.com으로 보내 주세요."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se tiver qualquer dúvida sobre seus dados, escreva para jeff75080@gmail.com."
+            "value" : "Se tiver qualquer dúvida sobre seus dados, escreva para app.jeff75080@gmail.com."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se tiveres alguma dúvida sobre os teus dados, escreve para jeff75080@gmail.com."
+            "value" : "Se tiveres alguma dúvida sobre os teus dados, escreve para app.jeff75080@gmail.com."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "По любым вопросам о ваших данных пишите на jeff75080@gmail.com."
+            "value" : "По любым вопросам о ваших данных пишите на app.jeff75080@gmail.com."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "如对你的数据有任何疑问，请发送邮件至 jeff75080@gmail.com。"
+            "value" : "如对你的数据有任何疑问，请发送邮件至 app.jeff75080@gmail.com。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "如對你的資料有任何疑問，請寄信至 jeff75080@gmail.com。"
+            "value" : "如對你的資料有任何疑問，請寄信至 app.jeff75080@gmail.com。"
           }
         }
       }

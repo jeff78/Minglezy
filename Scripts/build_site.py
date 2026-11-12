@@ -32,7 +32,7 @@ CATALOG = ROOT / "Packages/MinglezyKit/Sources/MinglezyStore/Resources/Localizab
 FEATURES_CATALOG = ROOT / "Packages/MinglezyKit/Sources/MinglezyFeatures/Resources/Localizable.xcstrings"
 OUT = ROOT / "site"
 
-EMAIL = "jeff75080@gmail.com"
+EMAIL = "app.jeff75080@gmail.com"
 
 # (code de l'app, dossier du site, nom de la langue dans cette langue)
 LANGUAGES = [
@@ -233,19 +233,41 @@ LANG_JS = """\
 })();
 """
 
-# Lu par Cloudflare Pages et Netlify (GitHub Pages l'ignore) : en-têtes de sécurité, et un cache court pour que une correction
-# de la politique soit vue vite.
-HEADERS = """\
-/*
-  X-Content-Type-Options: nosniff
-  X-Frame-Options: DENY
-  Referrer-Policy: no-referrer
-  Permissions-Policy: camera=(), microphone=(), geolocation=()
-  Cache-Control: public, max-age=300
+# Les en-têtes de sécurité, écrits dans `site/_headers` (Cloudflare Pages ; Netlify lit le même fichier, GitHub Pages l'ignore).
+# `check_site.py` les vérifie dans ce fichier, puis sur le site en ligne : un hébergeur qui les perd est signalé.
+# - La politique de sécurité en en-tête complète celle des pages (balise `meta`), qui ne peut pas porter `frame-ancestors`.
+# - `upgrade-insecure-requests` et `Strict-Transport-Security` : jamais de chargement en clair. Pas de `includeSubDomains` ni
+#   de `preload` : on ne sait pas encore quel nom de domaine portera le site.
+# - Les trois `Cross-Origin-*` isolent la page : aucun site tiers ne peut l'inclure ni lire ses réponses.
+# - `Permissions-Policy` coupe toutes les fonctions du navigateur dont une page de texte n'a pas besoin.
+SECURITY_HEADERS = {
+    "Content-Security-Policy": (
+        "default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; base-uri 'none'; "
+        "form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests"
+    ),
+    "Strict-Transport-Security": "max-age=31536000",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Permissions-Policy": (
+        "accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), "
+        "magnetometer=(), microphone=(), midi=(), payment=(), usb=()"
+    ),
+    "Cross-Origin-Opener-Policy": "same-origin",
+    "Cross-Origin-Resource-Policy": "same-origin",
+    "Cross-Origin-Embedder-Policy": "require-corp",
+    "X-Permitted-Cross-Domain-Policies": "none",
+}
 
-/assets/*
-  Cache-Control: public, max-age=3600
-"""
+# Cloudflare Pages ajoute `Access-Control-Allow-Origin: *` à ses fichiers : la ligne `!` le retire (le site n'a aucune raison d'être
+# lu par le script d'un autre site).
+HEADERS = (
+    "/*\n"
+    + "".join(f"  {name}: {value}\n" for name, value in SECURITY_HEADERS.items())
+    + "  ! Access-Control-Allow-Origin\n"
+    + "  Cache-Control: public, max-age=300\n"
+    + "\n/assets/*\n  Cache-Control: public, max-age=3600\n"
+)
 
 
 def load_catalog():
@@ -426,7 +448,7 @@ def build_support(code, folder, base, root=False):
     slug = "support/"
     links = (
         f'<ul class="links"><li><a href="../">{html.escape(PRIVACY_LABEL[code])}</a></li>'
-        f'<li><a href="{TERMS_URL}" rel="noopener">{html.escape(TERMS_LABEL[code])}</a></li></ul>'
+        f'<li><a href="{TERMS_URL}" rel="noopener noreferrer">{html.escape(TERMS_LABEL[code])}</a></li></ul>'
     )
     return (
         head(code, title, re.sub(r"<[^>]+>", "", support_text(code, "intro")), f"{up}assets/style.css", base, folder, slug)

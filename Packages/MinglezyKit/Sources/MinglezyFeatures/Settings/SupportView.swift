@@ -10,7 +10,7 @@ import SwiftUI
 /// Les noms des réglages cités viennent des mêmes chaînes que l'écran qui les affiche.
 public struct SupportView: View {
     /// L'adresse de contact, la même que dans la politique de confidentialité.
-    static let address = "jeff75080@gmail.com"
+    static let address = "app.jeff75080@gmail.com"
 
     @Environment(\.openURL) private var openURL
     @State private var mailUnavailable = false
@@ -21,7 +21,7 @@ public struct SupportView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 VStack(alignment: .leading, spacing: 16) {
-                    Text("Une question, un problème ou une idée sur Minglezy ? Écris à jeff75080@gmail.com.", bundle: .module)
+                    Text("Une question, un problème ou une idée sur Minglezy ? Écris à app.jeff75080@gmail.com.", bundle: .module)
                         .textSelection(.enabled)
                     Button(action: writeEmail) {
                         Text("Écrire un e-mail", bundle: .module)

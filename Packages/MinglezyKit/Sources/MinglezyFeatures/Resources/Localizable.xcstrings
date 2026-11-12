@@ -47213,96 +47213,96 @@
         }
       }
     },
-    "Une question, un problème ou une idée sur Minglezy ? Écris à jeff75080@gmail.com." : {
+    "Une question, un problème ou une idée sur Minglezy ? Écris à app.jeff75080@gmail.com." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hast du eine Frage, ein Problem oder eine Idee zu Minglezy? Schreib an jeff75080@gmail.com."
+            "value" : "Hast du eine Frage, ein Problem oder eine Idee zu Minglezy? Schreib an app.jeff75080@gmail.com."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Have a question, a problem or an idea about Minglezy? Write to jeff75080@gmail.com."
+            "value" : "Have a question, a problem or an idea about Minglezy? Write to app.jeff75080@gmail.com."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Have a question, a problem or an idea about Minglezy? Write to jeff75080@gmail.com."
+            "value" : "Have a question, a problem or an idea about Minglezy? Write to app.jeff75080@gmail.com."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Tienes una pregunta, un problema o una idea sobre Minglezy? Escribe a jeff75080@gmail.com."
+            "value" : "¿Tienes una pregunta, un problema o una idea sobre Minglezy? Escribe a app.jeff75080@gmail.com."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Tienes una pregunta, un problema o una idea sobre Minglezy? Escribe a jeff75080@gmail.com."
+            "value" : "¿Tienes una pregunta, un problema o una idea sobre Minglezy? Escribe a app.jeff75080@gmail.com."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une question, un problème ou une idée sur Minglezy ? Écris à jeff75080@gmail.com."
+            "value" : "Une question, un problème ou une idée sur Minglezy ? Écris à app.jeff75080@gmail.com."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Minglezy के बारे में कोई सवाल, समस्या या विचार हो तो jeff75080@gmail.com पर लिखें।"
+            "value" : "Minglezy के बारे में कोई सवाल, समस्या या विचार हो तो app.jeff75080@gmail.com पर लिखें।"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hai una domanda, un problema o un'idea su Minglezy? Scrivi a jeff75080@gmail.com."
+            "value" : "Hai una domanda, un problema o un'idea su Minglezy? Scrivi a app.jeff75080@gmail.com."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Minglezyについての質問、問題、アイデアがあれば、jeff75080@gmail.com までご連絡ください。"
+            "value" : "Minglezyについての質問、問題、アイデアがあれば、app.jeff75080@gmail.com までご連絡ください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Minglezy에 대한 질문, 문제 또는 아이디어가 있다면 jeff75080@gmail.com로 보내 주세요."
+            "value" : "Minglezy에 대한 질문, 문제 또는 아이디어가 있다면 app.jeff75080@gmail.com로 보내 주세요."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tem uma dúvida, um problema ou uma ideia sobre o Minglezy? Escreva para jeff75080@gmail.com."
+            "value" : "Tem uma dúvida, um problema ou uma ideia sobre o Minglezy? Escreva para app.jeff75080@gmail.com."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tens uma dúvida, um problema ou uma ideia sobre o Minglezy? Escreve para jeff75080@gmail.com."
+            "value" : "Tens uma dúvida, um problema ou uma ideia sobre o Minglezy? Escreve para app.jeff75080@gmail.com."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Есть вопрос, проблема или идея по поводу Minglezy? Напишите на jeff75080@gmail.com."
+            "value" : "Есть вопрос, проблема или идея по поводу Minglezy? Напишите на app.jeff75080@gmail.com."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "对 Minglezy 有问题、困扰或想法？请发邮件至 jeff75080@gmail.com。"
+            "value" : "对 Minglezy 有问题、困扰或想法？请发邮件至 app.jeff75080@gmail.com。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "對 Minglezy 有問題、困擾或想法嗎？請寄信至 jeff75080@gmail.com。"
+            "value" : "對 Minglezy 有問題、困擾或想法嗎？請寄信至 app.jeff75080@gmail.com。"
           }
         }
       }

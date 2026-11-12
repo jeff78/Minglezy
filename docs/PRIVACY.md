@@ -34,4 +34,4 @@ Tes données t'appartiennent. Tu peux les exporter en Markdown et en CSV depuis 
 
 ## Contact
 
-Pour toute question sur tes données, écris à jeff75080@gmail.com.
+Pour toute question sur tes données, écris à app.jeff75080@gmail.com.

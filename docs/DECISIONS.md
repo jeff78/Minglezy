@@ -2057,6 +2057,17 @@ Ce que Jeff demande contredit D61 : toutes les occurrences visibles dans le cale
 - **Site.** Régénéré avec `--base-url https://minglezy.pages.dev` : les pages ont maintenant leurs adresses complètes (`canonical`, `hreflang`) et un `sitemap.xml`. `check_site.py` passe en local sur ce build. `appstore_links.py https://minglezy.pages.dev` donne les adresses pour App Store Connect (confidentialité et assistance, par langue).
 - **Non vérifié.** Que `https://minglezy.pages.dev` serve bien le contenu de `site/` : lance `python3 Scripts/check_site.py https://minglezy.pages.dev` après le déploiement. La nouvelle boîte n'a pas reçu de message de test.
 
+### D160. Des en-têtes de sécurité complets pour le site
+
+*Demande de Jeff le 12 novembre 2026 : augmenter la sécurité du site.*
+
+- **Constat.** Le site en ligne (`https://minglezy.pages.dev`, Cloudflare Pages) n'envoyait que quatre en-têtes (`nosniff`, `X-Frame-Options`, `Referrer-Policy`, une `Permissions-Policy` de trois fonctions). Sa politique de sécurité n'était que dans une balise `meta`, qui ignore `frame-ancestors`. Cloudflare ajoutait `Access-Control-Allow-Origin: *`. Pas de HTTPS imposé au navigateur.
+- **Ajouts** dans `site/_headers` (voir `docs/SITE.md`, « Sécurité ») : `Content-Security-Policy` en en-tête avec `frame-ancestors 'none'` et `upgrade-insecure-requests` ; `Strict-Transport-Security` (un an, sans `includeSubDomains` ni `preload`) ; trois en-têtes `Cross-Origin-*` ; une `Permissions-Policy` de douze fonctions ; `X-Permitted-Cross-Domain-Policies` ; retrait de `Access-Control-Allow-Origin`. Le lien vers Apple a `rel="noopener noreferrer"`.
+- **Une seule définition.** `SECURITY_HEADERS` dans `build_site.py` écrit le fichier et sert au contrôle : impossible de modifier l'un sans l'autre.
+- **Contrôle.** `check_site.py` vérifie les en-têtes dans `site/_headers` et, sur le site en ligne, sur quatre adresses (une valeur différente ou un en-tête absent est un échec). Essayé : sur un serveur local qui envoie les en-têtes, 0 échec ; sur le site en ligne actuel, il signale bien les en-têtes manquants, la `Permissions-Policy` trop courte et l'`Access-Control-Allow-Origin: *`.
+- **Choix écartés.** `security.txt` : il exige une date d'expiration à renouveler, une charge pour un site sans donnée. `includeSubDomains` et `preload` pour HSTS : à reconsidérer quand le nom de domaine sera choisi, car `preload` est presque irréversible.
+- **Non vérifié.** Que Cloudflare applique la ligne `! Access-Control-Allow-Origin` (la syntaxe est celle de sa documentation, mais seul un déploiement le montre) ; l'affichage des pages dans un vrai navigateur avec ces en-têtes (le serveur local d'essai les envoie et le contrôleur lit la bonne réponse, mais les pages n'y ont pas été ouvertes). **Le site en ligne n'a pas été redéployé** : tant qu'il ne l'est pas, rien ne change pour les visiteurs.
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.
