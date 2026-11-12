@@ -55,6 +55,10 @@ struct NoteEditorContent: View {
     /// Le son dont on affiche la transcription (décision D119).
     @State var transcriptSession: TranscriptSession?
     @State var graphSession: GraphSession?
+    /// Le son qu'on renomme (identifiant) et le nom en cours de saisie.
+    @State var renamedAudioId: UUID?
+    @State var renameText = ""
+    @State var showsRenamePrompt = false
     @State var showsNoteLinkPicker = false
     @State var openedLinkedNote: Note?
     @State var showsMissingLinkedNote = false
@@ -171,6 +175,7 @@ struct NoteEditorContent: View {
         )
         .task(id: model.noteId) { await refreshNoteLinks() }
         .onChange(of: model.isLocked) { updateTranscriptionMenu() }
+        .onChange(of: isReadOnly) { updateRenameMenu() }
         .sheet(isPresented: $showsMentionPicker, onDismiss: { model.controller.focus() }) {
             MentionPicker(people: mentionCandidates) { person in
                 model.controller.insertMention(id: person.id, name: person.name)
@@ -240,6 +245,12 @@ struct NoteEditorContent: View {
             Button(role: .cancel) {} label: { Text("Annuler", bundle: .module) }
         } message: {
             Text("Colle ou tape l'adresse du site.", bundle: .module)
+        }
+        .alert(Text("Renommer l'enregistrement", bundle: .module), isPresented: $showsRenamePrompt) {
+            TextField(text: $renameText, prompt: Text("Nom", bundle: .module)) { EmptyView() }
+                .accessibilityIdentifier("note.renameAudio.field")
+            Button { renameAudio() } label: { Text("Renommer", bundle: .module) }
+            Button(role: .cancel) {} label: { Text("Annuler", bundle: .module) }
         }
         .alert(Text("Cette adresse n'est pas valide", bundle: .module), isPresented: $showsInvalidLink) {
             Button {} label: { Text("OK", bundle: .module) }
@@ -319,6 +330,7 @@ struct NoteEditorContent: View {
             model.controller.onRequestMention = { showsMentionPicker = true }
             model.controller.onRequestNoteLink = { showsNoteLinkPicker = true }
             updateTranscriptionMenu()
+            updateRenameMenu()
             model.controller.onOpenNoteLink = { openLinkedNote(id: $0) }
             model.controller.onRequestImage = { showPhotoPicker = true }
             model.controller.onOpenAttachment = { openAttachment($0) }

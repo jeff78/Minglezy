@@ -63,6 +63,8 @@ public final class BlockEditorEngine: NSObject {
     var onOpenAttachment: ((NoteBlock) -> Void)?
     /// Appelé par « Transcription » dans le menu d'un son. `nil` : la transcription n'est pas proposée (note verrouillée, décision D119).
     var onTranscribeAttachment: ((NoteBlock) -> Void)?
+    /// Appelé par « Renommer » dans le menu d'un son. `nil` : le menu ne le propose pas (note en lecture seule).
+    var onRenameAttachment: ((NoteBlock) -> Void)?
     var onChange: (() -> Void)?
     var onEmptyChange: ((Bool) -> Void)?
     /// Annuler, puis rétablir : vrai quand c'est possible.

@@ -298,3 +298,29 @@ struct AttachmentCardTests {
         #expect(CardView.format(75) == "1:15")
     }
 }
+
+/// Renommer un enregistrement depuis son menu.
+@MainActor
+@Suite("Renommer un son")
+struct AudioRenameTests {
+    private let audioId = UUID()
+
+    @Test("Renommer un son change son nom et garde sa place et son fichier")
+    func rename() {
+        let engine = BlockEditorEngine()
+        engine.load([NoteBlock(text: "Avant"), NoteBlock(kind: .audio, text: "Enregistrement du 6 nov.", attachmentId: audioId)])
+        engine.reloadAttachments(id: audioId) { $0.text = "Réunion du lundi" }
+        let blocks = engine.currentBlocks()
+        #expect(blocks.filter { $0.kind == .audio } == [NoteBlock(kind: .audio, text: "Réunion du lundi", attachmentId: audioId)])
+        #expect(blocks.first?.text == "Avant")
+    }
+
+    @Test("Le menu d'une carte propose Renommer seulement si l'écran le permet")
+    func menuFollowsScreen() {
+        let engine = BlockEditorEngine()
+        let card = engine.makeCardAttachment(for: NoteBlock(kind: .audio, text: "Son", attachmentId: audioId))
+        #expect(card.canRename() == false)
+        engine.onRenameAttachment = { _ in }
+        #expect(card.canRename() == true)
+    }
+}

@@ -218,6 +218,15 @@ final class CardView: UIView, UIContextMenuInteractionDelegate {
                     }
                 )
             }
+            if self.kind == .audio, self.attachment.canRename(), let rename = self.attachment.onRename {
+                actions.append(
+                    UIAction(title: String(localized: "Renommer", bundle: .module), image: UIImage(systemName: "pencil")) {
+                        [weak self] _ in
+                        guard let self else { return }
+                        rename(self.attachment.block)
+                    }
+                )
+            }
             if self.kind == .link, let address = self.attachment.block.url {
                 actions.append(
                     UIAction(title: String(localized: "Copier le lien", bundle: .module), image: UIImage(systemName: "doc.on.doc")) { _ in

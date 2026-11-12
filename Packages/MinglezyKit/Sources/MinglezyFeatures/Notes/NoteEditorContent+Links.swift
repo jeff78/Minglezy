@@ -36,6 +36,28 @@ extension NoteEditorContent {
             }
     }
 
+    /// Propose « Renommer » dans le menu des sons, sauf dans une note en lecture seule.
+    func updateRenameMenu() {
+        model.controller.onRenameAttachment =
+            isReadOnly
+            ? nil
+            : { block in
+                guard let id = block.attachmentId else { return }
+                renamedAudioId = id
+                renameText = block.text
+                showsRenamePrompt = true
+            }
+    }
+
+    /// Donne à l'enregistrement le nom saisi. Un nom vide laisse l'ancien.
+    func renameAudio() {
+        let name = renameText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let id = renamedAudioId, !name.isEmpty else { return }
+        renamedAudioId = nil
+        model.controller.renameAttachment(id: id, to: name)
+        model.markDirty()
+    }
+
     /// Le bouton « Graphique » du menu des pièces jointes : écrire une fonction et la voir tracée (décision D119).
     /// Créer un graphique est une fonction de Minglezy Plus (décision D129). Un graphique déjà dans la note reste visible sans abonnement.
     var graphButton: some View {

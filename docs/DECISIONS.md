@@ -2109,6 +2109,16 @@ Ce que Jeff demande contredit D61 : toutes les occurrences visibles dans le cale
 - **Corrigé au passage.** `UpToDateSync` (D161) avait été insérée entre le commentaire de `TestLaunch` et sa définition : retirée avec `-fake-sync`.
 - **Limites.** Quelques visages de dos ou de loin (photos Unsplash en CC0, aucun portrait identifiable) ; le dossier et la recherche restent des listes (le choix de la galerie ne s'y applique pas, constaté sur les captures) ; la galerie coupe sa dernière rangée sous la barre d'onglets, comme le fait une liste qui défile ; pas de relecture d'un designer.
 
+### D165. Renommer un enregistrement
+
+*Demande de Jeff le 12 novembre 2026 : « ajoute la possibilité de renommer le nom du record Audio ».*
+
+- **Où.** L'appui long sur la carte d'un son propose « Renommer », entre « Transcription » et « Supprimer ». Une alerte demande le nouveau nom, pré-rempli avec l'ancien. Un nom vide ou fait d'espaces laisse l'ancien.
+- **Comment.** Le nom d'un son n'existe que dans le texte de son bloc (D84), donc rien ne change en base ni dans le fichier : `renameAttachment` refait la carte comme `reloadGraph`, et la note est marquée modifiée. Le nom suit la recherche, l'export (nom du fichier dans `Fichiers/`) et la transcription ouverte ensuite. Comme pour la transcription, le menu lit un `canRename` au moment de l'ouvrir, donc l'écran peut le brancher après l'affichage des cartes.
+- **Lecture seule.** Une note partagée en lecture seule (D114) ne propose pas « Renommer ». Une note verrouillée le propose : le nom reste dans le bloc chiffré.
+- **Limites.** Le renommage n'entre pas dans l'historique « Annuler » de l'éditeur, comme un graphique modifié. Seuls les sons ont ce menu : une vidéo ou un fichier garde le nom d'origine (D84 : « choisir un nom pour une pièce jointe » reste à faire pour eux).
+- **Vérifié.** Deux tests (`AudioRenameTests`) et la compilation de l'app. **Non vérifié :** l'alerte à l'écran, sur simulateur comme sur iPhone.
+
 ### D166. Deux vidéos d'aperçu pour la fiche, avec un rond à chaque appui
 
 *Demande de Jeff le 12 novembre 2026 : deux vidéos de présentation en anglais américain, avec le curseur visible à chaque appui. Les règles d'Apple ont été relues dans ses pages officielles. Détails et commande dans `docs/APPSTORE.md`.*
@@ -2119,6 +2129,14 @@ Ce que Jeff demande contredit D61 : toutes les occurrences visibles dans le cale
 - **Galerie et pièces jointes (retours de Jeff).** Les notes sont montrées en galerie, pas en liste : le choix se fait avant le début du film et l'app le retient (D108). La vidéo d'exemple « Walk in the park.mp4 » est retirée de la note de pièces jointes par `-demo-no-video` (DEBUG, `DemoData.hasNoVideo`), car sa vignette est un aplat bleu peu flatteur. Les autres arguments et les autres tests n'en dépendent pas.
 - **Montage.** `simctl recordVideo` n'écrit pas d'image quand l'écran ne bouge pas : ni le début ni la fin du fichier ne donnent l'heure. Le script fait passer la barre d'état de 9:40 à 9:41 pendant l'enregistrement, détecte ce changement dans la vidéo et cale la chronologie du test dessus. Les attentes de XCUITest sont accélérées (`speed`), les appuis restent à vitesse normale. Le brut est d'abord mis à 30 images par seconde, sans quoi les passages immobiles disparaissaient.
 - **Non vérifié.** L'acceptation par App Store Connect et par la relecture. Risques connus : enregistrement du simulateur et non d'un iPhone, dates visibles dans le calendrier de la vidéo A (voir `docs/APPSTORE.md`). Aucun designer n'a regardé les légendes.
+
+### D167. Les cartes de pièce jointe gardent leur couleur sous une feuille
+
+*Retour de Jeff le 12 novembre 2026 : sur la capture 09 de la fiche (transcription), le bouton de lecture de « Voice memo » est gris au lieu de l'indigo de l'app.*
+
+- **Cause.** L'icône de la carte (`AttachmentCardView.symbolView`) prend `UIColor.tintColor`. Quand une feuille s'ouvre par-dessus, UIKit passe la teinte de ce qui est dessous en mode « grisé » (`tintAdjustmentMode = .dimmed`) : l'indigo devenait gris (104, 104, 105 sur la capture). Cela arrive aussi à l'écran, pour toute feuille ouverte depuis une note.
+- **Correction.** `symbolView.tintAdjustmentMode = .normal` : le bouton de lecture et l'icône des fichiers gardent leur teinte. Capture 09 refaite (`docs/appstore/screenshots/en-US/09-transcription.png`) : le cercle est maintenant (63, 73, 170).
+- **Ce qui reste.** Ce n'est pas tout à fait l'indigo de l'app (79, 91, 213) : la feuille assombrit toute la page de 20 % (le fond blanc de la page est à 204 au lieu de 255), et l'icône suit. Pour avoir l'indigo plein sur la capture, il faudrait que la feuille ne grise pas la page, ce qui change l'interface et n'a pas été fait.
 
 ### D168. Rallumer la synchronisation après une suppression de la zone iCloud
 
@@ -2131,14 +2149,6 @@ Ce que Jeff demande contredit D61 : toutes les occurrences visibles dans le cale
 - **Journal.** Messages ajoutés : « Allumage demandé », « Moteur lancé (état enregistré : aucun ou ancien) », un message par chemin d'arrêt.
 - **Vérifié.** Les 135 tests de synchronisation passent. Ils n'exercent pas `CloudKitSyncService` (il faut CloudKit réel) : la correction n'est pas testée.
 - **À vérifier sur l'iPhone.** Rallumer l'interrupteur doit donner « Synchronisation en cours » puis « Tout est à jour ». Si l'interrupteur se rééteint encore, il faut le journal `com.minglezy.app`, catégorie `sync`.
-
-### D167. Les cartes de pièce jointe gardent leur couleur sous une feuille
-
-*Retour de Jeff le 12 novembre 2026 : sur la capture 09 de la fiche (transcription), le bouton de lecture de « Voice memo » est gris au lieu de l'indigo de l'app.*
-
-- **Cause.** L'icône de la carte (`AttachmentCardView.symbolView`) prend `UIColor.tintColor`. Quand une feuille s'ouvre par-dessus, UIKit passe la teinte de ce qui est dessous en mode « grisé » (`tintAdjustmentMode = .dimmed`) : l'indigo devenait gris (104, 104, 105 sur la capture). Cela arrive aussi à l'écran, pour toute feuille ouverte depuis une note.
-- **Correction.** `symbolView.tintAdjustmentMode = .normal` : le bouton de lecture et l'icône des fichiers gardent leur teinte. Capture 09 refaite (`docs/appstore/screenshots/en-US/09-transcription.png`) : le cercle est maintenant (63, 73, 170).
-- **Ce qui reste.** Ce n'est pas tout à fait l'indigo de l'app (79, 91, 213) : la feuille assombrit toute la page de 20 % (le fond blanc de la page est à 204 au lieu de 255), et l'icône suit. Pour avoir l'indigo plein sur la capture, il faudrait que la feuille ne grise pas la page, ce qui change l'interface et n'a pas été fait.
 
 ## Leçons d'interface à retenir
 

@@ -75,6 +75,16 @@ public final class EditorController {
         didSet { engine?.onTranscribeAttachment = onTranscribeAttachment }
     }
 
+    /// Appelé par « Renommer » dans le menu d'un son, avec le bloc du son. À laisser `nil` pour une note en lecture seule.
+    @ObservationIgnored public var onRenameAttachment: ((NoteBlock) -> Void)? {
+        didSet { engine?.onRenameAttachment = onRenameAttachment }
+    }
+
+    /// Donne ce nom au son qui porte cet identifiant. La note est enregistrée par l'appelant, rien n'entre dans l'historique d'annulation.
+    public func renameAttachment(id: UUID, to name: String) {
+        engine?.reloadAttachments(id: id) { $0.text = name }
+    }
+
     /// Insère ces lignes, un paragraphe chacune, juste après le son qui porte cet identifiant. Sans effet si le son n'est plus dans la note.
     public func insertParagraphs(after attachmentId: UUID, lines: [String]) {
         guard var blocks = currentBlocks(), let index = blocks.firstIndex(where: { $0.attachmentId == attachmentId }) else { return }
@@ -212,6 +222,7 @@ public final class EditorController {
         engine.allowsNewCalculations = allowsNewCalculations
         engine.onCalculationBlocked = { [weak self] in self?.onCalculationBlocked?() }
         engine.onTranscribeAttachment = onTranscribeAttachment
+        engine.onRenameAttachment = onRenameAttachment
         engine.onRequestNoteLink = onRequestNoteLink
         engine.onOpenNoteLink = onOpenNoteLink
         engine.noteLinkStates = pendingNoteLinkStates

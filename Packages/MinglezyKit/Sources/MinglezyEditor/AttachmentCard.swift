@@ -57,6 +57,9 @@ final class CardAttachment: NSTextAttachment {
     /// Appelé par « Transcription » du menu d'un son (décision D119). `canTranscribe` dit si le menu la propose : pas pour une note verrouillée.
     var onTranscribe: ((NoteBlock) -> Void)?
     var canTranscribe: () -> Bool = { false }
+    /// Appelé par « Renommer » du menu d'un son. `canRename` dit si le menu le propose : pas pour une note en lecture seule.
+    var onRename: ((NoteBlock) -> Void)?
+    var canRename: () -> Bool = { false }
 
     init(block: NoteBlock, media: EditorMedia) {
         self.block = block

@@ -391,6 +391,8 @@ extension BlockEditorEngine {
         card.onDelete = { [weak self] card in self?.remove(card) }
         card.onTranscribe = { [weak self] block in self?.onTranscribeAttachment?(block) }
         card.canTranscribe = { [weak self] in self?.onTranscribeAttachment != nil }
+        card.onRename = { [weak self] block in self?.onRenameAttachment?(block) }
+        card.canRename = { [weak self] in self?.onRenameAttachment != nil }
         return card
     }
 
