@@ -38,7 +38,7 @@ def main():
         print("Fin de la description :\n")
         print("```")
         # Les titres de la description sont en majuscules, comme les autres (texte brut, D169) : sans effet sur le japonais, le chinois, le coréen et l'hindi.
-        print(f"{PRIVACY_LABEL[code].upper()}\n\n{base}/{folder}/\n\n{TERMS_LABEL[code].upper()}\n\n{TERMS_URL}")
+        print(f"{PRIVACY_LABEL[code].upper()}\n\n{base}/{folder}/\n\n{TERMS_LABEL[code].upper()} (EULA)\n\n{TERMS_URL}")
         print("```\n")
 
 

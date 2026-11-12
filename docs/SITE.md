@@ -76,7 +76,7 @@ POLITIQUE DE CONFIDENTIALITÉ
 
 https://minglezy.pages.dev/fr/
 
-CONDITIONS D'UTILISATION
+CONDITIONS D'UTILISATION (EULA)
 
 https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 ```
