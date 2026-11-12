@@ -6,6 +6,7 @@
   --line: #e2e2e7;
   --accent: #3b3bd1;
   --chip: #f2f2f7;
+  --on-accent: #ffffff;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -15,6 +16,7 @@
     --line: #2c2c2e;
     --accent: #9a9aff;
     --chip: #1c1c1e;
+    --on-accent: #000000;
   }
 }
 * { box-sizing: border-box; }
@@ -28,7 +30,9 @@ body {
 }
 .wrap { max-width: 42rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
 h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 0.5rem; }
-h2 { font-size: 1.2rem; margin: 2rem 0 0.5rem; }
+h2 { font-size: 1.2rem; margin: 2rem 0 0.5rem; scroll-margin-top: 1rem; }
+h2:target { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 0.3em; }
+h3 { font-size: 1.05rem; margin: 1.5rem 0 0.35rem; }
 p { margin: 0 0 1rem; }
 .updated { color: var(--muted); font-size: 0.9rem; }
 a { color: var(--accent); }
@@ -63,6 +67,27 @@ details.lang li a:focus-visible { outline: 3px solid var(--accent); outline-offs
 details.lang li a[aria-current="page"] { color: var(--accent); font-weight: 600; }
 details.lang li a[aria-current="page"]::after { content: "\2713"; }
 @media print { .top { display: none; } }
+.button {
+  display: inline-block; margin: 0.25rem 0 1.5rem; padding: 0.8rem 1.4rem; border-radius: 0.8rem; background: var(--accent);
+  color: var(--on-accent); font-weight: 600; text-decoration: none;
+}
+.button:hover { filter: brightness(1.08); }
+.button:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+details.faq { border-top: 1px solid var(--line); }
+details.faq:last-of-type { border-bottom: 1px solid var(--line); }
+details.faq > summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3rem; padding: 0.85rem 0.25rem;
+  cursor: pointer; list-style: none; font-weight: 600; -webkit-tap-highlight-color: transparent;
+}
+details.faq > summary::-webkit-details-marker { display: none; }
+details.faq > summary::after {
+  content: ""; flex: none; width: 0.5rem; height: 0.5rem; border: solid var(--muted); border-width: 0 2px 2px 0;
+  transform: translateY(-0.1rem) rotate(45deg); transition: transform 0.15s ease;
+}
+details.faq[open] > summary::after { transform: translateY(0.1rem) rotate(-135deg); }
+details.faq > summary:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; border-radius: 0.4rem; }
+details.faq > p { margin: 0 0.25rem 1rem; }
+.links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin: 2rem 0 0; padding: 0; list-style: none; font-size: 0.95rem; }
 .brand { font-weight: 700; color: var(--muted); letter-spacing: 0.02em; margin: 0 0 1.5rem; }
 .chooser { list-style: none; padding: 0; margin: 1.5rem 0 0; display: grid; gap: 0.6rem; }
 .chooser a {

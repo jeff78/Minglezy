@@ -19,18 +19,26 @@ import json
 import re
 import shutil
 import sys
+import urllib.parse
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from site_support import KEYS as SUPPORT_KEYS, LABELS as SUPPORT_LABELS, QUESTIONS, SUPPORT  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 PRIVACY_MD = ROOT / "docs" / "PRIVACY.md"
 CATALOG = ROOT / "Packages/MinglezyKit/Sources/MinglezyStore/Resources/Localizable.xcstrings"
+APP_CATALOGS = {
+    "features": ROOT / "Packages/MinglezyKit/Sources/MinglezyFeatures/Resources/Localizable.xcstrings",
+    "app": ROOT / "Minglezy/Resources/Localizable.xcstrings",
+}
 OUT = ROOT / "site"
 
 EMAIL = "jeff75080@gmail.com"
 
 # (code de l'app, dossier du site, nom de la langue dans cette langue)
 LANGUAGES = [
-    ("en", "en", "English"),
+    ("en", "en", "English (US)"),
     ("en-GB", "en-gb", "English (UK)"),
     ("fr", "fr", "Français"),
     ("de", "de", "Deutsch"),
@@ -46,6 +54,18 @@ LANGUAGES = [
     ("zh-Hans", "zh-hans", "简体中文"),
     ("zh-Hant", "zh-hant", "繁體中文"),
 ]
+
+# Identifiants d'ancre des huit sections, les mêmes dans toutes les langues. `#contact` sert d'adresse d'assistance à App Store Connect.
+SECTION_IDS = ["summary", "device", "icloud", "not-doing", "permissions", "plus", "rights", "contact"]
+
+# L'attribut de langue HTML (`lang`, `hreflang`) quand il diffère du code de l'app : l'anglais de l'app est l'anglais américain,
+# la langue par défaut du site (D155).
+LANG_ATTR = {"en": "en-US"}
+
+
+def lang_attr(code):
+    return LANG_ATTR.get(code, code)
+
 
 # Le titre de la page n'est pas dans l'app (elle affiche « Confidentialité ») : il est écrit ici, une fois par langue.
 TITLES = {
@@ -66,6 +86,23 @@ TITLES = {
     "zh-Hant": "Minglezy 隱私權政策",
 }
 
+# Le texte court du lien vers la politique, dans chaque langue (page d'aide et description de la fiche).
+PRIVACY_LABEL = {
+    "fr": "Politique de confidentialité", "en": "Privacy Policy", "en-GB": "Privacy Policy", "de": "Datenschutzerklärung",
+    "es": "Política de privacidad", "es-419": "Política de privacidad", "it": "Informativa sulla privacy",
+    "pt-BR": "Política de Privacidade", "pt-PT": "Política de Privacidade", "ru": "Политика конфиденциальности",
+    "ja": "プライバシーポリシー", "ko": "개인정보 처리방침", "hi": "गोपनीयता नीति", "zh-Hans": "隐私政策", "zh-Hant": "隱私權政策",
+}
+
+# Les conditions d'utilisation standard d'Apple, déjà utilisées dans l'app (`PlusLinks.termsOfService`).
+TERMS_URL = "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/"
+TERMS_LABEL = {
+    "fr": "Conditions d'utilisation", "en": "Terms of Use", "en-GB": "Terms of Use", "de": "Nutzungsbedingungen",
+    "es": "Términos de uso", "es-419": "Términos de uso", "it": "Condizioni d'uso", "pt-BR": "Termos de Uso",
+    "pt-PT": "Termos de Utilização", "ru": "Условия использования", "ja": "利用規約", "ko": "이용약관",
+    "hi": "उपयोग की शर्तें", "zh-Hans": "使用条款", "zh-Hant": "使用條款",
+}
+
 # Le mot « Langue », pour l'étiquette lue par un lecteur d'écran. Le nom de chaque langue s'écrit dans cette langue.
 LANGUAGE_LABEL = {
     "fr": "Langue", "en": "Language", "en-GB": "Language", "de": "Sprache", "es": "Idioma", "es-419": "Idioma", "it": "Lingua",
@@ -81,6 +118,7 @@ STYLE = """\
   --line: #e2e2e7;
   --accent: #3b3bd1;
   --chip: #f2f2f7;
+  --on-accent: #ffffff;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -90,6 +128,7 @@ STYLE = """\
     --line: #2c2c2e;
     --accent: #9a9aff;
     --chip: #1c1c1e;
+    --on-accent: #000000;
   }
 }
 * { box-sizing: border-box; }
@@ -103,7 +142,9 @@ body {
 }
 .wrap { max-width: 42rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
 h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 0.5rem; }
-h2 { font-size: 1.2rem; margin: 2rem 0 0.5rem; }
+h2 { font-size: 1.2rem; margin: 2rem 0 0.5rem; scroll-margin-top: 1rem; }
+h2:target { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 0.3em; }
+h3 { font-size: 1.05rem; margin: 1.5rem 0 0.35rem; }
 p { margin: 0 0 1rem; }
 .updated { color: var(--muted); font-size: 0.9rem; }
 a { color: var(--accent); }
@@ -138,6 +179,27 @@ details.lang li a:focus-visible { outline: 3px solid var(--accent); outline-offs
 details.lang li a[aria-current="page"] { color: var(--accent); font-weight: 600; }
 details.lang li a[aria-current="page"]::after { content: "\\2713"; }
 @media print { .top { display: none; } }
+.button {
+  display: inline-block; margin: 0.25rem 0 1.5rem; padding: 0.8rem 1.4rem; border-radius: 0.8rem; background: var(--accent);
+  color: var(--on-accent); font-weight: 600; text-decoration: none;
+}
+.button:hover { filter: brightness(1.08); }
+.button:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+details.faq { border-top: 1px solid var(--line); }
+details.faq:last-of-type { border-bottom: 1px solid var(--line); }
+details.faq > summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3rem; padding: 0.85rem 0.25rem;
+  cursor: pointer; list-style: none; font-weight: 600; -webkit-tap-highlight-color: transparent;
+}
+details.faq > summary::-webkit-details-marker { display: none; }
+details.faq > summary::after {
+  content: ""; flex: none; width: 0.5rem; height: 0.5rem; border: solid var(--muted); border-width: 0 2px 2px 0;
+  transform: translateY(-0.1rem) rotate(45deg); transition: transform 0.15s ease;
+}
+details.faq[open] > summary::after { transform: translateY(0.1rem) rotate(-135deg); }
+details.faq > summary:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; border-radius: 0.4rem; }
+details.faq > p { margin: 0 0.25rem 1rem; }
+.links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin: 2rem 0 0; padding: 0; list-style: none; font-size: 0.95rem; }
 .brand { font-weight: 700; color: var(--muted); letter-spacing: 0.02em; margin: 0 0 1.5rem; }
 .chooser { list-style: none; padding: 0; margin: 1.5rem 0 0; display: grid; gap: 0.6rem; }
 .chooser a {
@@ -173,34 +235,18 @@ LANG_JS = """\
 })();
 """
 
-REDIRECT_JS = """\
-// Ouvre la politique dans la langue du navigateur. Sans JavaScript, la liste des langues reste affichée.
-(function () {
-  var pages = %PAGES%;
-  var latam = ["419", "MX", "AR", "CO", "CL", "PE", "VE", "EC", "GT", "CU", "BO", "DO", "HN", "PY", "SV", "NI", "CR", "PA", "UY", "PR"];
-  var british = ["GB", "IE", "AU", "NZ", "ZA", "IN"];
-  function pick(tag) {
-    var parts = String(tag).replace("_", "-").split("-");
-    var lang = parts[0].toLowerCase();
-    var rest = parts.slice(1).map(function (p) { return p.toUpperCase(); });
-    var region = rest.filter(function (p) { return p.length === 2 || /^\\d{3}$/.test(p); })[0] || "";
-    if (lang === "zh") {
-      var traditional = rest.indexOf("HANT") !== -1 || ["TW", "HK", "MO"].indexOf(region) !== -1;
-      return traditional ? "zh-hant" : "zh-hans";
-    }
-    if (lang === "pt") return region === "PT" ? "pt-pt" : "pt-br";
-    if (lang === "es") return latam.indexOf(region) !== -1 ? "es-419" : "es";
-    if (lang === "en") return british.indexOf(region) !== -1 ? "en-gb" : "en";
-    return pages.indexOf(lang) !== -1 ? lang : null;
-  }
-  if (location.search.indexOf("langues") !== -1) return;
-  var wanted = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || "en"];
-  for (var i = 0; i < wanted.length; i++) {
-    var folder = pick(wanted[i]);
-    if (folder) { location.replace(folder + "/"); return; }
-  }
-  location.replace("en/");
-})();
+# Lu par Cloudflare Pages et Netlify (GitHub Pages l'ignore) : en-têtes de sécurité, et un cache court pour que une correction
+# de la politique soit vue vite.
+HEADERS = """\
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Cache-Control: public, max-age=300
+
+/assets/*
+  Cache-Control: public, max-age=3600
 """
 
 
@@ -261,30 +307,30 @@ GLOBE = (
 )
 
 
-def top_bar(current_code, prefix):
+def top_bar(current_code, prefix, suffix=""):
     """La barre du haut : le nom de l'app, et un sélecteur de langue qui montre la langue courante."""
     names = {code: name for code, _, name in LANGUAGES}
     items = []
     for code, folder, name in LANGUAGES:
         current = ' aria-current="page"' if code == current_code else ""
-        items.append(f'<li><a href="{prefix}{folder}/" lang="{code}" hreflang="{code}"{current}>{html.escape(name)}</a></li>')
+        items.append(f'<li><a href="{prefix}{folder}/{suffix}" lang="{lang_attr(code)}" hreflang="{lang_attr(code)}"{current}>{html.escape(name)}</a></li>')
     label = html.escape(f"{LANGUAGE_LABEL[current_code]}, {names[current_code]}", quote=True)
     return (
         '<header class="top">\n<p class="brand">Minglezy</p>\n<details class="lang">\n'
-        f'<summary aria-label="{label}" lang="{current_code}">{GLOBE}<span>{html.escape(names[current_code])}</span></summary>\n'
+        f'<summary aria-label="{label}" lang="{lang_attr(current_code)}">{GLOBE}<span>{html.escape(names[current_code])}</span></summary>\n'
         f'<ul>{"".join(items)}</ul>\n</details>\n</header>'
     )
 
 
-def head(lang, title, description, css, base, folder):
+def head(lang, title, description, css, base, folder, slug=""):
     extra = ""
     if base:
-        extra += f'<link rel="canonical" href="{page_url(base, folder)}">\n'
+        extra += f'<link rel="canonical" href="{page_url(base, folder)}{slug}">\n'
         for code, other, _ in LANGUAGES:
-            extra += f'<link rel="alternate" hreflang="{code}" href="{page_url(base, other)}">\n'
-        extra += f'<link rel="alternate" hreflang="x-default" href="{page_url(base, "")}">\n'
+            extra += f'<link rel="alternate" hreflang="{lang_attr(code)}" href="{page_url(base, other)}{slug}">\n'
+        extra += f'<link rel="alternate" hreflang="x-default" href="{page_url(base, "")}{slug}">\n'
     return (
-        f'<!doctype html>\n<html lang="{lang}">\n<head>\n<meta charset="utf-8">\n'
+        f'<!doctype html>\n<html lang="{lang_attr(lang)}">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
         '<meta name="color-scheme" content="light dark">\n'
         f'<meta http-equiv="Content-Security-Policy" content="{CSP}">\n'
@@ -295,38 +341,93 @@ def head(lang, title, description, css, base, folder):
     )
 
 
-def build_policy(strings, title_fr, updated_fr, sections, code, folder, base):
+def build_policy(strings, title_fr, updated_fr, sections, code, folder, base, root=False):
+    """Une page de politique. La racine du site est la même page en anglais américain, langue par défaut : l'adresse donnée à
+    App Store Connect doit montrer la politique elle-même, pas une liste de langues."""
+    prefix = "" if root else "../"
     title = TITLES[code]
     updated = translate(strings, updated_fr, code)
     body = []
     first_paragraph = ""
-    for heading, paragraphs in sections:
-        body.append(f"<h2>{html.escape(translate(strings, heading, code))}</h2>")
+    if len(sections) != len(SECTION_IDS) or sections[-1][0] != "Contact":
+        raise SystemExit("Les sections de docs/PRIVACY.md ont changé : mettre SECTION_IDS à jour (la dernière doit être « Contact »).")
+    for (heading, paragraphs), anchor in zip(sections, SECTION_IDS):
+        body.append(f'<h2 id="{anchor}">{html.escape(translate(strings, heading, code))}</h2>')
         for paragraph in paragraphs:
             text = translate(strings, paragraph, code)
             if not first_paragraph:
                 first_paragraph = text
             body.append(f"<p>{paragraph_html(text)}</p>")
+    scripts = f'<script src="{prefix}assets/lang.js"></script>\n'
     return (
-        head(code, title, first_paragraph, "../assets/style.css", base, folder)
+        head(code, title, first_paragraph, f"{prefix}assets/style.css", base, folder)
         + '<body>\n<div class="wrap">\n'
-        + top_bar(code, "../")
+        + top_bar(code, prefix)
         + f"\n<main>\n<h1>{html.escape(title)}</h1>\n"
         + f'<p class="updated">{html.escape(updated)}</p>\n'
         + "\n".join(body)
-        + '\n</main>\n</div>\n<script src="../assets/lang.js"></script>\n</body>\n</html>\n'
+        + f'\n<ul class="links"><li><a href="support/">{html.escape(SUPPORT[code]["title"])}</a></li></ul>'
+        + f"\n</main>\n</div>\n{scripts}</body>\n</html>\n"
     )
 
 
-def build_index(base):
-    links = "".join(
-        f'<li><a href="{folder}/" lang="{code}" hreflang="{code}">{html.escape(name)}</a></li>' for code, folder, name in LANGUAGES
+def app_label(code, name):
+    """Le nom d'un réglage tel que l'app l'affiche dans cette langue, lu dans le catalogue de l'app."""
+    catalog, key = SUPPORT_LABELS[name]
+    strings = json.loads(APP_CATALOGS[catalog].read_text(encoding="utf-8"))["strings"]
+    return translate(strings, key, code)
+
+
+def support_text(code, key):
+    """Un texte de la page d'aide : les noms de l'app en gras, l'adresse e-mail en lien."""
+    text = SUPPORT[code][key]
+    if code == "fr":
+        text = text.replace(" ?", "\u00a0?")  # le « ? » reste accroché au mot qui le précède
+    out = html.escape(text, quote=False)
+    for name in SUPPORT_LABELS:
+        out = out.replace("{" + name + "}", f"<strong>{html.escape(app_label(code, name), quote=False)}</strong>")
+    out = out.replace("{email}", f'<a href="mailto:{EMAIL}">{EMAIL}</a>')
+    if "{" in out:
+        raise SystemExit(f"Repère non remplacé dans la page d'aide ({code}, {key}) : {out}")
+    return out
+
+
+def mailto(code):
+    """Le lien « Écrire » : un e-mail déjà adressé, avec un sujet et un modèle (modèle d'iPhone, versions, ce qui s'est passé)
+    dans la langue de la page."""
+    subject = urllib.parse.quote(SUPPORT[code]["mail_subject"], safe="")
+    body = urllib.parse.quote(SUPPORT[code]["mail_body"], safe="")
+    return f"mailto:{EMAIL}?subject={subject}&body={body}"
+
+
+def build_support(code, folder, base, root=False):
+    """La page d'aide et de contact : l'adresse d'assistance de la fiche App Store. Dans la langue par défaut à la racine du site."""
+    missing = [key for key in SUPPORT_KEYS if key not in SUPPORT[code]]
+    if missing:
+        raise SystemExit(f"Page d'aide incomplète en {code} : {missing}")
+    # /support/ est à un niveau de la racine, /<langue>/support/ à deux.
+    up = "../" if root else "../../"
+    questions = "".join(
+        f'<details class="faq">\n<summary>{support_text(code, "q" + n)}</summary>\n<p>{support_text(code, "a" + n)}</p>\n</details>\n'
+        for n in QUESTIONS
+    )
+    title = SUPPORT[code]["title"]
+    slug = "support/"
+    links = (
+        f'<ul class="links"><li><a href="../">{html.escape(PRIVACY_LABEL[code])}</a></li>'
+        f'<li><a href="{TERMS_URL}" rel="noopener">{html.escape(TERMS_LABEL[code])}</a></li></ul>'
     )
     return (
-        head("en", "Minglezy", "Minglezy privacy policy", "assets/style.css", base, "")
-        + '<body>\n<div class="wrap">\n<p class="brand">Minglezy</p>\n<main>\n<h1>Minglezy</h1>\n'
-        + f'<ul class="chooser">{links}</ul>\n</main>\n</div>\n'
-        + '<script src="assets/redirect.js"></script>\n</body>\n</html>\n'
+        head(code, title, re.sub(r"<[^>]+>", "", support_text(code, "intro")), f"{up}assets/style.css", base, folder, slug)
+        + '<body>\n<div class="wrap">\n'
+        + top_bar(code, up, slug)
+        + f"\n<main>\n<h1>{html.escape(title)}</h1>\n"
+        + f"<p>{support_text(code, 'intro')}</p>\n"
+        + f'<p><a class="button" href="{html.escape(mailto(code), quote=True)}">{html.escape(SUPPORT[code]["cta"])}</a></p>\n'
+        + f"<h2>{support_text(code, 'h_help')}</h2>\n<p>{support_text(code, 'help')}</p>\n"
+        + f"<h2>{support_text(code, 'h_faq')}</h2>\n{questions}"
+        + f"{links}\n"
+        + f'</main>\n</div>\n<script src="{up}assets/lang.js"></script>\n</body>\n</html>\n'
     )
 
 
@@ -344,20 +445,26 @@ def main():
         shutil.rmtree(OUT)
     (OUT / "assets").mkdir(parents=True)
     (OUT / "assets" / "style.css").write_text(STYLE, encoding="utf-8")
-    pages = json.dumps([folder for _, folder, _ in LANGUAGES])
     (OUT / "assets" / "lang.js").write_text(LANG_JS, encoding="utf-8")
-    (OUT / "assets" / "redirect.js").write_text(REDIRECT_JS.replace("%PAGES%", pages), encoding="utf-8")
-    (OUT / "index.html").write_text(build_index(base), encoding="utf-8")
+    # La racine : la politique en anglais américain, langue par défaut, avec le sélecteur. Aucune redirection selon le navigateur.
+    (OUT / "index.html").write_text(
+        build_policy(strings, title_fr, updated_fr, sections, "en", "en", base, root=True), encoding="utf-8"
+    )
     for code, folder, _ in LANGUAGES:
-        (OUT / folder).mkdir()
+        (OUT / folder / "support").mkdir(parents=True)
         (OUT / folder / "index.html").write_text(
             build_policy(strings, title_fr, updated_fr, sections, code, folder, base), encoding="utf-8"
         )
+        (OUT / folder / "support" / "index.html").write_text(build_support(code, folder, base), encoding="utf-8")
+    # L'aide, comme la politique : l'anglais américain à la racine.
+    (OUT / "support").mkdir()
+    (OUT / "support" / "index.html").write_text(build_support("en", "en", base, root=True), encoding="utf-8")
 
     robots = "User-agent: *\nAllow: /\n"
     if base:
         robots += f"Sitemap: {base}/sitemap.xml\n"
         urls = [page_url(base, "")] + [page_url(base, folder) for _, folder, _ in LANGUAGES]
+        urls += [f"{base}/support/"] + [f"{page_url(base, folder)}support/" for _, folder, _ in LANGUAGES]
         sitemap = (
             '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
             + "".join(f"  <url><loc>{u}</loc></url>\n" for u in urls)
@@ -365,9 +472,10 @@ def main():
         )
         (OUT / "sitemap.xml").write_text(sitemap, encoding="utf-8")
     (OUT / "robots.txt").write_text(robots, encoding="utf-8")
+    (OUT / "_headers").write_text(HEADERS, encoding="utf-8")
     (OUT / ".nojekyll").write_text("", encoding="utf-8")  # GitHub Pages : servir les fichiers tels quels
 
-    print(f"Site écrit dans {OUT.relative_to(ROOT)} : {len(LANGUAGES)} langues, {len(sections)} sections.")
+    print(f"Site écrit dans {OUT.relative_to(ROOT)} : {len(LANGUAGES)} langues, {len(sections)} sections, une page d'aide par langue.")
 
 
 if __name__ == "__main__":
