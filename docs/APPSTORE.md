@@ -114,6 +114,26 @@ TEST_RUNNER_SHOTS_DIR=docs/appstore/screenshots/en-US xcodebuild test -project M
 - La transcription de la capture 09 est un texte fixé du faux moteur de parole (« Pick up the train tickets, then call Anna about Friday dinner. »). Le tramway de la capture 01 est à Lisbonne, comme le voyage des données d'exemple.
 - Les heures dans les listes sont celles de l'exécution, pas 9:41. Les légendes ne sont pas dans les images : App Store Connect accepte les captures brutes.
 
+## Vidéos d'aperçu
+
+Deux vidéos **en anglais américain**, sans son ni musique, dans [appstore/previews/en-US](appstore/previews/en-US) (D166). Elles sont produites par `Scripts/record_preview.sh` : un test d'interface (`PreviewVideoTests`) conduit l'app dans le simulateur pendant que `simctl` le filme, puis `Scripts/make_preview.py` monte le résultat. Chaque appui de doigt est montré par un rond (`-show-touches`, DEBUG seulement). Les notes sont **en galerie** (pas en liste) dès la première image, et la note de pièces jointes n'a pas sa vidéo d'exemple, dont la vignette est un aplat bleu (`-demo-no-video`).
+
+| Fichier | Durée | Légendes | Plus |
+|---|---|---|---|
+| preview-a.mp4 | 22 s | Write your notes, Turn ideas into tasks, Plan your days, Search notes and tasks, Organize with folders | non |
+| preview-b.mp4 | 27 s | Add photos, PDFs, places and more, Calculate and graph in your notes, Lock your private notes | oui, badge « Subscription feature » sur les deux dernières |
+
+Format : 886 × 1920, H.264 High niveau 4.0, 30 images par seconde, 11 Mbit/s, avec une piste audio stéréo AAC **muette**. Pour aucune piste du tout : `--no-audio-track`. Pour refaire une vidéo (environ cinq minutes) : `Scripts/record_preview.sh a` ou `b`. Il faut ffmpeg, Pillow (`python3 -m pip install pillow`) et un simulateur dont le nom contient « 18 Pro Max ».
+
+**Règles d'Apple prises en compte** (pages « App preview specifications » et « App previews », lues le 12 novembre 2026) : 15 à 30 secondes, trois aperçus au plus par taille et par langue, texte et ronds de toucher permis, rien que l'app (pas de main, pas de personne, pas de prix, pas de carte de marque), signaler ce qui demande un achat. Les chiffres du format viennent d'un résumé de la page : App Store Connect les vérifie à l'envoi.
+
+**Ce qui reste risqué, à savoir avant d'envoyer**
+- Apple écrit « footage captured on device ». Ces vidéos viennent du **simulateur**, pas d'un iPhone. Si App Store Connect ou la relecture le refuse, refaire les parcours sur un vrai iPhone (QuickTime, câble) avec les mêmes légendes.
+- La vidéo A montre des **dates** (calendrier de novembre 2026, échéances). Apple demande d'éviter les références qui font vieillir la vidéo. Le calendrier ne s'en passe pas : si la relecture insiste, retirer la scène « Plan your days ».
+- Les heures des notes dans les listes sont celles de l'exécution, pas 9:41 comme la barre d'état.
+- Sont simulés : l'abonnement (`-fake-plus`), la permission et les événements du Calendrier (`-fake-calendar`, vidéo A). La transcription d'un son n'est pas dans les vidéos, parce qu'elle passait par un faux moteur de parole dont le texte n'est pas celui d'un vrai iPhone. Le verrou s'ouvre par le mot de passe, sans faux Face ID.
+- Les vidéos pèsent 29 et 38 Mo. Les garder dans le dépôt est un choix à faire.
+
 ## Icône
 
 `Minglezy/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png`, 1024 × 1024 sans transparence et sans coins arrondis (iOS applique le masque) : le « M » en ruban, dégradé du bleu au violet, sur un fond presque noir (D163). Le logo d'origine est gardé dans `docs/appstore/Logo-source.png` (1254 × 1254, avec sa tuile arrondie et des marges noires, donc inutilisable tel quel). L'icône en est tirée par recadrage, le « M » occupant environ 68 % de la largeur.

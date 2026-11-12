@@ -71,6 +71,8 @@ public enum DemoData {
     /// Des photos libres de droit dans les notes d'exemple, pour les captures de la fiche App Store (`-demo-photos`, D164).
     /// Elles sont dans `Minglezy/DemoImages` (CC0, sources dans `docs/appstore/IMAGE-CREDITS.md`) et ne vont pas dans l'app publiée.
     static let hasPhotos = ProcessInfo.processInfo.arguments.contains("-demo-photos")
+    /// `-demo-no-video` : la note de pièces jointes n'a pas sa vidéo, dont la vignette est un aplat bleu peu flatteur (vidéos d'aperçu, D166).
+    static let hasNoVideo = ProcessInfo.processInfo.arguments.contains("-demo-no-video")
 
     /// Le titre de chaque note qui porte une photo, et le nom du fichier.
     static var photos: [String: String] {

@@ -76,9 +76,9 @@ Les tests d'interface lancent l'app avec `-reset-data`, qui repart d'une base vi
 
 Au 12 novembre 2026 : environ 925 tests unitaires et 250 tests d'interface. Deux tests d'interface sont instables dans la suite complète (`NotesTests.testAnyColorCanBePickedFromTheSystemPicker`, `SpacesTests.testDraggingATaskInAFolderKeepsItsPlace`), voir D148 et D152.
 
-Arguments de lancement réservés aux tests : `-reset-data`, `-first-launch`, `-demo-data`, `-demo-english`, `-many-folders`, `-many-tags`, `-fake-plus`, `-fake-plus-off`, `-fake-sync`, `-fake-biometrics`, `-fake-transcriber`, `-fake-calendar`, `-force-dark`, `-demo-attachments`, `-demo-shared`, `-demo-shared-folder`, `-enable-collaboration` (décisions D41, D47, D84, D99, D114 à D118, D123, D128, D151, D152, D158 et D161). Ils ne sont lus que dans la configuration Debug : l'app publiée (Release) les ignore tous, et le code de démonstration n'y est même pas compilé.
+Arguments de lancement réservés aux tests : `-reset-data`, `-first-launch`, `-demo-data`, `-demo-english`, `-demo-no-video`, `-many-folders`, `-many-tags`, `-fake-plus`, `-fake-plus-off`, `-fake-sync`, `-fake-biometrics`, `-fake-transcriber`, `-fake-calendar`, `-force-dark`, `-demo-attachments`, `-demo-shared`, `-demo-shared-folder`, `-show-touches` (un rond à chaque appui, pour les vidéos) et `-enable-collaboration` (décisions D41, D47, D84, D99, D114 à D118, D123, D128, D151, D152, D158, D161 et D166). Ils ne sont lus que dans la configuration Debug : l'app publiée (Release) les ignore tous, et le code de démonstration n'y est même pas compilé.
 
-Les captures de la fiche App Store se produisent avec `ScreenshotTests` (voir [docs/APPSTORE.md](docs/APPSTORE.md)).
+Les captures de la fiche App Store se produisent avec `ScreenshotTests`, et ses deux vidéos d'aperçu avec `Scripts/record_preview.sh a|b` (voir [docs/APPSTORE.md](docs/APPSTORE.md)).
 
 ## Synchronisation iCloud
 

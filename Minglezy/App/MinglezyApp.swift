@@ -112,6 +112,8 @@ struct MinglezyApp: App {
         // La collaboration est sortie de la V1 (D151) : seuls les tests d'interface la rouvrent, avant que les services existent.
         #if DEBUG
             if arguments.contains("-enable-collaboration") { Collaboration.isEnabled = true }
+            // Les vidéos de la fiche App Store montrent chaque appui de doigt (D166).
+            TouchIndicator.installIfRequested()
         #endif
         // L'affichage des tâches et des notes est retenu d'un lancement à l'autre : les tests repartent toujours du même (D108).
         if arguments.contains("-reset-data") { DisplayDefaults.resetForTests(factory: arguments.contains("-factory-settings")) }

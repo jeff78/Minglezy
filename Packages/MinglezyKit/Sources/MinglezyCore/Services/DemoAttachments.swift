@@ -24,14 +24,15 @@ extension DemoData {
         let sound = temporary.appending(path: tr("Mémo vocal.wav", "Voice memo.wav"))
         try sampleWAV(seconds: 3).write(to: sound)
         let video = temporary.appending(path: tr("Balade au parc.mp4", "Walk in the park.mp4"))
-        try await sampleVideo(at: video)
+        if !hasNoVideo { try await sampleVideo(at: video) }
         let text = temporary.appending(path: tr("Liste de courses.txt", "Shopping list.txt"))
         try Data(tr("Pain\nLait\nPommes\n", "Bread\nMilk\nApples\n").utf8).write(to: text)
 
-        let files = [
-            (video, tr("Balade au parc.mp4", "Walk in the park.mp4")), (sound, tr("Mémo vocal", "Voice memo")),
+        var files = [
+            (sound, tr("Mémo vocal", "Voice memo")),
             (pdf, tr("Contrat de location.pdf", "Rental agreement.pdf")), (text, tr("Liste de courses.txt", "Shopping list.txt")),
         ]
+        if !hasNoVideo { files.insert((video, tr("Balade au parc.mp4", "Walk in the park.mp4")), at: 0) }
         for (url, name) in files {
             if let imported = try await services.notes.addAttachment(fileAt: url, name: name, noteId: note.id) {
                 blocks.append(imported.block)

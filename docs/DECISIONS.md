@@ -2109,6 +2109,17 @@ Ce que Jeff demande contredit D61 : toutes les occurrences visibles dans le cale
 - **Corrigé au passage.** `UpToDateSync` (D161) avait été insérée entre le commentaire de `TestLaunch` et sa définition : retirée avec `-fake-sync`.
 - **Limites.** Quelques visages de dos ou de loin (photos Unsplash en CC0, aucun portrait identifiable) ; le dossier et la recherche restent des listes (le choix de la galerie ne s'y applique pas, constaté sur les captures) ; la galerie coupe sa dernière rangée sous la barre d'onglets, comme le fait une liste qui défile ; pas de relecture d'un designer.
 
+### D166. Deux vidéos d'aperçu pour la fiche, avec un rond à chaque appui
+
+*Demande de Jeff le 12 novembre 2026 : deux vidéos de présentation en anglais américain, avec le curseur visible à chaque appui. Les règles d'Apple ont été relues dans ses pages officielles. Détails et commande dans `docs/APPSTORE.md`.*
+
+- **Les deux vidéos.** A (22 s) : écrire, transformer en tâches, planifier, chercher, ranger. B (27 s) : pièces jointes, calculs et graphique, note verrouillée (badge « Subscription feature »). Sans son. Résultats dans `docs/appstore/previews/en-US`.
+- **Le rond de toucher** (`TouchIndicator`, argument `-show-touches`, DEBUG seulement, D47). Le simulateur ne filme que l'écran de l'appareil, sans marque de toucher : l'app dessine un rond à chaque appui, par un échange de `UIWindow.sendEvent`. Les appuis fabriqués par XCUITest passent par là comme de vrais doigts. Le clavier système n'est pas touché.
+- **Corrections après le premier montage** (retours de Jeff). Plus de carte de fin ni d'icône, plus de nom de marque ni de mot sur le temps dans les légendes (« en un instant », « d'un coup d'œil »), un badge sans nom de marque pour ce qui demande un abonnement. Plus de scène de transcription ni de faux Face ID : ils montraient un comportement simulé.
+- **Galerie et pièces jointes (retours de Jeff).** Les notes sont montrées en galerie, pas en liste : le choix se fait avant le début du film et l'app le retient (D108). La vidéo d'exemple « Walk in the park.mp4 » est retirée de la note de pièces jointes par `-demo-no-video` (DEBUG, `DemoData.hasNoVideo`), car sa vignette est un aplat bleu peu flatteur. Les autres arguments et les autres tests n'en dépendent pas.
+- **Montage.** `simctl recordVideo` n'écrit pas d'image quand l'écran ne bouge pas : ni le début ni la fin du fichier ne donnent l'heure. Le script fait passer la barre d'état de 9:40 à 9:41 pendant l'enregistrement, détecte ce changement dans la vidéo et cale la chronologie du test dessus. Les attentes de XCUITest sont accélérées (`speed`), les appuis restent à vitesse normale. Le brut est d'abord mis à 30 images par seconde, sans quoi les passages immobiles disparaissaient.
+- **Non vérifié.** L'acceptation par App Store Connect et par la relecture. Risques connus : enregistrement du simulateur et non d'un iPhone, dates visibles dans le calendrier de la vidéo A (voir `docs/APPSTORE.md`). Aucun designer n'a regardé les légendes.
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.
