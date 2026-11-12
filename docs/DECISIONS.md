@@ -2132,6 +2132,14 @@ Ce que Jeff demande contredit D61 : toutes les occurrences visibles dans le cale
 - **Vérifié.** Les 135 tests de synchronisation passent. Ils n'exercent pas `CloudKitSyncService` (il faut CloudKit réel) : la correction n'est pas testée.
 - **À vérifier sur l'iPhone.** Rallumer l'interrupteur doit donner « Synchronisation en cours » puis « Tout est à jour ». Si l'interrupteur se rééteint encore, il faut le journal `com.minglezy.app`, catégorie `sync`.
 
+### D167. Les cartes de pièce jointe gardent leur couleur sous une feuille
+
+*Retour de Jeff le 12 novembre 2026 : sur la capture 09 de la fiche (transcription), le bouton de lecture de « Voice memo » est gris au lieu de l'indigo de l'app.*
+
+- **Cause.** L'icône de la carte (`AttachmentCardView.symbolView`) prend `UIColor.tintColor`. Quand une feuille s'ouvre par-dessus, UIKit passe la teinte de ce qui est dessous en mode « grisé » (`tintAdjustmentMode = .dimmed`) : l'indigo devenait gris (104, 104, 105 sur la capture). Cela arrive aussi à l'écran, pour toute feuille ouverte depuis une note.
+- **Correction.** `symbolView.tintAdjustmentMode = .normal` : le bouton de lecture et l'icône des fichiers gardent leur teinte. Capture 09 refaite (`docs/appstore/screenshots/en-US/09-transcription.png`) : le cercle est maintenant (63, 73, 170).
+- **Ce qui reste.** Ce n'est pas tout à fait l'indigo de l'app (79, 91, 213) : la feuille assombrit toute la page de 20 % (le fond blanc de la page est à 204 au lieu de 255), et l'icône suit. Pour avoir l'indigo plein sur la capture, il faudrait que la feuille ne grise pas la page, ce qui change l'interface et n'a pas été fait.
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.

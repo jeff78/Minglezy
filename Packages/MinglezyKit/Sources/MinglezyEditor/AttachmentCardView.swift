@@ -55,6 +55,9 @@ final class CardView: UIView, UIContextMenuInteractionDelegate {
 
         symbolView.contentMode = .center
         symbolView.tintColor = content.isUnavailable ? .secondaryLabel : .tintColor
+        // Quand une feuille s'ouvre par-dessus (transcription, aperçu), iOS grise la teinte de ce qui est dessous : le bouton de lecture
+        // et l'icône du fichier gardent leur couleur.
+        symbolView.tintAdjustmentMode = .normal
         symbolView.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: isWide ? 36 : 26, weight: .regular)
 
         badgeView.contentMode = .center
