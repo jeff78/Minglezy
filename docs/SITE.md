@@ -1,11 +1,29 @@
 # Site de Minglezy
 
-Le site ne contient **que la politique de confidentialité**, dans les quinze langues de l'app. Il est statique : des fichiers HTML et un fichier de style, sans JavaScript de suivi, sans cookie, sans police ni image venues d'ailleurs. Une politique de sécurité (`Content-Security-Policy`) interdit tout chargement extérieur.
+Le site ne contient que la **politique de confidentialité** et la **page d'aide** (l'URL d'assistance exigée par l'App Store), dans les quinze langues de l'app. Il est statique : des fichiers HTML et un fichier de style, sans JavaScript de suivi, sans cookie, sans police ni image venues d'ailleurs. Une politique de sécurité (`Content-Security-Policy`) interdit tout chargement extérieur.
 
 ## Où est-il
 
 - `site/` : le site prêt à publier. **C'est ce dossier qu'on envoie à l'hébergeur**, rien d'autre.
 - `Scripts/build_site.py` : le générateur. Il n'est pas dans `site/`, donc il n'est pas publié.
+
+## Langue par défaut
+
+La langue par défaut du site est l'**anglais américain** : la racine (`/`) est la politique en anglais, étiquetée « English (US) », et rien n'envoie un visiteur vers une autre langue selon son navigateur. Pour lire une autre langue, on utilise le sélecteur, ou l'adresse de la langue (`/fr/`, `/ja/`, …). L'anglais britannique est une langue à part (`/en-gb/`).
+
+## La page d'aide (URL d'assistance)
+
+`/<langue>/support/` est une vraie page d'aide, pas la politique. Elle contient :
+
+- l'adresse de contact, et un bouton **« Écrire un e-mail »** qui ouvre un message déjà adressé, avec un sujet et un modèle à remplir (modèle d'iPhone, version d'iOS, version de Minglezy, ce qui s'est passé), dans la langue de la page ;
+- sept questions fréquentes, repliables : gérer ou arrêter l'abonnement, restaurer les achats, exporter ses notes, supprimer ses données, une synchronisation qui ne marche pas, retrouver une note supprimée (« Suppressions récentes », 30 jours), un mot de passe oublié sur une note verrouillée ;
+- les liens vers la politique de confidentialité et les conditions d'utilisation d'Apple.
+
+Les pages de la politique renvoient vers l'aide par un lien en bas de page, dans la langue de la page.
+
+Les noms de l'app (« Réglages », « Exporter mes notes et mes tâches », « Restaurer les achats », « Supprimer mes données iCloud », « Synchroniser avec iCloud », « Suppressions récentes » et les onglets « Notes » et « Dossiers ») sont lus dans les catalogues de l'app, dans la langue de la page : la page dit ce que l'utilisateur voit à l'écran. Elle ne promet aucun délai de réponse. Pour le mot de passe oublié, elle dit seulement ce qui est établi : sans le mot de passe, personne ne peut lire la note, et Face ID ou Touch ID l'ouvre s'il a été activé.
+
+Les textes sont dans `Scripts/site_support.py` (quinze langues). Une langue incomplète ou un repère non remplacé arrête le générateur.
 
 ## Changer de langue
 
@@ -33,10 +51,43 @@ python3 Scripts/build_site.py --base-url https://exemple.fr/minglezy
 
 Puis commiter `site/` avec le changement de texte.
 
-## Adresses à donner à App Store Connect
+## Ce que l'App Store contrôle, et ce que le site fait
 
-- **Politique de confidentialité** : la racine du site (`/`). Elle ouvre la langue du navigateur et, sans JavaScript, montre la liste des langues. On peut aussi saisir l'adresse d'une langue précise dans chaque localisation de la fiche (`/fr/`, `/en/`, `/ja/`, …).
-- **URL d'assistance** : elle est obligatoire et le site n'a pas de page d'assistance. La politique porte l'adresse de contact, mais Apple peut demander une page d'assistance à part.
+| Exigence | Comment le site y répond |
+|---|---|
+| L'adresse de la politique doit montrer la politique, sans identification | La racine (`/`) **est** la politique en anglais, avec le sélecteur de langue. Une page par langue existe aussi (`/fr/`, `/ja/`, …). Aucun mur, aucun cookie. |
+| Politique dans la langue de la fiche | Une adresse par langue, à saisir dans chaque localisation. |
+| Liens vers la politique **et** les conditions dans la fiche (3.1.2, abonnement) | Voir ci-dessous : un bloc de deux lignes en fin de description. |
+| URL d'assistance avec un contact | Une **page d'aide et de contact** par langue (`/<langue>/support/`, et `/support/` en anglais), avec l'adresse e-mail et quatre questions fréquentes (abonnement, restauration, export, suppression). |
+| Page stable, en HTTPS | À l'hébergeur : certificat valide, pas de blocage par pays ni par `robots.txt`. `check_site.py` le contrôle. |
+
+Le site **n'est pas mis en avant** : la description ne contient que le lien de la politique et celui des conditions, jamais l'adresse du site seule.
+
+## Les liens à coller dans la fiche
+
+```
+python3 Scripts/appstore_links.py https://ADRESSE-DU-SITE
+```
+
+Le script écrit, pour chacune des quinze langues, l'adresse de la politique, l'adresse d'assistance et le bloc à coller **en fin de description** :
+
+```
+Politique de confidentialité
+https://ADRESSE-DU-SITE/fr/
+
+Conditions d'utilisation
+https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+```
+
+Les conditions sont celles, standard, d'Apple : l'app les utilise déjà (`PlusLinks.termsOfService`). Si Apple n'affiche pas ces adresses comme des liens cliquables dans la description, le champ « Contrat de licence » d'App Store Connect peut porter le texte des conditions à la place : à vérifier au moment de la saisie.
+
+## Contrôler le site en ligne, avant de saisir son adresse
+
+```
+python3 Scripts/check_site.py https://ADRESSE-DU-SITE
+```
+
+Pour la racine, les quinze pages de langue et leurs pages d'aide : réponse 200, HTTPS, aucune redirection, type `text/html`, pas de `noindex`, langue de la page, titre, les huit sections avec l'ancre `#contact`, adresse e-mail, neuf paragraphes, et identité avec le fichier de `site/` (une version périmée est signalée). Il vérifie aussi `robots.txt` et que les conditions d'Apple répondent. Code de sortie 1 au moindre échec. `--allow-http` sert à un essai local seulement.
 
 ## Publier
 
@@ -44,4 +95,4 @@ Aucun hébergement n'est choisi ni payé. N'importe quel hébergeur de fichiers 
 
 ## Ce qui n'est pas vérifié
 
-Le rendu a été vu dans Safari du simulateur (français, japonais, hindi, clair et sombre), les liens et la structure des seize pages ont été contrôlés par script, et la redirection par langue a été testée sur 22 cas. Le site n'a pas été essayé sur un vrai hébergeur.
+Le rendu a été vu dans Safari du simulateur (français, japonais, hindi, clair et sombre), les liens et la structure des seize pages ont été contrôlés par script, et la racine reste en anglais américain même avec un navigateur en français (essayé dans le simulateur). Le site n'a pas été essayé sur un vrai hébergeur.

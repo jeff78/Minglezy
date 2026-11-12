@@ -1983,7 +1983,7 @@ Ce que Jeff demande contredit D61 : toutes les occurrences visibles dans le cale
 
 *Demande de Jeff le 12 novembre 2026 : un dossier pour héberger le site de l'app, qui ne contient que les politiques dans toutes les langues. Détails et mode d'emploi dans `docs/SITE.md`.*
 
-- **Contenu.** Seulement la politique de confidentialité (huit sections, date, contact), en quinze langues, une page par langue (`site/fr/`, `site/ja/`, …) et une racine qui ouvre la langue du navigateur (liste des langues sans JavaScript).
+- **Contenu.** Seulement la politique de confidentialité (huit sections, date, contact), en quinze langues, une page par langue (`site/fr/`, `site/ja/`, …) et une racine (voir D154).
 - **Changement de langue.** Un sélecteur compact en haut à droite : un bouton avec le globe et la langue courante, qui déroule la liste des quinze langues, chacune écrite dans sa langue, avec une coche sur la langue active. Il repose sur `<details>`, donc il marche sans JavaScript ; un petit script le referme en touchant ailleurs ou avec Échap. Libellé lu par un lecteur d'écran dans la langue de la page, cibles de 44 points, mode sombre et impression gérés. (Une première version affichait quinze pastilles et prenait la moitié de l'écran d'un téléphone.)
 - **Même texte que l'app.** `Scripts/build_site.py` lit `docs/PRIVACY.md` et cherche chaque phrase dans le catalogue de l'app pour ses traductions. Il s'arrête si une phrase ou une traduction manque. Le titre de page est écrit dans le script (l'app n'affiche que « Confidentialité »).
 - **Fidèle à la politique.** Aucun suivi, aucun cookie, aucune ressource extérieure, `Content-Security-Policy` restrictive, `referrer` coupé. Une page qui contredirait « ne te suit pas » serait absurde.
@@ -1991,6 +1991,39 @@ Ce que Jeff demande contredit D61 : toutes les occurrences visibles dans le cale
 - **Vérifié.** Structure et liens des seize pages par script, redirection par langue sur 22 cas, rendu dans Safari du simulateur (français, japonais, hindi, clair et sombre). Un défaut de style (liste des langues en puces) a été trouvé et corrigé.
 - **Non vérifié.** Un vrai hébergeur ; la page d'assistance (URL obligatoire pour App Store Connect, que ce site ne fournit pas).
 - **À refaire à chaque changement de la politique** : `python3 Scripts/build_site.py`, puis commiter `site/`.
+
+### D154. Ce qu'il faut pour que l'App Store accepte le site, et le lien de la politique dans la description
+
+*Demande de Jeff le 12 novembre 2026 : que le site soit validé par App Store Connect, avec pour but de mettre le lien de la politique dans la description, pas de mettre le site en avant.*
+
+- **La racine est la politique.** `/` montre la politique en anglais américain (voir D155), avec le sélecteur de langue. Avant, la racine était une liste de langues : un relecteur qui ouvre l'adresse doit voir la politique elle-même.
+- **Ancres stables.** Chaque section a le même `id` dans toutes les langues (`summary`, `device`, `icloud`, `not-doing`, `permissions`, `plus`, `rights`, `contact`). `#contact` ouvre la section Contact de la politique. Elle n'est plus l'URL d'assistance : voir D156.
+- **Dans la description : seulement deux liens**, la politique et les conditions d'utilisation d'Apple (règle 3.1.2 pour un abonnement). Le site n'est pas cité seul. `Scripts/appstore_links.py` écrit le bloc de chacune des quinze langues, avec le code de langue de la fiche.
+- **`Scripts/check_site.py`** contrôle le site en ligne (200, HTTPS, pas de redirection, `text/html`, pas de `noindex`, langue, titre, huit sections, contact, neuf paragraphes, identité avec `site/`, `robots.txt`, conditions d'Apple). Il échoue au moindre écart. Essayé en local : 210 contrôles passés sur le site, et les cas fautifs (mauvais chemin, page périmée, `http` sans option) sont bien refusés. Un premier essai a révélé deux défauts du contrôleur lui-même (casse des en-têtes, seuil de caractères inadapté au chinois), corrigés.
+- **`site/_headers`** pour Cloudflare Pages et Netlify : en-têtes de sécurité, cache court. GitHub Pages l'ignore.
+- **Non vérifié.** Un vrai hébergeur en HTTPS ; que les adresses de la description soient cliquables dans l'App Store (sinon, le champ « Contrat de licence » peut porter les conditions) ; la relecture d'Apple elle-même.
+
+### D155. L'anglais américain est la langue par défaut du site
+
+*Demande de Jeff le 12 novembre 2026 : « la langue par défaut du site est l'anglais US ». Elle remplace, pour le site, la redirection selon le navigateur décrite en D153 et D154.*
+
+- **Comportement.** La racine (`/`) est la politique en anglais américain, quelle que soit la langue du navigateur. Une première version envoyait un visiteur vers sa langue avec un petit script (`redirect.js`) : c'est supprimé, avec son script. Les autres langues s'atteignent par le sélecteur ou par leur adresse (`/fr/`, `/ja/`, …).
+- **Étiquette et balises.** « English (US) » dans le sélecteur (l'anglais britannique, `/en-gb/`, reste distinct) ; `lang="en-US"` et `hreflang="en-US"` pour la racine et `/en/` ; `x-default` pointe sur la racine. Le contrôleur (`check_site.py`) attend `en-US`.
+- **Pourquoi c'est compatible avec App Store Connect.** Un relecteur ouvre l'adresse et voit la politique, en anglais, sans saut ni liste de langues. Chaque localisation de la fiche garde l'adresse de sa langue.
+- **Contrepartie.** Un lecteur francophone qui ouvre la racine lit l'anglais jusqu'à ce qu'il choisisse sa langue. C'est un choix de Jeff ; si besoin, une redirection douce peut revenir (elle était testée sur 19 cas).
+- **Vérifié.** Le site passe les 210 contrôles de `check_site.py` en local, et la racine reste en anglais dans un simulateur en français.
+
+### D156. Une page d'aide et de contact pour l'URL d'assistance
+
+*Demande de Jeff le 12 novembre 2026 : corriger le risque qu'Apple refuse une page de politique comme page d'assistance (D154).*
+
+- **Le défaut.** L'URL d'assistance de la fiche était `/<langue>/#contact`, une section de la politique. Apple peut exiger une vraie page d'assistance. D154 le notait comme hypothèse non vérifiée.
+- **La correction.** Une page dédiée par langue, `/<langue>/support/`, et `/support/` en anglais américain (langue par défaut, D155). Elle donne l'adresse e-mail, un bouton « Écrire un e-mail » (message adressé avec un sujet et un modèle dans la langue de la page), ce qu'il faut joindre à un message, et sept questions fréquentes repliables : gérer ou arrêter l'abonnement, restaurer les achats, exporter ses notes, supprimer ses données, une synchronisation qui ne marche pas, retrouver une note supprimée, un mot de passe oublié sur une note verrouillée. Des liens ramènent à la politique et aux conditions d'utilisation d'Apple. Les pages de la politique renvoient vers l'aide (lien en bas de page). Elle ne promet aucun délai de réponse.
+- **Ce qu'elle affirme est vrai dans l'app** (relu dans le code) : l'abonnement est géré par Apple et rien de ce que l'utilisateur a créé ne disparaît s'il l'arrête ; « Restaurer les achats », « Exporter mes notes et mes tâches » (un fichier ZIP), « Synchroniser avec iCloud » et « Supprimer mes données iCloud » sont dans les Réglages, ouverts depuis le menu « … » de l'onglet Notes ; « Suppressions récentes » est la dernière ligne de l'onglet Dossiers (30 jours, restauration). Pour un mot de passe oublié, la page ne dit que ce qui est établi (D96, D97) : sans lui, personne ne lit la note ; Face ID ou Touch ID l'ouvre s'il est activé. Elle ne promet pas de nouveau mot de passe.
+- **Mêmes mots que l'app.** Les noms des réglages et de l'onglet sont lus dans les catalogues de l'app, dans la langue de la page. Le contenu (`Scripts/site_support.py`) est en quinze langues ; le générateur s'arrête si une langue est incomplète ou si un repère n'est pas remplacé.
+- **Le site contient donc deux sortes de pages** : la politique et l'aide. Rien d'autre (D153 reste vrai pour le reste : pas de page d'accueil, pas de présentation de l'app).
+- **Outils.** `appstore_links.py` donne `/<langue>/support/` comme URL d'assistance. `check_site.py` contrôle aussi les 16 pages d'aide (200, HTTPS, langue, titre, e-mail, bouton d'e-mail prérempli, sept questions, liens vers la politique et les conditions, identité avec `site/`) : 450 contrôles passés en local.
+- **Non vérifié.** Que la relecture d'Apple accepte cette page ; un vrai hébergeur ; qu'un client de messagerie ouvre bien le message prérempli (le simulateur n'a pas de messagerie) ; l'ouverture et la fermeture des questions au toucher (rendu vu fermé seulement). Les traductions des 15 langues sont de moi et n'ont pas été relues par un locuteur.
 
 ## Leçons d'interface à retenir
 

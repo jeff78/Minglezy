@@ -43,6 +43,12 @@ Textes à copier dans App Store Connect, écrits au tutoiement comme l'app (déc
 >
 > Minglezy est gratuit, sans publicité, sans limite de notes. La synchronisation et l'export le restent toujours.
 >
+> Politique de confidentialité
+> https://ADRESSE-DU-SITE/fr/
+>
+> Conditions d'utilisation
+> https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+>
 > **Minglezy Plus**, un abonnement facultatif, ajoute les notes verrouillées, les dossiers intelligents, la recherche dans les images et les PDF, plusieurs rappels par tâche, les listes intelligentes de tâches, les blocs de temps, les répétitions personnalisées, les calculs, les graphiques, la transcription des sons et l'historique des versions. Il coûte 2,99 € par mois ou 24,99 € par an, avec une semaine d'essai gratuite sur l'abonnement annuel. Il se renouvelle tout seul et se gère dans les réglages de ton compte App Store. Ce que tu as créé avec Plus reste lisible et exportable si tu arrêtes.
 >
 > Conditions d'utilisation (contrat de licence standard d'Apple) sur https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
@@ -56,8 +62,10 @@ Textes à copier dans App Store Connect, écrits au tutoiement comme l'app (déc
 - **Étiquette de confidentialité** : « Données non collectées ». Minglezy n'a aucun serveur et aucune analytique. Les données de l'utilisateur ne vont que dans son propre iCloud, que le développeur ne peut pas lire (CloudKit, base privée, champs de texte chiffrés de bout en bout).
 - **Suivi** : aucun. `PrivacyInfo.xcprivacy` le déclare, avec l'accès à `UserDefaults` pour le seul usage de l'app (raison `CA92.1`, mémoriser que la bienvenue a été vue et les suggestions ignorées).
 - **Permissions**, chacune demandée au moment où elle sert : notifications (premier rappel), appareil photo, micro, position (« Ma position » dans un lieu), Calendrier en lecture (« Afficher mes événements »), Face ID (notes verrouillées), ajout à Photos (« Enregistrer l'image »). Textes dans `project.yml` et `Minglezy/Resources/InfoPlist.xcstrings`.
-- **URL d'assistance** : à créer, avec une adresse de contact (champ obligatoire).
-- **URL de politique de confidentialité** : à héberger. Un brouillon est dans [PRIVACY.md](PRIVACY.md).
+- **Liens dans la description** (règle 3.1.2, abonnement) : la politique de confidentialité **et** les conditions d'utilisation, en fin de description, dans chaque langue. Seuls ces deux liens y figurent : le site n'est pas mis en avant. `python3 Scripts/appstore_links.py https://ADRESSE-DU-SITE` écrit le bloc de chaque langue. Les conditions sont celles, standard, d'Apple (`PlusLinks.termsOfService` dans l'app).
+- **URL de politique de confidentialité** : la page de la langue de la fiche (`https://ADRESSE-DU-SITE/fr/`, `/en/`, …), ou la racine (la politique en anglais). Le site est dans `site/` (D153, D154, [SITE.md](SITE.md)).
+- **URL d'assistance** (champ obligatoire) : `https://ADRESSE-DU-SITE/fr/support/`, la page d'aide et de contact de la langue (D156). Elle n'est pas la page de la politique : elle donne l'adresse e-mail et répond aux questions fréquentes.
+- **Avant de saisir ces adresses** : `python3 Scripts/check_site.py https://ADRESSE-DU-SITE` doit tout passer.
 
 ## Notes pour l'équipe de relecture
 
