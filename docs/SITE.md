@@ -58,7 +58,7 @@ Puis commiter `site/` avec le changement de texte.
 | L'adresse de la politique doit montrer la politique, sans identification | La racine (`/`) **est** la politique en anglais, avec le sélecteur de langue. Une page par langue existe aussi (`/fr/`, `/ja/`, …). Aucun mur, aucun cookie. |
 | Politique dans la langue de la fiche | Une adresse par langue, à saisir dans chaque localisation. |
 | Liens vers la politique **et** les conditions dans la fiche (3.1.2, abonnement) | Voir ci-dessous : un bloc de deux lignes en fin de description. |
-| URL d'assistance avec un contact | Une **page d'aide et de contact** par langue (`/<langue>/support/`, et `/support/` en anglais), avec l'adresse e-mail et quatre questions fréquentes (abonnement, restauration, export, suppression). |
+| URL d'assistance avec un contact | Une **page d'aide et de contact** par langue (`/<langue>/support/`, et `/support/` en anglais), avec l'adresse e-mail et sept questions fréquentes (abonnement, restauration, export, suppression, synchronisation, suppressions récentes, mot de passe oublié). |
 | Page stable, en HTTPS | À l'hébergeur : certificat valide, pas de blocage par pays ni par `robots.txt`. `check_site.py` le contrôle. |
 
 Le site **n'est pas mis en avant** : la description ne contient que le lien de la politique et celui des conditions, jamais l'adresse du site seule.
@@ -66,14 +66,14 @@ Le site **n'est pas mis en avant** : la description ne contient que le lien de l
 ## Les liens à coller dans la fiche
 
 ```
-python3 Scripts/appstore_links.py https://ADRESSE-DU-SITE
+python3 Scripts/appstore_links.py https://minglezy.pages.dev
 ```
 
 Le script écrit, pour chacune des quinze langues, l'adresse de la politique, l'adresse d'assistance et le bloc à coller **en fin de description** :
 
 ```
 Politique de confidentialité
-https://ADRESSE-DU-SITE/fr/
+https://minglezy.pages.dev/fr/
 
 Conditions d'utilisation
 https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
@@ -102,15 +102,17 @@ Le lien vers les conditions d'Apple porte `rel="noopener noreferrer"`.
 ## Contrôler le site en ligne, avant de saisir son adresse
 
 ```
-python3 Scripts/check_site.py https://ADRESSE-DU-SITE
+python3 Scripts/check_site.py https://minglezy.pages.dev
 ```
 
 Pour la racine, les quinze pages de langue et leurs pages d'aide : réponse 200, HTTPS, aucune redirection, type `text/html`, pas de `noindex`, langue de la page, titre, les huit sections avec l'ancre `#contact`, adresse e-mail, neuf paragraphes, et identité avec le fichier de `site/` (une version périmée est signalée). Il vérifie aussi `robots.txt` et que les conditions d'Apple répondent. Code de sortie 1 au moindre échec. `--allow-http` sert à un essai local seulement.
 
 ## Publier
 
-Aucun hébergement n'est choisi ni payé. N'importe quel hébergeur de fichiers statiques convient. Il suffit de lui indiquer `site` comme dossier à publier (Cloudflare Pages, Netlify). GitHub Pages ne publie que la racine ou `docs/` : il faut alors une action qui publie `site/`.
+Le site est sur **Cloudflare Pages**, à `https://minglezy.pages.dev` (D159), sans nom de domaine propre pour l'instant. On lui indique `site` comme dossier à publier. N'importe quel hébergeur de fichiers statiques conviendrait aussi (Netlify lit le même fichier `_headers`). GitHub Pages ne publie que la racine ou `docs/` : il faudrait une action qui publie `site/`.
+
+**Après chaque changement de `site/`, il faut republier.** Au 12 novembre 2026, les en-têtes de sécurité de D160 sont dans `site/_headers` mais le site en ligne n'a pas été redéployé : il envoie encore les anciens. Contrôler ensuite avec `python3 Scripts/check_site.py https://minglezy.pages.dev`.
 
 ## Ce qui n'est pas vérifié
 
-Le rendu a été vu dans Safari du simulateur (français, japonais, hindi, clair et sombre), les liens et la structure des seize pages ont été contrôlés par script, et la racine reste en anglais américain même avec un navigateur en français (essayé dans le simulateur). Le site n'a pas été essayé sur un vrai hébergeur.
+Le rendu a été vu dans Safari du simulateur (français, japonais, hindi, clair et sombre), les liens et la structure des seize pages ont été contrôlés par script, et la racine reste en anglais américain même avec un navigateur en français (essayé dans le simulateur). `check_site.py` passe sur le build local ; sur le site en ligne il a seulement servi à constater les en-têtes manquants avant D160. Pas vérifié non plus : que Cloudflare applique la ligne `! Access-Control-Allow-Origin`, qu'un client de messagerie ouvre le message prérempli, et la relecture d'Apple. Les traductions de l'aide et de la politique n'ont pas été relues par un locuteur natif.

@@ -5,6 +5,24 @@
 
 ---
 
+> **État au 12 novembre 2026.** Ce brief est le point de départ, il n'est plus mis à jour ligne par ligne. Les décisions de `docs/DECISIONS.md` priment, et l'état actuel de l'app est résumé dans le [README](../README.md). Les jalons 0 à 8 sont faits. Principaux écarts avec ce qui est écrit plus bas :
+>
+> | Le brief dit | L'app, aujourd'hui | Décision |
+> |---|---|---|
+> | iOS 18 minimum | iOS 26 minimum, iPhone seul | D1, D130 |
+> | Dossiers **et** projets | Des dossiers seulement, un seul niveau | D4, D56 |
+> | Onglets Accueil, Tâches, Espaces, Recherche | Dossiers, Notes, Tâches, Recherche | D64 |
+> | Bouton (+) flottant | Un bouton dans la barre du haut de chaque onglet | D131 |
+> | Interface en français, anglais plus tard | Quinze langues, l'anglais américain en repli | D140 à D143 |
+> | Suggestion de dossier ou de projet | Retirée. Restent « Transformer en tâches » et l'échéance détectée | D126 |
+> | Pièces jointes limitées aux images, notes vocales, scan, PDF en phase 2 | Faits : photos, vidéos, sons, fichiers, lieux, scans, dessins, PDF annotés, transcription (Plus) | D83 à D87, D123 |
+> | Siri et Raccourcis en phase 2 | Faits, avec Spotlight | D122 |
+> | Export Markdown et CSV | Aussi le PDF d'une note | D120 |
+> | Fonctions Plus : IA, notes vocales, scan, tâches récurrentes, historique… | Dix fonctions : notes verrouillées, dossiers intelligents, recherche dans les images et les PDF, plusieurs rappels, listes intelligentes, blocs de temps, répétitions personnalisées, calculs, graphiques, transcription. Pas d'IA | D127 à D129, D145 |
+> | Collaboration hors périmètre | Écrite puis fermée par un interrupteur, hors de la V1 | D113 à D118, D151 |
+
+---
+
 ## 0. Ton rôle et ta façon de travailler
 
 Tu es le développeur principal de Minglezy. Tu construis le MVP décrit ci-dessous, étape par étape, en **Swift natif pour iPhone**.

@@ -1,6 +1,6 @@
 # Fiche App Store et passage en TestFlight
 
-Textes à copier dans App Store Connect, écrits au tutoiement comme l'app (décision D6). Les longueurs respectent les limites d'Apple. Rien ici n'a été soumis : il faut un compte Apple Developer.
+Textes à copier dans App Store Connect, écrits au tutoiement comme l'app (décision D6). Les longueurs respectent les limites d'Apple. Rien ici n'a été soumis : il faut un compte Apple Developer. Mis à jour le 12 novembre 2026, avec la collaboration sortie de la V1 (D151), le site publié (D159) et les captures en anglais américain (D161).
 
 ## Fiche
 
@@ -12,7 +12,7 @@ Textes à copier dans App Store Connect, écrits au tutoiement comme l'app (déc
 | Mots-clés | `notes,tâches,agenda,organiser,rappels,dossiers,markdown,hors ligne,icloud,idées,étudiant,todo,photo` | 100 (99 utilisés) |
 | Catégorie principale | Productivité | |
 | Catégorie secondaire | Professionnel | |
-| Classification d'âge | 4+ probable, à refaire avec le questionnaire actuel, dont « Shared Location » à partir du 16 novembre 2026 (voir `docs/AUDIT.md`) | |
+| Classification d'âge | 4+ probable, à refaire avec le questionnaire actuel, dont « Shared Location » à partir du 16 novembre 2026 (voir `docs/AUDIT.md`). Le partage étant sorti de la V1, aucun lieu n'est partagé avec quelqu'un | |
 | Prix | Gratuit, avec achats intégrés (Minglezy Plus) | |
 | Langue principale | Français | |
 
@@ -33,23 +33,25 @@ Textes à copier dans App Store Connect, écrits au tutoiement comme l'app (déc
 > **Tes données t'appartiennent.** Le texte de tes notes et de tes tâches est chiffré de bout en bout dans ton espace iCloud privé. Toi seul peux le lire, pas même nous. À tout moment, tu les exportes en Markdown, avec tes images, tes tâches comprises en CSV.
 >
 > Au programme
-> • Notes avec titres, listes, cases à cocher, photos et liens
-> • Tâches avec échéance, priorité et rappel
+> • Notes avec titres, listes, cases à cocher, tableaux, photos, dessins, sons, PDF et liens
+> • Tâches avec échéance, priorité, rappel et répétition
+> • Calendrier des tâches, avec tes événements
 > • Dossiers, notes épinglées, suppressions récentes gardées trente jours
 > • Recherche plein texte instantanée
 > • Synchronisation iCloud, sans compte Minglezy
-> • Export complet en Markdown et en CSV
-> • Mode sombre, texte agrandi et VoiceOver
+> • Export complet en Markdown, en CSV et en PDF
+> • Siri et Raccourcis
+> • Quinze langues, mode sombre, texte agrandi et VoiceOver
 >
 > Minglezy est gratuit, sans publicité, sans limite de notes. La synchronisation et l'export le restent toujours.
 >
 > Politique de confidentialité
-> https://ADRESSE-DU-SITE/fr/
+> https://minglezy.pages.dev/fr/
 >
 > Conditions d'utilisation
 > https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 >
-> **Minglezy Plus**, un abonnement facultatif, ajoute les notes verrouillées, les dossiers intelligents, la recherche dans les images et les PDF, plusieurs rappels par tâche, les listes intelligentes de tâches, les blocs de temps, les répétitions personnalisées, les calculs, les graphiques, la transcription des sons et l'historique des versions. Il coûte 2,99 € par mois ou 24,99 € par an, avec une semaine d'essai gratuite sur l'abonnement annuel. Il se renouvelle tout seul et se gère dans les réglages de ton compte App Store. Ce que tu as créé avec Plus reste lisible et exportable si tu arrêtes.
+> **Minglezy Plus**, un abonnement facultatif, ajoute les notes verrouillées, les dossiers intelligents, la recherche dans les images et les PDF, plusieurs rappels par tâche, les listes intelligentes de tâches, les blocs de temps, les répétitions personnalisées, les calculs, les graphiques et la transcription des sons. Il coûte 2,99 € par mois ou 24,99 € par an, avec une semaine d'essai gratuite sur l'abonnement annuel. Il se renouvelle tout seul et se gère dans les réglages de ton compte App Store. Ce que tu as créé avec Plus reste lisible et exportable si tu arrêtes.
 >
 > Conditions d'utilisation (contrat de licence standard d'Apple) sur https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 
@@ -62,10 +64,10 @@ Textes à copier dans App Store Connect, écrits au tutoiement comme l'app (déc
 - **Étiquette de confidentialité** : « Données non collectées ». Minglezy n'a aucun serveur et aucune analytique. Les données de l'utilisateur ne vont que dans son propre iCloud, que le développeur ne peut pas lire (CloudKit, base privée, champs de texte chiffrés de bout en bout).
 - **Suivi** : aucun. `PrivacyInfo.xcprivacy` le déclare, avec l'accès à `UserDefaults` pour le seul usage de l'app (raison `CA92.1`, mémoriser que la bienvenue a été vue et les suggestions ignorées).
 - **Permissions**, chacune demandée au moment où elle sert : notifications (premier rappel), appareil photo, micro, position (« Ma position » dans un lieu), Calendrier en lecture (« Afficher mes événements »), Face ID (notes verrouillées), ajout à Photos (« Enregistrer l'image »). Textes dans `project.yml` et `Minglezy/Resources/InfoPlist.xcstrings`.
-- **Liens dans la description** (règle 3.1.2, abonnement) : la politique de confidentialité **et** les conditions d'utilisation, en fin de description, dans chaque langue. Seuls ces deux liens y figurent : le site n'est pas mis en avant. `python3 Scripts/appstore_links.py https://ADRESSE-DU-SITE` écrit le bloc de chaque langue. Les conditions sont celles, standard, d'Apple (`PlusLinks.termsOfService` dans l'app).
-- **URL de politique de confidentialité** : la page de la langue de la fiche (`https://ADRESSE-DU-SITE/fr/`, `/en/`, …), ou la racine (la politique en anglais). Le site est dans `site/` (D153, D154, [SITE.md](SITE.md)).
-- **URL d'assistance** (champ obligatoire) : `https://ADRESSE-DU-SITE/fr/support/`, la page d'aide et de contact de la langue (D156). Elle n'est pas la page de la politique : elle donne l'adresse e-mail et répond aux questions fréquentes.
-- **Avant de saisir ces adresses** : `python3 Scripts/check_site.py https://ADRESSE-DU-SITE` doit tout passer.
+- **Liens dans la description** (règle 3.1.2, abonnement) : la politique de confidentialité **et** les conditions d'utilisation, en fin de description, dans chaque langue. Seuls ces deux liens y figurent : le site n'est pas mis en avant. `python3 Scripts/appstore_links.py https://minglezy.pages.dev` écrit le bloc de chaque langue. Les conditions sont celles, standard, d'Apple (`PlusLinks.termsOfService` dans l'app).
+- **URL de politique de confidentialité** : la page de la langue de la fiche (`https://minglezy.pages.dev/fr/`, `/en/`, …), ou la racine (la politique en anglais). Le site est dans `site/` (D153, D154, [SITE.md](SITE.md)).
+- **URL d'assistance** (champ obligatoire) : `https://minglezy.pages.dev/fr/support/`, la page d'aide et de contact de la langue (D156). Elle n'est pas la page de la politique : elle donne l'adresse e-mail et répond aux questions fréquentes.
+- **Avant de saisir ces adresses** : `python3 Scripts/check_site.py https://minglezy.pages.dev` doit tout passer. Le site en ligne doit d'abord être republié depuis `site/` : il garde les anciens en-têtes de sécurité tant que D160 n'est pas déployé.
 
 ## Notes pour l'équipe de relecture
 

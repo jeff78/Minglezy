@@ -1,6 +1,6 @@
 # Audit de Minglezy avant la soumission à l'App Store
 
-*10 et 11 novembre 2026, sur `main` au commit `5abf451`. Rien n'a encore été corrigé.*
+*Audit fait les 10 et 11 novembre 2026, sur `main` au commit `5abf451`. Les corrections ont suivi le 11 novembre (D147), et le dernier état est dans « État au 12 novembre 2026 » plus bas. Le résumé et le tableau des constats décrivent l'app avant ces corrections.*
 
 ## En bref
 
@@ -26,6 +26,32 @@
   - « **soupçonné** » : lecture seulement, confiance moyenne ou faible.
 
 Les numéros de la colonne « Lots » renvoient aux notes détaillées en annexe.
+
+## État au 12 novembre 2026
+
+Ce qui a changé depuis les corrections de D147, dans l'ordre où cela compte pour la soumission.
+
+**Dans le code.**
+- **La collaboration est sortie de la V1** (D151). Les constats propres au partage (A1, A17, A19, A30) restent corrigés dans le code, mais n'ont plus d'effet visible : le second moteur n'est pas lancé, les menus de partage sont cachés. A16 (un dessin ou un PDF modifié sur deux appareils) reste ouvert et concerne aussi deux appareils d'un même compte.
+- **Dernier passage sur le code** (D152). Rien de bloquant : build Release réussi, 925 tests unitaires, aucun `try!`, `as!`, `print` ni `TODO`, manifeste de confidentialité cohérent avec les API utilisées. Le code de démonstration n'est plus compilé dans l'app publiée.
+- **Suite d'interface** (D152). 250 tests passent, 3 échouent : `NotesTests.testAnyColorCanBePickedFromTheSystemPicker` (instable), et deux autres qui ont ensuite passé 3 fois sur 3 sans changement de code. `SpacesTests.testDraggingATaskInAFolderKeepsItsPlace` est aussi instable (D148). Cause non établie.
+- **Toujours pas faits** : A16, A18, A25, A28 en partie, A31 (échéance en jour sans heure), A33, A37, A39 et les basses non cochées plus haut.
+
+**Hors code, fait depuis l'audit.**
+- Politique hébergée, avec sa date et son contact (A42, D152, D153, D159) : `https://minglezy.pages.dev`.
+- URL d'assistance avec contact : une vraie page d'aide dans chacune des quinze langues, et le même texte dans l'app (D156, D157).
+- Liens vers la politique et vers le contrat de licence d'Apple dans la description, liste de ce que contient Plus, notes de relecture, schéma CloudKit complet (D147, `docs/APPSTORE.md`).
+- Captures refaites : dix images en anglais américain, 1320 × 2868 (D158, D161). Elles ne sont pas en 1206 × 2622, parce que D158 a retenu la seule taille qu'App Store Connect exige.
+
+**Hors code, toujours à faire** : les points 1, 2, 4 et 6 à 9 de la liste « Hors code » plus bas, soit les contrats (dont le Paid Apps Agreement), le statut de commerçant UE, Small Business, les abonnements dans App Store Connect, la classification d'âge, le schéma CloudKit en Production, les essais sur iPhone, les simulateurs iPad et iPhone Duo, et l'avis sur les lois américaines. Le site en ligne doit aussi être republié (D160).
+
+**Questions de la section « À trancher par Jeff ».**
+1. Règle 1.2 : pas de bouton « Signaler » (D147), et le partage n'est de toute façon plus dans la V1.
+2. « Shared Location » : sans partage, aucun lieu n'est envoyé à quelqu'un d'autre. À confirmer au moment de remplir le questionnaire.
+3. Échéances en jour sans heure : ouvert.
+4. Japonais et chinois : tranché, découpage caractère par caractère (D147).
+5. Titre d'une note verrouillée sans titre : ouvert.
+6. Collaboration : tranché, hors de la V1 (D151).
 
 ## Corrections du 11 novembre 2026 (D147)
 

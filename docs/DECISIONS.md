@@ -2079,6 +2079,17 @@ Ce que Jeff demande contredit D61 : toutes les occurrences visibles dans le cale
 - **Autres correctifs de test.** L'aide `showTasks(asCalendar:)` accepte « Calendar » et « List » en plus des mots français (D161 a révélé qu'elle ne marchait qu'en français). Une capture ne montre plus la pastille de retour de l'app d'où l'on vient (« Réglages », « Safari ») : le simulateur doit avoir l'app au premier plan avant le test.
 - **Limites** (celles de D158) : heures des listes réelles contre 9:41 de la barre d'état ; synchronisation et transcription simulées ; textes d'exemple anglais écrits par moi, sans relecture par un anglophone ; pas de légendes dans les images ; pas de série française.
 
+### D162. Les documents sont remis à l'état de l'app
+
+*Demande de Jeff le 12 novembre 2026 : « met à jour les .md avec l'état actuel de l'application ».*
+
+- **README.** Section « Où en est l'app » (fonctions gratuites, Plus, hors V1), liste complète des arguments de lancement de test, nombre de tests, section « Site » avec les trois scripts, dossiers `site/`, `Scripts/` et `docs/`.
+- **BRIEF.** Un encadré en tête avec les onze écarts entre le brief et l'app (iOS 26, dossiers seulement, onglets, quinze langues, Plus, collaboration). Le corps du brief n'est pas réécrit : c'est le point de départ.
+- **APPSTORE.** L'adresse du site (`minglezy.pages.dev`) remplace les repères `ADRESSE-DU-SITE`. La description ne vend plus l'historique des versions, qui n'est pas réservé à Plus dans la V1 (D151), et cite le dessin, les sons, les PDF, le calendrier, Siri, l'export PDF et les quinze langues. Elle fait environ 2 700 caractères sur 4 000. Ces ajouts sont de moi : à relire avant de les coller dans App Store Connect.
+- **SITE.** Sept questions fréquentes au lieu de quatre, hébergement sur Cloudflare Pages, rappel de republier après D160.
+- **AUDIT.** Section « État au 12 novembre 2026 » : ce qui est fait depuis (D147 à D161), ce qui reste, et les six questions « à trancher » avec leur réponse.
+- **PRIVACY.** Inchangé : la date et le contact sont déjà ceux de l'app (D159).
+
 ### D164. Les captures montrent la galerie, avec des photos libres de droit
 
 *Demande de Jeff le 12 novembre 2026 : « les screenshots ne donnent pas assez envie de télécharger l'application. Choisis plutôt le mode galerie pour les notes et ajoute des images libres de droit dans ses notes ». Remplace l'ordre et plusieurs scènes de D158 et D161.*
