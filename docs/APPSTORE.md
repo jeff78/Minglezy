@@ -116,7 +116,9 @@ TEST_RUNNER_SHOTS_DIR=docs/appstore/screenshots/en-US xcodebuild test -project M
 
 ## Icône
 
-`Minglezy/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png`, 1024 × 1024 sans transparence : une page de note avec une case cochée sur le dégradé de l'accent. Elle a été dessinée par script pour avoir une première icône cohérente. À remplacer par une création de designer avant le lancement public si tu le souhaites, le reste n'en dépend pas.
+`Minglezy/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png`, 1024 × 1024 sans transparence et sans coins arrondis (iOS applique le masque) : le « M » en ruban, dégradé du bleu au violet, sur un fond presque noir (D163). Le logo d'origine est gardé dans `docs/appstore/Logo-source.png` (1254 × 1254, avec sa tuile arrondie et des marges noires, donc inutilisable tel quel). L'icône en est tirée par recadrage, le « M » occupant environ 68 % de la largeur.
+
+À vérifier à l'œil : l'icône sur l'écran d'accueil du simulateur, en clair, sombre et teintée (iOS 26 applique ses propres variantes à partir de ce seul fichier). Le logo n'a pas de variante claire dessinée.
 
 ## Passage en TestFlight
 

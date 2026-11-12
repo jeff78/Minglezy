@@ -2090,6 +2090,13 @@ Ce que Jeff demande contredit D61 : toutes les occurrences visibles dans le cale
 - **AUDIT.** Section « État au 12 novembre 2026 » : ce qui est fait depuis (D147 à D161), ce qui reste, et les six questions « à trancher » avec leur réponse.
 - **PRIVACY.** Inchangé : la date et le contact sont déjà ceux de l'app (D159).
 
+### D163. Nouvelle icône : le « M » en ruban
+
+*Fournie par Jeff le 12 novembre 2026 (`Logo.png`). Remplace l'icône dessinée par script (page de note avec case cochée).*
+
+- **Fichier d'origine.** 1254 × 1254, une tuile aux coins arrondis presque noire sur un fond noir. Apple veut un carré plein, sans transparence ni coins arrondis : il a fallu le recadrer. Le « M » est détouré par sa boîte englobante, remis à 68 % de la largeur, centré sur un fond uni de la couleur de la tuile (2, 2, 7). Aucune retouche du dessin lui-même. L'original est dans `docs/appstore/Logo-source.png` ; il était dans `MinglezyUITests/`, d'où il aurait été embarqué dans la cible de tests.
+- **Non vérifié.** Le rendu sur un écran d'accueil réel et dans les variantes sombre et teintée d'iOS 26. Le fond presque noir se fond dans un fond d'écran sombre : à juger sur l'appareil. L'icône ne reprend pas la couleur d'accent de l'app (indigo `#4F5BD5`), le dégradé est plus bleu et plus violet.
+
 ### D164. Les captures montrent la galerie, avec des photos libres de droit
 
 *Demande de Jeff le 12 novembre 2026 : « les screenshots ne donnent pas assez envie de télécharger l'application. Choisis plutôt le mode galerie pour les notes et ajoute des images libres de droit dans ses notes ». Remplace l'ordre et plusieurs scènes de D158 et D161.*
