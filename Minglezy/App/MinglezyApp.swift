@@ -11,6 +11,20 @@ import UserNotifications
 /// `-reset-data` effacerait toutes les notes et `-demo-data` mêlerait des données d'exemple à celles de l'utilisateur,
 /// qui partiraient vers son iCloud. Une app iPhone peut être lancée avec des arguments sur un Mac à puce Apple,
 /// donc il ne suffit pas qu'un utilisateur ne les connaisse pas : en Release, l'app ne lit jamais ses arguments.
+/// Une synchronisation qui se dit à jour, pour les captures d'écran de la fiche App Store (`-fake-sync`). Elle n'envoie rien.
+struct UpToDateSync: SyncControlling {
+    func start() async {}
+    func updates() -> AsyncStream<SyncStatus> {
+        AsyncStream { continuation in
+            continuation.yield(.upToDate(lastSync: .now))
+            continuation.finish()
+        }
+    }
+    func setEnabled(_ enabled: Bool) async {}
+    func syncNow() async {}
+    func deleteCloudData() async -> Bool { true }
+}
+
 enum TestLaunch {
     static let arguments: [String] = {
         #if DEBUG
@@ -69,6 +83,8 @@ final class Launch {
                 transcriber: MinglezyApp.makeTranscriber(arguments),
                 calendarEvents: MinglezyApp.makeCalendar(arguments)
             ) { database, attachments, reminders in
+                // Pour les captures de la fiche : une synchronisation à jour, que le simulateur (sans iCloud) ne peut pas montrer.
+                if arguments.contains("-fake-sync") { return UpToDateSync() }
                 if resetData { return NoSync() }
                 return CloudKitSyncService(
                     database: database,

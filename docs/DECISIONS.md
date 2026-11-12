@@ -2038,6 +2038,25 @@ Ce que Jeff demande contredit D61 : toutes les occurrences visibles dans le cale
 - **Vérifié.** Les tests de langues (quinze langues complètes, mêmes variables, pas de deux-points ni de tiret) passent. Un test d'interface ouvre l'écran depuis les réglages, déplie une question et garde une capture. Le rendu a été vu dans le simulateur en français.
 - **Non vérifié.** L'alerte sans messagerie (le simulateur a une messagerie) ; le rendu dans les autres langues, en grand texte et en mode sombre ; un VoiceOver réel sur les questions repliables. Les textes sont de moi et n'ont pas été relus par un locuteur (comme D156).
 
+### D158. Dix captures pour la fiche App Store, une par fonction
+
+*Demande de Jeff le 12 novembre 2026 : dix fonctionnalités à montrer dans l'App Store, puis les captures pour App Store Connect.*
+
+- **Les dix scènes.** Écrire (note), dossier (tâches en haut, notes dessous), tâches, recherche, calendrier des tâches avec les événements, note verrouillée dans la liste, calculs et graphique dans une note, transcription d'un son, réglages (iCloud, export), mode sombre. Légendes et fonctions Plus : voir `docs/APPSTORE.md`.
+- **Une seule taille** : 6,9 pouces (1320 × 2868, la seule exigée par App Store Connect), dans `docs/appstore/screenshots/6.9`. Une première version avait aussi du 6,3 pouces : retiré, Apple ne le demande pas. Les anciennes captures du 4 novembre (six images, avant D130) sont retirées.
+- **Générées par `ScreenshotTests`**, sept tests qui écrivent chaque image dans `SHOTS_DIR`. Les fonctions Plus passent par `-fake-plus`, comme dans les autres tests.
+- **Deux ajouts de code pour de bonnes images.** `-fake-sync` (DEBUG seulement, `UpToDateSync` dans `MinglezyApp.swift`) donne une synchronisation à jour : sans lui, les réglages du simulateur affichent « La synchronisation n'est pas disponible dans cette version. », qui n'a pas sa place dans une fiche. Et la note « Idées pour le week-end » des données d'exemple est un peu plus longue, pour ne pas laisser la moitié de l'écran vide.
+- **Reprises pendant le travail.** Première version : le verrou montrait un écran presque vide (maintenant la liste, avec le cadenas), le calcul était caché sous le clavier (maintenant le clavier est rangé), la recherche « lisbonne » ne donnait qu'un résultat (maintenant « plan », avec notes et tâche), les réglages disaient que la synchronisation n'existait pas.
+- **Limites.** Français seulement ; heures des listes réelles alors que la barre d'état dit 9:41 ; texte de transcription du faux moteur ; pas de légendes dans l'image ; aucun regard d'un designer (voir D157 pour la même réserve sur les textes).
+
+### D159. Nouvelle adresse de contact et adresse du site
+
+*Demande de Jeff le 12 novembre 2026 : le contact devient `app.jeff75080@gmail.com`, le site est `https://minglezy.pages.dev/`.*
+
+- **Contact.** Remplace l'adresse de D156 et du paragraphe « Politique de confidentialité complétée » plus haut, qui restent écrits tels quels pour l'histoire. Changée dans `docs/PRIVACY.md`, l'écran de confidentialité, l'aide et contact (`SupportView`), les deux catalogues de traductions (quinze langues) et `Scripts/build_site.py` / `site_support.py`.
+- **Site.** Régénéré avec `--base-url https://minglezy.pages.dev` : les pages ont maintenant leurs adresses complètes (`canonical`, `hreflang`) et un `sitemap.xml`. `check_site.py` passe en local sur ce build. `appstore_links.py https://minglezy.pages.dev` donne les adresses pour App Store Connect (confidentialité et assistance, par langue).
+- **Non vérifié.** Que `https://minglezy.pages.dev` serve bien le contenu de `site/` : lance `python3 Scripts/check_site.py https://minglezy.pages.dev` après le déploiement. La nouvelle boîte n'a pas reçu de message de test.
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.

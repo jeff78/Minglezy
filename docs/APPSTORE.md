@@ -76,25 +76,36 @@ Textes à copier dans App Store Connect, écrits au tutoiement comme l'app (déc
 
 ## Captures d'écran
 
-Générées par `MinglezyUITests/ScreenshotTests` à partir des données d'exemple (`-demo-data`), au format 6,9 pouces (1320 × 2868). Les fichiers sont dans [appstore/screenshots](appstore/screenshots).
+Dix captures, une par fonction mise en avant (D158), générées par `MinglezyUITests/ScreenshotTests` à partir des données d'exemple (`-demo-data`) dans un simulateur dont la barre d'état est réglée (9:41, batterie pleine). Une seule taille, celle qu'exige App Store Connect : [appstore/screenshots/6.9](appstore/screenshots/6.9), 1320 × 2868, iPhone 6,9 pouces (iPhone 18 Pro Max). App Store Connect la réduit pour les autres iPhone.
+
+| Fichier | Fonction | Légende proposée | Plus |
+|---|---|---|---|
+| 01-ecrire.png | Écrire tout de suite | Écris, coche, range d'un geste | |
+| 02-dossier.png | Notes et tâches ensemble | Les tâches en haut, les notes dessous | |
+| 03-taches.png | Tâches avec échéance, priorité et rappel | De la plus urgente à la plus tranquille | |
+| 04-recherche.png | Recherche dans les notes et les tâches | Retrouve tout en quelques lettres | |
+| 05-calendrier.png | Tâches et événements du Calendrier | Ton mois, d'un coup d'œil | |
+| 06-verrou.png | Note verrouillée dans la liste | Tes secrets restent à toi | oui |
+| 07-calculs.png | Calculs, équation et graphique dans une note | Calcule et dessine dans tes notes | oui |
+| 08-transcription.png | Transcrire un son | Dicte, l'iPhone écrit | oui |
+| 09-reglages.png | Synchronisation iCloud, export, aucune donnée collectée | Chiffré, exportable, sans compte | |
+| 10-sombre.png | Mode sombre | Jour et nuit | |
+
+Pour les refaire (environ cinq minutes) :
 
 ```sh
-TEST_RUNNER_SHOTS_DIR=docs/appstore/screenshots xcodebuild test -project Minglezy.xcodeproj -scheme Minglezy \
+TEST_RUNNER_SHOTS_DIR=docs/appstore/screenshots/6.9 xcodebuild test -project Minglezy.xcodeproj -scheme Minglezy \
   -destination 'platform=iOS Simulator,name=iPhone 18 Pro Max' -only-testing:MinglezyUITests/ScreenshotTests
+xcrun simctl status_bar booted override --time 9:41 --batteryState charged --batteryLevel 100 --cellularMode active --cellularBars 4 --wifiBars 3
 ```
 
-| Fichier | Légende proposée |
-|---|---|
-| 1-notes.png | Tes notes, dès l'ouverture |
-| 2-taches.png | Tes tâches, de la plus urgente à la plus tranquille |
-| 3-espaces.png | Des dossiers, sans complication |
-| 4-dossier.png | Les tâches en haut, les notes dessous |
-| 5-note.png | Écris, coche, ajoute une photo |
-| 6-recherche.png | Retrouve tout en quelques lettres |
+(La barre d'état se règle avant le test, sur le simulateur démarré.)
 
-**À refaire avant la soumission** : les fichiers actuels datent du 4 novembre 2026 (avant D130 à D146) et ne portent pas les noms du tableau. App Store Connect demande aussi au moins une capture en 1206 × 2622 (simulateur iPhone 18 Pro).
-
-Les captures sont faites sur un simulateur, avec des données d'exemple. Elles ne montrent pas le bandeau de suggestion ni la synchronisation. À refaire si l'interface change. App Store Connect exige aussi une taille 6,5 pouces si le 6,9 pouces n'est pas accepté seul : relancer la commande sur un simulateur de cette taille.
+**À savoir avant de les envoyer**
+- Les captures 06, 07 et 08 montrent des fonctions de **Minglezy Plus** (D127, D129). Apple demande de le dire : mettre « Minglezy Plus » dans la légende ou la description de ces images, ou les placer en dernier.
+- Elles sont en **français**, la langue principale de la fiche. Dans les autres localisations, App Store Connect reprend celles de la langue principale tant qu'on n'en envoie pas d'autres. Les données d'exemple sont en français : des captures dans une autre langue demandent des données d'exemple traduites.
+- La synchronisation de la capture 09 est simulée (`-fake-sync`, DEBUG seulement) : le simulateur n'a pas d'iCloud. La transcription de la capture 08 est le texte du faux moteur de parole (« Bonjour, ceci est une transcription. »).
+- Les heures dans les listes sont celles de l'exécution, pas 9:41. Les légendes ne sont pas dans les images : App Store Connect accepte les captures brutes, et les légendes se composent ensuite si tu le souhaites.
 
 ## Icône
 
@@ -118,7 +129,7 @@ Ce qui demande ton compte Apple Developer, dans cet ordre :
    - `Attachment` : `noteId`, `mimeType`, `localFileName`, `width`, `height`, `asset` (fichier).
    - `cloudkit.share`, créé au premier partage : **jamais en V1**, la collaboration est sortie (D151).
    - **Avant ce déploiement**, `Task.checklist` doit être chiffré (D147). S'il existe déjà en clair dans le schéma de Développement, supprime ce champ dans la console (ou réinitialise l'environnement de Développement) pour qu'il soit recréé chiffré.
-5. **App Store Connect** : créer l'app (identifiant `com.minglezy.app`), remplir la fiche ci-dessus, l'étiquette de confidentialité et l'adresse de la politique de confidentialité. Héberge le texte de `docs/PRIVACY.md` sur un domaine qui t'appartient : `minglezy.app` n'était enregistré par personne au 4 novembre 2026. L'app, elle, affiche sa propre copie (voir D54).
+5. **App Store Connect** : créer l'app (identifiant `com.minglezy.app`), remplir la fiche ci-dessus, l'étiquette de confidentialité et l'adresse de la politique de confidentialité. Le site est publié sur `https://minglezy.pages.dev` (D159) : les adresses à saisir sont dans `python3 Scripts/appstore_links.py https://minglezy.pages.dev`. L'app, elle, affiche sa propre copie (voir D54).
 6. **Xcode Cloud** : *Integrate, Create Workflow*, relier le dépôt GitLab, action Archive puis distribution TestFlight interne. Xcode Cloud incrémente le numéro de build.
 7. **Minglezy Plus** : signer le contrat des apps payantes (banque et fiscalité). Créer le groupe et les deux abonnements avec les identifiants de `StoreKit/Minglezy.storekit`, une description de 45 caractères au plus et le nom du groupe dans chaque langue, puis une capture de l'écran d'achat pour la relecture. Soumettre les abonnements avec la version 1.0. L'app ne dépend plus de l'identifiant du groupe (D147).
 8. **Programme App Store Small Business** : à demander pour la commission de 15 %.
