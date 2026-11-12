@@ -30,13 +30,12 @@ Textes à copier dans App Store Connect, écrits au tutoiement comme l'app (déc
 >
 > **Disponible partout, même sans réseau.** Tout est sur ton iPhone. Avec iCloud, tes notes se retrouvent sur tes autres appareils, et si deux versions d'une même note se croisent, Minglezy garde les deux au lieu d'en perdre une.
 >
-> **Tes données t'appartiennent.** Le texte de tes notes et de tes tâches est chiffré de bout en bout dans ton espace iCloud privé. Seuls toi et les personnes avec qui tu partages pouvez le lire, pas même nous. À tout moment, tu les exportes en Markdown, avec tes images, tes tâches comprises en CSV.
+> **Tes données t'appartiennent.** Le texte de tes notes et de tes tâches est chiffré de bout en bout dans ton espace iCloud privé. Toi seul peux le lire, pas même nous. À tout moment, tu les exportes en Markdown, avec tes images, tes tâches comprises en CSV.
 >
 > Au programme
 > • Notes avec titres, listes, cases à cocher, photos et liens
 > • Tâches avec échéance, priorité et rappel
 > • Dossiers, notes épinglées, suppressions récentes gardées trente jours
-> • Partage d'une note ou d'un dossier avec d'autres personnes, en lecture ou en modification
 > • Recherche plein texte instantanée
 > • Synchronisation iCloud, sans compte Minglezy
 > • Export complet en Markdown et en CSV
@@ -54,9 +53,9 @@ Textes à copier dans App Store Connect, écrits au tutoiement comme l'app (déc
 
 ## Confidentialité
 
-- **Étiquette de confidentialité** : « Données non collectées ». Minglezy n'a aucun serveur et aucune analytique. Le partage (D113) ne change rien : il passe par CloudKit, les noms des personnes viennent d'iCloud et restent dans la base de l'iPhone, rien n'est envoyé au développeur. Les données de l'utilisateur ne vont que dans son propre iCloud, que le développeur ne peut pas lire (CloudKit, base privée, champs de texte chiffrés de bout en bout).
+- **Étiquette de confidentialité** : « Données non collectées ». Minglezy n'a aucun serveur et aucune analytique. Les données de l'utilisateur ne vont que dans son propre iCloud, que le développeur ne peut pas lire (CloudKit, base privée, champs de texte chiffrés de bout en bout).
 - **Suivi** : aucun. `PrivacyInfo.xcprivacy` le déclare, avec l'accès à `UserDefaults` pour le seul usage de l'app (raison `CA92.1`, mémoriser que la bienvenue a été vue et les suggestions ignorées).
-- **Permissions**, chacune demandée au moment où elle sert : notifications (premier rappel, premier partage), appareil photo, micro, position (« Ma position » dans un lieu), Calendrier en lecture (« Afficher mes événements »), Face ID (notes verrouillées), ajout à Photos (« Enregistrer l'image »). Textes dans `project.yml` et `Minglezy/Resources/InfoPlist.xcstrings`.
+- **Permissions**, chacune demandée au moment où elle sert : notifications (premier rappel), appareil photo, micro, position (« Ma position » dans un lieu), Calendrier en lecture (« Afficher mes événements »), Face ID (notes verrouillées), ajout à Photos (« Enregistrer l'image »). Textes dans `project.yml` et `Minglezy/Resources/InfoPlist.xcstrings`.
 - **URL d'assistance** : à créer, avec une adresse de contact (champ obligatoire).
 - **URL de politique de confidentialité** : à héberger. Un brouillon est dans [PRIVACY.md](PRIVACY.md).
 
@@ -64,9 +63,8 @@ Textes à copier dans App Store Connect, écrits au tutoiement comme l'app (déc
 
 > Minglezy fonctionne sans compte et sans réseau, il n'y a rien à saisir pour le tester. Ouvre l'app, appuie sur le crayon en haut à droite et écris.
 > La synchronisation utilise le compte iCloud de l'appareil. Sans compte iCloud, l'app fonctionne en local et l'explique dans Réglages (dernière ligne du menu « … » de l'onglet Notes).
-> Les notifications ne sont demandées que lorsqu'on ajoute un rappel à une tâche ou qu'on partage. L'appareil photo, le micro, la position, le Calendrier et Face ID ne sont demandés qu'au moment où l'on s'en sert.
+> Les notifications ne sont demandées que lorsqu'on ajoute un rappel à une tâche. L'appareil photo, le micro, la position, le Calendrier et Face ID ne sont demandés qu'au moment où l'on s'en sert.
 > Minglezy Plus se découvre dans Réglages, ligne « Découvrir Minglezy Plus », ou en touchant une fonction réservée, par exemple « Verrouiller la note » dans le menu d'une note.
-> Le partage passe par iCloud et seulement avec des personnes invitées par leur compte iCloud. Rien n'est public et l'app n'a pas de fil ni de messagerie. Chaque personne peut quitter un partage, et le propriétaire peut retirer quelqu'un ou arrêter le partage.
 
 ## Captures d'écran
 
@@ -110,7 +108,7 @@ Ce qui demande ton compte Apple Developer, dans cet ordre :
    - `SmartFolder` et `SmartTaskList` : *`name`*, *`rules`*, `sortOrder`.
    - `NoteLock` : *`keys`* (D97).
    - `Attachment` : `noteId`, `mimeType`, `localFileName`, `width`, `height`, `asset` (fichier).
-   - `cloudkit.share`, créé au premier partage.
+   - `cloudkit.share`, créé au premier partage : **jamais en V1**, la collaboration est sortie (D151).
    - **Avant ce déploiement**, `Task.checklist` doit être chiffré (D147). S'il existe déjà en clair dans le schéma de Développement, supprime ce champ dans la console (ou réinitialise l'environnement de Développement) pour qu'il soit recréé chiffré.
 5. **App Store Connect** : créer l'app (identifiant `com.minglezy.app`), remplir la fiche ci-dessus, l'étiquette de confidentialité et l'adresse de la politique de confidentialité. Héberge le texte de `docs/PRIVACY.md` sur un domaine qui t'appartient : `minglezy.app` n'était enregistré par personne au 4 novembre 2026. L'app, elle, affiche sa propre copie (voir D54).
 6. **Xcode Cloud** : *Integrate, Create Workflow*, relier le dépôt GitLab, action Archive puis distribution TestFlight interne. Xcode Cloud incrémente le numéro de build.

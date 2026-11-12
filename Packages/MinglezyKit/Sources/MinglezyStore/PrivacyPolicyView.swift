@@ -74,17 +74,31 @@ public struct PrivacyPolicyView: View {
                     )
                 }
                 section(Text("Les autorisations", bundle: .module)) {
-                    Text(
-                        """
-                        Minglezy te demande d'autoriser les notifications seulement quand tu ajoutes ton premier rappel, que \
-                        tu partages pour la première fois ou que tu acceptes une première invitation. Les rappels et les \
-                        notifications de partage sont programmés sur ton iPhone. L'appareil photo, le micro, tes photos et ta position ne \
-                        servent que quand tu ajoutes une photo, une vidéo, un son ou un lieu à une note. Quand tu cherches \
-                        un lieu, ta recherche est envoyée à Plans d'Apple. Quand tu ajoutes un lien, Minglezy demande son \
-                        titre au site concerné.
-                        """,
-                        bundle: .module
-                    )
+                    // Avec la collaboration (D151), le texte parle aussi des notifications de partage.
+                    if Collaboration.isEnabled {
+                        Text(
+                            """
+                            Minglezy te demande d'autoriser les notifications seulement quand tu ajoutes ton premier rappel, que \
+                            tu partages pour la première fois ou que tu acceptes une première invitation. Les rappels et les \
+                            notifications de partage sont programmés sur ton iPhone. L'appareil photo, le micro, tes photos et ta position ne \
+                            servent que quand tu ajoutes une photo, une vidéo, un son ou un lieu à une note. Quand tu cherches \
+                            un lieu, ta recherche est envoyée à Plans d'Apple. Quand tu ajoutes un lien, Minglezy demande son \
+                            titre au site concerné.
+                            """,
+                            bundle: .module
+                        )
+                    } else {
+                        Text(
+                            """
+                            Minglezy te demande d'autoriser les notifications seulement quand tu ajoutes ton premier rappel. \
+                            Les rappels sont programmés sur ton iPhone. L'appareil photo, le micro, tes photos et ta position ne \
+                            servent que quand tu ajoutes une photo, une vidéo, un son ou un lieu à une note. Quand tu cherches \
+                            un lieu, ta recherche est envoyée à Plans d'Apple. Quand tu ajoutes un lien, Minglezy demande son \
+                            titre au site concerné.
+                            """,
+                            bundle: .module
+                        )
+                    }
                     Text(
                         """
                         Le Calendrier n'est lu que sur ton iPhone, pour montrer tes événements avec tes tâches, sans rien y \

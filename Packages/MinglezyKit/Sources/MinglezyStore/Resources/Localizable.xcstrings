@@ -2163,6 +2163,100 @@
         }
       }
     },
+    "Minglezy te demande d'autoriser les notifications seulement quand tu ajoutes ton premier rappel. Les rappels sont programmés sur ton iPhone. L'appareil photo, le micro, tes photos et ta position ne servent que quand tu ajoutes une photo, une vidéo, un son ou un lieu à une note. Quand tu cherches un lieu, ta recherche est envoyée à Plans d'Apple. Quand tu ajoutes un lien, Minglezy demande son titre au site concerné." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy bittet dich erst um Mitteilungen, wenn du deine erste Erinnerung hinzufügst. Erinnerungen werden auf deinem iPhone geplant. Kamera, Mikrofon, deine Fotos und dein Standort werden nur verwendet, wenn du einer Notiz ein Foto, ein Video, Audio oder einen Ort hinzufügst. Wenn du nach einem Ort suchst, wird deine Suche an Apple Karten gesendet. Wenn du einen Link hinzufügst, fragt Minglezy die betreffende Website nach ihrem Titel."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy asks you to allow notifications only when you add your first reminder. Reminders are scheduled on your iPhone. The camera, microphone, your photos and your location are used only when you add a photo, a video, audio or a place to a note. When you search for a place, your search is sent to Apple Maps. When you add a link, Minglezy asks that website for its title."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy asks you to allow notifications only when you add your first reminder. Reminders are scheduled on your iPhone. The camera, microphone, your photos and your location are used only when you add a photo, a video, audio or a place to a note. When you search for a place, your search is sent to Apple Maps. When you add a link, Minglezy asks that website for its title."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy te pide permiso para enviarte notificaciones solo cuando añades tu primer recordatorio. Los recordatorios se programan en tu iPhone. La cámara, el micrófono, tus fotos y tu ubicación solo se usan cuando añades una foto, un vídeo, un audio o un lugar a una nota. Cuando buscas un lugar, tu búsqueda se envía a Mapas de Apple. Cuando añades un enlace, Minglezy pide su título al sitio web correspondiente."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy te pide permiso para enviarte notificaciones solo cuando agregas tu primer recordatorio. Los recordatorios se programan en tu iPhone. La cámara, el micrófono, tus fotos y tu ubicación solo se usan cuando agregas una foto, un video, un audio o un lugar a una nota. Cuando buscas un lugar, tu búsqueda se envía a Mapas de Apple. Cuando agregas un enlace, Minglezy pide su título al sitio web correspondiente."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy te demande d'autoriser les notifications seulement quand tu ajoutes ton premier rappel. Les rappels sont programmés sur ton iPhone. L'appareil photo, le micro, tes photos et ta position ne servent que quand tu ajoutes une photo, une vidéo, un son ou un lieu à une note. Quand tu cherches un lieu, ta recherche est envoyée à Plans d'Apple. Quand tu ajoutes un lien, Minglezy demande son titre au site concerné."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy नोटिफ़िकेशन की अनुमति सिर्फ़ तब माँगता है जब आप अपना पहला रिमाइंडर जोड़ते हैं। रिमाइंडर आपके iPhone पर शेड्यूल होते हैं। कैमरा, माइक्रोफ़ोन, आपकी फ़ोटो और आपका स्थान सिर्फ़ तब इस्तेमाल होते हैं जब आप किसी नोट में फ़ोटो, वीडियो, ऑडियो या स्थान जोड़ते हैं। जब आप कोई स्थान खोजते हैं, तो आपकी खोज Apple मैप्स को भेजी जाती है। जब आप कोई लिंक जोड़ते हैं, तो Minglezy उस वेबसाइट से उसका शीर्षक माँगता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy ti chiede di consentire le notifiche solo quando aggiungi il tuo primo promemoria. I promemoria sono programmati sul tuo iPhone. La fotocamera, il microfono, le tue foto e la tua posizione vengono usati solo quando aggiungi una foto, un video, un audio o un luogo a una nota. Quando cerchi un luogo, la ricerca viene inviata a Mappe di Apple. Quando aggiungi un link, Minglezy chiede il titolo al sito web interessato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezyが通知の許可を求めるのは、最初のリマインダーを追加したときだけです。リマインダーはiPhone上で予約されます。カメラ、マイク、写真、位置情報は、メモに写真、ビデオ、オーディオ、場所を追加するときだけ使用されます。場所を検索すると、検索内容はAppleのマップに送信されます。リンクを追加すると、Minglezyはそのサイトにタイトルを問い合わせます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy는 처음으로 미리 알림을 추가할 때만 알림 허용을 요청합니다. 미리 알림은 iPhone에서 예약됩니다. 카메라, 마이크, 사진 및 위치는 메모에 사진, 비디오, 오디오 또는 장소를 추가할 때만 사용됩니다. 장소를 검색하면 검색어가 Apple 지도로 전송됩니다. 링크를 추가하면 Minglezy가 해당 웹사이트에 제목을 요청합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Minglezy pede permissão para enviar notificações somente quando você adiciona seu primeiro lembrete. Os lembretes são agendados no seu iPhone. A câmera, o microfone, suas fotos e sua localização só são usados quando você adiciona uma foto, um vídeo, um áudio ou um local a uma nota. Quando você busca um local, sua busca é enviada ao Mapas da Apple. Quando você adiciona um link, o Minglezy pede o título ao site correspondente."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Minglezy só te pede para permitir notificações quando adicionas o teu primeiro lembrete. Os lembretes são agendados no teu iPhone. A câmara, o microfone, as tuas fotografias e a tua localização só são usados quando adicionas uma fotografia, um vídeo, um áudio ou um local a uma nota. Quando procuras um local, a tua pesquisa é enviada para os Mapas da Apple. Quando adicionas uma ligação, o Minglezy pede o título ao site em questão."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minglezy запрашивает разрешение на уведомления, только когда вы добавляете первое напоминание. Напоминания планируются на вашем iPhone. Камера, микрофон, ваши фото и геопозиция используются, только когда вы добавляете в заметку фото, видео, аудио или место. Когда вы ищете место, запрос отправляется в Apple Карты. Когда вы добавляете ссылку, Minglezy запрашивает ее название у соответствующего сайта."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只有在你添加第一个提醒时，Minglezy 才会请求通知权限。提醒在 iPhone 上安排。只有在你向笔记添加照片、视频、音频或地点时，才会使用相机、麦克风、照片和位置。搜索地点时，你的搜索内容会发送到 Apple 地图。添加链接时，Minglezy 会向相应网站请求其标题。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只有在你加入第一個提醒時，Minglezy 才會請求通知權限。提醒在 iPhone 上排程。只有在你為筆記加入照片、影片、音訊或地點時，才會使用相機、麥克風、照片和位置。搜尋地點時，你的搜尋內容會傳送到 Apple 地圖。加入連結時，Minglezy 會向該網站請求其標題。"
+          }
+        }
+      }
+    },
     "Partage et écris à plusieurs" : {
       "localizations" : {
         "fr" : {

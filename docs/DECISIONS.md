@@ -1961,10 +1961,12 @@ Ce que Jeff demande contredit D61 : toutes les occurrences visibles dans le cale
 
   > Tu peux partager une note ou un dossier avec d'autres personnes, depuis la feuille de partage d'iCloud. Ces personnes ont un compte iCloud et Minglezy. Elles voient ce que tu partages, et le modifient seulement si tu leur en donnes le droit. Leur nom vient d'iCloud, et Minglezy ne le garde que sur ton iPhone pour te dire qui a fait quoi. Les notifications de modification sont créées sur ton iPhone, jamais par un serveur. Tu peux retirer quelqu'un ou arrêter le partage à tout moment, ce qui retire le contenu partagé de l'iPhone de cette personne. Tes notes verrouillées ne se partagent pas.
 
+- **Textes de la V1 (12 novembre 2026).**
+  - Le paragraphe « Les autorisations » de la politique n'annonce plus que le rappel (« quand tu ajoutes ton premier rappel »). La version V1 est traduite en quinze langues, dans l'app et dans `docs/PRIVACY.md`. L'ancien texte reste, pour la collaboration : l'app choisit selon `Collaboration.isEnabled`.
+  - `docs/APPSTORE.md` : la ligne « Partage d'une note ou d'un dossier » du programme, la phrase « avec les personnes avec qui tu partages » du texte sur les données, le partage de l'étiquette de confidentialité, la permission de notifications « premier partage » et la note de relecture sur le partage sont retirés. `cloudkit.share` n'est jamais créé en V1.
 - **Reste à faire pour la V1.**
-  - Le paragraphe « Les autorisations » de la politique parle encore de notifications « quand tu partages pour la première fois ou que tu acceptes une première invitation ». Il faut une version sans partage, en quinze langues, dans l'app et dans `docs/PRIVACY.md`.
-  - Le texte de la fiche App Store et la description de Minglezy Plus ne doivent rien promettre de collaboratif.
   - Un testeur qui a déjà reçu ou créé un partage garde ses données, sans interface pour les gérer.
+  - Les captures d'écran de `docs/appstore/screenshots` n'ont pas été revues : aucune ne devrait montrer le partage, à confirmer à l'œil.
 
 ## Leçons d'interface à retenir
 
