@@ -76,20 +76,24 @@ Textes à copier dans App Store Connect, écrits au tutoiement comme l'app (déc
 
 ## Captures d'écran
 
-Dix captures **en anglais américain** (D161), une par fonction mise en avant (D158), générées par `MinglezyUITests/ScreenshotTests` avec les données d'exemple anglaises (`-demo-data -demo-english`) dans un simulateur dont la barre d'état est réglée (9:41, batterie pleine). Une seule taille, celle qu'exige App Store Connect : [appstore/screenshots/en-US](appstore/screenshots/en-US), 1320 × 2868 (iPhone 6,9 pouces, iPhone 18 Pro Max). App Store Connect la réduit pour les autres iPhone.
+Dix captures **en anglais américain** (D161), avec des **photos libres de droit** dans les notes et les notes **en galerie** (D164), une par fonction mise en avant (D158). Elles sont générées par `MinglezyUITests/ScreenshotTests` avec les données d'exemple anglaises (`-demo-data -demo-english -demo-photos`) dans un simulateur dont la barre d'état est réglée (9:41, batterie pleine). Une seule taille, celle qu'exige App Store Connect : [appstore/screenshots/en-US](appstore/screenshots/en-US), 1320 × 2868 (iPhone 6,9 pouces, iPhone 18 Pro Max). App Store Connect la réduit pour les autres iPhone.
 
-| Fichier | Fonction | Légende proposée (anglais américain) | Plus |
+| Fichier | Ce qu'on y voit | Légende proposée (anglais américain) | Plus |
 |---|---|---|---|
-| 01-ecrire.png | Écrire tout de suite | Write it down, right away | |
-| 02-dossier.png | Notes et tâches ensemble | Tasks on top, notes below | |
+| 01-galerie.png | Les notes en galerie, une photo par note | All your notes, at a glance | |
+| 02-ecrire.png | Une note avec une photo, des listes et des cases | Write it down, with photos | |
 | 03-taches.png | Tâches avec échéance, priorité et rappel | From most urgent to most relaxed | |
-| 04-recherche.png | Recherche dans les notes et les tâches | Find anything in a few letters | |
-| 05-calendrier.png | Tâches et événements du Calendrier | Your month at a glance | |
-| 06-verrou.png | Note verrouillée dans la liste | Your secrets stay yours | oui |
-| 07-calculs.png | Calculs, équation et graphique dans une note | Calculate and graph right in your notes | oui |
-| 08-transcription.png | Transcrire un son | Talk, and Minglezy writes it down | oui |
-| 09-reglages.png | Synchronisation iCloud, export, aucune donnée collectée | Encrypted, exportable, no account | |
-| 10-sombre.png | Mode sombre | Day and night | |
+| 04-dossier.png | Un dossier : tâches en haut, notes dessous | Tasks on top, notes below | |
+| 05-recherche.png | Recherche dans les notes et les tâches | Find anything in a few letters | |
+| 06-calendrier.png | Tâches et événements du Calendrier | Your month at a glance | |
+| 07-verrou.png | Galerie avec une note verrouillée (cadenas) | Your secrets stay yours | oui |
+| 08-calculs.png | Calculs, équation et graphique dans une note | Calculate and graph right in your notes | oui |
+| 09-transcription.png | Transcrire un son, au-dessus d'une note avec photo | Talk, and Minglezy writes it down | oui |
+| 10-sombre.png | La galerie en mode sombre | Day and night | |
+
+La capture des réglages (iCloud, export) de D158 n'est plus dans la série : la galerie vend mieux l'app. Si tu veux dire « chiffré, exportable, sans compte », c'est le rôle de la description.
+
+Les photos viennent de Wikimedia Commons, toutes en **CC0** (aucune attribution exigée) : sources dans [appstore/IMAGE-CREDITS.md](appstore/IMAGE-CREDITS.md). Elles sont dans `Minglezy/DemoImages` et **exclues de l'app publiée** (`EXCLUDED_SOURCE_FILE_NAMES` en Release, vérifié par une compilation Release : aucun fichier `demo-*` dans l'app).
 
 Pour les refaire (environ cinq minutes) :
 
@@ -102,10 +106,10 @@ TEST_RUNNER_SHOTS_DIR=docs/appstore/screenshots/en-US xcodebuild test -project M
 (La barre d'état se règle avant le test, sur le simulateur démarré. L'iPhone 18 Pro Max n'existe pas par défaut : le créer avec `xcrun simctl create`.)
 
 **À savoir avant de les envoyer**
-- Les captures 06, 07 et 08 montrent des fonctions de **Minglezy Plus** (D127, D129). Apple demande de le dire : mettre « Minglezy Plus » dans la légende ou la description de ces images, ou les placer en dernier.
-- Elles sont en **anglais américain**. Pour la localisation française de la fiche, il faut une série en français : l'ancienne série est dans l'historique (commit `70b29ea`, dossier `docs/appstore/screenshots/6.9`, avec la version française de `ScreenshotTests`). Sans `-demo-english`, les données d'exemple restent en français. Dans les autres localisations, App Store Connect reprend les captures de la langue principale tant qu'on n'en envoie pas d'autres.
+- Les captures 07, 08 et 09 montrent des fonctions de **Minglezy Plus** (D127, D129). Apple demande de le dire : mettre « Minglezy Plus » dans la légende ou la description de ces images, ou les placer en dernier.
+- Elles sont en **anglais américain**. Pour la localisation française de la fiche, il faut une série en français : l'ancienne série est dans l'historique (commit `70b29ea`, dossier `docs/appstore/screenshots/6.9`, avec la version française de `ScreenshotTests`, sans photos). Sans `-demo-english`, les données d'exemple restent en français.
 - Le mode sombre de la capture 10 vient de `-force-dark` (DEBUG seulement) : le simulateur iOS 27 ne suit pas son réglage d'apparence, ni `simctl ui appearance dark`, ni `XCUIDevice.appearance`.
-- La synchronisation de la capture 09 est simulée (`-fake-sync`, DEBUG seulement) : le simulateur n'a pas d'iCloud. La transcription de la capture 08 est un texte fixé du faux moteur de parole (« Pick up the train tickets, then call Anna about Friday dinner. »).
+- La transcription de la capture 09 est un texte fixé du faux moteur de parole (« Pick up the train tickets, then call Anna about Friday dinner. »). Le tramway de la capture 01 est à Lisbonne, comme le voyage des données d'exemple.
 - Les heures dans les listes sont celles de l'exécution, pas 9:41. Les légendes ne sont pas dans les images : App Store Connect accepte les captures brutes.
 
 ## Icône

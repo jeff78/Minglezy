@@ -107,6 +107,11 @@ targets:
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         # Le script SwiftLint lit tout le dépôt.
         ENABLE_USER_SCRIPT_SANDBOXING: NO
+      configs:
+        Release:
+          # Les photos des notes d'exemple (`Minglezy/DemoImages`, D164) ne servent qu'aux captures de la fiche App Store :
+          # elles ne vont pas dans l'app publiée.
+          EXCLUDED_SOURCE_FILE_NAMES: "demo-*.jpg"
     preBuildScripts:
       - name: SwiftLint
         basedOnDependencyAnalysis: false

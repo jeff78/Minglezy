@@ -43,8 +43,129 @@ public enum DemoData {
     public static func install(into services: AppServices, now: Date = .now, calendar: Calendar = .current) async throws {
         let spaces = Spaces(now: now)
         for space in spaces.all { try await services.spaces.save(space) }
-        for note in notes(in: spaces, now: now) { try await services.notes.save(note) }
+        for var note in notes(in: spaces, now: now) {
+            if hasPhotos, let photo = photos[note.title] { note = try await adding(photo: photo, to: note, services: services) }
+            try await services.notes.save(note)
+        }
+        if hasPhotos {
+            for var note in photoNotes(in: spaces, now: now) {
+                if let photo = photos[note.title] { note = try await adding(photo: photo, to: note, services: services) }
+                try await services.notes.save(note)
+            }
+        }
         for task in tasks(in: spaces, days: Days(now: now, calendar: calendar), now: now) { try await services.tasks.save(task) }
+        if hasPhotos {
+            // Un dossier de voyage mieux rempli, pour sa capture.
+            let days = Days(now: now, calendar: calendar)
+            let trip = spaces.trip
+            for task in [
+                TaskItem(title: tr("Prendre la carte Lisboa Card", "Get the Lisboa Card"), dueAt: days.offset(5), priority: .medium, spaceId: trip.id, now: now),
+                TaskItem(title: tr("Télécharger les cartes hors ligne", "Download offline maps"), dueAt: days.offset(6), spaceId: trip.id, now: now),
+            ] { try await services.tasks.save(task) }
+            for note in tripNotes(in: spaces, now: now) { try await services.notes.save(note) }
+        }
+    }
+
+    // MARK: - Photos (`-demo-photos`)
+
+    /// Des photos libres de droit dans les notes d'exemple, pour les captures de la fiche App Store (`-demo-photos`, D164).
+    /// Elles sont dans `Minglezy/DemoImages` (CC0, sources dans `docs/appstore/IMAGE-CREDITS.md`) et ne vont pas dans l'app publiée.
+    static let hasPhotos = ProcessInfo.processInfo.arguments.contains("-demo-photos")
+
+    /// Le titre de chaque note qui porte une photo, et le nom du fichier.
+    static var photos: [String: String] {
+        [
+            tr("Idées pour le week-end", "Weekend ideas"): "sunset-picnic",
+            tr("Compte rendu de la réunion produit", "Product meeting notes"): "coffee-friends",
+            tr("Itinéraire Lisbonne", "Lisbon itinerary"): "lisbon-tram",
+            tr("Plan du chapitre 3", "Chapter 3 plan"): "desk-books",
+            tr("Liste de courses", "Shopping list"): "lemon-herbs",
+            tr("Randonnée du dimanche", "Sunday hike"): "mountain-hike",
+            tr("Cake au citron", "Lemon loaf"): "lemon-loaf",
+            tr("Marché du samedi", "Saturday market"): "market-tomatoes",
+        ]
+    }
+
+    /// La note, avec la photo juste après son premier paragraphe. Sans le fichier (tests du package, sans l'app), elle reste telle quelle.
+    private static func adding(photo: String, to note: Note, services: AppServices) async throws -> Note {
+        guard let url = Bundle.main.url(forResource: "demo-" + photo, withExtension: "jpg"),
+            let data = try? Data(contentsOf: url),
+            let imageId = try await services.notes.addImage(data, noteId: note.id)
+        else { return note }
+        var note = note
+        var blocks = note.blockList
+        blocks.insert(NoteBlock(kind: .image, attachmentId: imageId), at: min(1, blocks.count))
+        note.setBlocks(blocks)
+        return note
+    }
+
+    /// Deux notes de plus dans le dossier du voyage.
+    private static func tripNotes(in spaces: Spaces, now: Date) -> [Note] {
+        func note(_ title: String, _ blocks: [NoteBlock], minutesAgo: Int) -> Note {
+            var note = Note(title: title, spaceId: spaces.trip.id, now: now.addingTimeInterval(Double(-minutesAgo) * 60))
+            note.setBlocks(blocks)
+            return note
+        }
+        return [
+            note(
+                tr("Restaurants à essayer", "Restaurants to try"),
+                [
+                    NoteBlock(kind: .bullet, text: tr("Une tasca près du marché de Campo de Ourique", "A tasca near the Campo de Ourique market")),
+                    NoteBlock(kind: .bullet, text: tr("Les pastéis de Belém, tôt le matin", "The pastéis de Belém, early in the morning")),
+                ],
+                minutesAgo: 6_000
+            ),
+            note(
+                tr("Valise", "Packing list"),
+                [
+                    NoteBlock(kind: .checkbox, text: tr("Chaussures confortables", "Comfortable shoes")),
+                    NoteBlock(kind: .checkbox, text: tr("Adaptateur de prise", "Plug adapter")),
+                    NoteBlock(kind: .checkbox, text: tr("Crème solaire", "Sunscreen")),
+                ],
+                minutesAgo: 6_500
+            ),
+        ]
+    }
+
+    /// Trois notes de plus, pour que la galerie ait de quoi remplir l'écran.
+    private static func photoNotes(in spaces: Spaces, now: Date) -> [Note] {
+        func note(_ title: String, _ blocks: [NoteBlock], minutesAgo: Int) -> Note {
+            var note = Note(title: title, now: now.addingTimeInterval(Double(-minutesAgo) * 60))
+            note.setBlocks(blocks)
+            return note
+        }
+        return [
+            note(
+                tr("Randonnée du dimanche", "Sunday hike"),
+                [
+                    NoteBlock(text: tr("Sentier du lac, trois heures aller-retour.", "Lake trail, three hours round trip.")),
+                    NoteBlock(kind: .checkbox, text: tr("De l'eau et des fruits secs", "Water and trail mix")),
+                    NoteBlock(kind: .checkbox, text: tr("Une couche chaude", "A warm layer")),
+                    NoteBlock(text: tr("#sortie", "#outdoors")),
+                ],
+                minutesAgo: 40
+            ),
+            note(
+                tr("Cake au citron", "Lemon loaf"),
+                [
+                    NoteBlock(text: tr("La recette de ma grand-mère, à refaire.", "Grandma's recipe, to make again.")),
+                    NoteBlock(kind: .bullet, text: tr("Trois citrons et un peu de lavande", "Three lemons and a little lavender")),
+                    NoteBlock(kind: .bullet, text: tr("Glaçage au sucre glace", "Powdered sugar glaze")),
+                    NoteBlock(text: tr("#recette", "#recipe")),
+                ],
+                minutesAgo: 600
+            ),
+            note(
+                tr("Marché du samedi", "Saturday market"),
+                [
+                    NoteBlock(text: tr("Les tomates du stand du fond étaient les meilleures.", "The tomatoes at the back stand were the best.")),
+                    NoteBlock(kind: .bullet, text: tr("Tomates, courgettes, basilic", "Tomatoes, zucchini, basil")),
+                    NoteBlock(kind: .bullet, text: tr("Du miel pour les cousins", "Honey for the cousins")),
+                    NoteBlock(text: tr("#marché", "#market")),
+                ],
+                minutesAgo: 4_000
+            ),
+        ]
     }
 
     /// Beaucoup de dossiers qui ont des tâches ouvertes, pour essayer les puces de filtre quand elles débordent (`-many-folders`).

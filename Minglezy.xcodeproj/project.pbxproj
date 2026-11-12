@@ -43,6 +43,14 @@
 		EB8FDA9C19B94CE53C723607 /* LaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F5F6B6CD976D1E79751C357 /* LaunchTests.swift */; };
 		FA522444754C61C9A1391504 /* OrganizationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 532CC264604B25BE691DA9B5 /* OrganizationTests.swift */; };
 		FE475F065BD5BF5C7AA6CD80 /* MinglezyStore in Frameworks */ = {isa = PBXBuildFile; productRef = 45A4053AD75BD0A72D70E2E6 /* MinglezyStore */; };
+		17180210C1A48E506899B343 /* demo-market-tomatoes.jpg in Resources */ = {isa = PBXBuildFile; fileRef = CE07C98A29EE75173814A455 /* demo-market-tomatoes.jpg */; };
+		5565B1A5B8400AA285F8F552 /* demo-lemon-herbs.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 4F299758321F425549A04572 /* demo-lemon-herbs.jpg */; };
+		58C255AE75AB77C0F57ECEED /* demo-lisbon-tram.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 136887195E9FB62C2CD196CC /* demo-lisbon-tram.jpg */; };
+		5B214AE3879B37F4315F3533 /* demo-sunset-picnic.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 07F6269F7355CA7344160A1A /* demo-sunset-picnic.jpg */; };
+		8C504C951EB9AFB7333CBC6A /* demo-coffee-friends.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 2BD029B258A6BF3850E1579D /* demo-coffee-friends.jpg */; };
+		B2EFC1FA0E83A85E7C68F3F9 /* demo-lemon-loaf.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 1DBA2023D2CA5A4DEC86994C /* demo-lemon-loaf.jpg */; };
+		B6C9503989A7098CE66DAE30 /* demo-mountain-hike.jpg in Resources */ = {isa = PBXBuildFile; fileRef = A6BE33A88B781809FD3E6B06 /* demo-mountain-hike.jpg */; };
+		D840D668859B001843143533 /* demo-desk-books.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 307E77E65A8CD21040F69632 /* demo-desk-books.jpg */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -98,6 +106,14 @@
 		EA65E7E5B20F029C55A8E7D7 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		ED7523202B5F0BDC252AD031 /* Minglezy.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = Minglezy.storekit; sourceTree = "<group>"; };
 		FFBED578FAE5E36AE34691EC /* MinglezyKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = MinglezyKit; path = Packages/MinglezyKit; sourceTree = SOURCE_ROOT; };
+		07F6269F7355CA7344160A1A /* demo-sunset-picnic.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "demo-sunset-picnic.jpg"; sourceTree = "<group>"; };
+		136887195E9FB62C2CD196CC /* demo-lisbon-tram.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "demo-lisbon-tram.jpg"; sourceTree = "<group>"; };
+		1DBA2023D2CA5A4DEC86994C /* demo-lemon-loaf.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "demo-lemon-loaf.jpg"; sourceTree = "<group>"; };
+		2BD029B258A6BF3850E1579D /* demo-coffee-friends.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "demo-coffee-friends.jpg"; sourceTree = "<group>"; };
+		307E77E65A8CD21040F69632 /* demo-desk-books.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "demo-desk-books.jpg"; sourceTree = "<group>"; };
+		4F299758321F425549A04572 /* demo-lemon-herbs.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "demo-lemon-herbs.jpg"; sourceTree = "<group>"; };
+		A6BE33A88B781809FD3E6B06 /* demo-mountain-hike.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "demo-mountain-hike.jpg"; sourceTree = "<group>"; };
+		CE07C98A29EE75173814A455 /* demo-market-tomatoes.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "demo-market-tomatoes.jpg"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -180,6 +196,7 @@
 			isa = PBXGroup;
 			children = (
 				E63212F14F2FFE2B0F0457B9 /* App */,
+				C0A79DB0B6CB343987C9989B /* DemoImages */,
 				3DD44E6AEB927C3E70CD8058 /* Resources */,
 				D655B1E732DB07C8B0A7F0EE /* Info.plist */,
 				59CF7F884ACECD35D4F89B7F /* Minglezy.entitlements */,
@@ -228,6 +245,21 @@
 				7FC7B1B2CC192B8AF5D1E49F /* ShareInvitations.swift */,
 			);
 			path = App;
+			sourceTree = "<group>";
+		};
+		C0A79DB0B6CB343987C9989B /* DemoImages */ = {
+			isa = PBXGroup;
+			children = (
+				2BD029B258A6BF3850E1579D /* demo-coffee-friends.jpg */,
+				307E77E65A8CD21040F69632 /* demo-desk-books.jpg */,
+				4F299758321F425549A04572 /* demo-lemon-herbs.jpg */,
+				1DBA2023D2CA5A4DEC86994C /* demo-lemon-loaf.jpg */,
+				136887195E9FB62C2CD196CC /* demo-lisbon-tram.jpg */,
+				CE07C98A29EE75173814A455 /* demo-market-tomatoes.jpg */,
+				A6BE33A88B781809FD3E6B06 /* demo-mountain-hike.jpg */,
+				07F6269F7355CA7344160A1A /* demo-sunset-picnic.jpg */,
+			);
+			path = DemoImages;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -360,6 +392,14 @@
 				1E70CB44896109A7E77AF66F /* InfoPlist.xcstrings in Resources */,
 				781E93ECD92650FEBF6F2AC8 /* Localizable.xcstrings in Resources */,
 				16C38B176F73F42FB9EB4327 /* PrivacyInfo.xcprivacy in Resources */,
+				8C504C951EB9AFB7333CBC6A /* demo-coffee-friends.jpg in Resources */,
+				D840D668859B001843143533 /* demo-desk-books.jpg in Resources */,
+				5565B1A5B8400AA285F8F552 /* demo-lemon-herbs.jpg in Resources */,
+				B2EFC1FA0E83A85E7C68F3F9 /* demo-lemon-loaf.jpg in Resources */,
+				58C255AE75AB77C0F57ECEED /* demo-lisbon-tram.jpg in Resources */,
+				17180210C1A48E506899B343 /* demo-market-tomatoes.jpg in Resources */,
+				B6C9503989A7098CE66DAE30 /* demo-mountain-hike.jpg in Resources */,
+				5B214AE3879B37F4315F3533 /* demo-sunset-picnic.jpg in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -502,6 +542,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				DEVELOPMENT_TEAM = 6B6KFTF52B;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				EXCLUDED_SOURCE_FILE_NAMES = "demo-*.jpg";
 				INFOPLIST_FILE = Minglezy/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

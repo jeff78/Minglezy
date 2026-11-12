@@ -37,6 +37,18 @@ extension DemoData {
                 blocks.append(imported.block)
             }
         }
+        // Avec `-demo-photos` (captures de la fiche, D164) : le son d'abord, puis une photo, à la place de l'aplat bleu de la vidéo.
+        if hasPhotos {
+            if let audio = blocks.firstIndex(where: { $0.kind == .audio }) {
+                blocks.insert(blocks.remove(at: audio), at: 1)
+            }
+            if let url = Bundle.main.url(forResource: "demo-sunset-picnic", withExtension: "jpg"),
+                let data = try? Data(contentsOf: url),
+                let photo = try await services.notes.addImage(data, noteId: note.id)
+            {
+                blocks.insert(NoteBlock(kind: .image, attachmentId: photo), at: min(2, blocks.count))
+            }
+        }
         blocks.append(NoteBlock(kind: .link, text: "Apple", url: tr("https://www.apple.com/fr/", "https://www.apple.com/")))
         blocks.append(NoteBlock(kind: .place, text: tr("Tour Eiffel, Paris", "Eiffel Tower, Paris"), latitude: 48.8584, longitude: 2.2945))
         let drawingData = sampleDrawing().dataRepresentation()

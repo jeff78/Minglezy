@@ -2079,6 +2079,18 @@ Ce que Jeff demande contredit D61 : toutes les occurrences visibles dans le cale
 - **Autres correctifs de test.** L'aide `showTasks(asCalendar:)` accepte « Calendar » et « List » en plus des mots français (D161 a révélé qu'elle ne marchait qu'en français). Une capture ne montre plus la pastille de retour de l'app d'où l'on vient (« Réglages », « Safari ») : le simulateur doit avoir l'app au premier plan avant le test.
 - **Limites** (celles de D158) : heures des listes réelles contre 9:41 de la barre d'état ; synchronisation et transcription simulées ; textes d'exemple anglais écrits par moi, sans relecture par un anglophone ; pas de légendes dans les images ; pas de série française.
 
+### D164. Les captures montrent la galerie, avec des photos libres de droit
+
+*Demande de Jeff le 12 novembre 2026 : « les screenshots ne donnent pas assez envie de télécharger l'application. Choisis plutôt le mode galerie pour les notes et ajoute des images libres de droit dans ses notes ». Remplace l'ordre et plusieurs scènes de D158 et D161.*
+
+- **Nouvel ordre** : galerie, note avec photo, tâches, dossier, recherche, calendrier, galerie avec une note verrouillée (Plus), calculs et graphique (Plus), transcription (Plus), galerie en sombre. La capture des réglages est retirée (D161 : iCloud simulé, texte peu vendeur) ; `-fake-sync` disparaît avec elle.
+- **Huit photos CC0** de Wikimedia Commons (pique-nique au coucher du soleil, tramway de Lisbonne, citrons et herbes, bureau avec livres, cafés, marché de tomates, randonnée en montagne, cake au citron), réduites à 1 100 pixels de large au plus (2 Mo au total). Choisies après comparaison de planches-contacts, dont les photos de marque ou de logos écartées. Sources et auteurs dans `docs/appstore/IMAGE-CREDITS.md`. CC0 n'exige aucune attribution.
+- **`-demo-photos`** : cinq notes d'exemple reçoivent leur photo (la note de pièces jointes aussi, avec le son d'abord), trois notes de photo s'ajoutent (« Sunday hike », « Lemon loaf », « Saturday market »), et le dossier du voyage gagne deux notes et deux tâches. Sans l'argument, rien ne change : les autres tests gardent les mêmes données.
+- **Les photos ne vont pas dans l'app publiée.** Elles sont dans `Minglezy/DemoImages/demo-*.jpg`, exclues en Release par `EXCLUDED_SOURCE_FILE_NAMES = "demo-*.jpg"` (`project.yml` et le projet Xcode). **Vérifié** : la compilation Release réussit et ne contient aucun fichier `demo-*`. Le projet Xcode a été édité à la main (41 lignes ajoutées) plutôt que régénéré : `xcodegen generate` réordonne des identifiants et ajoute `IMG_1190.mov` à la cible de tests d'interface.
+- **Les calculs** de la capture sont plus longs (loyer, courses, reste, équation) pour remplir l'écran. Les galeries se chargent trois secondes avant la capture (vignettes asynchrones).
+- **Corrigé au passage.** `UpToDateSync` (D161) avait été insérée entre le commentaire de `TestLaunch` et sa définition : retirée avec `-fake-sync`.
+- **Limites.** Quelques visages de dos ou de loin (photos Unsplash en CC0, aucun portrait identifiable) ; le dossier et la recherche restent des listes (le choix de la galerie ne s'y applique pas, constaté sur les captures) ; la galerie coupe sa dernière rangée sous la barre d'onglets, comme le fait une liste qui défile ; pas de relecture d'un designer.
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.
