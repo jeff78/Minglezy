@@ -2221,6 +2221,14 @@ Ce que Jeff demande contredit D61 : toutes les occurrences visibles dans le cale
 - **À retenir.** Un champ de Production ne se retire plus et ne change plus de type. Tout nouveau champ synchronisé se crée d'abord en Development (lancer l'app, ou `-demo-schema` complété), se relit dans le *Diff View*, puis se déploie.
 - **Reste à faire de ton côté.** Retirer `-demo-schema` du scheme Xcode (`Minglezy.xcscheme` est partagé et apparaît modifié dans `git status`), et supprimer depuis l'app les données de démonstration créées dans l'iCloud de développement.
 
+### D175. Le groupe et les abonnements Minglezy Plus dans les quinze langues
+
+*Demande de Jeff le 12 novembre 2026, à partir de sa saisie en anglais américain dans App Store Connect.*
+
+- **Fait.** Pour chaque langue, le nom d'affichage du groupe et le nom de l'app de l'écran d'achat, dans `docs/APPSTORE-LANGUES.md`. Le groupe s'appelle « Minglezy Plus » partout. Le nom de l'app est « Minglezy » suivi de « Notes et tâches » dans la langue, avec les mots des onglets de l'app, et reprend la saisie de Jeff en anglais (« Minglezy Notes and Tasks »). Tous font 29 caractères ou moins, pour une limite de 30.
+- **Les deux abonnements.** Nom d'affichage et description de `com.minglezy.plus.yearly` et `com.minglezy.plus.monthly` dans les quinze langues, à partir des textes français de `StoreKit/Minglezy.storekit`. La fenêtre d'App Store Connect annonce 35 caractères pour le nom et 55 pour la description. Les textes restent à 30 et 45 au plus, les limites habituelles.
+- **Suite.** Jeff a saisi les quinze langues de l'abonnement mensuel dans App Store Connect (vérifié sur sa capture le 12 novembre 2026). Le groupe et l'abonnement annuel n'ont pas été vérifiés. Les deux abonnements ont aussi leurs quinze langues dans `StoreKit/Minglezy.storekit` depuis D176. Traductions faites par Claude, sans relecteur natif.
+
 ### D176. L'écran d'abonnement montrait ses textes en français sur un iPhone en anglais
 
 *Signalé par Jeff le 12 novembre 2026 : après « Découvrir Minglezy Plus », le texte de l'écran était en français, l'iPhone étant réglé en anglais (anglais puis français) et les réglages de l'app en anglais.*

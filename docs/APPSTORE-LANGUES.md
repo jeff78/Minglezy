@@ -40,6 +40,81 @@ Comptées en caractères, liens de fin compris pour la description.
 - **Variantes.** `es-419` correspond à « Spanish (Mexico) » dans App Store Connect, `en-GB` à « English (U.K.) ». Les autres langues portent le nom du tableau ci-dessus.
 - **Légendes des captures.** Ce fichier ne traite pas les légendes proposées dans [APPSTORE.md](APPSTORE.md), qui sont en anglais. Les captures sont en anglais américain (D161) : les autres langues les réutilisent tant qu'aucune série n'est faite dans leur langue.
 
+## Groupe d'abonnement Minglezy Plus dans les quinze langues
+
+À saisir dans App Store Connect, *Abonnements*, groupe *Minglezy Plus*, *Localisation du groupe d'abonnement*. Chaque langue demande deux champs.
+
+- **Nom d'affichage du groupe.** « Minglezy Plus » dans toutes les langues. C'est le nom de l'offre, comme dans l'app, qui ne le traduit pas non plus.
+- **Nom de l'app.** Le nom que l'écran d'achat affiche à la place de « Minglezy » seul. Il reprend « Minglezy » suivi de « Notes et tâches » dans la langue, avec les mêmes mots que les onglets de l'app. La ligne anglaise est celle de ta capture. Ni tiret, ni deux-points, ni « & ».
+
+| Langue | Nom d'affichage du groupe (75) | Nom de l'app (30) | Longueur |
+|---|---|---|---|
+| Français (`fr`) | Minglezy Plus | Minglezy Notes et tâches | 24 |
+| English (U.S.) (`en-US`) | Minglezy Plus | Minglezy Notes and Tasks | 24 |
+| English (U.K.) (`en-GB`) | Minglezy Plus | Minglezy Notes and Tasks | 24 |
+| German (`de`) | Minglezy Plus | Minglezy Notizen und Aufgaben | 29 |
+| Spanish (Spain) (`es`) | Minglezy Plus | Minglezy Notas y tareas | 23 |
+| Spanish (Mexico) (`es-419`) | Minglezy Plus | Minglezy Notas y tareas | 23 |
+| Italian (`it`) | Minglezy Plus | Minglezy Note e attività | 24 |
+| Portuguese (Brazil) (`pt-BR`) | Minglezy Plus | Minglezy Notas e tarefas | 24 |
+| Portuguese (Portugal) (`pt-PT`) | Minglezy Plus | Minglezy Notas e tarefas | 24 |
+| Russian (`ru`) | Minglezy Plus | Minglezy Заметки и задачи | 25 |
+| Japanese (`ja`) | Minglezy Plus | Minglezy メモとタスク | 15 |
+| Korean (`ko`) | Minglezy Plus | Minglezy 메모와 할 일 | 16 |
+| Hindi (`hi`) | Minglezy Plus | Minglezy नोट्स और कार्य | 23 |
+| Chinese (Simplified) (`zh-Hans`) | Minglezy Plus | Minglezy 笔记和任务 | 14 |
+| Chinese (Traditional) (`zh-Hant`) | Minglezy Plus | Minglezy 筆記和任務 | 14 |
+
+Comme le reste, ces traductions sont faites par Claude sans relecteur natif.
+
+## Les deux abonnements dans les quinze langues
+
+À saisir dans App Store Connect, sur chaque abonnement, *Localisation de l'abonnement*, bouton « Ajouter un nom d'affichage et une description ». Le français est la ligne de `StoreKit/Minglezy.storekit`, l'anglais américain en est la traduction directe.
+
+- **Limites.** La fenêtre d'App Store Connect affiche 35 caractères pour le nom et 55 pour la description. J'ai gardé **30 et 45**, les limites habituelles, pour être sûr de passer si l'affichage est trompeur. Rien n'est plus long.
+- **Mots.** Ceux de l'app et de la fiche, par exemple *funciones* en Espagne, *recursos* au Brésil et *funcionalidades* au Portugal. Pas de prix et pas d'essai gratuit (D171). Ni deux-points, ni point-virgule, ni tiret.
+- **Cohérence.** Les deux abonnements de chaque langue ont le même nom à un mot près (annuel ou mensuel), pour que l'écran d'achat les distingue d'un coup d'œil.
+
+### Abonnement annuel (`com.minglezy.plus.yearly`)
+
+| Langue | Nom d'affichage | Description | Nom / desc. |
+|---|---|---|---|
+| Français (`fr`) | Minglezy Plus annuel | Toutes les fonctions Plus pendant un an. | 20 / 40 |
+| English (U.S.) (`en-US`) | Minglezy Plus Yearly | All Plus features for a full year. | 20 / 34 |
+| English (U.K.) (`en-GB`) | Minglezy Plus Yearly | All Plus features for a full year. | 20 / 34 |
+| German (`de`) | Minglezy Plus jährlich | Alle Funktionen von Plus für ein ganzes Jahr. | 22 / 45 |
+| Spanish (Spain) (`es`) | Minglezy Plus anual | Todas las funciones Plus durante un año. | 19 / 40 |
+| Spanish (Mexico) (`es-419`) | Minglezy Plus anual | Todas las funciones Plus durante un año. | 19 / 40 |
+| Italian (`it`) | Minglezy Plus annuale | Tutte le funzioni Plus per un anno intero. | 21 / 42 |
+| Portuguese (Brazil) (`pt-BR`) | Minglezy Plus anual | Todos os recursos Plus por um ano inteiro. | 19 / 42 |
+| Portuguese (Portugal) (`pt-PT`) | Minglezy Plus anual | Todas as funcionalidades Plus durante um ano. | 19 / 45 |
+| Russian (`ru`) | Minglezy Plus на год | Все функции Plus на целый год. | 20 / 30 |
+| Japanese (`ja`) | Minglezy Plus 年額 | Plusのすべての機能を1年間使えます。 | 16 / 20 |
+| Korean (`ko`) | Minglezy Plus 연간 | 모든 Plus 기능을 1년 동안 이용하세요. | 16 / 24 |
+| Hindi (`hi`) | Minglezy Plus वार्षिक | पूरे एक साल के लिए Plus की सभी सुविधाएँ। | 21 / 40 |
+| Chinese (Simplified) (`zh-Hans`) | Minglezy Plus 年度 | 一整年使用全部 Plus 功能。 | 16 / 16 |
+| Chinese (Traditional) (`zh-Hant`) | Minglezy Plus 年度 | 一整年使用全部 Plus 功能。 | 16 / 16 |
+
+### Abonnement mensuel (`com.minglezy.plus.monthly`)
+
+| Langue | Nom d'affichage | Description | Nom / desc. |
+|---|---|---|---|
+| Français (`fr`) | Minglezy Plus mensuel | Toutes les fonctions Plus, mois après mois. | 21 / 43 |
+| English (U.S.) (`en-US`) | Minglezy Plus Monthly | All Plus features, month after month. | 21 / 37 |
+| English (U.K.) (`en-GB`) | Minglezy Plus Monthly | All Plus features, month after month. | 21 / 37 |
+| German (`de`) | Minglezy Plus monatlich | Alle Funktionen von Plus, Monat für Monat. | 23 / 42 |
+| Spanish (Spain) (`es`) | Minglezy Plus mensual | Todas las funciones Plus, mes a mes. | 21 / 36 |
+| Spanish (Mexico) (`es-419`) | Minglezy Plus mensual | Todas las funciones Plus, mes a mes. | 21 / 36 |
+| Italian (`it`) | Minglezy Plus mensile | Tutte le funzioni Plus, mese dopo mese. | 21 / 39 |
+| Portuguese (Brazil) (`pt-BR`) | Minglezy Plus mensal | Todos os recursos Plus, mês a mês. | 20 / 34 |
+| Portuguese (Portugal) (`pt-PT`) | Minglezy Plus mensal | Todas as funcionalidades Plus, mês a mês. | 20 / 41 |
+| Russian (`ru`) | Minglezy Plus на месяц | Все функции Plus, месяц за месяцем. | 22 / 35 |
+| Japanese (`ja`) | Minglezy Plus 月額 | Plusのすべての機能を月ごとに使えます。 | 16 / 21 |
+| Korean (`ko`) | Minglezy Plus 월간 | 모든 Plus 기능을 매달 이용하세요. | 16 / 21 |
+| Hindi (`hi`) | Minglezy Plus मासिक | हर महीने Plus की सभी सुविधाएँ। | 19 / 30 |
+| Chinese (Simplified) (`zh-Hans`) | Minglezy Plus 月度 | 按月使用全部 Plus 功能。 | 16 / 15 |
+| Chinese (Traditional) (`zh-Hant`) | Minglezy Plus 月度 | 按月使用全部 Plus 功能。 | 16 / 15 |
+
 ## English (U.K.) (`en-GB`)
 
 **Texte promotionnel** (153 sur 170)
