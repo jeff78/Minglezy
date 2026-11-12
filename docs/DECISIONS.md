@@ -1944,6 +1944,28 @@ Ce que Jeff demande contredit D61 : toutes les occurrences visibles dans le cale
 - **Reste à faire pour la demande d'accès.** Voir ce que le propriétaire reçoit : si le système n'affiche pas les demandes, un écran « Demandes d'accès » (accepter, refuser, bloquer) sera à écrire.
 - **Non vérifié.** Que le serveur remplit `share.url` pour un partage nominatif, et que la personne invitée accepte bien l'invitation en ouvrant ce lien. **C'est le premier point à essayer.**
 
+### D151. La collaboration est sortie de la V1
+
+*Demande de Jeff le 12 novembre 2026 : « retire la partie collaboration pour la V1 ». Elle remplace, pour la V1, D113 à D118, D149 et D150 : ces décisions et leur code restent, mais rien n'en est visible ni actif.*
+
+- **Un seul interrupteur.** `Collaboration.isEnabled` (`MinglezyCore`), fermé par défaut. Rien n'est supprimé : le code, les tests de la synchronisation (faux iCloud) et les migrations de base restent. Pour la remettre : passer l'interrupteur à `true`, rétablir `CKSharingSupported` et le texte de confidentialité ci-dessous.
+- **Ce qui disparaît.**
+  - Les menus « Partager », « Voir le partage », « Envoyer le lien d'invitation », « Activité » et « Historique des versions » d'une note et d'un dossier, et le bandeau « Partagé avec … ».
+  - Le second `CKSyncEngine` (base partagée) : il n'est plus lancé.
+  - L'ouverture d'une invitation : `InvitationCenter` n'est plus branché, et `CKSharingSupported` est retiré de `project.yml` et de `Info.plist`. Un lien d'invitation n'ouvre plus Minglezy.
+  - La section « Quand tu partages » de la politique de confidentialité, dans l'app et dans `docs/PRIVACY.md`, qui doivent rester identiques.
+  - **L'historique des notes partagées** n'est plus vendu sur l'écran Minglezy Plus : il ne s'ouvre que depuis une note partagée. `PlusFeature.enforced` ne contient `noteVersions` que si la collaboration est ouverte.
+- **Ce qui ne change pas.** La synchronisation iCloud de l'utilisateur, ses notes, ses tâches et ses pièces jointes. Les rappels. Le champ `parent` des enregistrements, déjà envoyé, reste inoffensif.
+- **Tests.** Les tests unitaires ne dépendent pas de l'interrupteur. Les tests d'interface du partage et de l'historique le rouvrent avec l'argument de lancement `-enable-collaboration` (DEBUG seulement). `PlusFeatureTests` dit la règle de la V1 : ni la collaboration ni l'historique ne sont réservés.
+- **Texte de confidentialité à remettre avec la collaboration** (section « Quand tu partages », entre « Ce que Minglezy collecte… » et « Ce que Minglezy ne fait pas ») :
+
+  > Tu peux partager une note ou un dossier avec d'autres personnes, depuis la feuille de partage d'iCloud. Ces personnes ont un compte iCloud et Minglezy. Elles voient ce que tu partages, et le modifient seulement si tu leur en donnes le droit. Leur nom vient d'iCloud, et Minglezy ne le garde que sur ton iPhone pour te dire qui a fait quoi. Les notifications de modification sont créées sur ton iPhone, jamais par un serveur. Tu peux retirer quelqu'un ou arrêter le partage à tout moment, ce qui retire le contenu partagé de l'iPhone de cette personne. Tes notes verrouillées ne se partagent pas.
+
+- **Reste à faire pour la V1.**
+  - Le paragraphe « Les autorisations » de la politique parle encore de notifications « quand tu partages pour la première fois ou que tu acceptes une première invitation ». Il faut une version sans partage, en quinze langues, dans l'app et dans `docs/PRIVACY.md`.
+  - Le texte de la fiche App Store et la description de Minglezy Plus ne doivent rien promettre de collaboratif.
+  - Un testeur qui a déjà reçu ou créé un partage garde ses données, sans interface pour les gérer.
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.
