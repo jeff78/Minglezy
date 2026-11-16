@@ -109,12 +109,14 @@ public final class TaskRepository: Sendable {
     }
 
     /// Termine la tâche, ou la rouvre. Une tâche terminée ne sonne plus. Une tâche qui se répète n'est pas terminée :
-    /// elle passe à sa prochaine échéance et son rappel avec elle (voir `TaskItem.rolledForward`).
+    /// elle passe à sa prochaine échéance et son rappel avec elle (voir `TaskItem.rolledForward`). La fois qui vient d'être
+    /// faite est gardée dans « Terminées » par une copie terminée (voir `TaskItem.finishedOccurrence`, D178).
     public func setDone(_ done: Bool, id: UUID, now: Date = .now, calendar: Calendar = .current) async throws {
         let updated = try await database.writer.write { db -> TaskItem? in
             guard var task = try TaskItem.fetchOne(db, key: id) else { return nil }
             try Self.requireEditable(id, spaceId: task.spaceId, in: db)
             if done, let rolled = task.rolledForward(now: now, calendar: calendar) {
+                try task.finishedOccurrence(now: now).insert(db)
                 task = rolled
             } else {
                 task.status = done ? .done : .todo

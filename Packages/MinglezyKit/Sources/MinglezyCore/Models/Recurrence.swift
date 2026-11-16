@@ -58,4 +58,25 @@ extension TaskItem {
         rolled.updatedAt = now
         return rolled
     }
+
+    /// La fois qui vient d'être faite d'une tâche qui se répète, écrite comme une tâche terminée ordinaire (D178) : même titre,
+    /// mêmes détails, même dossier, même priorité, même liste telle qu'elle était cochée, et l'échéance de cette fois.
+    /// Elle ne se répète pas, ne sonne pas et ne vient d'aucune note, pour ne pas compter deux fois la même tâche
+    /// dans une note, un rappel ou la série. Rouvrir cette copie ne fait pas reculer la série.
+    public func finishedOccurrence(now: Date = .now) -> TaskItem {
+        var copy = TaskItem(
+            title: title,
+            details: details,
+            dueAt: dueAt,
+            priority: priority,
+            status: .done,
+            spaceId: spaceId,
+            checklist: checklist,
+            startMinute: startMinute,
+            durationMinutes: durationMinutes,
+            now: now
+        )
+        copy.completedAt = now
+        return copy
+    }
 }

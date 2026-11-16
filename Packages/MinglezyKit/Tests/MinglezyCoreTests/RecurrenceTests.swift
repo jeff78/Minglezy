@@ -103,7 +103,87 @@ struct RecurrenceCompletionTests {
         var iterator = services.tasks.observeLists().makeAsyncIterator()
         let lists = try #require(try await iterator.next())
         #expect(lists.open.map(\.title) == ["Prendre le médicament"])
-        #expect(lists.done.isEmpty, "Une tâche qui se répète ne s'accumule pas dans les terminées")
+        #expect(lists.done.map(\.title) == ["Prendre le médicament"], "La fois faite est gardée dans les terminées (D178)")
+    }
+
+    @Test("La fois faite est une tâche terminée ordinaire, sans rythme, sans rappel et sans note d'origine")
+    func finishedOccurrenceIsAPlainDoneTask() async throws {
+        let spy = SpyScheduler()
+        let services = try AppServices.inMemory(reminders: spy)
+        let space = Space(name: "Maison")
+        try await services.spaces.save(space)
+        let noteId = UUID()
+        let task = TaskItem(
+            title: "Arroser",
+            details: "Les plantes du salon",
+            dueAt: date(2026, 11, 5),
+            reminderAt: date(2026, 11, 5, hour: 8),
+            priority: .high,
+            spaceId: space.id,
+            sourceNoteId: noteId,
+            recurrence: .daily,
+            checklist: [ChecklistItem(title: "Salon", isDone: true), ChecklistItem(title: "Bureau")],
+            extraReminders: [date(2026, 11, 5, hour: 7)]
+        )
+        try await services.tasks.save(task)
+        let doneAt = date(2026, 11, 5, hour: 9)
+
+        try await services.tasks.setDone(true, id: task.id, now: doneAt, calendar: calendar)
+
+        var iterator = services.tasks.observeLists().makeAsyncIterator()
+        let lists = try #require(try await iterator.next())
+        let copy = try #require(lists.done.first)
+        #expect(copy.id != task.id)
+        #expect(copy.title == "Arroser")
+        #expect(copy.details == "Les plantes du salon")
+        #expect(copy.dueAt == date(2026, 11, 5), "L'échéance de cette fois, pas de la suivante")
+        #expect(copy.completedAt == doneAt)
+        #expect(copy.priority == .high)
+        #expect(copy.spaceId == space.id)
+        #expect(copy.checklist.map(\.isDone) == [true, false], "La liste telle qu'elle était cochée")
+        #expect(copy.recurrence == nil)
+        #expect(copy.reminderAt == nil)
+        #expect(copy.extraReminders.isEmpty)
+        #expect(copy.sourceNoteId == nil)
+
+        let series = try #require(try await services.tasks.task(id: task.id))
+        #expect(series.checklist.allSatisfy { !$0.isDone }, "La série repart d'une liste à refaire")
+        #expect(lists.open.map(\.id) == [task.id])
+    }
+
+    @Test("Chaque fois faite ajoute une copie, et rouvrir une copie ne fait pas reculer la série")
+    func everyOccurrenceAddsACopy() async throws {
+        let services = try AppServices.inMemory()
+        let task = TaskItem(title: "Courir", dueAt: date(2026, 11, 5), recurrence: .daily)
+        try await services.tasks.save(task)
+
+        try await services.tasks.setDone(true, id: task.id, now: date(2026, 11, 5, hour: 9), calendar: calendar)
+        try await services.tasks.setDone(true, id: task.id, now: date(2026, 11, 6, hour: 9), calendar: calendar)
+
+        var iterator = services.tasks.observeLists().makeAsyncIterator()
+        let lists = try #require(try await iterator.next())
+        #expect(lists.done.map(\.dueAt) == [date(2026, 11, 6), date(2026, 11, 5)], "La plus récente d'abord")
+        #expect(lists.open.first?.dueAt == date(2026, 11, 7))
+
+        let copy = try #require(lists.done.first)
+        try await services.tasks.setDone(false, id: copy.id)
+        #expect(try await services.tasks.task(id: task.id)?.dueAt == date(2026, 11, 7))
+    }
+
+    @Test("La dernière fois d'une série qui finit se termine sans copie en plus")
+    func lastOccurrenceMakesNoExtraCopy() async throws {
+        let services = try AppServices.inMemory()
+        let task = TaskItem(
+            title: "Dernière", dueAt: date(2026, 11, 9), recurrence: .weekly,
+            recurrenceRule: RecurrenceRule(end: .afterCount(1)))
+        try await services.tasks.save(task)
+
+        try await services.tasks.setDone(true, id: task.id, now: date(2026, 11, 9, hour: 9), calendar: calendar)
+
+        var iterator = services.tasks.observeLists().makeAsyncIterator()
+        let lists = try #require(try await iterator.next())
+        #expect(lists.done.map(\.id) == [task.id])
+        #expect(lists.open.isEmpty)
     }
 
     @Test("Une tâche sans échéance qui garde un rythme se termine normalement")
