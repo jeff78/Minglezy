@@ -2240,6 +2240,16 @@ Ce que Jeff demande contredit D61 : toutes les occurrences visibles dans le cale
 - **Fichier StoreKit.** Les deux abonnements y ont leurs quinze langues, reprises de `docs/APPSTORE-LANGUES.md` (D175), pour le simulateur et les tests. L'app publiée lit App Store Connect, où Jeff a saisi les quinze langues de l'abonnement mensuel. Le groupe garde sa ligne française dans le fichier.
 - **À vérifier sur un vrai build TestFlight.** Le texte de l'app en anglais, et ce que montrent les noms et descriptions des formules sous le sélecteur.
 
+### D177. Réponse à la règle 2.1 d'Apple : les notes de revue
+
+*Message d'Apple à la première soumission, le 13 novembre 2026 : règle 2.1, « Information Needed ».*
+
+- **Ce qu'Apple demande.** Six informations dans le champ Notes de *App Review Information* : un enregistrement d'écran sur un appareil réel, l'objectif et le public, la mise en route, les services externes, les différences régionales, les justificatifs d'un secteur réglementé. Puis le renvoi en revue.
+- **Fait.** Un texte en anglais de 3 758 caractères (limite du champ : 4 000) dans `docs/APPSTORE.md`, section « Notes pour l'équipe de relecture », avec un tableau qui relie chaque demande à sa section. Il dit ce que le code établit : aucun compte, donc ni identifiants ni suppression de compte (le brief, section 6, et l'étiquette « Données non collectées ») ; aucun contenu partagé, donc ni signalement ni blocage (`Collaboration.isEnabled` à faux, D151) ; des services Apple seulement (CloudKit, StoreKit 2, MapKit, LinkPresentation, EventKit, Speech, Vision, Face ID) et la bibliothèque GRDB sur l'appareil ; aucune différence entre les régions.
+- **Pourquoi en anglais.** Les relecteurs d'Apple lisent l'anglais. C'est un texte pour Apple, pas un texte de l'app : le tutoiement de D6 ne s'y applique pas.
+- **Reste à faire par Jeff.** L'enregistrement d'écran **sur un iPhone réel** (les vidéos de la fiche viennent du simulateur et ne conviennent pas), puis son lien à coller à la place de `<LINK TO THE RECORDING>`. Le scénario conseillé est dans `docs/APPSTORE.md`.
+- **Non vérifié.** Les chemins décrits aux relecteurs (crayon en haut à droite de l'onglet Notes, réglages dans le menu « … ») viennent de la fiche existante et du code, pas d'un passage sur un iPhone. L'accueil de l'app et un achat avec un compte sandbox n'ont pas été rejoués. Les abonnements doivent exister dans App Store Connect et être soumis avec la version (règle 3.1.1). Le type de fichier vidéo accepté par le champ *Attachment* n'est pas vérifié.
+
 ### D178. Les tâches qui se répètent apparaissent dans « Terminées » (complète D61)
 
 *Demandé par Jeff le 16 novembre 2026 : une tâche récurrente terminée n'apparaissait jamais dans la liste des terminées. Choix de Jeff : la copie terminée, comme Rappels d'Apple.*

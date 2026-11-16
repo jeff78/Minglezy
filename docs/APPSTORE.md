@@ -197,10 +197,191 @@ https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 
 ## Notes pour l'équipe de relecture
 
-> Minglezy fonctionne sans compte et sans réseau, il n'y a rien à saisir pour le tester. Ouvre l'app, appuie sur le crayon en haut à droite et écris.
-> La synchronisation utilise le compte iCloud de l'appareil. Sans compte iCloud, l'app fonctionne en local et l'explique dans Réglages (dernière ligne du menu « … » de l'onglet Notes).
-> Les notifications ne sont demandées que lorsqu'on ajoute un rappel à une tâche. L'appareil photo, le micro, la position, le Calendrier et Face ID ne sont demandés qu'au moment où l'on s'en sert.
-> Minglezy Plus se découvre dans Réglages, ligne « Découvrir Minglezy Plus », ou en touchant une fonction réservée, par exemple « Verrouiller la note » dans le menu d'une note.
+Apple a répondu à la première soumission par la règle 2.1 (« Information Needed », D177) et demande six informations dans le champ **Notes** de *App Review Information*. Le texte ci-dessous les contient toutes, **en anglais** (les relecteurs d'Apple le lisent ainsi) et en 3 758 caractères, sous la limite de 4 000 du champ. Copie-le depuis le bloc de code. Il reprend aussi ton texte « Testing Minglezy Plus » déjà saisi dans le champ (section 3). Seule la ligne `<LINK TO THE RECORDING>` reste à remplacer.
+
+```
+Minglezy has no sign-in and no account of any kind, so there are no login credentials, no registration and no account deletion flow. Everything works at first launch, offline.
+
+SCREEN RECORDING (physical iPhone 17, iOS 27.2.1)
+<LINK TO THE RECORDING>
+It starts at app launch and shows a note, a task with a reminder, search, folders, Recently Deleted, export, then the Minglezy Plus purchase with a sandbox account.
+
+1. PURPOSE AND AUDIENCE
+Minglezy is a native iPhone app for notes, tasks and folders. It solves the problem of ideas and to-dos scattered across many apps: write first, organize later, find everything with instant search, turn a note into a task. It is for students, employees, freelancers and anyone who wants a simple private notebook and to-do list. It is free, with no ads and no limit on notes. An optional auto-renewable subscription, Minglezy Plus, adds advanced features.
+
+2. HOW TO USE THE MAIN FEATURES
+No setup or sample files are needed.
+- Pass the welcome screen, then tap the pencil button at the top right of the Notes tab and type. Notes save automatically.
+- Tasks tab: add a task with a due date, priority and reminder (notifications are requested only then).
+- Search tab, and Folders tab ("Recently Deleted" is the last row).
+- Settings: the "..." menu of the Notes tab, last row. It has iCloud sync, Export, Delete My iCloud Data, Restore Purchases, Privacy and Terms of Use.
+- Camera, microphone, location, Calendar and Face ID are requested only when a feature needs them.
+
+3. TESTING MINGLEZY PLUS
+Two auto-renewable subscriptions, monthly and yearly, no free trial. In the app, open Settings and tap Discover Minglezy Plus. Tap Subscribe and confirm. The purchase sheet says it's for testing only. That's expected. Try the features below, then tap Restore Purchases in Settings.
+- Lock Your Notes: protect a note with a password or Face ID.
+- Smart Folders: a folder that fills itself based on criteria you choose.
+- Search Your Images and PDFs: find a note from the text in a photo, a scan or a PDF.
+- Multiple Reminders per Task: up to five on one task.
+- Time Blocks: give a task a time and a duration.
+- Calculate in Your Notes: type 12 x 3 = in a note and the result appears.
+- Also: smart task lists, custom repeats, function graphs, audio transcription.
+Notes, tasks, iCloud sync and export stay free. Everything created with Plus stays readable after cancellation.
+
+4. EXTERNAL SERVICES
+Only Apple services. We run no server and use no third-party SDK, analytics, ads or AI service.
+- iCloud / CloudKit private database: optional sync, text end-to-end encrypted.
+- App Store / StoreKit 2: subscriptions.
+- Apple Maps (MapKit): place search when the user adds a place.
+- LinkPresentation: fetches the title of a link the user adds.
+- EventKit: optional read-only Calendar events.
+- On device: Speech (transcription), Vision (text in images), Face ID, local notifications.
+- Open-source GRDB.swift (local database).
+
+5. REGIONS AND LANGUAGES
+No regional differences: the app works the same everywhere. The interface follows the device language (15 languages). Prices are shown by the App Store in local currency. The purchase sheet text (for example "S'abonner") comes from StoreKit and follows the Apple Account country and language, not the app. The screen recording was made on an iPhone 17 running iOS 27.2.1, set to English, but the Apple Account used was created in France, so the purchase sheet appears in French.
+
+6. USER CONTENT AND REGULATION
+All content is private to the user's device and own iCloud. There is no sharing, public content or messaging in this version, so reporting and blocking do not apply. No regulated industry, no protected third-party material.
+
+Contact: app.jeff75080@gmail.com
+```
+
+**Traduction française, pour toi seulement (ne la colle pas dans App Store Connect, Apple lit l'anglais).**
+
+> Minglezy n'a ni connexion ni compte d'aucune sorte : il n'y a donc ni identifiants, ni inscription, ni suppression de compte. Tout fonctionne dès le premier lancement, sans réseau.
+>
+> **ENREGISTREMENT D'ÉCRAN** (iPhone 17 réel, iOS 27.2.1)
+> `<LIEN VERS L'ENREGISTREMENT>`
+> Il commence au lancement de l'app et montre une note, une tâche avec un rappel, la recherche, les dossiers, « Suppressions récentes », l'export, puis l'achat de Minglezy Plus avec un compte sandbox.
+>
+> **1. OBJECTIF ET PUBLIC**
+> Minglezy est une app iPhone native pour les notes, les tâches et les dossiers. Elle résout le problème des idées et des tâches éparpillées dans plusieurs apps : on écrit d'abord, on range ensuite, on retrouve tout avec une recherche instantanée, on transforme une note en tâche. Elle s'adresse aux étudiants, aux salariés, aux indépendants et à toute personne qui veut un carnet et une liste de tâches simples et privés. Elle est gratuite, sans publicité et sans limite de notes. Un abonnement facultatif à renouvellement automatique, Minglezy Plus, ajoute des fonctions avancées.
+>
+> **2. COMMENT UTILISER LES FONCTIONS PRINCIPALES**
+> Aucune configuration ni fichier d'exemple n'est nécessaire.
+> - Passe l'écran de bienvenue, puis touche le crayon en haut à droite de l'onglet Notes et écris. Les notes s'enregistrent automatiquement.
+> - Onglet Tâches : ajoute une tâche avec une échéance, une priorité et un rappel (les notifications ne sont demandées qu'à ce moment).
+> - Onglet Recherche, et onglet Dossiers (« Suppressions récentes » est la dernière ligne).
+> - Réglages : menu « … » de l'onglet Notes, dernière ligne. On y trouve la synchronisation iCloud, l'export, « Supprimer mes données iCloud », « Restaurer les achats », la confidentialité et les conditions d'utilisation.
+> - L'appareil photo, le micro, la position, le Calendrier et Face ID ne sont demandés qu'au moment où une fonction en a besoin.
+>
+> **3. TESTER MINGLEZY PLUS**
+> Deux abonnements à renouvellement automatique, mensuel et annuel, sans essai gratuit. Dans l'app, ouvre Réglages et touche « Découvrir Minglezy Plus ». Touche « S'abonner » et confirme. La fenêtre d'achat indique qu'il s'agit d'un test : c'est normal. Essaie les fonctions ci-dessous, puis touche « Restaurer les achats » dans Réglages.
+> - Verrouiller tes notes : protège une note avec un mot de passe ou Face ID.
+> - Dossiers intelligents : un dossier qui se remplit selon les critères que tu choisis.
+> - Rechercher dans tes images et tes PDF : retrouve une note grâce au texte d'une photo, d'un scan ou d'un PDF.
+> - Plusieurs rappels par tâche : jusqu'à cinq sur une même tâche.
+> - Blocs de temps : donne une heure et une durée à une tâche.
+> - Calculer dans tes notes : écris 12 x 3 = dans une note et le résultat apparaît.
+> - Aussi : listes intelligentes de tâches, répétitions personnalisées, graphiques de fonctions, transcription audio.
+>
+> Les notes, les tâches, la synchronisation iCloud et l'export restent gratuits. Tout ce qui a été créé avec Plus reste lisible après la résiliation.
+>
+> **4. SERVICES EXTERNES**
+> Uniquement des services d'Apple. Nous n'avons aucun serveur et n'utilisons aucun SDK tiers, aucune analytique, aucune publicité, aucun service d'IA.
+> - iCloud / CloudKit, base privée : synchronisation facultative, texte chiffré de bout en bout.
+> - App Store / StoreKit 2 : les abonnements.
+> - Plans d'Apple (MapKit) : recherche d'un lieu quand on ajoute un lieu.
+> - LinkPresentation : récupère le titre d'un lien ajouté.
+> - EventKit : affichage facultatif, en lecture seule, des événements du Calendrier.
+> - Sur l'appareil : Speech (transcription), Vision (texte dans les images), Face ID, notifications locales.
+> - GRDB.swift, bibliothèque libre (base de données locale).
+>
+> **5. RÉGIONS ET LANGUES**
+> Aucune différence régionale : l'app fonctionne de la même façon partout. L'interface suit la langue de l'appareil (15 langues). L'App Store affiche les prix dans la devise locale. Le texte de la fenêtre d'achat (par exemple « S'abonner ») vient de StoreKit et suit le pays et la langue du compte Apple, pas l'app. L'enregistrement d'écran a été fait sur un iPhone 17 sous iOS 27.2.1, réglé en anglais, mais le compte Apple utilisé a été créé en France : la fenêtre d'achat apparaît donc en français.
+>
+> **6. CONTENU DES UTILISATEURS ET RÉGLEMENTATION**
+> Tout le contenu reste privé, sur l'appareil de la personne et dans son propre iCloud. Cette version n'a ni partage, ni contenu public, ni messagerie : le signalement et le blocage ne s'appliquent donc pas. Aucun secteur réglementé, aucun matériel protégé de tiers.
+>
+> Contact : app.jeff75080@gmail.com
+
+| Demande d'Apple | Où c'est répondu |
+|---|---|
+| 1. Enregistrement d'écran sur un appareil réel | Ligne `SCREEN RECORDING`, **à faire par toi** (voir ci-dessous) |
+| 2. Objectif et public | Section 1 |
+| 3. Mise en route, identifiants, fichiers d'exemple | Section 2 : aucun compte, aucun fichier |
+| 4. Services externes | Section 4 : Apple seulement, plus GRDB sur l'appareil |
+| 5. Différences régionales | Section 5 : aucune |
+| 6. Secteur réglementé, matériel protégé | Section 6 : aucun |
+
+**L'enregistrement d'écran (le seul point que je ne peux pas faire).** Les vidéos de `docs/appstore/previews` viennent du simulateur : Apple veut un iPhone réel, sous le dernier iOS, qui commence au lancement de l'app. Filme avec l'enregistrement d'écran de l'iPhone (Centre de contrôle), une prise de deux à trois minutes, sans montage :
+
+1. Ouvre l'app depuis l'écran d'accueil et passe la bienvenue.
+2. Écris une note, ajoute une photo ou un lieu.
+3. Crée une tâche avec une échéance et un rappel (la demande de notifications apparaît).
+4. Cherche un mot, range une note dans un dossier, supprime-la et restaure-la depuis « Suppressions récentes ».
+5. Ouvre Réglages (menu « … » de l'onglet Notes) : montre l'export et « Supprimer mes données iCloud ».
+6. Ouvre « Découvrir Minglezy Plus », puis achète une formule avec un compte sandbox, et montre « Restaurer les achats ».
+
+Mets la vidéo en ligne (lien non répertorié) et colle le lien dans les notes. Si App Store Connect accepte le fichier dans le champ **Attachment**, joins-le aussi : la liste des types acceptés est à relire dans l'écran, je ne l'ai pas vérifiée.
+
+**Pas de compte de démonstration.** Les champs *Sign-in required* et identifiants restent vides : l'app n'a ni connexion ni compte, donc ni suppression de compte, ni contenu partagé à signaler ou à bloquer (la collaboration est fermée en V1, `Collaboration.isEnabled` est à faux, D151).
+
+**Autres points de la lettre d'Apple.**
+
+- **Bugs et plantages.** Passe le build sur de vrais iPhone avant de renvoyer : c'est la liste « Ce que la bêta TestFlight doit vérifier » plus bas.
+- **Captures (2.3.3).** Les dix captures montrent l'app en usage, pas un écran de titre.
+- **Achats intégrés (3.1.1).** Les deux abonnements doivent être créés et **soumis avec la version** (étape 7 ci-dessous), avec la capture de l'écran d'achat (`docs/appstore/verification`).
+
+## Notes de relecture des abonnements
+
+Chaque abonnement a ses propres *Informations de vérification* dans App Store Connect : une **capture d'écran** de son écran d'achat et des **remarques**. Ce sont deux champs différents du champ Notes de l'app ci-dessus, qui reste unique. Copie chaque texte depuis son bloc.
+
+| Abonnement | Identifiant | Capture |
+|---|---|---|
+| Mensuel | `com.minglezy.plus.monthly` | `docs/appstore/verification/Minglezy_Plus_mensuel_1284x2778.png`, ou ta capture de la fenêtre d'achat |
+| Annuel | `com.minglezy.plus.yearly` | `docs/appstore/verification/Minglezy_Plus_annuel_1284x2778.png` |
+
+Par rapport à ton texte d'origine : la phrase « With a US Apple Account, you should see English » est retirée, parce que la cause du français dans cet écran n'est pas établie (D176). Le texte dit seulement que la langue vient de StoreKit et du compte utilisé. Les deux textes sont identiques, sauf le nom de la formule et sa durée de renouvellement. Ils précisent que les captures viennent d'un iPhone 17 sous iOS 27.2.1, en anglais, avec un compte Apple créé en France. Aucun des deux ne parle d'essai gratuit, il n'y en a pas (D171).
+
+### Remarques, abonnement mensuel
+
+```
+Testing Minglezy Plus (Monthly plan)
+
+Minglezy has no sign-in and no account, so no login credentials are needed. The price and billing period are shown by the App Store on the purchase sheet.
+
+The monthly plan renews every month in the real app. In the app, open Settings and tap Discover Minglezy Plus. Tap Subscribe and confirm. The purchase sheet says it's for testing only. That's expected. Try the features below, then tap Restore Purchases in Settings.
+
+What Plus adds:
+- Lock Your Notes. Protect a note with a password or Face ID.
+- Smart Folders. A folder that fills itself based on criteria you choose.
+- Search Your Images and PDFs. Find a note from the text in a photo, a scan or a PDF.
+- Multiple Reminders per Task. Set up to five reminders on one task.
+- Time Blocks. Give a task a time and a duration, and get a reminder before it starts.
+- Calculate in Your Notes. Type 12 x 3 = in a note and the result appears.
+- Also: smart task lists, custom repeats, function graphs and audio transcription.
+
+Your notes, tasks, iCloud sync and export stay free. Everything created with Plus stays readable after cancellation.
+
+A note about languages
+You may see screenshots of this screen with some French text, such as "S'abonner", "Rétablir l'abonnement" or the purchase sheet. That text isn't written by our app. It comes from StoreKit, Apple's own purchase system, which follows the Apple Account used for the purchase. The screenshots were taken on an iPhone 17 running iOS 27.2.1, set to English, with an Apple Account created in France, so the text is French.
+```
+
+### Remarques, abonnement annuel
+
+```
+Testing Minglezy Plus (Yearly plan)
+
+Minglezy has no sign-in and no account, so no login credentials are needed. The price and billing period are shown by the App Store on the purchase sheet.
+
+The yearly plan renews every year in the real app. In the app, open Settings and tap Discover Minglezy Plus. Tap Subscribe and confirm. The purchase sheet says it's for testing only. That's expected. Try the features below, then tap Restore Purchases in Settings.
+
+What Plus adds:
+- Lock Your Notes. Protect a note with a password or Face ID.
+- Smart Folders. A folder that fills itself based on criteria you choose.
+- Search Your Images and PDFs. Find a note from the text in a photo, a scan or a PDF.
+- Multiple Reminders per Task. Set up to five reminders on one task.
+- Time Blocks. Give a task a time and a duration, and get a reminder before it starts.
+- Calculate in Your Notes. Type 12 x 3 = in a note and the result appears.
+- Also: smart task lists, custom repeats, function graphs and audio transcription.
+
+Your notes, tasks, iCloud sync and export stay free. Everything created with Plus stays readable after cancellation.
+
+A note about languages
+You may see screenshots of this screen with some French text, such as "S'abonner", "Rétablir l'abonnement" or the purchase sheet. That text isn't written by our app. It comes from StoreKit, Apple's own purchase system, which follows the Apple Account used for the purchase. The screenshots were taken on an iPhone 17 running iOS 27.2.1, set to English, with an Apple Account created in France, so the text is French.
+```
 
 ## Captures d'écran
 
