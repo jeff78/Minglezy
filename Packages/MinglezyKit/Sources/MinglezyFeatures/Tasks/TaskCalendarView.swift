@@ -206,26 +206,32 @@ struct TaskCalendarView: View {
             Text("Aucune tâche ce jour-là.", bundle: .module)
                 .foregroundStyle(.readableSecondary)
         }
-        // Un appui long sur une tâche ouverte la soulève : on range les tâches du jour comme on veut (D101).
-        ForEach(openTasks) { task in
-            if selecting.isSelecting {
-                row(for: task, selectable: true)
-            } else {
-                row(for: task).draggableTask(task)
+        // Un appui long sur une tâche ouverte la soulève : on range les tâches du jour comme on veut (D101). Les prochaines fois et la
+        // ligne d'ajout sont dans le même `ForEach` : lâchée dessus, une tâche passe en dernière (`TaskReordering.Entry`).
+        ForEach(TaskReordering.entries(of: openTasks, trailing: projected)) { entry in
+            switch entry.kind {
+            case .task(let task):
+                if selecting.isSelecting {
+                    row(for: task, selectable: true)
+                } else {
+                    row(for: task).draggableTask(task)
+                }
+            case .trailing(let occurrence):
+                // Les prochaines fois d'une tâche qui se répète : pas de case, pas de glissement, on ouvre la tâche d'origine (D109).
+                projectedRow(for: occurrence)
+            case .addRow:
+                // Grisée pendant le choix, mais gardée : retirer la ligne alors qu'elle a le clavier fait planter la liste.
+                QuickAddTaskRow(spaceId: filter.spaceId, dueAt: selectedDay, identifier: "calendar.quickAdd", services: services)
+                    .disabled(selecting.isSelecting)
+                    .opacity(selecting.isSelecting ? 0.4 : 1)
             }
         }
-            .onMove { source, destination in
-                TaskReordering.move(openTasks, from: source, to: destination, services: services)
-            }
-            .dropDestination(for: TaskDragItem.self) { items, destination in
-                TaskReordering.drop(items, into: openTasks, at: destination, services: services)
-            }
-        // Les prochaines fois d'une tâche qui se répète : pas de case, pas de glissement, on ouvre la tâche d'origine (D109).
-        ForEach(projected) { task in projectedRow(for: task) }
-        // Grisée pendant le choix, mais gardée : retirer la ligne alors qu'elle a le clavier fait planter la liste.
-        QuickAddTaskRow(spaceId: filter.spaceId, dueAt: selectedDay, identifier: "calendar.quickAdd", services: services)
-            .disabled(selecting.isSelecting)
-            .opacity(selecting.isSelecting ? 0.4 : 1)
+        .onMove { source, destination in
+            TaskReordering.move(openTasks, from: source, to: destination, services: services)
+        }
+        .dropDestination(for: TaskDragItem.self) { items, destination in
+            TaskReordering.drop(items, into: openTasks, at: destination, services: services)
+        }
     }
 
     /// Les tâches du jour touché : les ouvertes, la ligne d'ajout, puis les terminées. Seule cette partie défile.

@@ -85,11 +85,24 @@ public struct TasksView: View {
                     filterRow(chips)
                     // Un appui long sur une tâche ouverte la soulève, et on la dépose où l'on veut (D101).
                     Section {
-                        ForEach(ordered) { task in
-                            if selecting.isSelecting {
-                                row(for: task, selectable: true)
-                            } else {
-                                row(for: task).draggableTask(task)
+                        // La ligne d'ajout fait partie du `ForEach` : lâchée dessus, une tâche passe en dernière (`TaskReordering.Entry`).
+                        ForEach(TaskReordering.entries(of: ordered)) { entry in
+                            switch entry.kind {
+                            case .task(let task):
+                                if selecting.isSelecting {
+                                    row(for: task, selectable: true)
+                                } else {
+                                    row(for: task).draggableTask(task)
+                                }
+                            case .trailing:
+                                EmptyView()
+                            case .addRow:
+                                // En fin de liste, comme « Nouveau rappel » dans Rappels (D135). Toujours là, même sans tâche : le
+                                // clavier reste ouvert d'une tâche ajoutée à la suivante. Grisée pendant le choix, mais gardée :
+                                // retirer la ligne alors qu'elle a le clavier fait planter la liste.
+                                QuickAddTaskRow(spaceId: filter.spaceId, identifier: "tasks.quickAdd", services: services)
+                                    .disabled(selecting.isSelecting)
+                                    .opacity(selecting.isSelecting ? 0.4 : 1)
                             }
                         }
                         .onMove { source, destination in
@@ -98,12 +111,6 @@ public struct TasksView: View {
                         .dropDestination(for: TaskDragItem.self) { items, destination in
                             TaskReordering.drop(items, into: ordered, at: destination, services: services)
                         }
-                        // En fin de liste, comme « Nouveau rappel » dans Rappels (D135). Toujours là, même sans tâche : le
-                        // clavier reste ouvert d'une tâche ajoutée à la suivante. Grisée pendant le choix, mais gardée :
-                        // retirer la ligne alors qu'elle a le clavier fait planter la liste.
-                        QuickAddTaskRow(spaceId: filter.spaceId, identifier: "tasks.quickAdd", services: services)
-                            .disabled(selecting.isSelecting)
-                            .opacity(selecting.isSelecting ? 0.4 : 1)
                     } footer: {
                         if ordered.isEmpty && done.isEmpty {
                             emptyDescription(for: filter)

@@ -182,24 +182,29 @@ struct SpaceDetailView: View {
         if !contents.tasks.isEmpty || !contents.doneTasks.isEmpty {
             Section {
                 // Un appui long sur une tâche ouverte la soulève, et on la dépose où l'on veut (D101).
-                ForEach(contents.tasks) { task in
-                    if selecting.isSelecting {
-                        taskRow(task).selectable(task.id, in: selecting)
-                    } else {
-                        taskRow(task).draggableTask(task)
+                // La ligne d'ajout fait partie du `ForEach` : lâchée dessus, une tâche passe en dernière (`TaskReordering.Entry`).
+                ForEach(TaskReordering.entries(of: contents.tasks, includesAddRow: share?.canEdit ?? true)) { entry in
+                    switch entry.kind {
+                    case .task(let task):
+                        if selecting.isSelecting {
+                            taskRow(task).selectable(task.id, in: selecting)
+                        } else {
+                            taskRow(task).draggableTask(task)
+                        }
+                    case .trailing:
+                        EmptyView()
+                    case .addRow:
+                        // Grisée pendant le choix, mais gardée : retirer la ligne alors qu'elle a le clavier fait planter la liste (D110).
+                        QuickAddTaskRow(spaceId: spaceId, services: services)
+                            .disabled(selecting.isSelecting)
+                            .opacity(selecting.isSelecting ? 0.4 : 1)
                     }
                 }
-                    .onMove { source, destination in
-                        TaskReordering.move(contents.tasks, from: source, to: destination, services: services)
-                    }
-                    .dropDestination(for: TaskDragItem.self) { items, destination in
-                        TaskReordering.drop(items, into: contents.tasks, at: destination, services: services)
-                    }
-                // Grisée pendant le choix, mais gardée : retirer la ligne alors qu'elle a le clavier fait planter la liste (D110).
-                if share?.canEdit ?? true {
-                    QuickAddTaskRow(spaceId: spaceId, services: services)
-                        .disabled(selecting.isSelecting)
-                        .opacity(selecting.isSelecting ? 0.4 : 1)
+                .onMove { source, destination in
+                    TaskReordering.move(contents.tasks, from: source, to: destination, services: services)
+                }
+                .dropDestination(for: TaskDragItem.self) { items, destination in
+                    TaskReordering.drop(items, into: contents.tasks, at: destination, services: services)
                 }
             } header: {
                 Text("Tâches", bundle: .module)

@@ -946,6 +946,58 @@ extension TasksTests {
         XCTAssertEqual(XCTWaiter().wait(for: [reordered], timeout: 8), .completed, "Bravo est passée devant Alpha")
     }
 
+    /// Glisse la première tâche sur la ligne d'ajout, sous la dernière : elle passe en dernière au lieu de revenir à sa place.
+    private func dragTheFirstTaskOntoTheAddRow(calendar: Bool, recurring: Bool = false) {
+        let app = launch()
+        let titles = calendar ? ["Alpha", "Bravo", "Charlie", "Delta"] : ["Alpha", "Bravo", "Charlie"]
+        for title in titles {
+            createTask(titled: title, in: app) {
+                guard calendar else { return }
+                flip("Échéance", in: app)
+                guard recurring else { return }
+                XCTAssertTrue(app.buttons["task.repeat"].waitForExistence(timeout: 10))
+                app.buttons["task.repeat"].tap()
+                XCTAssertTrue(app.buttons["Chaque jour"].waitForExistence(timeout: 5))
+                app.buttons["Chaque jour"].tap()
+            }
+        }
+        if calendar {
+            openCalendar(in: app)
+        } else {
+            app.tabBars.buttons["Tâches"].tap()
+        }
+        for title in titles { XCTAssertTrue(taskRow(title, in: app).waitForExistence(timeout: 10), "\(title) est là") }
+        // Une liste plus longue que sa fenêtre défile : la ligne d'ajout reste au bout, sous la dernière tâche.
+        if calendar { app.swipeUp() }
+        sleep(1)
+        let quickAdd = field(calendar ? "calendar.quickAdd" : "tasks.quickAdd", in: app)
+        XCTAssertTrue(quickAdd.waitForExistence(timeout: 5))
+        let first = titles.first { taskRow($0, in: app).isHittable } ?? "Alpha"
+        let moving = taskRow(first, in: app)
+        let last = titles.last { taskRow($0, in: app).isHittable } ?? "Charlie"
+        XCTAssertNotEqual(first, last)
+        let above = taskRow(last, in: app)
+        XCTAssertLessThan(moving.frame.minY, above.frame.minY, "Au départ, \(first) est avant \(last)")
+
+        moving.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5))
+            .press(forDuration: 0.6, thenDragTo: quickAdd.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)))
+        let moved = NSPredicate { _, _ in above.frame.minY < moving.frame.minY }
+        let reordered = XCTNSPredicateExpectation(predicate: moved, object: nil)
+        XCTAssertEqual(XCTWaiter().wait(for: [reordered], timeout: 8), .completed, "\(first) est passée après \(last)")
+    }
+
+    func testDraggingATaskOntoTheAddRowOfTheCalendarDayListPutsItLast() {
+        dragTheFirstTaskOntoTheAddRow(calendar: true)
+    }
+
+    func testDraggingARecurringTaskOntoTheAddRowOfTheCalendarDayListPutsItLast() {
+        dragTheFirstTaskOntoTheAddRow(calendar: true, recurring: true)
+    }
+
+    func testDraggingATaskOntoTheAddRowOfTheTasksTabPutsItLast() {
+        dragTheFirstTaskOntoTheAddRow(calendar: false)
+    }
+
     func testDroppingATaskOnAnotherDayMovesItsDueDate() {
         let app = launch()
         openCalendar(in: app)
@@ -971,6 +1023,61 @@ extension TasksTests {
 
         XCTAssertTrue(waitForLabel(of: target, toContain: "1 tâche", timeout: 8), "Le jour de dépôt annonce la tâche")
         XCTAssertFalse(today.label.contains("tâche"), "Aujourd'hui l'a perdue")
+    }
+
+    /// Une tâche qui se répète se glisse sur un autre jour comme une tâche ordinaire : la série part de ce jour.
+    func testDroppingARecurringTaskOnAnotherDayMovesItsDueDate() {
+        let app = launch()
+        createTask(titled: "Arroser les plantes", in: app) {
+            flip("Échéance", in: app)
+            XCTAssertTrue(app.buttons["task.repeat"].waitForExistence(timeout: 10))
+            app.buttons["task.repeat"].tap()
+            XCTAssertTrue(app.buttons["Chaque semaine"].waitForExistence(timeout: 5))
+            app.buttons["Chaque semaine"].tap()
+        }
+        openCalendar(in: app)
+        let today = dayButton(.now, in: app)
+        XCTAssertTrue(waitForLabel(of: today, toContain: "1 tâche"), "La tâche est d'abord aujourd'hui")
+
+        let calendar = Calendar.current
+        let offset = calendar.component(.day, from: .now) <= 20 ? 3 : -3
+        guard let other = calendar.date(byAdding: .day, value: offset, to: .now) else { return XCTFail("Un jour du même mois") }
+        let target = dayButton(other, in: app)
+        XCTAssertTrue(target.waitForExistence(timeout: 5))
+
+        let row = taskRow("Arroser les plantes", in: app)
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        let drop = target.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
+        row.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5))
+            .press(forDuration: 0.6, thenDragTo: drop, withVelocity: .slow, thenHoldForDuration: 1.0)
+
+        XCTAssertTrue(waitForLabel(of: target, toContain: "1 tâche", timeout: 8), "Le jour de dépôt annonce la tâche")
+        XCTAssertFalse(today.label.contains("tâche"), "Aujourd'hui l'a perdue")
+    }
+
+    /// Une tâche qui se répète se range par glissement dans la liste du jour, comme une tâche ordinaire.
+    func testDraggingARecurringTaskInTheCalendarDayListChangesItsPlace() {
+        let app = launch()
+        for title in ["Alpha", "Bravo"] {
+            createTask(titled: title, in: app) {
+                flip("Échéance", in: app)
+                XCTAssertTrue(app.buttons["task.repeat"].waitForExistence(timeout: 10))
+                app.buttons["task.repeat"].tap()
+                XCTAssertTrue(app.buttons["Chaque jour"].waitForExistence(timeout: 5))
+                app.buttons["Chaque jour"].tap()
+            }
+        }
+        openCalendar(in: app)
+        let alpha = taskRow("Alpha", in: app)
+        let bravo = taskRow("Bravo", in: app)
+        XCTAssertTrue(bravo.waitForExistence(timeout: 5))
+        XCTAssertLessThan(alpha.frame.minY, bravo.frame.minY, "Au départ, Alpha est avant Bravo")
+
+        let top = alpha.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.05))
+        bravo.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).press(forDuration: 0.6, thenDragTo: top)
+        let moved = NSPredicate { _, _ in bravo.frame.minY < alpha.frame.minY }
+        let reordered = XCTNSPredicateExpectation(predicate: moved, object: nil)
+        XCTAssertEqual(XCTWaiter().wait(for: [reordered], timeout: 8), .completed, "Bravo est passée devant Alpha")
     }
 
     func testFinishedTaskGoesToDoneInTheCalendarAndTheListThenComesBack() {
