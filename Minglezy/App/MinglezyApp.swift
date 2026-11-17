@@ -43,10 +43,12 @@ final class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
 @MainActor @Observable
 final class Launch {
     private(set) var services: Result<AppServices, any Error>
+    @ObservationIgnored private var protectedDataWatch: Task<Void, Never>?
 
     init() {
         services = Self.open()
         connect()
+        watchProtectedData()
     }
 
     /// Rouvre la base si elle n'a pas pu s'ouvrir. Sans effet quand tout va bien.
@@ -54,6 +56,20 @@ final class Launch {
         guard case .failure = services else { return }
         services = Self.open()
         connect()
+    }
+
+    /// Lancée en arrière-plan avant le premier déverrouillage, l'app n'affiche aucune fenêtre : `DatabaseErrorView` n'existe pas
+    /// pour attendre la base. C'est donc ici qu'on attend que l'iPhone la rende lisible, sans quoi Siri répondait « Minglezy n'est
+    /// pas prête » jusqu'à ce qu'on ouvre l'app (D180).
+    private func watchProtectedData() {
+        guard case .failure = services, protectedDataWatch == nil else { return }
+        protectedDataWatch = Task { [weak self] in
+            for await _ in NotificationCenter.default.notifications(named: UIApplication.protectedDataDidBecomeAvailableNotification) {
+                guard let self else { return }
+                self.retry()
+                if case .success = self.services { return }
+            }
+        }
     }
 
     private static func open() -> Result<AppServices, any Error> {
