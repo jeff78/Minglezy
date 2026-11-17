@@ -327,6 +327,19 @@ public final class SyncStore: Sendable {
             }
         }
     }
+
+    // MARK: - Heure du serveur (D180)
+
+    /// Retient la plus récente des dates que le serveur a données à ces éléments : la purge de la corbeille ne la dépasse pas.
+    public func recordServerClock(from dates: [Date]) async throws {
+        guard let latest = dates.max() else { return }
+        try await database.writer.write { db in try ServerClock.record(latest, in: db) }
+    }
+
+    /// Oublie l'heure du serveur, quand la synchronisation s'arrête ou repart de zéro.
+    public func forgetServerClock() async throws {
+        try await database.writer.write { db in try ServerClock.forget(in: db) }
+    }
 }
 
 // MARK: - Accès à la base

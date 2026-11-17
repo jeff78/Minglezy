@@ -95,6 +95,8 @@ public actor CloudKitSyncService: SyncControlling, CKSyncEngineDelegate {
             await launchEngine()
         } else {
             await stopEngine()
+            // Sans synchronisation, rien ne part ailleurs : la corbeille suit de nouveau l'horloge de l'iPhone (D180).
+            try? await store.forgetServerClock()
             broadcaster.send(.disabled)
         }
     }
@@ -239,6 +241,8 @@ public actor CloudKitSyncService: SyncControlling, CKSyncEngineDelegate {
     func forgetServer() async {
         try? await store.setMeta(MetaKey.engineState, nil)
         try? await store.setMeta(MetaKey.sharedEngineState, nil)
+        // L'heure du serveur sera relue au prochain échange (D180).
+        try? await store.forgetServerClock()
         try? await store.forgetServerState()
         try? await store.markEverythingPending()
     }

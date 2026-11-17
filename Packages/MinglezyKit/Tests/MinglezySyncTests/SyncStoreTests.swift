@@ -169,4 +169,17 @@ struct SharedZoneInputTests {
     func checklistIsEncrypted() {
         #expect(SyncKind.task.encryptedFields.contains("checklist"))
     }
+
+    @Test("L'heure du serveur retenue est la plus récente des dates reçues, et s'oublie (D180)")
+    func serverClock() async throws {
+        let device = try FakeDevice()
+        let noon = Date(timeIntervalSince1970: 1_800_000_000)
+        try await device.store.recordServerClock(from: [noon.addingTimeInterval(-60), noon, noon.addingTimeInterval(-3_600)])
+        try await device.store.recordServerClock(from: [])
+        try await device.store.recordServerClock(from: [noon.addingTimeInterval(-86_400)])
+        #expect(try await device.database.reader.read { try ServerClock.lastSeen(in: $0) } == noon)
+
+        try await device.store.forgetServerClock()
+        #expect(try await device.database.reader.read { try ServerClock.lastSeen(in: $0) } == nil)
+    }
 }

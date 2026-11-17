@@ -213,6 +213,8 @@ extension CloudKitSyncService {
         }
         let endedShares = changes.deletions.filter { $0.recordType == CKRecord.SystemType.share }.map(\.recordID.recordName)
         let deletions = changes.deletions.compactMap { CloudKitMapping.key(for: $0.recordID, recordType: $0.recordType) }
+        // L'heure du serveur, pour que la corbeille ne suive pas une horloge d'iPhone en avance (D180).
+        try? await store.recordServerClock(from: changes.modifications.compactMap { $0.record.modificationDate })
         do {
             let report = try await store.apply(saves: saves, deletions: deletions)
             for snapshot in snapshots { try await store.applyShare(snapshot) }
@@ -234,6 +236,8 @@ extension CloudKitSyncService {
 
     func handleSent(_ sent: CKSyncEngine.Event.SentRecordZoneChanges, shared: Bool) async {
         let saved = sent.savedRecords.compactMap { CloudKitMapping.syncRecord(from: $0, shared: shared) }
+        // Le serveur date chaque élément qu'il garde : c'est son heure à lui (D180).
+        try? await store.recordServerClock(from: sent.savedRecords.compactMap(\.modificationDate))
         do {
             try await store.didSave(saved)
             for record in saved {

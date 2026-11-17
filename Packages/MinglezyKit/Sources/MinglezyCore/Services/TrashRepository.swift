@@ -60,8 +60,11 @@ public final class TrashRepository: Sendable {
     }
 
     /// Les éléments supprimés, du plus récent au plus ancien. Les notes restées vides n'y figurent pas.
+    /// La limite suit la même heure que la purge (voir `ServerClock`) : une horloge en avance ne cache rien de ce qui reste.
     public func observe(now: Date = .now) -> AsyncValueObservation<TrashContents> {
-        let cutoff = Self.cutoff(now: now)
+        // Lue une fois : `syncMeta` change à chaque échange avec iCloud, la liste n'a pas à se relire pour autant.
+        let reference = (try? database.reader.read { db in try ServerClock.reference(now: now, in: db) }) ?? now
+        let cutoff = Self.cutoff(now: reference)
         return
             ValueObservation
             .tracking { db in
@@ -207,11 +210,13 @@ public final class TrashRepository: Sendable {
     }
 
     /// Supprime pour de bon ce qui est à la corbeille depuis plus de 30 jours, images comprises.
+    /// Avec la synchronisation, les 30 jours se comptent sans dépasser d'un jour l'heure du serveur iCloud (`ServerClock`, D180) :
+    /// une horloge d'iPhone en avance n'efface plus ce qui vient d'être supprimé, ici et sur les autres appareils.
     /// Renvoie le nombre d'éléments supprimés.
     @discardableResult
     public func purgeExpired(now: Date = .now) async throws -> Int {
-        let cutoff = Self.cutoff(now: now)
         let (count, imageIds) = try await database.writer.write { db -> (Int, [UUID]) in
+            let cutoff = Self.cutoff(now: try ServerClock.reference(now: now, in: db))
             let expired = Column("deletedAt") != nil && Column("deletedAt") < cutoff
             let erased = try Self.erase(
                 db,
