@@ -25,6 +25,8 @@ extension NoteRepository {
                 _ = try Attachment.filter(sealed.contains(Column("id"))).updateAll(db, Column("updatedAt").set(to: now))
             }
         }
+        // Le texte lu dans les images vient d'être effacé : il ne reste pas dans le journal de la base (D180).
+        if hasText { await database.eraseJournal() }
         return sealed.count
     }
 

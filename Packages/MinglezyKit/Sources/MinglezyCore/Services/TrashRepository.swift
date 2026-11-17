@@ -158,6 +158,7 @@ public final class TrashRepository: Sendable {
             )
         }
         for id in imageIds { attachments.remove(id: id) }
+        await eraseJournal(after: count)
         return count
     }
 
@@ -174,7 +175,13 @@ public final class TrashRepository: Sendable {
             )
         }
         for id in imageIds { attachments.remove(id: id) }
+        await eraseJournal(after: count)
         return count
+    }
+
+    /// Ce qui vient d'être effacé pour de bon ne reste pas lisible dans le journal de la base (D180).
+    private func eraseJournal(after count: Int) async {
+        if count > 0 { await database.eraseJournal() }
     }
 
     /// Efface ces lignes de la base. Les identifiants des images sont rendus pour que l'appelant efface aussi leurs fichiers,
@@ -219,6 +226,7 @@ public final class TrashRepository: Sendable {
         for id in imageIds {
             attachments.remove(id: id)
         }
+        await eraseJournal(after: count)
         return count
     }
 }

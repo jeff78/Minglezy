@@ -138,6 +138,9 @@ public final class NoteLockService: Sendable {
         }.value
         // Changer le mot de passe ne déverrouille pas les notes : les clés ouvertes pour le changement sont oubliées.
         try await store(NoteKeyRing(keys: rewrapped))
+        // Les clés chiffrées par l'ancien mot de passe ne restent pas dans le journal de la base : quelqu'un qui le connaît
+        // pourrait encore ouvrir les notes avec une sauvegarde (D180).
+        await database.eraseJournal()
     }
 
     /// Mot de passe oublié : une nouvelle clé, avec un nouveau mot de passe, pour les notes verrouillées à partir de maintenant.

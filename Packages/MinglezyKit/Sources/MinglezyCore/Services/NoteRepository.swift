@@ -14,14 +14,21 @@ public final class NoteRepository: Sendable {
 
     /// Insère la note ou met à jour celle qui porte le même identifiant.
     public func save(_ note: Note) async throws {
-        try await database.writer.write { db in
+        let sealsPlainText = try await database.writer.write { db -> Bool in
             try Self.requireEditable(note.id, in: db)
             try Self.requireMovableIfChanged(note, in: db)
             let previous = try Note.fetchOne(db, key: note.id)
             try note.save(db)
             // Une note partagée garde sa version (D129).
             try NoteVersions.noteSaved(note, previous: previous, in: db)
+            return Self.seals(note, over: previous)
         }
+        if sealsPlainText { await database.eraseJournal() }
+    }
+
+    /// Vrai quand cet enregistrement chiffre une note qui était en clair dans la base : son texte est encore dans le journal (D180).
+    static func seals(_ note: Note, over previous: Note?) -> Bool {
+        note.isLocked && previous.map { !$0.isLocked } == true
     }
 
     /// Enregistre la note depuis l'éditeur sans jamais écraser un contenu plus récent venu d'ailleurs.
@@ -33,7 +40,7 @@ public final class NoteRepository: Sendable {
     /// contenu, comme un favori ou un rangement, n'est pas un conflit et il est gardé, sauf si l'éditeur l'a changé
     /// lui aussi. Renvoie la note enregistrée, telle que la base la garde, c'est-à-dire la copie en cas de conflit.
     public func saveEdited(_ note: Note, basedOn known: Note?) async throws -> Note {
-        try await database.writer.write { db in
+        let (saved, sealsPlainText) = try await database.writer.write { db -> (Note, Bool) in
             try Self.requireEditable(note.id, in: db)
             var note = note
             try Self.requireMovableIfChanged(note, in: db)
@@ -52,7 +59,7 @@ public final class NoteRepository: Sendable {
                         note.setBlocks(merged)
                     } else {
                         let copy = try Self.insertConflictCopy(of: note, attachments: self.attachments, in: db)
-                        return try Note.fetchOne(db, key: copy.id) ?? copy
+                        return (try Note.fetchOne(db, key: copy.id) ?? copy, false)
                     }
                 }
                 // Mis en favori ou rangé ailleurs pendant l'édition : l'enregistrement ne le défait pas.
@@ -64,8 +71,11 @@ public final class NoteRepository: Sendable {
             // Une note partagée garde sa version (D129).
             try NoteVersions.noteSaved(saved, previous: previous, in: db)
             // On renvoie la note telle que la base la garde : ses dates sont à la milliseconde (D8).
-            return saved
+            return (saved, Self.seals(saved, over: previous))
         }
+        // La note vient d'être chiffrée : son texte en clair ne reste pas dans le journal de la base (D180).
+        if sealsPlainText { await database.eraseJournal() }
+        return saved
     }
 
     /// Garde `note` sous un nouvel identifiant, avec « (copie en conflit) » après son titre.
