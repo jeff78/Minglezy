@@ -113,13 +113,15 @@ public struct PlusSubscriptionView: View {
 /// Une fonction de Plus : un pictogramme, ce qu'elle fait en quelques mots et une phrase pour la comprendre.
 private struct FeatureRow: View {
     let feature: PlusFeature
+    /// La place du pictogramme grandit avec le texte : à 30 points fixes, « f(x) » touchait son titre en très grand texte (D180).
+    @ScaledMetric(relativeTo: .title3) private var symbolWidth: CGFloat = 30
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: symbol)
                 .font(.title3)
                 .foregroundStyle(.tint)
-                .frame(width: 30)
+                .frame(width: symbolWidth)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 title.font(.subheadline.weight(.semibold))
