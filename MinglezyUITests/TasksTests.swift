@@ -1120,7 +1120,10 @@ extension TasksTests {
 
         app.buttons["task.complete"].firstMatch.tap()
         XCTAssertTrue(waitForLabel(of: taskRow("Arroser les plantes", in: app), toContain: "Demain"), "Elle revient demain")
-        XCTAssertFalse(app.staticTexts["Terminées"].exists, "Elle n'est pas rangée dans les terminées")
+        // La fois faite est gardée dans « Terminées », comme dans Rappels, et la série continue (D178).
+        XCTAssertTrue(app.staticTexts["Terminées"].waitForExistence(timeout: 5), "La fois faite est rangée dans les terminées")
+        let rows = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Arroser les plantes"))
+        XCTAssertEqual(rows.count, 2, "La série, puis la fois faite")
         shot("tache-recurrente")
     }
 }

@@ -39,10 +39,10 @@ final class LockTests: XCTestCase {
         app.buttons["lock.submit"].tap()
 
         // La note reste ouverte et lisible, puis « Verrouiller maintenant » la referme.
-        XCTAssertTrue(body.waitForExistence(timeout: 5))
+        XCTAssertTrue(body.waitForExistence(timeout: 15))
         app.buttons["Plus d'actions"].tap()
         app.buttons["note.menu.lockNow"].tap()
-        XCTAssertTrue(app.staticTexts["Cette note est verrouillée."].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Cette note est verrouillée."].waitForExistence(timeout: 15))
         XCTAssertFalse(app.staticTexts["Code 4821"].exists)
         XCTAssertFalse(app.textViews["note.body"].exists)
 
@@ -56,11 +56,11 @@ final class LockTests: XCTestCase {
         app.staticTexts["Coffre"].firstMatch.tap()
         type("mauvaismot1", into: app.secureTextFields["lock.password"])
         app.buttons["lock.submit"].tap()
-        XCTAssertTrue(app.staticTexts["Ce mot de passe est incorrect."].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Ce mot de passe est incorrect."].waitForExistence(timeout: 15))
         type("motdepasse1", into: app.secureTextFields["lock.password"])
         app.buttons["lock.submit"].tap()
         let reopened = app.textViews["note.body"]
-        XCTAssertTrue(reopened.waitForExistence(timeout: 5))
+        XCTAssertTrue(reopened.waitForExistence(timeout: 15))
         XCTAssertEqual(reopened.value as? String, "Code 4821")
     }
 
@@ -137,11 +137,11 @@ final class LockTests: XCTestCase {
         XCTAssertTrue(use.waitForExistence(timeout: 8))
         use.tap()
 
-        XCTAssertTrue(body.waitForExistence(timeout: 5))
+        XCTAssertTrue(body.waitForExistence(timeout: 15))
         app.buttons["Plus d'actions"].tap()
         app.buttons["note.menu.lockNow"].tap()
         // La note reste fermée, sans rien demander, jusqu'à ce qu'on touche « Déverrouiller ».
-        XCTAssertTrue(app.staticTexts["Cette note est verrouillée."].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Cette note est verrouillée."].waitForExistence(timeout: 15))
         XCTAssertFalse(app.textViews["note.body"].exists)
         XCTAssertFalse(app.secureTextFields["lock.password"].exists)
         // Face ID ouvre alors la note, sans mot de passe.
@@ -158,10 +158,13 @@ final class LockTests: XCTestCase {
         XCTAssertEqual(toggle.value as? String, "1")
         // Avec Plus actif, la section Plus a une ligne de plus : l'interrupteur peut être sous le bord de l'écran.
         for _ in 0..<4 where toggle.frame.minY > app.windows.firstMatch.frame.height * 0.7 { app.swipeUp() }
+        // Le défilement doit être fini, sinon le toucher tombe à côté sur une machine chargée (D180).
+        let settled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isHittable == true"), object: toggle)
+        _ = XCTWaiter.wait(for: [settled], timeout: 5)
         // L'interrupteur est à droite de la ligne.
         toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
         let off = NSPredicate(format: "value == '0'")
-        wait(for: [XCTNSPredicateExpectation(predicate: off, object: toggle)], timeout: 5)
+        wait(for: [XCTNSPredicateExpectation(predicate: off, object: toggle)], timeout: 10)
         XCTAssertEqual(toggle.value as? String, "0")
         app.buttons["settings.done"].tap()
         XCTAssertTrue(app.buttons["settings.done"].waitForNonExistence(timeout: 5))

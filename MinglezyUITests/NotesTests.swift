@@ -414,7 +414,10 @@ extension NotesTests {
             let sheet = app.otherElements["ActivityListView"]
             XCTAssertTrue(sheet.waitForExistence(timeout: 15), "La feuille de partage ne s'est pas ouverte (\(format))")
             if format == "pdf" { snapshot("export-note-pdf", app: app) }
-            app.buttons["Fermer"].firstMatch.tap()
+            // Le bouton arrive avec la feuille, parfois après elle sur une machine chargée (D180).
+            let close = app.buttons["Fermer"].firstMatch
+            XCTAssertTrue(close.waitForExistence(timeout: 10), "La feuille de partage a son bouton Fermer (\(format))")
+            close.tap()
             XCTAssertTrue(body.waitForExistence(timeout: 5))
         }
     }

@@ -37,7 +37,8 @@ public final class AppServices: Sendable {
         lockIterations: Int = NoteLockService.defaultIterations,
         biometrics: any BiometricKeyStoring = NoBiometrics(),
         transcriber: any AudioTranscribing = SystemAudioTranscriber(),
-        calendarEvents: any CalendarEventsProviding = NoCalendarEvents()
+        calendarEvents: any CalendarEventsProviding = NoCalendarEvents(),
+        exportsDirectory: URL? = nil
     ) {
         self.database = database
         self.transcriber = transcriber
@@ -60,7 +61,11 @@ public final class AppServices: Sendable {
         self.search = SearchRepository(database: database)
         self.attachmentText = AttachmentTextIndexer(database: database, attachments: attachments)
         self.suggestions = SuggestionService(database: database, notes: notes, tasks: tasks)
-        self.export = ExportService(database: database, attachments: attachments)
+        // Le dossier temporaire commun dans l'app. Les services de test ont chacun le leur : un reverrouillage dans un test vide
+        // le dossier commun (`AttachmentStore.forgetOpenedFiles`), et effaçait l'export d'un autre test qui tournait en même temps (D180).
+        self.export =
+            exportsDirectory.map { ExportService(database: database, attachments: attachments, archivesDirectory: $0) }
+            ?? ExportService(database: database, attachments: attachments)
         self.noteLock = NoteLockService(database: database, iterations: lockIterations, biometrics: biometrics, attachments: attachments)
         self.trash = TrashRepository(database: database, attachments: attachments, reminders: reminders)
     }
@@ -118,6 +123,7 @@ public final class AppServices: Sendable {
         calendarEvents: any CalendarEventsProviding = NoCalendarEvents()
     ) throws -> AppServices {
         let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        let exports = FileManager.default.temporaryDirectory.appending(path: "Exports-\(UUID().uuidString)", directoryHint: .isDirectory)
         return AppServices(
             database: try AppDatabase.inMemory(),
             attachments: AttachmentStore(directory: directory),
@@ -127,7 +133,8 @@ public final class AppServices: Sendable {
             lockIterations: lockIterations,
             biometrics: biometrics,
             transcriber: transcriber,
-            calendarEvents: calendarEvents
+            calendarEvents: calendarEvents,
+            exportsDirectory: exports
         )
     }
 }
