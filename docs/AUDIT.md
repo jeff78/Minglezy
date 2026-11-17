@@ -2,6 +2,8 @@
 
 *Audit fait les 10 et 11 novembre 2026, sur `main` au commit `5abf451`. Les corrections ont suivi le 11 novembre (D147), et le dernier état est dans « État au 12 novembre 2026 » plus bas. Le résumé et le tableau des constats décrivent l'app avant ces corrections.*
 
+*Un second audit, fait les 16 et 17 novembre 2026 au commit `dca2870`, est dans [AUDIT-2.md](AUDIT-2.md).*
+
 ## En bref
 
 - **Bloquant pour l'envoi.** Le manifeste de confidentialité oublie deux API (A2). App Store Connect refusera le build.

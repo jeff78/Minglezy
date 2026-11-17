@@ -2275,6 +2275,42 @@ Ce que Jeff demande contredit D61 : toutes les occurrences visibles dans le cale
 - **Ce que la vidéo montre encore et que ce correctif ne change pas.** La ligne soulevée laisse sa place grisée et les autres lignes ne s'écartent pas sous le doigt. La liste du jour, étroite quand le mois est ouvert, défile quand on approche de ses bords. Un glisser vers le bas qui dépasse la dernière ligne est lâché dans le vide. Sur le simulateur, rien de cela n'est mesurable : **la fluidité sur iPhone reste à juger par Jeff.**
 - **Tests.** Interface (5 nouveaux) : lâcher la première tâche sur la ligne d'ajout, dans le calendrier (tâche classique, tâche qui se répète) et dans l'onglet Tâches, elle passe après la dernière. Une tâche qui se répète glissée sur un autre jour de la grille, et rangée dans la liste du jour. Les trois premiers échouent sans le correctif. Les parcours de D101 et D102 et celui du dossier passent toujours.
 
+### D180. Corrections du second audit (précise D140, complète A6 et A33)
+
+*Second audit des 16 et 17 novembre 2026 (`docs/AUDIT-2.md`), corrigé le 17 novembre à la demande de Jeff. Ses choix : pour le CSV, faire comme Apple ; pour la corbeille, l'heure d'iCloud ; pour les droits, retirer la clé d'environnement ; pour la synchronisation (N7), laisser et documenter.*
+
+- **Journal de la base (N1).** `AppDatabase.eraseJournal()` recopie le journal dans la base et le vide (`PRAGMA wal_checkpoint(TRUNCATE)`, jusqu'à cinq essais si une lecture est en cours). Avant, `secure_delete` ne touchait que le fichier principal : le texte d'une note qu'on venait de verrouiller restait dans `minglezy.sqlite-wal`, qui part dans les sauvegardes. Le journal est vidé :
+  - quand une note en clair est enregistrée chiffrée (`NoteRepository.save` et `saveEdited`, `seals(_:over:)`) ;
+  - quand le texte lu dans ses images est effacé (`protectAttachments`) ;
+  - après un changement de mot de passe : l'ancien trousseau restait lisible, et qui connaît l'ancien mot de passe pouvait encore ouvrir les notes avec une sauvegarde ;
+  - après chaque effacement définitif de la corbeille (choix, tout, purge) ;
+  - à l'ouverture de la base (`AppDatabase.open(at:)`), pour ce qu'une session arrêtée par iOS a laissé.
+- **« x » dans les calculs (N2).** Un `x` ou `X` seul, entre ce qui finit un nombre ou un nom et un nombre, est le signe de la multiplication (`MathLexer.multiplicationSigns`). « 12 x 3 = » donne 36, « loyer x 12 = » aussi. `2x`, `x + 1` et `2x(3)` gardent la variable. Entre deux nombres, l'ancienne lecture était toujours une erreur : aucun calcul qui marchait ne change. L'exemple des notes de revue et des remarques des abonnements (`docs/APPSTORE.md`) devient juste avec un build qui contient ce changement. **Pour le build 1, celui qui est en revue, il faut écrire « 12 * 3 = » dans App Store Connect.**
+- **Profondeur des calculs (N11).** L'analyseur refuse une expression de plus de 300 niveaux (`MathParser.maximumDepth`, une parenthèse en compte trois). 3 000 parenthèses, « - » ou « √ » imbriqués faisaient déborder la pile du fil principal et fermaient l'app.
+- **CSV des tâches (N3), précise D140.** Apple Notes n'exporte pas de CSV. Numbers, sur ce Mac réglé en France, exporte avec « ; » et des décimales à virgule : on fait pareil. Le séparateur est « ; » quand la région écrit les décimales avec une virgule, « , » ailleurs (`TaskExport.separator(for:)`). Les noms des colonnes et les valeurs ne changent pas avec la langue, comme le voulait D140. Tout champ qui contient « , » ou « ; » est mis entre guillemets, quel que soit le séparateur : un « ; » laissé nu faisait passer une formule dans Excel en français. Vérifié dans Excel sur ce Mac : chaque valeur est dans sa colonne, `=1+1` et `HYPERLINK` restent du texte.
+- **Corbeille et heure d'iCloud (N4, complète A33).**
+  - La synchronisation retient la plus récente des dates que le serveur donne aux éléments reçus et envoyés (`ServerClock`, dans `syncMeta`). Elle l'oublie quand elle s'arrête ou repart de zéro.
+  - La purge et la liste de la corbeille ne vont pas au-delà de cette heure plus un jour. Un iPhone à l'horloge avancée n'efface plus ce qui vient d'être supprimé, ni ici ni sur les autres appareils.
+  - Sans synchronisation, l'horloge de l'iPhone compte, comme avant : rien ne part ailleurs.
+  - Hors ligne longtemps, la corbeille attend le prochain échange pour se vider. Accepté.
+- **Droits iCloud (N5).** La clé `com.apple.developer.icloud-container-environment`, ajoutée par le commit `e8420d8`, est retirée. Les builds lancés depuis Xcode utilisent l'environnement Development, TestFlight et l'App Store Production. `Minglezy.entitlements` redevient ce que produit `project.yml`.
+- **Siri avant le premier déverrouillage (N8, complète A6).** `Launch` écoute lui-même `protectedDataDidBecomeAvailableNotification` tant que la base n'a pas pu s'ouvrir. Lancée sans fenêtre, l'app n'avait pas de `DatabaseErrorView` pour le faire, et Siri restait sur « Minglezy n'est pas prête ». Sans test possible ici : à essayer sur un iPhone redémarré.
+- **Tests stables (N9, N10).**
+  - `testCompletingARecurringTaskMovesItToTomorrow` suit D178 : la fois faite est dans « Terminées ».
+  - `AppServices.inMemory` donne à chaque test son dossier d'export. Un reverrouillage dans un autre test vidait le dossier commun (`AttachmentStore.forgetOpenedFiles`), et l'export disparaissait. L'app garde le dossier commun.
+  - Après la création d'un mot de passe (600 000 tours de PBKDF2), les attentes de `LockTests` passent de 5 à 15 secondes, et le test de Face ID attend la fin du défilement avant de toucher l'interrupteur. Le bouton « Fermer » de la feuille de partage est attendu avant d'être touché.
+- **Pictogrammes de l'écran d'abonnement (N12).** Leur largeur suit la taille du texte (`@ScaledMetric`) : en très grand texte, « f(x) » touchait son titre.
+- **Laissé tel quel, à vérifier sur deux iPhone (N7).** Un appareil qui rallume la synchronisation pendant qu'un autre supprime les données iCloud peut recréer la zone et tout renvoyer. Les deux demandes se contredisent, et recréer la zone respecte celle de l'appareil qui vient d'allumer.
+- **Pas fait.**
+  - N6 : le numéro de build (`CURRENT_PROJECT_VERSION`, encore 1) est à passer au suivant d'App Store Connect avant la prochaine archive.
+  - N13 : la copie d'une ligne déjà calculée, la lecture de l'App Store à chaque geste réservé, l'achat en attente sans message.
+- **Tests.**
+  - Cœur, 15 nouveaux : le journal sur une vraie base dans un fichier (6, dont un à trois chemins d'effacement), le « x » et la profondeur des calculs (2), le séparateur et les guillemets du CSV (2), la corbeille et l'heure d'iCloud (5). Synchronisation, 1 nouveau : l'heure du serveur retenue est la plus récente, et s'oublie.
+  - Cinq appels changés : les tests qui vérifient la virgule du CSV fixent la région `en_US`.
+  - Interface : 1 nouveau (« 12 x 3 = » tapé au clavier donne 36), 1 mis à jour (D178), 3 stabilisés.
+  - Échouent sans la correction, vérifié en la retirant puis en la remettant : les 6 tests du journal (8 cas sur 8), les 2 tests de la corbeille qui comptent, le « x » (erreur de syntaxe). Avant la correction, la profondeur faisait planter le processus de test. Le CSV a été ouvert dans Excel avant et après.
+- **Résultat le 17 novembre 2026.** Tests du paquet : 580, 163, 136 et 68, tous verts. `MinglezyStoreTests` : 13 sur 13. Interface : 33 sur 33 (lancement, verrou, notes, Plus, réglages, tâche qui se répète). Build Release sans erreur. La suite d'interface complète, environ 250 tests et 5 heures, n'a pas été relancée.
+
 ## Leçons d'interface à retenir
 
 - Une pile `overlay(alignment: .bottom)` dont le contenu est `VStack(alignment: .trailing)` se réduit à la largeur de son contenu et se **centre** : donner `frame(maxWidth: .infinity, alignment: .trailing)`. Un test de position l'attrape, une capture l'a révélé.

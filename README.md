@@ -9,6 +9,7 @@ App iPhone native (Swift 6, SwiftUI) pour les notes, les tâches et les dossiers
 - Fiche App Store et passage en TestFlight : [docs/APPSTORE.md](docs/APPSTORE.md)
 - Site de la politique de confidentialité et de l'aide : [docs/SITE.md](docs/SITE.md)
 - Audit avant la soumission : [docs/AUDIT.md](docs/AUDIT.md)
+- Second audit, bugs et sécurité (16 et 17 novembre 2026) : [docs/AUDIT-2.md](docs/AUDIT-2.md)
 
 ## Où en est l'app
 
