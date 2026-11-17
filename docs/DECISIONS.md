@@ -2301,9 +2301,12 @@ Ce que Jeff demande contredit D61 : toutes les occurrences visibles dans le cale
   - Après la création d'un mot de passe (600 000 tours de PBKDF2), les attentes de `LockTests` passent de 5 à 15 secondes, et le test de Face ID attend la fin du défilement avant de toucher l'interrupteur. Le bouton « Fermer » de la feuille de partage est attendu avant d'être touché.
 - **Pictogrammes de l'écran d'abonnement (N12).** Leur largeur suit la taille du texte (`@ScaledMetric`) : en très grand texte, « f(x) » touchait son titre.
 - **Laissé tel quel, à vérifier sur deux iPhone (N7).** Un appareil qui rallume la synchronisation pendant qu'un autre supprime les données iCloud peut recréer la zone et tout renvoyer. Les deux demandes se contredisent, et recréer la zone respecte celle de l'appareil qui vient d'allumer.
-- **Pas fait.**
-  - N6 : le numéro de build (`CURRENT_PROJECT_VERSION`, encore 1) est à passer au suivant d'App Store Connect avant la prochaine archive.
-  - N13 : la copie d'une ligne déjà calculée, la lecture de l'App Store à chaque geste réservé, l'achat en attente sans message.
+- **À corriger plus tard** (liste, pistes et fichiers dans `docs/AUDIT-2.md`, section « À corriger »). Aucun ne bloque la sortie.
+  1. N6 : le numéro de build (`CURRENT_PROJECT_VERSION`, encore 1) est à passer au suivant d'App Store Connect avant la prochaine archive. L'IPA de `build/export` n'a pas D176 à D180. Relancer la suite d'interface complète avant d'archiver.
+  2. N13 : chaque geste réservé relit l'App Store, et hors ligne un abonné peut attendre.
+  3. N13 : un achat en attente (« Demander à acheter ») ne montre aucun message.
+  4. N13 : copier une ligne déjà calculée donnerait sans doute des calculs sans abonnement. Non essayé.
+  5. N7 : voir le point précédent, à vérifier sur deux iPhone.
 - **Tests.**
   - Cœur, 15 nouveaux : le journal sur une vraie base dans un fichier (6, dont un à trois chemins d'effacement), le « x » et la profondeur des calculs (2), le séparateur et les guillemets du CSV (2), la corbeille et l'heure d'iCloud (5). Synchronisation, 1 nouveau : l'heure du serveur retenue est la plus récente, et s'oublie.
   - Cinq appels changés : les tests qui vérifient la virgule du CSV fixent la région `en_US`.

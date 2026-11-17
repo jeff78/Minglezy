@@ -27,9 +27,32 @@ Faites dans l'arbre de travail, chacune avec d'abord un test qui échoue, puis p
   - N9, N10 : le test périmé suit D178, chaque test a son dossier d'export, les attentes après un mot de passe sont plus longues.
   - N11 : l'analyseur refuse plus de 300 niveaux d'imbrication.
   - N12 : la largeur des pictogrammes suit la taille du texte.
-- **Laissé et documenté :** N7, à vérifier sur deux iPhone (choix de Jeff).
-- **Pas fait :** N6, le numéro de build, à passer au suivant d'App Store Connect au moment d'archiver. N13, les trois points mineurs de Plus.
+- **À corriger plus tard :** N6, N13 et N7, dans l'ordre de la liste « À corriger » ci-dessous. N7 est laissé et documenté, à vérifier sur deux iPhone (choix de Jeff).
 - **Sans test possible ici :** N8, et l'heure du serveur que lit la synchronisation (N4) : le faux iCloud des tests ne date pas les éléments.
+- **Pas relancé :** la suite d'interface complète, environ 250 tests et 5 heures.
+
+## À corriger
+
+Les bugs connus qui restent après D180, du plus urgent au moins urgent. Aucun ne bloque la sortie. Seul N6 doit être fait avant le prochain envoi à Apple.
+
+1. **N6, le numéro de build. Avant la prochaine archive.**
+   - Passer `CURRENT_PROJECT_VERSION` (`project.yml:20`, encore 1) au numéro suivant d'App Store Connect. Un nouvel envoi numéroté 1 sera refusé (plausible, non essayé).
+   - L'IPA de `build/export` date du 12 novembre. Elle n'a ni D176, ni D178, ni D179, ni D180. Si c'est ce build qui est en revue, les notes de revue et les remarques des deux abonnements doivent dire « 12 * 3 = » et non « 12 x 3 = ».
+   - Avant d'archiver, relancer la suite d'interface complète.
+2. **N13, Plus relit l'App Store à chaque geste réservé.** C'est le seul des trois points de Plus qui touche les abonnés.
+   - `hasActiveSubscription()` (`MinglezyStore/EntitlementService.swift:76-88`) demande d'abord les produits, puis l'état de l'abonnement, avant de lire les droits gardés sur l'iPhone. Hors ligne, chaque calcul, graphique ou transcription peut attendre.
+   - Piste : répondre avec le dernier état connu et relire en arrière-plan.
+3. **N13, un achat en attente reste muet.**
+   - `onInAppPurchaseCompletion` (`MinglezyStore/PlusSubscriptionView.swift:40-46`) ne traite que `.success`. Avec « Demander à acheter », l'écran ne dit rien. Quand le parent accepte, l'achat arrive quand même par `Transaction.updates`.
+   - Piste : une phrase qui dit que la demande est partie. Texte nouveau, à traduire dans les quinze langues.
+4. **N13, une ligne calculée copiée calculerait sans abonnement.**
+   - Un résultat déjà écrit se recalcule toujours, même sans Plus (D129). Copier une telle ligne puis changer ses nombres donnerait probablement des calculs gratuits. Non essayé.
+   - Au pire, un manque à gagner. Aucun risque pour les données.
+   - Piste : d'abord le reproduire, puis ne recalculer sans Plus que les résultats déjà présents à l'ouverture de la note.
+5. **N7, une suppression d'iCloud annulée par l'allumage de la synchronisation.**
+   - Rare : il faut un appareil qui rallume la synchronisation sans réseau pendant qu'un autre supprime les données iCloud. Les données reviennent dans iCloud, rien n'est perdu.
+   - D'abord le vérifier sur deux iPhone avec un vrai compte iCloud (voir « Non couvert »).
+   - Piste : garder une trace de la suppression qui a arrêté la synchronisation, et ne pardonner que celle-là.
 
 ## Méthode
 
