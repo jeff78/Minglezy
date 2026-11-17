@@ -1258,3 +1258,202 @@ https://minglezy.pages.dev/zh-hant/
 
 https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 ```
+
+## Nouveautés de la version 1.0.1 dans les quinze langues
+
+Texte du champ « Nouveautés de cette version » (4 000 caractères au plus), à copier depuis le bloc. Quatre corrections visibles : les tâches qui se répètent dans Terminées (D178), le glisser sur « Ajouter une tâche » (D179), « x » pour multiplier et le CSV selon la région (D180). Même ton et mêmes règles de ponctuation que les descriptions (D6, D140). Les traductions viennent de Jeff, le français est ajouté. Rien n'a été saisi dans App Store Connect.
+
+### Français (`fr`)
+
+```
+Cette mise à jour apporte des améliorations et des finitions.
+
+- Les tâches qui se répètent apparaissent maintenant dans Terminées quand tu les termines.
+- Glisser une tâche sur Ajouter une tâche la range en dernière.
+- Tu peux écrire x pour multiplier dans tes calculs, par exemple 12 x 3 =.
+- L'export CSV de tes tâches s'ouvre mieux dans Excel et Numbers.
+
+Merci d'utiliser Minglezy.
+```
+
+### English (U.S.) (`en-US`)
+
+```
+This update brings improvements and finishing touches.
+
+- Repeating tasks now show up in Completed when you finish them.
+- Dragging a task onto Add Task puts it last.
+- You can type x to multiply in your calculations, for example 12 x 3 =.
+- The CSV export of your tasks opens better in Excel and Numbers.
+
+Thank you for using Minglezy.
+```
+
+### English (U.K.) (`en-GB`)
+
+```
+This update brings improvements and finishing touches.
+
+- Repeating tasks now show up in Completed when you finish them.
+- Dragging a task onto Add Task puts it last.
+- You can type x to multiply in your calculations, for example 12 x 3 =.
+- The CSV export of your tasks opens better in Excel and Numbers.
+
+Thank you for using Minglezy.
+```
+
+### German (`de`)
+
+```
+Dieses Update bringt Verbesserungen und den letzten Feinschliff.
+
+- Wiederkehrende Aufgaben erscheinen jetzt unter Erledigt, sobald du sie abhakst.
+- Wenn du eine Aufgabe auf Aufgabe hinzufügen ziehst, landet sie ganz unten.
+- In Berechnungen kannst du x zum Multiplizieren schreiben, zum Beispiel 12 x 3 =.
+- Der CSV Export deiner Aufgaben öffnet sich besser in Excel und Numbers.
+
+Danke, dass du Minglezy nutzt.
+```
+
+### Spanish (Spain) (`es`)
+
+```
+Esta actualización trae mejoras y pequeños retoques.
+
+- Las tareas que se repiten aparecen en Completadas cuando las terminas.
+- Si arrastras una tarea sobre Añadir tarea, pasa a ser la última.
+- Puedes escribir x para multiplicar en tus cálculos, por ejemplo 12 x 3 =.
+- La exportación CSV de tus tareas se abre mejor en Excel y Numbers.
+
+Gracias por usar Minglezy.
+```
+
+### Spanish (Mexico) (`es-419`)
+
+```
+Esta actualización trae mejoras y pequeños ajustes.
+
+- Las tareas que se repiten aparecen en Completadas cuando las terminas.
+- Si arrastras una tarea sobre Agregar tarea, queda al final.
+- Puedes escribir x para multiplicar en tus cálculos, por ejemplo 12 x 3 =.
+- La exportación en CSV de tus tareas se abre mejor en Excel y Numbers.
+
+Gracias por usar Minglezy.
+```
+
+### Italian (`it`)
+
+```
+Questo aggiornamento porta miglioramenti e piccoli ritocchi.
+
+- Le attività ripetute compaiono in Completate quando le termini.
+- Se trascini un'attività su Aggiungi attività, finisce per ultima.
+- Puoi scrivere x per moltiplicare nei tuoi calcoli, ad esempio 12 x 3 =.
+- L'esportazione CSV delle tue attività si apre meglio in Excel e Numbers.
+
+Grazie per usare Minglezy.
+```
+
+### Portuguese (Brazil) (`pt-BR`)
+
+```
+Esta atualização traz melhorias e pequenos ajustes.
+
+- As tarefas que se repetem aparecem em Concluídas quando você as conclui.
+- Ao arrastar uma tarefa para Adicionar tarefa, ela vai para o fim da lista.
+- Você pode escrever x para multiplicar nos seus cálculos, por exemplo 12 x 3 =.
+- A exportação CSV das suas tarefas abre melhor no Excel e no Numbers.
+
+Obrigado por usar o Minglezy.
+```
+
+### Portuguese (Portugal) (`pt-PT`)
+
+```
+Esta atualização traz melhorias e pequenos retoques.
+
+- As tarefas que se repetem aparecem em Concluídas quando as concluis.
+- Ao arrastares uma tarefa para Adicionar tarefa, ela fica em último lugar.
+- Podes escrever x para multiplicar nos teus cálculos, por exemplo 12 x 3 =.
+- A exportação CSV das tuas tarefas abre melhor no Excel e no Numbers.
+
+Obrigado por usares o Minglezy.
+```
+
+### Russian (`ru`)
+
+```
+В этом обновлении есть улучшения и небольшие доработки.
+
+- Повторяющиеся задачи теперь появляются в разделе Выполненные, когда вы их завершаете.
+- Если перетащить задачу на строку Добавить задачу, она встанет последней.
+- В вычислениях можно писать x для умножения, например 12 x 3 =.
+- CSV экспорт ваших задач лучше открывается в Excel и Numbers.
+
+Спасибо, что пользуетесь Minglezy.
+```
+
+### Japanese (`ja`)
+
+```
+このアップデートでは、改善と細かな調整を行いました。
+
+- 繰り返しのタスクを完了すると、「完了」に表示されるようになりました。
+- タスクを「タスクを追加」の行にドラッグすると、一番最後に並びます。
+- 計算では x を使って掛け算ができます。たとえば 12 x 3 = です。
+- タスクのCSV書き出しが、ExcelとNumbersでより開きやすくなりました。
+
+Minglezyをご利用いただきありがとうございます。
+```
+
+### Korean (`ko`)
+
+```
+이번 업데이트에는 개선 사항과 세부적인 다듬기가 담겼습니다.
+
+- 반복되는 할 일을 끝내면 이제 완료됨에 표시됩니다.
+- 할 일을 할 일 추가 줄로 끌어다 놓으면 맨 마지막에 놓입니다.
+- 계산에서 x를 곱하기로 쓸 수 있습니다. 예를 들어 12 x 3 = 입니다.
+- 할 일의 CSV 내보내기가 Excel과 Numbers에서 더 잘 열립니다.
+
+Minglezy를 사용해 주셔서 감사합니다.
+```
+
+### Hindi (`hi`)
+
+```
+इस अपडेट में कई सुधार और छोटे बदलाव हैं।
+
+- दोहराए जाने वाले कार्य पूरे करने पर अब पूरे हुए में दिखते हैं।
+- किसी कार्य को कार्य जोड़ें वाली पंक्ति पर खींचने से वह सबसे आख़िर में आ जाता है।
+- गणनाओं में गुणा के लिए x लिख सकते हैं, जैसे 12 x 3 =।
+- आपके कार्यों का CSV निर्यात अब Excel और Numbers में बेहतर खुलता है।
+
+Minglezy इस्तेमाल करने के लिए धन्यवाद।
+```
+
+### Chinese (Simplified) (`zh-Hans`)
+
+```
+此次更新带来了一些改进和细节优化。
+
+- 重复任务完成后，会显示在“已完成”中。
+- 把任务拖到“添加任务”这一行，它会排在最后。
+- 计算时可以用 x 表示乘号，例如 12 x 3 =。
+- 任务的 CSV 导出文件在 Excel 和 Numbers 中打开得更好。
+
+感谢你使用 Minglezy。
+```
+
+### Chinese (Traditional) (`zh-Hant`)
+
+```
+此次更新帶來了一些改進與細節調整。
+
+- 重複的任務完成後，會顯示在「已完成」中。
+- 把任務拖到「加入任務」這一列，它會排在最後。
+- 計算時可以用 x 表示乘號，例如 12 x 3 =。
+- 任務的 CSV 匯出檔在 Excel 和 Numbers 中開啟得更順暢。
+
+感謝你使用 Minglezy。
+```

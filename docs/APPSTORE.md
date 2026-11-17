@@ -90,9 +90,20 @@ CONDITIONS D'UTILISATION (EULA)
 https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 ```
 
-### Nouveautés de la version 1.0.0
+### Nouveautés de la version 1.0.1
 
-> Première version de Minglezy. Écris, range, retrouve.
+```
+Cette mise à jour apporte des améliorations et des finitions.
+
+- Les tâches qui se répètent apparaissent maintenant dans Terminées quand tu les termines.
+- Glisser une tâche sur Ajouter une tâche la range en dernière.
+- Tu peux écrire x pour multiplier dans tes calculs, par exemple 12 x 3 =.
+- L'export CSV de tes tâches s'ouvre mieux dans Excel et Numbers.
+
+Merci d'utiliser Minglezy.
+```
+
+Les autres langues sont dans [APPSTORE-LANGUES.md](APPSTORE-LANGUES.md). La version 1.0.0 disait « Première version de Minglezy. Écris, range, retrouve. »
 
 ## Fiche en anglais américain (English, U.S.)
 
@@ -181,9 +192,20 @@ https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 
 **Prix.** Aucun prix n'est écrit dans les descriptions, ni en français ni en anglais : ils varient selon le pays et l'App Store les affiche lui-même, dans la monnaie de chacun, avec les achats intégrés. Les montants de référence sont 2,99 € par mois et 24,99 € par an (`StoreKit/Minglezy.storekit`), à choisir dans App Store Connect pour chaque pays. La règle 3.1.2 demande les liens vers la politique et les conditions, présents en fin de description, et le détail du prix dans l'écran d'achat de l'app, qui l'a.
 
-### What's New in 1.0.0 (en-US)
+### What's New in 1.0.1 (en-US)
 
-> The first version of Minglezy. Write, organize, find.
+```
+This update brings improvements and finishing touches.
+
+- Repeating tasks now show up in Completed when you finish them.
+- Dragging a task onto Add Task puts it last.
+- You can type x to multiply in your calculations, for example 12 x 3 =.
+- The CSV export of your tasks opens better in Excel and Numbers.
+
+Thank you for using Minglezy.
+```
+
+Version 1.0.0 said « The first version of Minglezy. Write, organize, find. »
 
 ## Confidentialité
 
@@ -449,7 +471,7 @@ Format : 886 × 1920, H.264 High niveau 4.0, 30 images par seconde, 11 Mbit/s, a
 
 ## Passage en TestFlight
 
-Ce qui est prêt dans le dépôt : version 1.0.0, identifiant `com.minglezy.app`, manifeste de confidentialité, icône, `ITSAppUsesNonExemptEncryption` à faux, entitlements iCloud et notifications, script Xcode Cloud (`ci_scripts/ci_post_clone.sh`). Le build de diffusion (configuration Release, plateforme iPhone) compile sans signature.
+Ce qui est prêt dans le dépôt : version 1.0.1, identifiant `com.minglezy.app`, manifeste de confidentialité, icône, `ITSAppUsesNonExemptEncryption` à faux, entitlements iCloud et notifications, script Xcode Cloud (`ci_scripts/ci_post_clone.sh`). Le build de diffusion (configuration Release, plateforme iPhone) compile sans signature.
 
 Ce qui demande ton compte Apple Developer, dans cet ordre :
 
