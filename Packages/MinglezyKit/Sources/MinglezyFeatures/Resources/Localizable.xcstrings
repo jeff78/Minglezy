@@ -1642,6 +1642,194 @@
         }
       }
     },
+    "Calculer dans une note" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In einer Notiz rechnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calculate in a Note"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calculate in a Note"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calcular en una nota"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calcular en una nota"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calculer dans une note"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नोट में गणना करें"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calcolare in una nota"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メモ内で計算する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메모에서 계산하기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calcular em uma nota"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calcular numa nota"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вычисления в заметке"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在笔记中计算"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在筆記中計算"
+          }
+        }
+      }
+    },
+    "Calculs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calculations"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calculations"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cálculos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cálculos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calculs"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "गणनाएँ"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calcoli"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "計算"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계산"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cálculos"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cálculos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вычисления"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "计算"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "計算"
+          }
+        }
+      }
+    },
     "Renommer l'enregistrement" : {
       "localizations" : {
         "de" : {
@@ -17296,6 +17484,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "寫筆記"
+          }
+        }
+      }
+    },
+    "Écris 12 × 3 puis tape = à la fin de la ligne, et le résultat s'affiche. Pour une équation, écris 2x + 3 = 11 puis tape ? à la fin de la ligne, et la valeur de x s'affiche après une flèche." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schreib 12 × 3 und tippe am Zeilenende auf =, dann erscheint das Ergebnis. Für eine Gleichung schreib 2x + 3 = 11 und tippe am Zeilenende auf ?, dann erscheint der Wert von x nach einem Pfeil."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write 12 × 3, then type = at the end of the line and the result appears. For an equation, write 2x + 3 = 11, then type ? at the end of the line and the value of x appears after an arrow."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write 12 × 3, then type = at the end of the line and the result appears. For an equation, write 2x + 3 = 11, then type ? at the end of the line and the value of x appears after an arrow."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe 12 × 3 y pulsa = al final de la línea, y aparece el resultado. Para una ecuación, escribe 2x + 3 = 11 y pulsa ? al final de la línea, y el valor de x aparece después de una flecha."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe 12 × 3 y toca = al final de la línea, y aparece el resultado. Para una ecuación, escribe 2x + 3 = 11 y toca ? al final de la línea, y el valor de x aparece después de una flecha."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écris 12 × 3 puis tape = à la fin de la ligne, et le résultat s'affiche. Pour une équation, écris 2x + 3 = 11 puis tape ? à la fin de la ligne, et la valeur de x s'affiche après une flèche."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12 × 3 लिखो, फिर पंक्ति के अंत में = टाइप करो, और नतीजा दिख जाएगा। समीकरण के लिए 2x + 3 = 11 लिखो, फिर पंक्ति के अंत में ? टाइप करो, और x का मान तीर के बाद दिख जाएगा।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scrivi 12 × 3 e digita = alla fine della riga, e il risultato compare. Per un'equazione, scrivi 2x + 3 = 11 e digita ? alla fine della riga, e il valore di x compare dopo una freccia."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12 × 3 と書いて、行の終わりに = を入力すると、結果が表示されます。方程式は 2x + 3 = 11 と書いて、行の終わりに ? を入力すると、x の値が矢印のあとに表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12 × 3을 쓰고 줄 끝에 =를 입력하면 결과가 나타나요. 방정식은 2x + 3 = 11을 쓰고 줄 끝에 ?를 입력하면 x의 값이 화살표 뒤에 나타나요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escreva 12 × 3 e digite = no fim da linha, e o resultado aparece. Para uma equação, escreva 2x + 3 = 11 e digite ? no fim da linha, e o valor de x aparece depois de uma seta."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escreve 12 × 3 e escreve = no fim da linha, e o resultado aparece. Para uma equação, escreve 2x + 3 = 11 e escreve ? no fim da linha, e o valor de x aparece depois de uma seta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Напиши 12 × 3 и поставь = в конце строки, и появится результат. Для уравнения напиши 2x + 3 = 11 и поставь ? в конце строки, и значение x появится после стрелки."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写下 12 × 3，在行末输入 =，结果就会出现。解方程时，写下 2x + 3 = 11，在行末输入 ?，x 的值就会出现在箭头后面。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "寫下 12 × 3，在行末輸入 =，結果就會出現。解方程式時，寫下 2x + 3 = 11，在行末輸入 ?，x 的值就會出現在箭頭後面。"
           }
         }
       }

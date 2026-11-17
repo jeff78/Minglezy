@@ -69,6 +69,21 @@ extension NoteEditorContent {
         .accessibilityIdentifier("note.attach.graph")
     }
 
+    /// Le bouton « Calculs » du menu des pièces jointes : rappelle comment écrire un calcul et une équation (décision D181).
+    /// L'aide est gratuite, même si écrire un nouveau résultat demande Minglezy Plus (décision D129).
+    var calculationHelpButton: some View {
+        Button {
+            showsCalculationHelp = true
+        } label: {
+            Label {
+                Text("Calculs", bundle: .module)
+            } icon: {
+                Image(systemName: "function")
+            }
+        }
+        .accessibilityIdentifier("note.attach.calculationHelp")
+    }
+
     /// Le bouton « Lien vers une note » du menu des pièces jointes.
     var noteLinkButton: some View {
         Button {

@@ -126,6 +126,7 @@ extension NoteEditorContent {
                 .accessibilityIdentifier("note.attach.place")
                 noteLinkButton
                 graphButton
+                calculationHelpButton
             }
         } label: {
             Image(systemName: "paperclip")

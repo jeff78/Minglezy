@@ -62,6 +62,8 @@ struct NoteEditorContent: View {
     @State var showsNoteLinkPicker = false
     @State var openedLinkedNote: Note?
     @State var showsMissingLinkedNote = false
+    /// L'aide sur les calculs, ouverte depuis le menu du trombone (décision D181).
+    @State var showsCalculationHelp = false
     /// Une note en cours d'export (décision D119), le fichier prêt à partager, et l'échec éventuel.
     @State var isExporting = false
     @State var exportedFile: ExportedFile?
@@ -256,6 +258,18 @@ struct NoteEditorContent: View {
             Button {} label: { Text("OK", bundle: .module) }
         } message: {
             Text("Vérifie l'adresse et essaie encore.", bundle: .module)
+        }
+        .alert(Text("Calculer dans une note", bundle: .module), isPresented: $showsCalculationHelp) {
+            Button {} label: { Text("OK", bundle: .module) }
+        } message: {
+            Text(
+                """
+                Écris 12 × 3 puis tape = à la fin de la ligne, et le résultat s'affiche. \
+                Pour une équation, écris 2x + 3 = 11 puis tape ? à la fin de la ligne, \
+                et la valeur de x s'affiche après une flèche.
+                """,
+                bundle: .module
+            )
         }
         .alert(Text("Impossible d'ajouter ce fichier", bundle: .module), isPresented: $showsAttachmentError) {
             Button {} label: { Text("OK", bundle: .module) }
