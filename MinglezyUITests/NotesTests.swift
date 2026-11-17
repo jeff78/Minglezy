@@ -469,4 +469,13 @@ extension NotesTests {
         body.typeText("\n2x + 3 = 11 ?")
         XCTAssertEqual((body.value as? String)?.components(separatedBy: "\n").last, "2x + 3 = 11 → x = 4")
     }
+
+    /// L'exemple des notes de revue et de la fiche App Store, tapé avec le « x » du clavier, qui n'a pas de « × » (D180).
+    @MainActor
+    func testTypingTheLetterXMultipliesLikeTheReviewNotesSay() {
+        let app = launch(reset: true, extra: ["-fake-plus"])
+        let body = openNewNote(in: app)
+        body.typeText("12 x 3 =")
+        XCTAssertEqual(body.value as? String, "12 x 3 = 36")
+    }
 }

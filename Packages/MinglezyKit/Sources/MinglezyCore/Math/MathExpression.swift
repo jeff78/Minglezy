@@ -117,7 +117,26 @@ enum MathLexer {
                 throw MathError.syntax
             }
         }
-        return tokens
+        return multiplicationSigns(in: tokens)
+    }
+
+    /// Un « x » seul, entre ce qui finit un nombre ou un nom et un nombre, est le signe de la multiplication : c'est celui qu'on
+    /// tape au clavier de l'iPhone, qui n'a pas de « × » (« 12 x 3 », « loyer x 12 », D180). Ailleurs, « x » reste une variable
+    /// (`2x`, `x + 1`, `2x(3)`). Entre deux nombres, l'ancienne lecture était toujours une erreur : aucun calcul qui marchait ne change.
+    private static func multiplicationSigns(in tokens: [MathToken]) -> [MathToken] {
+        var result = tokens
+        for index in tokens.indices.dropFirst().dropLast() {
+            guard case .identifier(let name) = tokens[index], name == "x" || name == "X",
+                case .number = tokens[index + 1]
+            else { continue }
+            switch tokens[index - 1] {
+            case .number, .identifier, .symbol(")"), .symbol("%"), .symbol("²"), .symbol("³"), .symbol("°"):
+                result[index] = .symbol("*")
+            default:
+                continue
+            }
+        }
+        return result
     }
 
     /// Les signes, ramenés à ceux de l'analyseur : `−` et `–` deviennent `-`, `×` et `·` deviennent `*`, `÷` devient `/`.
@@ -171,14 +190,26 @@ enum MathLexer {
 /// L'analyseur : `somme → produit → puissance → suffixe → terme`. La multiplication implicite lie un nombre, une parenthèse fermée
 /// ou une variable à ce qui suit quand c'est un nom, une parenthèse ouvrante ou une racine (`2x`, `3(a+b)`, `(a)(b)`).
 struct MathParser {
+    /// La profondeur de lecture au-delà de laquelle l'expression est refusée. Chaque niveau est un appel récursif : des milliers de
+    /// parenthèses, de « - » ou de « √ » faisaient déborder la pile du fil principal et fermaient l'app (D180). Une parenthèse
+    /// compte trois niveaux, donc une centaine de parenthèses imbriquées passent encore.
+    static let maximumDepth = 300
+
     let tokens: [MathToken]
     var position = 0
+    private var depth = 0
 
     init(tokens: [MathToken]) {
         self.tokens = tokens
     }
 
     private var current: MathToken? { position < tokens.count ? tokens[position] : nil }
+
+    /// Entre dans un niveau d'imbrication, ou refuse l'expression si elle est trop profonde. À équilibrer par `depth -= 1`.
+    private mutating func descend() throws {
+        depth += 1
+        guard depth <= Self.maximumDepth else { throw MathError.syntax }
+    }
 
     mutating func parseAll() throws -> MathExpression.Node {
         guard !tokens.isEmpty else { throw MathError.syntax }
@@ -196,6 +227,8 @@ struct MathParser {
     }
 
     private mutating func sum() throws -> MathExpression.Node {
+        try descend()
+        defer { depth -= 1 }
         var node = try product()
         while true {
             if accept("+") {
@@ -232,6 +265,8 @@ struct MathParser {
     }
 
     private mutating func unary() throws -> MathExpression.Node {
+        try descend()
+        defer { depth -= 1 }
         if accept("-") { return .negate(try unary()) }
         if accept("+") { return try unary() }
         return try power()
@@ -264,6 +299,8 @@ struct MathParser {
     }
 
     private mutating func primary() throws -> MathExpression.Node {
+        try descend()
+        defer { depth -= 1 }
         switch current {
         case .number(let value)?:
             position += 1

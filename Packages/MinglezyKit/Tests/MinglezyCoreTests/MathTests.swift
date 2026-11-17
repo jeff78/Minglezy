@@ -144,6 +144,40 @@ struct MathTests {
         fails("2 3", .syntax)
     }
 
+    @Test("Un « x » entre deux nombres multiplie, comme on l'écrit au clavier de l'iPhone (D180)")
+    func letterXMultiplies() throws {
+        #expect(try calc("12 x 3") == "36")
+        #expect(try calc("12 X 3") == "36")
+        #expect(try calc("12x 3") == "36")
+        #expect(try calc("(2 + 3) x 4") == "20")
+        #expect(try calc("2 x 3,5") == "7")
+        #expect(try calc("50 % x 4") == "2")
+        #expect(NoteMath.result(after: "12 x 3 =") == "36", "L'exemple des notes de revue et de la fiche")
+        // Collé à un nombre ou devant autre chose qu'un nombre, « x » reste une variable.
+        #expect(try calc("2x", ["x": 5]) == "10")
+        #expect(try calc("x + 1", ["x": 5]) == "6")
+        #expect(try calc("3 x", ["x": 5]) == "15")
+        #expect(try calc("2x(3)", ["x": 5]) == "30")
+        // Entre deux nombres, c'était une erreur : le signe de la multiplication gagne, même si une variable x existe.
+        #expect(try calc("2 x 3", ["x": 5]) == "6")
+        fails("x 3", .syntax)
+    }
+
+    @Test("Une expression trop imbriquée est refusée sans faire déborder la pile (D180)")
+    @MainActor
+    func deepNestingIsRefused() throws {
+        let parentheses = String(repeating: "(", count: 3_000) + "1" + String(repeating: ")", count: 3_000)
+        fails(parentheses, .syntax)
+        fails(String(repeating: "-", count: 5_000) + "1", .syntax)
+        fails(String(repeating: "√", count: 5_000) + "4", .syntax)
+        fails(Array(repeating: "2", count: 3_000).joined(separator: "^"), .syntax)
+        #expect(NoteMath.result(after: parentheses + " =") == nil)
+        #expect(GraphFunction(text: String(repeating: "(", count: 3_000) + "x" + String(repeating: ")", count: 3_000)) == nil)
+        // Une imbrication ordinaire passe toujours.
+        let usual = String(repeating: "(", count: 30) + "1 + 1" + String(repeating: ")", count: 30)
+        #expect(try calc(usual) == "2")
+    }
+
     @Test("Un nombre énorme ne plante pas : il s'écrit en notation scientifique, ou le calcul est refusé")
     func hugeNumbers() throws {
         let nines = String(repeating: "9", count: 60)
