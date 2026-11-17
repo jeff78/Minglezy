@@ -99,7 +99,7 @@ struct TimeBlockTests {
     func export() {
         let task = TaskItem(title: "Réunion", dueAt: date(2026, 11, 9), startMinute: 14 * 60 + 30, durationMinutes: 90)
         #expect(TaskExport.markdown([task]) { _ in nil }.contains("à 14:30 pendant 90 min"))
-        let csv = TaskExport.csv([task], spaceName: { _ in nil }, noteTitle: { _ in nil })
+        let csv = TaskExport.csv([task], locale: Locale(identifier: "en_US"), spaceName: { _ in nil }, noteTitle: { _ in nil })
         #expect(csv.contains(",14:30,90"))
     }
 

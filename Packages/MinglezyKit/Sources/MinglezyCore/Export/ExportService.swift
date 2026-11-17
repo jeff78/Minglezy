@@ -87,7 +87,7 @@ public final class ExportService: Sendable {
 
     /// Construit l'archive dans un dossier temporaire et renvoie son adresse. Les éléments à la corbeille n'y figurent pas.
     @concurrent
-    public func makeArchive(now: Date = .now) async throws -> (url: URL, summary: ExportSummary) {
+    public func makeArchive(now: Date = .now, locale: Locale = .current) async throws -> (url: URL, summary: ExportSummary) {
         let (notes, tasks, spaces) = try await database.reader.read { db in
             (
                 try Note.filter(Column("deletedAt") == nil).order(Column("createdAt")).fetchAll(db).filter(\.isExportable),
@@ -171,7 +171,7 @@ public final class ExportService: Sendable {
         let spaceNames = Dictionary(spaces.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
         let noteTitles = Dictionary(notes.map { ($0.id, $0.suggestedTitle ?? "") }, uniquingKeysWith: { first, _ in first })
         let markdown = TaskExport.markdown(tasks) { spaceNames[$0] }
-        let csv = TaskExport.csv(tasks) {
+        let csv = TaskExport.csv(tasks, locale: locale) {
             spaceNames[$0]
         } noteTitle: {
             noteTitles[$0]

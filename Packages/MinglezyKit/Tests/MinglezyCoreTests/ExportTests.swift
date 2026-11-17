@@ -239,7 +239,8 @@ struct TaskExportTests {
         done.completedAt = fixed
         let open = TaskItem(title: "Valise", dueAt: calendar.startOfDay(for: fixed), now: fixed)
 
-        let csv = TaskExport.csv([done, open], spaceName: { $0 == space.id ? space.name : nil }, noteTitle: { _ in nil })
+        let csv = TaskExport.csv(
+            [done, open], locale: Locale(identifier: "en_US"), spaceName: { $0 == space.id ? space.name : nil }, noteTitle: { _ in nil })
         let lines = csv.components(separatedBy: "\r\n")
         let header = "titre,details,echeance,rappel,priorite,statut,termine_le,dossier,note_d_origine,favori,repetition,liste,rappels_en_plus,heure,duree_minutes"
         #expect(csv.hasPrefix("\u{FEFF}" + header + "\r\n"))
@@ -341,7 +342,7 @@ struct ExportServiceTests {
         try await services.notes.trash(id: trashed.id)
         try await services.notes.save(Note(now: fixed))  // une note vide
 
-        let (url, summary) = try await services.export.makeArchive(now: fixed)
+        let (url, summary) = try await services.export.makeArchive(now: fixed, locale: Locale(identifier: "en_US"))
         #expect(summary == ExportSummary(notes: 3, tasks: 1, images: 1))
         #expect(url.lastPathComponent.hasPrefix("Minglezy-20"))
 

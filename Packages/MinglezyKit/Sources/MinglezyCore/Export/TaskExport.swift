@@ -33,13 +33,20 @@ public enum TaskExport {
     }
 
     /// CSV selon la RFC 4180, en UTF-8 avec marque d'ordre des octets pour que les tableurs lisent bien les accents.
-    /// Ses colonnes et ses valeurs sont un format de données : elles ne changent pas avec la langue (décision D140).
-    public static func csv(_ tasks: [TaskItem], spaceName: (UUID) -> String?, noteTitle: (UUID) -> String?) -> String {
+    /// Ses colonnes et ses valeurs sont un format de données : elles ne changent pas avec la langue (décision D140). Seul le séparateur
+    /// suit la région, comme dans Numbers (voir `separator(for:)`, D180).
+    public static func csv(
+        _ tasks: [TaskItem],
+        locale: Locale = .current,
+        spaceName: (UUID) -> String?,
+        noteTitle: (UUID) -> String?
+    ) -> String {
+        let delimiter = String(Self.separator(for: locale))
         let header = [
             "titre", "details", "echeance", "rappel", "priorite", "statut", "termine_le",
             "dossier", "note_d_origine", "favori", "repetition", "liste", "rappels_en_plus", "heure", "duree_minutes",
         ]
-        var rows = [header.joined(separator: ",")]
+        var rows = [header.joined(separator: delimiter)]
         for task in tasks {
             let fields: [String] = [
                 task.title,
@@ -58,9 +65,16 @@ public enum TaskExport {
                 task.dueAt != nil ? (task.startMinute.map(clock) ?? "") : "",
                 task.dueAt != nil ? (task.durationMinutes.map(String.init) ?? "") : "",
             ]
-            rows.append(fields.map { quote(neutralized($0)) }.joined(separator: ","))
+            rows.append(fields.map { quote(neutralized($0)) }.joined(separator: delimiter))
         }
         return "\u{FEFF}" + rows.joined(separator: "\r\n") + "\r\n"
+    }
+
+    /// Le séparateur des colonnes, comme Numbers : « ; » quand la région écrit les décimales avec une virgule (France, Allemagne,
+    /// Brésil…), et « , » ailleurs. Excel range chaque valeur dans sa colonne selon ce même réglage : avec des virgules, Excel en
+    /// français mettait toute la ligne dans la première colonne (D180).
+    public static func separator(for locale: Locale) -> Character {
+        locale.decimalSeparator == "," ? ";" : ","
     }
 
     /// Les précisions écrites entre parenthèses après le titre d'une tâche.
@@ -131,8 +145,10 @@ public enum TaskExport {
         return "'" + field
     }
 
+    /// Met entre guillemets un champ qui contient un séparateur, « , » ou « ; » quel que soit celui du fichier, un guillemet ou un saut
+    /// de ligne. Un « ; » laissé nu ouvrait une nouvelle cellule dans Excel en français, et une formule y passait (D180).
     static func quote(_ field: String) -> String {
-        guard field.contains(where: { $0 == "," || $0 == "\"" || $0 == "\n" || $0 == "\r" }) else { return field }
+        guard field.contains(where: { $0 == "," || $0 == ";" || $0 == "\"" || $0 == "\n" || $0 == "\r" }) else { return field }
         return "\"" + field.replacingOccurrences(of: "\"", with: "\"\"") + "\""
     }
 

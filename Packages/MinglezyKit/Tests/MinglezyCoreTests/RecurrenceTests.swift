@@ -237,7 +237,7 @@ struct RecurrenceExportTests {
         #expect(markdown.contains("se répète chaque semaine"))
         #expect(markdown.components(separatedBy: "se répète").count == 2, "Seule la tâche récurrente en parle")
 
-        let csv = TaskExport.csv([weekly, plain], spaceName: { _ in nil }, noteTitle: { _ in nil })
+        let csv = TaskExport.csv([weekly, plain], locale: Locale(identifier: "en_US"), spaceName: { _ in nil }, noteTitle: { _ in nil })
         let lines = csv.components(separatedBy: "\r\n")
         #expect(lines[1].contains(",hebdomadaire,"), "La colonne de répétition")
         #expect(lines[2].contains(",non,,"), "Une tâche simple a une répétition vide")
