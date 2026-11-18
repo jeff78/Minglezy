@@ -1,4 +1,5 @@
 import SwiftUI
+import MinglezyCore
 
 struct TaskDetailView: View {
     @ObservedObject var viewModel: TaskDetailViewModel

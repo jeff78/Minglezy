@@ -11,33 +11,33 @@ enum MinglezyModule: String, CaseIterable, Identifiable {
     var id: String { self.rawValue }
     
     var icon: String {
-        switch self.rawValue {
-        case "Dossiers": return "folder.40.fill"
-        case "Notes": return "note.text"
-        case "Tâches": return "checkmark.circle.fill"
-        case "Recherche": return "magnifyingglass"
-        default: return "app.system"
+        switch self {
+        case .folders: "folder.fill"
+        case .notes: "note.text"
+        case .tasks: "checkmark.circle.fill"
+        case .search: "magnifyingglass"
         }
     }
 }
 
 enum SelectedItem: Identifiable {
-    case folder(String)
-    case note(String)
-    case task(String)
+    case folder(UUID)
+    case note(UUID)
+    case task(UUID)
     case none
     
     var id: String {
         switch self {
-        case .folder(let id): return "folder_\(id)"
-        case .note(let id): return "note_\(id)"
-        case .task(let id): return "task_\(id)"
+        case .folder(let id): return "folder_\(id.uuidString)"
+        case .note(let id): return "note_\(id.uuidString)"
+        case .task(let id): return "task_\(id.uuidString)"
         case .none: return ""
         }
     }
 }
 
-class NavigationManager: ObservableObject {
+@MainActor
+final class NavigationManager: ObservableObject {
     @Published var selectedModule: MinglezyModule? = .folders
     @Published var selectedItem: SelectedItem? = .none
     

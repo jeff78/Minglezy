@@ -1,6 +1,6 @@
 import Foundation
 import SwiftUI
-import MinglezyKit
+import MinglezyCore
 
 @MainActor
 class NoteDetailViewModel: ObservableObject {

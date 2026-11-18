@@ -1,6 +1,6 @@
 import Foundation
 import SwiftUI
-import MinglezyKit
+import MinglezyCore
 
 @MainActor
 class NoteViewModel: ObservableObject {
@@ -13,10 +13,6 @@ class NoteViewModel: ObservableObject {
         isLoading = true
         defer { isLoading = false }
         
-        do {
-            self.notes = await dataService.fetchNotes()
-        } catch {
-            print("Error fetching notes: \(error)")
-        }
+        self.notes = await dataService.fetchNotes()
     }
 }

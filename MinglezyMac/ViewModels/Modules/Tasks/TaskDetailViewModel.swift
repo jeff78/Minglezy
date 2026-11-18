@@ -1,6 +1,6 @@
 import Foundation
 import SwiftUI
-import MinglezyKit
+import MinglezyCore
 
 @MainActor
 class TaskDetailViewModel: ObservableObject {
@@ -13,9 +13,7 @@ class TaskDetailViewModel: ObservableObject {
         isLoading = true
         defer { isLoading = false }
         
-        // Dummy fetch
-        if let taskId = id {
-            self.task = TaskItem(title: "Chargement de la tâche \(taskId)", priority: .medium)
-        }
+        // Données d'essai, en attendant la base de données.
+        self.task = TaskItem(title: "Tâche \(id.uuidString.prefix(8))", priority: .medium)
     }
 }

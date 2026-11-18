@@ -1,6 +1,6 @@
 import Foundation
 import SwiftUI
-import MinglezyKit
+import MinglezyCore
 
 @MainActor
 class TaskViewModel: ObservableObject {
@@ -13,10 +13,6 @@ class TaskViewModel: ObservableObject {
         isLoading = true
         defer { isLoading = false }
         
-        do {
-            self.tasks = await dataService.fetchTasks()
-        } catch {
-            print("Error fetching tasks: \(error)")
-        }
+        self.tasks = await dataService.fetchTasks()
     }
 }

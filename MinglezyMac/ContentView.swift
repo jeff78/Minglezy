@@ -1,4 +1,5 @@
 import SwiftUI
+import MinglezyCore
 
 struct ContentView: View {
     @StateObject private var navigationManager = NavigationManager()
@@ -35,6 +36,8 @@ struct ContentView: View {
                 .environmentObject(taskDetailViewModel)
         }
         .environmentObject(navigationManager)
+        .environmentObject(noteDetailViewModel)
+        .environmentObject(taskDetailViewModel)
         .task {
             await folderViewModel.fetchFolders()
             await noteViewModel.fetchNotes()
@@ -61,7 +64,7 @@ struct FolderListView: View {
     @EnvironmentObject var navigationManager: NavigationManager
     
     var body: some View {
-        List(viewModel.folders, id: \.id) { folder in
+        List(viewModel.folders) { folder in
             Button(folder.name) {
                 navigationManager.selectedItem = .folder(folder.id)
             }
@@ -78,15 +81,14 @@ struct FolderListView: View {
 struct NoteListView: View {
     @ObservedObject var viewModel: NoteViewModel
     @EnvironmentObject var navigationManager: NavigationManager
+    @EnvironmentObject var noteDetailViewModel: NoteDetailViewModel
     
     var body: some View {
-        List(viewModel.notes, id: \.id) { note in
+        List(viewModel.notes) { note in
             Button(note.title) {
                 navigationManager.selectedItem = .note(note.id)
-                if let id = note.id {
-                    Task {
-                        await noteDetailViewModel.fetchNote(id: id)
-                    }
+                Task {
+                    await noteDetailViewModel.fetchNote(id: note.id)
                 }
             }
         }
@@ -102,15 +104,14 @@ struct NoteListView: View {
 struct TaskListView: View {
     @ObservedObject var viewModel: TaskViewModel
     @EnvironmentObject var navigationManager: NavigationManager
+    @EnvironmentObject var taskDetailViewModel: TaskDetailViewModel
     
     var body: some View {
-        List(viewModel.tasks, id: \.id) { task in
+        List(viewModel.tasks) { task in
             Button(task.title) {
                 navigationManager.selectedItem = .task(task.id)
-                if let id = task.id {
-                    Task {
-                        await taskDetailViewModel.fetchTask(id: id)
-                    }
+                Task {
+                    await taskDetailViewModel.fetchTask(id: task.id)
                 }
             }
         }
@@ -133,11 +134,11 @@ struct DetailViewContainer: View {
             switch navigationManager.selectedItem {
             case .folder(let id):
                 Text("Détail du Dossier: \(id)")
-            case .note(let id):
+            case .note:
                 NoteDetailView(viewModel: noteDetailViewModel)
-            case .task(let id):
+            case .task:
                 TaskDetailView(viewModel: taskDetailViewModel)
-            case .none:
+            case nil, .some(.none):
                 Text("Sélectionnez un élément dans la liste")
                     .foregroundColor(.secondary)
             }

@@ -1,5 +1,5 @@
 import SwiftUI
-import MinglezyKit
+import MinglezyCore
 
 struct NoteDetailView: View {
     @ObservedObject var viewModel: NoteDetailViewModel

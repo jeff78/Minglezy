@@ -1,7 +1,7 @@
 import Foundation
-import MinglezyKit
+import MinglezyCore
 
-class DataService {
+final class DataService: Sendable {
     static let shared = DataService()
     
     func fetchFolders() async -> [SmartFolder] {

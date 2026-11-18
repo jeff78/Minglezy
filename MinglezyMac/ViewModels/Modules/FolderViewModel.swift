@@ -1,6 +1,6 @@
 import Foundation
 import SwiftUI
-import MinglezyKit
+import MinglezyCore
 
 @MainActor
 class FolderViewModel: ObservableObject {
@@ -13,10 +13,6 @@ class FolderViewModel: ObservableObject {
         isLoading = true
         defer { isLoading = false }
         
-        do {
-            self.folders = await dataService.fetchFolders()
-        } catch {
-            print("Error fetching folders: \(error)")
-        }
+        self.folders = await dataService.fetchFolders()
     }
 }

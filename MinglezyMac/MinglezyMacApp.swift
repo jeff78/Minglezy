@@ -1,5 +1,5 @@
 import SwiftUI
-import MinglezyKit
+import MinglezyCore
 
 @main
 struct MinglezyMacApp: App {
@@ -8,6 +8,6 @@ struct MinglezyMacApp: App {
         WindowGroup {
             ContentView()
         }
-        .windowStyle(.titleBarOverlay) // Pour un look moderne sans bordure supérieure si possible
+        .defaultSize(width: 1100, height: 700)
     }
 }
