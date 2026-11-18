@@ -7,52 +7,65 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		01C5CB51CB3F10CBF569B60E /* NoteViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10D943F101D3936BD2D19914 /* NoteViewModel.swift */; };
 		043A929F2043AA168EC397E1 /* SharingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF35B2A5FF1FDC4F518B8732 /* SharingTests.swift */; };
-		508BCB4C5CDC5E5B59F2DA85 /* TasksPlusTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2B6C26CB90039DA7CE42D57 /* TasksPlusTests.swift */; };
-		2E60C2A66288EB552D876B3E /* ShareInvitations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FC7B1B2CC192B8AF5D1E49F /* ShareInvitations.swift */; };
-		D0A6759B79E6111F7A635D76 /* NoteIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13118FC3B300526017645ED8 /* NoteIntents.swift */; };
-		B70A0DCCE2AD7BD1371BE92C /* TouchIndicator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D1A6386704DE240ADEB78B2 /* TouchIndicator.swift */; };
 		06F1B35D103AFCC344AAA75A /* MinglezyUI in Frameworks */ = {isa = PBXBuildFile; productRef = 77A9194B7BFBC48F913E13C2 /* MinglezyUI */; };
 		09038FBE7AE3ED0B68C787E6 /* AttachmentsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AC4F523D192123181EDD044 /* AttachmentsTests.swift */; };
 		16C38B176F73F42FB9EB4327 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 7EF3A940BAD80FA2C9843E22 /* PrivacyInfo.xcprivacy */; };
+		17180210C1A48E506899B343 /* demo-market-tomatoes.jpg in Resources */ = {isa = PBXBuildFile; fileRef = CE07C98A29EE75173814A455 /* demo-market-tomatoes.jpg */; };
+		1E70CB44896109A7E77AF66F /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = FE904C8A2B1277131DC60B26 /* InfoPlist.xcstrings */; };
+		2E60C2A66288EB552D876B3E /* ShareInvitations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FC7B1B2CC192B8AF5D1E49F /* ShareInvitations.swift */; };
 		301E0924FB086566D6604B23 /* AccessibilityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2835A35FF6CDF4D97BB0C0E2 /* AccessibilityTests.swift */; };
+		304A55A2F7FCE3015612F19A /* DataService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4C1EB41285678C24A801196 /* DataService.swift */; };
 		3EE7E2142EFACD3F24F57E9B /* MinglezyCore in Frameworks */ = {isa = PBXBuildFile; productRef = D92F01AF1F9E8785E3526128 /* MinglezyCore */; };
-		4C7A1E0B2D9F43A6B1E8C5D2 /* LayoutAuditTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E3B6F1A7C2D48E5A0B4F3C6 /* LayoutAuditTests.swift */; };
-		7C1E9A4D2B6F48A3915D0E7F /* PreviewVideoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A8D5C1B9E3F4706A4B1C8D2 /* PreviewVideoTests.swift */; };
+		423F4AA057C3F0A989DFE4EB /* NoteIntentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7F52FEB29366703EF3BBA75 /* NoteIntentTests.swift */; };
 		492CDBCE2443FAF59567CB17 /* ScreenshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B943D3D58414E6B8D5EC8835 /* ScreenshotTests.swift */; };
 		4C2374029F8DAD9749B36207 /* MinglezySync in Frameworks */ = {isa = PBXBuildFile; productRef = CD98BE1054E3A8B5BC1514B3 /* MinglezySync */; };
 		4DDF268BC28A0FDAE0B374CB /* Minglezy.storekit in Resources */ = {isa = PBXBuildFile; fileRef = ED7523202B5F0BDC252AD031 /* Minglezy.storekit */; };
+		508BCB4C5CDC5E5B59F2DA85 /* TasksPlusTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2B6C26CB90039DA7CE42D57 /* TasksPlusTests.swift */; };
 		52EA163D099A3D75049DCEE1 /* NotesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97AAEF4E4BF27B92E962898E /* NotesTests.swift */; };
+		5565B1A5B8400AA285F8F552 /* demo-lemon-herbs.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 4F299758321F425549A04572 /* demo-lemon-herbs.jpg */; };
 		56623AA5D7DDA6C8C284C7A4 /* SettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFE7B3E769FE854B8C11F608 /* SettingsTests.swift */; };
+		58C255AE75AB77C0F57ECEED /* demo-lisbon-tram.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 136887195E9FB62C2CD196CC /* demo-lisbon-tram.jpg */; };
 		58DED535D3FF3F18518208D8 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA65E7E5B20F029C55A8E7D7 /* RootView.swift */; };
+		5B214AE3879B37F4315F3533 /* demo-sunset-picnic.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 07F6269F7355CA7344160A1A /* demo-sunset-picnic.jpg */; };
+		5B675E17E007F8E437915276 /* AppShortcuts.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = C344CDEDA64E1582D89599DA /* AppShortcuts.xcstrings */; };
+		639D3C83ED1BB9C0A9F9F290 /* NoteDetailViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 455286272B7D5CC6A35CE2DC /* NoteDetailViewModel.swift */; };
+		68FF70C37B3BB4718D960BEE /* NavigationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = D41CA7328FBF5FED387DCE58 /* NavigationManager.swift */; };
 		6929A5869BCC8AC722B5A6E1 /* MinglezyCore in Frameworks */ = {isa = PBXBuildFile; productRef = 6031CD0D090DC89E633981D1 /* MinglezyCore */; };
 		751FEAD25B3A95B25C1A3F03 /* OnboardingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 899C0AF8A8A5183831CD2DB3 /* OnboardingTests.swift */; };
 		76DF7A1287CAB108E69B1961 /* MinglezyStore in Frameworks */ = {isa = PBXBuildFile; productRef = 23BCA166CADDDB285944C64A /* MinglezyStore */; };
-		1E70CB44896109A7E77AF66F /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = FE904C8A2B1277131DC60B26 /* InfoPlist.xcstrings */; };
-		5B675E17E007F8E437915276 /* AppShortcuts.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = C344CDEDA64E1582D89599DA /* AppShortcuts.xcstrings */; };
 		781E93ECD92650FEBF6F2AC8 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = CF8635780869360BA7946C19 /* Localizable.xcstrings */; };
 		84DB64312E924FDFE61436B1 /* MinglezyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EE6133DB525B2BDEC7EE863 /* MinglezyApp.swift */; };
+		87BC2766E83A4F767E1C03FD /* IMG_1190.mov in Resources */ = {isa = PBXBuildFile; fileRef = 056F19630984481703490FF9 /* IMG_1190.mov */; };
 		89D896CB04B77D1C8B0D732C /* MinglezyFeatures in Frameworks */ = {isa = PBXBuildFile; productRef = 8B7A9AF90353287E2EBF3A52 /* MinglezyFeatures */; };
+		8A6D6E57E4AE521B21B8BEA2 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B092CBC677346B8F4AC2E79 /* ContentView.swift */; };
+		8C504C951EB9AFB7333CBC6A /* demo-coffee-friends.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 2BD029B258A6BF3850E1579D /* demo-coffee-friends.jpg */; };
 		91F13A1BE29F5C89649A45AA /* PlusTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4546CB9E940C13BE4EF1CFED /* PlusTests.swift */; };
+		97FC873F758392AB237B01A5 /* MinglezyMacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D6B9D7C28ED63D325CEA1DA /* MinglezyMacApp.swift */; };
 		983024F8F3015A1801DD29F5 /* SpacesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 871008DC28ABCFE5C7AAE224 /* SpacesTests.swift */; };
+		ABA9371D76838668C7B8A7ED /* PreviewVideoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E85C9A808931C13DB717DD1 /* PreviewVideoTests.swift */; };
+		AC2797DE9BB6A3F3CCAD5EB9 /* TaskDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17013104D8655E3B1A96109C /* TaskDetailView.swift */; };
+		B2EFC1FA0E83A85E7C68F3F9 /* demo-lemon-loaf.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 1DBA2023D2CA5A4DEC86994C /* demo-lemon-loaf.jpg */; };
 		B4FDE2B1F45F5C2E9F539646 /* SearchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E87FA4AC24240CA13F2033AA /* SearchTests.swift */; };
+		B6C9503989A7098CE66DAE30 /* demo-mountain-hike.jpg in Resources */ = {isa = PBXBuildFile; fileRef = A6BE33A88B781809FD3E6B06 /* demo-mountain-hike.jpg */; };
+		B70A0DCCE2AD7BD1371BE92C /* TouchIndicator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D1A6386704DE240ADEB78B2 /* TouchIndicator.swift */; };
+		BC247D73E3802BF3BB52F6A3 /* LayoutAuditTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6212CF3A9E1412D835420EE9 /* LayoutAuditTests.swift */; };
+		C0166FECA9E15EF6C0A0CD11 /* NoteDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1949FCB7733B5CF8F7F4853 /* NoteDetailView.swift */; };
+		C493047D2F06A6DCD0DDF54D /* TaskDetailViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D8C82C5E4D86F4132B216F6 /* TaskDetailViewModel.swift */; };
 		CBC86F91668586B2C8CB0A4D /* EntitlementServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1589B565CFE3F178A06C29EF /* EntitlementServiceTests.swift */; };
-		6B2D8F3CAE4051B7C9F2D3E5 /* NoteIntentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1C7E2B9D3F4A60B8E1C2D4 /* NoteIntentTests.swift */; };
+		D0A6759B79E6111F7A635D76 /* NoteIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13118FC3B300526017645ED8 /* NoteIntents.swift */; };
+		D840D668859B001843143533 /* demo-desk-books.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 307E77E65A8CD21040F69632 /* demo-desk-books.jpg */; };
 		DC486BE72141835A9ADD3AC6 /* TasksTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49F411B28C824F07BE3BCC24 /* TasksTests.swift */; };
 		DDFF548C6B5F0C5033AFA776 /* DrawingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9D54A4FDC304910095C6F58 /* DrawingTests.swift */; };
 		DFB49E5DDBE04836DC5D4F87 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5A11020FFEED568DFEBC987A /* Assets.xcassets */; };
+		E3D6DE732CE07D7853465213 /* TaskViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6DACFC1067D593FACFCA199 /* TaskViewModel.swift */; };
 		E3E3EC40C5E386B5FE45BDF8 /* LockTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 868EA8FE62EE5F423928DD94 /* LockTests.swift */; };
+		E55476EA5AEB2DCA221D4491 /* FolderViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B44CEFEE28F88C15A5449F1E /* FolderViewModel.swift */; };
 		EB8FDA9C19B94CE53C723607 /* LaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F5F6B6CD976D1E79751C357 /* LaunchTests.swift */; };
 		FA522444754C61C9A1391504 /* OrganizationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 532CC264604B25BE691DA9B5 /* OrganizationTests.swift */; };
+		FB49C696DE20379CD28F3333 /* MinglezyCore in Frameworks */ = {isa = PBXBuildFile; productRef = F43947AA2898362E53D1F4D0 /* MinglezyCore */; };
 		FE475F065BD5BF5C7AA6CD80 /* MinglezyStore in Frameworks */ = {isa = PBXBuildFile; productRef = 45A4053AD75BD0A72D70E2E6 /* MinglezyStore */; };
-		17180210C1A48E506899B343 /* demo-market-tomatoes.jpg in Resources */ = {isa = PBXBuildFile; fileRef = CE07C98A29EE75173814A455 /* demo-market-tomatoes.jpg */; };
-		5565B1A5B8400AA285F8F552 /* demo-lemon-herbs.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 4F299758321F425549A04572 /* demo-lemon-herbs.jpg */; };
-		58C255AE75AB77C0F57ECEED /* demo-lisbon-tram.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 136887195E9FB62C2CD196CC /* demo-lisbon-tram.jpg */; };
-		5B214AE3879B37F4315F3533 /* demo-sunset-picnic.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 07F6269F7355CA7344160A1A /* demo-sunset-picnic.jpg */; };
-		8C504C951EB9AFB7333CBC6A /* demo-coffee-friends.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 2BD029B258A6BF3850E1579D /* demo-coffee-friends.jpg */; };
-		B2EFC1FA0E83A85E7C68F3F9 /* demo-lemon-loaf.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 1DBA2023D2CA5A4DEC86994C /* demo-lemon-loaf.jpg */; };
-		B6C9503989A7098CE66DAE30 /* demo-mountain-hike.jpg in Resources */ = {isa = PBXBuildFile; fileRef = A6BE33A88B781809FD3E6B06 /* demo-mountain-hike.jpg */; };
-		D840D668859B001843143533 /* demo-desk-books.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 307E77E65A8CD21040F69632 /* demo-desk-books.jpg */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -73,51 +86,65 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		DF35B2A5FF1FDC4F518B8732 /* SharingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharingTests.swift; sourceTree = "<group>"; };
-		F2B6C26CB90039DA7CE42D57 /* TasksPlusTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TasksPlusTests.swift; sourceTree = "<group>"; };
-		7FC7B1B2CC192B8AF5D1E49F /* ShareInvitations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareInvitations.swift; sourceTree = "<group>"; };
+		056F19630984481703490FF9 /* IMG_1190.mov */ = {isa = PBXFileReference; lastKnownFileType = video.quicktime; path = IMG_1190.mov; sourceTree = "<group>"; };
+		07F6269F7355CA7344160A1A /* demo-sunset-picnic.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "demo-sunset-picnic.jpg"; sourceTree = "<group>"; };
+		10D943F101D3936BD2D19914 /* NoteViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteViewModel.swift; sourceTree = "<group>"; };
 		13118FC3B300526017645ED8 /* NoteIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteIntents.swift; sourceTree = "<group>"; };
-		3D1A6386704DE240ADEB78B2 /* TouchIndicator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TouchIndicator.swift; sourceTree = "<group>"; };
+		136887195E9FB62C2CD196CC /* demo-lisbon-tram.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "demo-lisbon-tram.jpg"; sourceTree = "<group>"; };
 		1589B565CFE3F178A06C29EF /* EntitlementServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntitlementServiceTests.swift; sourceTree = "<group>"; };
-		5A1C7E2B9D3F4A60B8E1C2D4 /* NoteIntentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteIntentTests.swift; sourceTree = "<group>"; };
+		17013104D8655E3B1A96109C /* TaskDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskDetailView.swift; sourceTree = "<group>"; };
+		1B092CBC677346B8F4AC2E79 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		1DBA2023D2CA5A4DEC86994C /* demo-lemon-loaf.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "demo-lemon-loaf.jpg"; sourceTree = "<group>"; };
 		1EE6133DB525B2BDEC7EE863 /* MinglezyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MinglezyApp.swift; sourceTree = "<group>"; };
 		2835A35FF6CDF4D97BB0C0E2 /* AccessibilityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessibilityTests.swift; sourceTree = "<group>"; };
+		2BD029B258A6BF3850E1579D /* demo-coffee-friends.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "demo-coffee-friends.jpg"; sourceTree = "<group>"; };
+		2D6B9D7C28ED63D325CEA1DA /* MinglezyMacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MinglezyMacApp.swift; sourceTree = "<group>"; };
+		307E77E65A8CD21040F69632 /* demo-desk-books.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "demo-desk-books.jpg"; sourceTree = "<group>"; };
+		3D1A6386704DE240ADEB78B2 /* TouchIndicator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TouchIndicator.swift; sourceTree = "<group>"; };
 		4546CB9E940C13BE4EF1CFED /* PlusTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlusTests.swift; sourceTree = "<group>"; };
+		455286272B7D5CC6A35CE2DC /* NoteDetailViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteDetailViewModel.swift; sourceTree = "<group>"; };
 		49F411B28C824F07BE3BCC24 /* TasksTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TasksTests.swift; sourceTree = "<group>"; };
 		4AC4F523D192123181EDD044 /* AttachmentsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttachmentsTests.swift; sourceTree = "<group>"; };
+		4F299758321F425549A04572 /* demo-lemon-herbs.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "demo-lemon-herbs.jpg"; sourceTree = "<group>"; };
 		532CC264604B25BE691DA9B5 /* OrganizationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrganizationTests.swift; sourceTree = "<group>"; };
 		59CF7F884ACECD35D4F89B7F /* Minglezy.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Minglezy.entitlements; sourceTree = "<group>"; };
 		5A11020FFEED568DFEBC987A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		7EF3A940BAD80FA2C9843E22 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		6212CF3A9E1412D835420EE9 /* LayoutAuditTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayoutAuditTests.swift; sourceTree = "<group>"; };
+		6D8C82C5E4D86F4132B216F6 /* TaskDetailViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskDetailViewModel.swift; sourceTree = "<group>"; };
+		7EF3A940BAD80FA2C9843E22 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		7F5F6B6CD976D1E79751C357 /* LaunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchTests.swift; sourceTree = "<group>"; };
+		7FC7B1B2CC192B8AF5D1E49F /* ShareInvitations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareInvitations.swift; sourceTree = "<group>"; };
 		868EA8FE62EE5F423928DD94 /* LockTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockTests.swift; sourceTree = "<group>"; };
 		871008DC28ABCFE5C7AAE224 /* SpacesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpacesTests.swift; sourceTree = "<group>"; };
 		899C0AF8A8A5183831CD2DB3 /* OnboardingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingTests.swift; sourceTree = "<group>"; };
+		89BBD2D1A1F44D462E119C3A /* MinglezyMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MinglezyMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		8E85C9A808931C13DB717DD1 /* PreviewVideoTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewVideoTests.swift; sourceTree = "<group>"; };
 		97AAEF4E4BF27B92E962898E /* NotesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesTests.swift; sourceTree = "<group>"; };
-		9E3B6F1A7C2D48E5A0B4F3C6 /* LayoutAuditTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayoutAuditTests.swift; sourceTree = "<group>"; };
-		2A8D5C1B9E3F4706A4B1C8D2 /* PreviewVideoTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewVideoTests.swift; sourceTree = "<group>"; };
+		A6BE33A88B781809FD3E6B06 /* demo-mountain-hike.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "demo-mountain-hike.jpg"; sourceTree = "<group>"; };
+		A7F52FEB29366703EF3BBA75 /* NoteIntentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteIntentTests.swift; sourceTree = "<group>"; };
+		B44CEFEE28F88C15A5449F1E /* FolderViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderViewModel.swift; sourceTree = "<group>"; };
 		B943D3D58414E6B8D5EC8835 /* ScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotTests.swift; sourceTree = "<group>"; };
 		B9D54A4FDC304910095C6F58 /* DrawingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawingTests.swift; sourceTree = "<group>"; };
-		CB88B01AD5E2581D1A2704AD /* MinglezyUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MinglezyUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		C1949FCB7733B5CF8F7F4853 /* NoteDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteDetailView.swift; sourceTree = "<group>"; };
 		C344CDEDA64E1582D89599DA /* AppShortcuts.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = AppShortcuts.xcstrings; sourceTree = "<group>"; };
-		FE904C8A2B1277131DC60B26 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
+		CB88B01AD5E2581D1A2704AD /* MinglezyUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MinglezyUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		CE07C98A29EE75173814A455 /* demo-market-tomatoes.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "demo-market-tomatoes.jpg"; sourceTree = "<group>"; };
 		CF8635780869360BA7946C19 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
-		D599323B21D05D4D9B3FB86B /* Minglezy.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Minglezy.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D41CA7328FBF5FED387DCE58 /* NavigationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationManager.swift; sourceTree = "<group>"; };
+		D4C1EB41285678C24A801196 /* DataService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataService.swift; sourceTree = "<group>"; };
+		D599323B21D05D4D9B3FB86B /* Minglezy.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Minglezy.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D622F535AF16CDBD5A3D6639 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		D655B1E732DB07C8B0A7F0EE /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		D6DACFC1067D593FACFCA199 /* TaskViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskViewModel.swift; sourceTree = "<group>"; };
 		D7A46AD72A613008CF33505B /* MinglezyStoreTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MinglezyStoreTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		DF35B2A5FF1FDC4F518B8732 /* SharingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharingTests.swift; sourceTree = "<group>"; };
 		DFE7B3E769FE854B8C11F608 /* SettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsTests.swift; sourceTree = "<group>"; };
 		E87FA4AC24240CA13F2033AA /* SearchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchTests.swift; sourceTree = "<group>"; };
 		EA65E7E5B20F029C55A8E7D7 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
-		ED7523202B5F0BDC252AD031 /* Minglezy.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = Minglezy.storekit; sourceTree = "<group>"; };
+		ED7523202B5F0BDC252AD031 /* Minglezy.storekit */ = {isa = PBXFileReference; path = Minglezy.storekit; sourceTree = "<group>"; };
+		F2B6C26CB90039DA7CE42D57 /* TasksPlusTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TasksPlusTests.swift; sourceTree = "<group>"; };
+		FE904C8A2B1277131DC60B26 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		FFBED578FAE5E36AE34691EC /* MinglezyKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = MinglezyKit; path = Packages/MinglezyKit; sourceTree = SOURCE_ROOT; };
-		07F6269F7355CA7344160A1A /* demo-sunset-picnic.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "demo-sunset-picnic.jpg"; sourceTree = "<group>"; };
-		136887195E9FB62C2CD196CC /* demo-lisbon-tram.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "demo-lisbon-tram.jpg"; sourceTree = "<group>"; };
-		1DBA2023D2CA5A4DEC86994C /* demo-lemon-loaf.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "demo-lemon-loaf.jpg"; sourceTree = "<group>"; };
-		2BD029B258A6BF3850E1579D /* demo-coffee-friends.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "demo-coffee-friends.jpg"; sourceTree = "<group>"; };
-		307E77E65A8CD21040F69632 /* demo-desk-books.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "demo-desk-books.jpg"; sourceTree = "<group>"; };
-		4F299758321F425549A04572 /* demo-lemon-herbs.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "demo-lemon-herbs.jpg"; sourceTree = "<group>"; };
-		A6BE33A88B781809FD3E6B06 /* demo-mountain-hike.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "demo-mountain-hike.jpg"; sourceTree = "<group>"; };
-		CE07C98A29EE75173814A455 /* demo-market-tomatoes.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "demo-market-tomatoes.jpg"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -142,6 +169,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		E4DC48897256AD3E40C16783 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FB49C696DE20379CD28F3333 /* MinglezyCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -151,23 +186,41 @@
 				2835A35FF6CDF4D97BB0C0E2 /* AccessibilityTests.swift */,
 				4AC4F523D192123181EDD044 /* AttachmentsTests.swift */,
 				B9D54A4FDC304910095C6F58 /* DrawingTests.swift */,
+				056F19630984481703490FF9 /* IMG_1190.mov */,
 				7F5F6B6CD976D1E79751C357 /* LaunchTests.swift */,
+				6212CF3A9E1412D835420EE9 /* LayoutAuditTests.swift */,
 				868EA8FE62EE5F423928DD94 /* LockTests.swift */,
 				97AAEF4E4BF27B92E962898E /* NotesTests.swift */,
 				899C0AF8A8A5183831CD2DB3 /* OnboardingTests.swift */,
 				532CC264604B25BE691DA9B5 /* OrganizationTests.swift */,
 				4546CB9E940C13BE4EF1CFED /* PlusTests.swift */,
-				9E3B6F1A7C2D48E5A0B4F3C6 /* LayoutAuditTests.swift */,
-				2A8D5C1B9E3F4706A4B1C8D2 /* PreviewVideoTests.swift */,
+				8E85C9A808931C13DB717DD1 /* PreviewVideoTests.swift */,
 				B943D3D58414E6B8D5EC8835 /* ScreenshotTests.swift */,
 				E87FA4AC24240CA13F2033AA /* SearchTests.swift */,
-				DF35B2A5FF1FDC4F518B8732 /* SharingTests.swift */,
-				F2B6C26CB90039DA7CE42D57 /* TasksPlusTests.swift */,
 				DFE7B3E769FE854B8C11F608 /* SettingsTests.swift */,
+				DF35B2A5FF1FDC4F518B8732 /* SharingTests.swift */,
 				871008DC28ABCFE5C7AAE224 /* SpacesTests.swift */,
+				F2B6C26CB90039DA7CE42D57 /* TasksPlusTests.swift */,
 				49F411B28C824F07BE3BCC24 /* TasksTests.swift */,
 			);
 			path = MinglezyUITests;
+			sourceTree = "<group>";
+		};
+		0182C79FDBBD9E7BEDC4C10E /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				ED339D0F4C4E5D67FE826C20 /* Modules */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		192AE9AAB57A4C6BEEA24EF9 /* ViewModels */ = {
+			isa = PBXGroup;
+			children = (
+				72771BA53AE76E2C774AE630 /* Modules */,
+				D41CA7328FBF5FED387DCE58 /* NavigationManager.swift */,
+			);
+			path = ViewModels;
 			sourceTree = "<group>";
 		};
 		351C448B5EEAE1D189CEA7B3 /* StoreKit */ = {
@@ -181,12 +234,28 @@
 		3DD44E6AEB927C3E70CD8058 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
-				5A11020FFEED568DFEBC987A /* Assets.xcassets */,
 				C344CDEDA64E1582D89599DA /* AppShortcuts.xcstrings */,
+				5A11020FFEED568DFEBC987A /* Assets.xcassets */,
 				FE904C8A2B1277131DC60B26 /* InfoPlist.xcstrings */,
 				CF8635780869360BA7946C19 /* Localizable.xcstrings */,
 			);
 			path = Resources;
+			sourceTree = "<group>";
+		};
+		3FAE6341D7414C75F648C6E3 /* Tasks */ = {
+			isa = PBXGroup;
+			children = (
+				17013104D8655E3B1A96109C /* TaskDetailView.swift */,
+			);
+			path = Tasks;
+			sourceTree = "<group>";
+		};
+		448FDA71A61518EB2B121038 /* Notes */ = {
+			isa = PBXGroup;
+			children = (
+				C1949FCB7733B5CF8F7F4853 /* NoteDetailView.swift */,
+			);
+			path = Notes;
 			sourceTree = "<group>";
 		};
 		4498C05633268C0A3D8755A8 /* Packages */ = {
@@ -210,10 +279,39 @@
 			path = Minglezy;
 			sourceTree = "<group>";
 		};
+		60C1156D132DCB8C1D400D8D /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				D4C1EB41285678C24A801196 /* DataService.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		72771BA53AE76E2C774AE630 /* Modules */ = {
+			isa = PBXGroup;
+			children = (
+				735A6DBB8A7FFA027BC4437F /* Notes */,
+				9C647EBB9726DA7026FE273F /* Tasks */,
+				B44CEFEE28F88C15A5449F1E /* FolderViewModel.swift */,
+				10D943F101D3936BD2D19914 /* NoteViewModel.swift */,
+				D6DACFC1067D593FACFCA199 /* TaskViewModel.swift */,
+			);
+			path = Modules;
+			sourceTree = "<group>";
+		};
+		735A6DBB8A7FFA027BC4437F /* Notes */ = {
+			isa = PBXGroup;
+			children = (
+				455286272B7D5CC6A35CE2DC /* NoteDetailViewModel.swift */,
+			);
+			path = Notes;
+			sourceTree = "<group>";
+		};
 		78D0C259B2AE3F98B8BFF593 /* Products */ = {
 			isa = PBXGroup;
 			children = (
 				D599323B21D05D4D9B3FB86B /* Minglezy.app */,
+				89BBD2D1A1F44D462E119C3A /* MinglezyMac.app */,
 				D7A46AD72A613008CF33505B /* MinglezyStoreTests.xctest */,
 				CB88B01AD5E2581D1A2704AD /* MinglezyUITests.xctest */,
 			);
@@ -224,33 +322,43 @@
 			isa = PBXGroup;
 			children = (
 				1589B565CFE3F178A06C29EF /* EntitlementServiceTests.swift */,
-				5A1C7E2B9D3F4A60B8E1C2D4 /* NoteIntentTests.swift */,
+				A7F52FEB29366703EF3BBA75 /* NoteIntentTests.swift */,
 			);
 			path = MinglezyStoreTests;
+			sourceTree = "<group>";
+		};
+		9C647EBB9726DA7026FE273F /* Tasks */ = {
+			isa = PBXGroup;
+			children = (
+				6D8C82C5E4D86F4132B216F6 /* TaskDetailViewModel.swift */,
+			);
+			path = Tasks;
+			sourceTree = "<group>";
+		};
+		AF0A15DB92F90BBCB47A1F38 /* MinglezyMac */ = {
+			isa = PBXGroup;
+			children = (
+				60C1156D132DCB8C1D400D8D /* Services */,
+				192AE9AAB57A4C6BEEA24EF9 /* ViewModels */,
+				0182C79FDBBD9E7BEDC4C10E /* Views */,
+				1B092CBC677346B8F4AC2E79 /* ContentView.swift */,
+				D622F535AF16CDBD5A3D6639 /* Info.plist */,
+				2D6B9D7C28ED63D325CEA1DA /* MinglezyMacApp.swift */,
+			);
+			path = MinglezyMac;
 			sourceTree = "<group>";
 		};
 		B3D002C98785EE8C8FA79A67 = {
 			isa = PBXGroup;
 			children = (
 				46D416D890C130830DAA0E53 /* Minglezy */,
+				AF0A15DB92F90BBCB47A1F38 /* MinglezyMac */,
 				7A6ACF67FFC406DAF19AA420 /* MinglezyStoreTests */,
 				010909398AECBD18EA632207 /* MinglezyUITests */,
 				4498C05633268C0A3D8755A8 /* Packages */,
 				351C448B5EEAE1D189CEA7B3 /* StoreKit */,
 				78D0C259B2AE3F98B8BFF593 /* Products */,
 			);
-			sourceTree = "<group>";
-		};
-		E63212F14F2FFE2B0F0457B9 /* App */ = {
-			isa = PBXGroup;
-			children = (
-				1EE6133DB525B2BDEC7EE863 /* MinglezyApp.swift */,
-				EA65E7E5B20F029C55A8E7D7 /* RootView.swift */,
-				13118FC3B300526017645ED8 /* NoteIntents.swift */,
-				3D1A6386704DE240ADEB78B2 /* TouchIndicator.swift */,
-				7FC7B1B2CC192B8AF5D1E49F /* ShareInvitations.swift */,
-			);
-			path = App;
 			sourceTree = "<group>";
 		};
 		C0A79DB0B6CB343987C9989B /* DemoImages */ = {
@@ -268,9 +376,49 @@
 			path = DemoImages;
 			sourceTree = "<group>";
 		};
+		E63212F14F2FFE2B0F0457B9 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				1EE6133DB525B2BDEC7EE863 /* MinglezyApp.swift */,
+				13118FC3B300526017645ED8 /* NoteIntents.swift */,
+				EA65E7E5B20F029C55A8E7D7 /* RootView.swift */,
+				7FC7B1B2CC192B8AF5D1E49F /* ShareInvitations.swift */,
+				3D1A6386704DE240ADEB78B2 /* TouchIndicator.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		ED339D0F4C4E5D67FE826C20 /* Modules */ = {
+			isa = PBXGroup;
+			children = (
+				448FDA71A61518EB2B121038 /* Notes */,
+				3FAE6341D7414C75F648C6E3 /* Tasks */,
+			);
+			path = Modules;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		06BE06BA9A2E66CCCB828107 /* MinglezyMac */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6EB8AD8ECE86B00F3EA6CDC0 /* Build configuration list for PBXNativeTarget "MinglezyMac" */;
+			buildPhases = (
+				59A7DCB45FB9A372836F82E8 /* Sources */,
+				E4DC48897256AD3E40C16783 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MinglezyMac;
+			packageProductDependencies = (
+				F43947AA2898362E53D1F4D0 /* MinglezyCore */,
+			);
+			productName = MinglezyMac;
+			productReference = 89BBD2D1A1F44D462E119C3A /* MinglezyMac.app */;
+			productType = "com.apple.product-type.application";
+		};
 		6787C2A150BDBC4288F71628 /* MinglezyStoreTests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 63179EFD9F95C7ACDE17A9B0 /* Build configuration list for PBXNativeTarget "MinglezyStoreTests" */;
@@ -298,6 +446,7 @@
 			buildConfigurationList = 374C7B0F8E84BF09682513BF /* Build configuration list for PBXNativeTarget "MinglezyUITests" */;
 			buildPhases = (
 				894363FC71803FA47C55410C /* Sources */,
+				90DAFAE8A6930072DE5AB1B4 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -345,6 +494,9 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
+					06BE06BA9A2E66CCCB828107 = {
+						ProvisioningStyle = Automatic;
+					};
 					A5229230C078943E6E54E603 = {
 						TestTargetID = D8CE58CE29DC102378F8DE37;
 					};
@@ -355,8 +507,8 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				Base,
-				en,
 				de,
+				en,
 				"en-GB",
 				es,
 				"es-419",
@@ -382,6 +534,7 @@
 			projectRoot = "";
 			targets = (
 				D8CE58CE29DC102378F8DE37 /* Minglezy */,
+				06BE06BA9A2E66CCCB828107 /* MinglezyMac */,
 				6787C2A150BDBC4288F71628 /* MinglezyStoreTests */,
 				A5229230C078943E6E54E603 /* MinglezyUITests */,
 			);
@@ -393,8 +546,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				DFB49E5DDBE04836DC5D4F87 /* Assets.xcassets in Resources */,
 				5B675E17E007F8E437915276 /* AppShortcuts.xcstrings in Resources */,
+				DFB49E5DDBE04836DC5D4F87 /* Assets.xcassets in Resources */,
 				1E70CB44896109A7E77AF66F /* InfoPlist.xcstrings in Resources */,
 				781E93ECD92650FEBF6F2AC8 /* Localizable.xcstrings in Resources */,
 				16C38B176F73F42FB9EB4327 /* PrivacyInfo.xcprivacy in Resources */,
@@ -406,6 +559,14 @@
 				17180210C1A48E506899B343 /* demo-market-tomatoes.jpg in Resources */,
 				B6C9503989A7098CE66DAE30 /* demo-mountain-hike.jpg in Resources */,
 				5B214AE3879B37F4315F3533 /* demo-sunset-picnic.jpg in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		90DAFAE8A6930072DE5AB1B4 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				87BC2766E83A4F767E1C03FD /* IMG_1190.mov in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -442,12 +603,30 @@
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		59A7DCB45FB9A372836F82E8 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8A6D6E57E4AE521B21B8BEA2 /* ContentView.swift in Sources */,
+				304A55A2F7FCE3015612F19A /* DataService.swift in Sources */,
+				E55476EA5AEB2DCA221D4491 /* FolderViewModel.swift in Sources */,
+				97FC873F758392AB237B01A5 /* MinglezyMacApp.swift in Sources */,
+				68FF70C37B3BB4718D960BEE /* NavigationManager.swift in Sources */,
+				C0166FECA9E15EF6C0A0CD11 /* NoteDetailView.swift in Sources */,
+				639D3C83ED1BB9C0A9F9F290 /* NoteDetailViewModel.swift in Sources */,
+				01C5CB51CB3F10CBF569B60E /* NoteViewModel.swift in Sources */,
+				AC2797DE9BB6A3F3CCAD5EB9 /* TaskDetailView.swift in Sources */,
+				C493047D2F06A6DCD0DDF54D /* TaskDetailViewModel.swift in Sources */,
+				E3D6DE732CE07D7853465213 /* TaskViewModel.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		5D62FF810309982C0E83B999 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				CBC86F91668586B2C8CB0A4D /* EntitlementServiceTests.swift in Sources */,
-				6B2D8F3CAE4051B7C9F2D3E5 /* NoteIntentTests.swift in Sources */,
+				423F4AA057C3F0A989DFE4EB /* NoteIntentTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -459,19 +638,19 @@
 				09038FBE7AE3ED0B68C787E6 /* AttachmentsTests.swift in Sources */,
 				DDFF548C6B5F0C5033AFA776 /* DrawingTests.swift in Sources */,
 				EB8FDA9C19B94CE53C723607 /* LaunchTests.swift in Sources */,
+				BC247D73E3802BF3BB52F6A3 /* LayoutAuditTests.swift in Sources */,
 				E3E3EC40C5E386B5FE45BDF8 /* LockTests.swift in Sources */,
 				52EA163D099A3D75049DCEE1 /* NotesTests.swift in Sources */,
 				751FEAD25B3A95B25C1A3F03 /* OnboardingTests.swift in Sources */,
 				FA522444754C61C9A1391504 /* OrganizationTests.swift in Sources */,
 				91F13A1BE29F5C89649A45AA /* PlusTests.swift in Sources */,
-				4C7A1E0B2D9F43A6B1E8C5D2 /* LayoutAuditTests.swift in Sources */,
-				7C1E9A4D2B6F48A3915D0E7F /* PreviewVideoTests.swift in Sources */,
+				ABA9371D76838668C7B8A7ED /* PreviewVideoTests.swift in Sources */,
 				492CDBCE2443FAF59567CB17 /* ScreenshotTests.swift in Sources */,
 				B4FDE2B1F45F5C2E9F539646 /* SearchTests.swift in Sources */,
-				043A929F2043AA168EC397E1 /* SharingTests.swift in Sources */,
-				508BCB4C5CDC5E5B59F2DA85 /* TasksPlusTests.swift in Sources */,
 				56623AA5D7DDA6C8C284C7A4 /* SettingsTests.swift in Sources */,
+				043A929F2043AA168EC397E1 /* SharingTests.swift in Sources */,
 				983024F8F3015A1801DD29F5 /* SpacesTests.swift in Sources */,
+				508BCB4C5CDC5E5B59F2DA85 /* TasksPlusTests.swift in Sources */,
 				DC486BE72141835A9ADD3AC6 /* TasksTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -481,9 +660,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				84DB64312E924FDFE61436B1 /* MinglezyApp.swift in Sources */,
+				D0A6759B79E6111F7A635D76 /* NoteIntents.swift in Sources */,
 				58DED535D3FF3F18518208D8 /* RootView.swift in Sources */,
 				2E60C2A66288EB552D876B3E /* ShareInvitations.swift in Sources */,
-				D0A6759B79E6111F7A635D76 /* NoteIntents.swift in Sources */,
 				B70A0DCCE2AD7BD1371BE92C /* TouchIndicator.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -504,6 +683,26 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		18EB47F8FE4417F3FFBA49B5 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = MinglezyMac/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.minglezy.mac;
+				SDKROOT = macosx;
+				TARGETED_DEVICE_FAMILY = "";
+			};
+			name = Release;
+		};
 		22400D60E5A4CCE9D98404E4 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -511,7 +710,6 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Minglezy/Minglezy.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				DEVELOPMENT_TEAM = 6B6KFTF52B;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				INFOPLIST_FILE = Minglezy/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -541,6 +739,26 @@
 			};
 			name = Release;
 		};
+		43FA4D97B7278D8FF9423B05 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = MinglezyMac/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.minglezy.mac;
+				SDKROOT = macosx;
+				TARGETED_DEVICE_FAMILY = "";
+			};
+			name = Debug;
+		};
 		54B7861E75D4FBCBE5C84BCE /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -548,7 +766,6 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Minglezy/Minglezy.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				DEVELOPMENT_TEAM = 6B6KFTF52B;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				EXCLUDED_SOURCE_FILE_NAMES = "demo-*.jpg";
 				INFOPLIST_FILE = Minglezy/Info.plist;
@@ -610,11 +827,11 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 1.0.1;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
@@ -712,12 +929,12 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 1.0.1;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -774,6 +991,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
+		6EB8AD8ECE86B00F3EA6CDC0 /* Build configuration list for PBXNativeTarget "MinglezyMac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				43FA4D97B7278D8FF9423B05 /* Debug */,
+				18EB47F8FE4417F3FFBA49B5 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		D23B4C971BB5CB2AE97BAB1C /* Build configuration list for PBXNativeTarget "Minglezy" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -818,6 +1044,10 @@
 			productName = MinglezySync;
 		};
 		D92F01AF1F9E8785E3526128 /* MinglezyCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MinglezyCore;
+		};
+		F43947AA2898362E53D1F4D0 /* MinglezyCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = MinglezyCore;
 		};
