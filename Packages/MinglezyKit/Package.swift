@@ -6,7 +6,7 @@ let package = Package(
     name: "MinglezyKit",
     // La langue de repli des modules, comme celle de l'app : l'anglais américain (décision D140).
     defaultLocalization: "en",
-    platforms: [.iOS(.v26)],
+    platforms: [.iOS(.v26), .macOS(.v26)],
     products: [
         .library(name: "MinglezyCore", targets: ["MinglezyCore"]),
         .library(name: "MinglezySync", targets: ["MinglezySync"]),

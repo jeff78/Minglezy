@@ -2,7 +2,6 @@ import CoreGraphics
 import Foundation
 import ImageIO
 import PDFKit
-import UIKit
 import Vision
 
 /// Lit le texte imprimé d'une image ou d'un PDF, sur l'appareil, sans réseau (décision D93).
@@ -104,17 +103,18 @@ public enum TextRecognizer {
         guard bounds.width > 0, bounds.height > 0 else { return nil }
         let scale = CGFloat(maximumPixelSize) / max(bounds.width, bounds.height)
         let size = CGSize(width: bounds.width * scale, height: bounds.height * scale)
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = 1
-        format.opaque = true
-        let image = UIGraphicsImageRenderer(size: size, format: format).image { context in
-            UIColor.white.setFill()
-            context.fill(CGRect(origin: .zero, size: size))
-            context.cgContext.translateBy(x: 0, y: size.height)
-            context.cgContext.scaleBy(x: scale, y: -scale)
-            page.draw(with: .mediaBox, to: context.cgContext)
-        }
-        return image.cgImage
+        let width = Int(size.width.rounded(.up))
+        let height = Int(size.height.rounded(.up))
+        guard let context = CGContext(
+            data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+            space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
+        ) else { return nil }
+        context.setFillColor(CGColor(gray: 1, alpha: 1))
+        context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        // Le repère d'un CGContext part du bas : la page se dessine à l'endroit sans retournement.
+        context.scaleBy(x: scale, y: scale)
+        page.draw(with: .mediaBox, to: context)
+        return context.makeImage()
     }
 
     /// Le texte lu dans l'image, une ligne par ligne trouvée. Vide si la vision ne trouve rien ou échoue.

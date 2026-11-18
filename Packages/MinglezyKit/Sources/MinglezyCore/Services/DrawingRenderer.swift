@@ -1,5 +1,10 @@
 import PencilKit
-import UIKit
+
+#if canImport(UIKit)
+    import UIKit
+#elseif canImport(AppKit)
+    import AppKit
+#endif
 
 /// Les dessins et les écritures à la main des notes (décision D86). Un dessin est enregistré en vectoriel, tel que PencilKit
 /// le représente (`PKDrawing.dataRepresentation()`), pour qu'on puisse le reprendre : le fichier est `identifiant.drawing`.
@@ -24,6 +29,7 @@ public enum DrawingRenderer {
         drawing(from: data)?.strokes.isEmpty ?? true
     }
 
+#if canImport(UIKit)
     /// Le dessin sur son papier, rogné autour du tracé : blanc en style clair, le fond de la note en style sombre. `nil` si
     /// le dessin est vide. Le plus grand côté ne dépasse pas `maxPixelSize` pixels, un petit dessin est montré à l'échelle
     /// `scale`.
@@ -74,6 +80,8 @@ public enum DrawingRenderer {
         drawing(from: data).flatMap { image(of: $0, scale: scale, maxPixelSize: maxPixelSize) }
     }
 
+#endif
+
     /// La taille du dessin sur son papier (le tracé et sa marge), en points arrondis vers le haut. `nil` s'il est vide ou illisible.
     public static func size(of data: Data) -> (width: Int, height: Int)? {
         guard let drawing = drawing(from: data), !drawing.strokes.isEmpty else { return nil }
@@ -82,8 +90,27 @@ public enum DrawingRenderer {
         return (Int(area.width.rounded(.up)), Int(area.height.rounded(.up)))
     }
 
+#if canImport(UIKit)
     /// Le dessin en PNG, pour l'export.
     public static func pngData(from data: Data) -> Data? {
         image(from: data)?.pngData()
     }
+#elseif canImport(AppKit)
+    /// Le dessin en PNG sur papier blanc, pour l'export.
+    public static func pngData(from data: Data) -> Data? {
+        guard let drawing = drawing(from: data), !drawing.strokes.isEmpty else { return nil }
+        let area = drawing.bounds.insetBy(dx: -margin, dy: -margin)
+        guard area.width > 0, area.height > 0 else { return nil }
+        let factor = min(2, 2400 / max(area.width, area.height))
+        let ink = drawing.image(from: area, scale: factor)
+        let paper = NSImage(size: area.size, flipped: false) { rect in
+            NSColor.white.setFill()
+            rect.fill()
+            ink.draw(in: rect)
+            return true
+        }
+        guard let tiff = paper.tiffRepresentation, let bitmap = NSBitmapImageRep(data: tiff) else { return nil }
+        return bitmap.representation(using: .png, properties: [:])
+    }
+#endif
 }

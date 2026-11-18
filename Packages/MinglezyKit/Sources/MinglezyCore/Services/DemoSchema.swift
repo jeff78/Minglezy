@@ -31,7 +31,9 @@ extension DemoData {
         try await services.notes.trash(id: trashedNote.id, now: now)
 
         // Une note avec chaque sorte de pièce jointe (fichiers, dessin, images, lien, lieu).
-        try await installAttachments(into: services, now: now)
+        #if canImport(UIKit)
+            try await installAttachments(into: services, now: now)
+        #endif
 
         let day = calendar.startOfDay(for: now)
         func date(_ days: Int, hour: Int = 9) -> Date {

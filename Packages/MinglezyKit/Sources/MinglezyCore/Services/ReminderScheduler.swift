@@ -140,7 +140,11 @@ private actor ReminderQueue {
     /// Vrai si l'utilisateur a laissé les notifications, faux tant qu'il n'a pas été interrogé ou s'il les a coupées.
     private static func authorization() async -> (isDetermined: Bool, isAllowed: Bool) {
         let status = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
-        let allowed = status == .authorized || status == .provisional || status == .ephemeral
+        #if os(macOS)
+            let allowed = status == .authorized || status == .provisional
+        #else
+            let allowed = status == .authorized || status == .provisional || status == .ephemeral
+        #endif
         return (status != .notDetermined, allowed)
     }
 
