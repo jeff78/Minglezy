@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Minglezy Banner</title>
+<style>
+  @font-face {
+    font-family: "MZRounded";
+    src: url("file:///System/Library/Fonts/SFNSRounded.ttf");
+    font-weight: 100 900;
+  }
+  :root {
+    --bg: #05050A;
+    --blue: #2FA8FF;
+    --blue2: #2A4BFF;
+    --violet: #7A3BFF;
+    --lav: #A77BFF;
+    --grey: #A1A1A8;
+    --glass: rgba(255,255,255,0.045);
+    --edge: rgba(255,255,255,0.10);
+    --line: rgba(255,255,255,0.16);
+    --accent: linear-gradient(135deg, #2FA8FF 0%, #5B5BFF 50%, #8A4BFF 100%);
+  }
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 3840px; height: 2160px; overflow: hidden; position: relative;
+    background: var(--bg);
+    font-family: "MZRounded", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Lueurs */
+  .glow { position: absolute; border-radius: 50%; filter: blur(160px); }
+  .g1 { left: 1050px; top: 820px; width: 1100px; height: 560px; background: rgba(42,95,255,0.30); }
+  .g2 { left: 1800px; top: 800px; width: 1200px; height: 600px; background: rgba(122,59,255,0.24); }
+  .g3 { left: 600px;  top: 300px; width: 1300px; height: 700px; background: rgba(47,168,255,0.07); }
+  .g4 { left: 2300px; top: 1300px; width: 1400px; height: 700px; background: rgba(138,75,255,0.08); }
+  .vignette { position: absolute; inset: 0;
+    background: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 55%, rgba(0,0,0,0.55) 100%); }
+
+  /* Centre */
+  .center {
+    position: absolute; left: 0; right: 0; top: 763px; height: 634px;
+    display: flex; align-items: center; justify-content: center; gap: 110px;
+  }
+  .logo { height: 330px; filter: drop-shadow(0 0 60px rgba(90,80,255,0.35)); }
+  .words { display: flex; flex-direction: column; gap: 44px; transform: translateY(-6px); }
+  .name {
+    font-size: 300px; font-weight: 600; line-height: 0.95; color: #fff;
+    letter-spacing: -0.02em;
+  }
+  .tag {
+    font-size: 92px; font-weight: 500; color: var(--grey); letter-spacing: -0.005em;
+    padding-left: 8px;
+  }
+
+  /* Décor */
+  .card {
+    position: absolute; box-sizing: border-box;
+    background: var(--glass);
+    border: 2px solid var(--edge);
+    border-radius: 56px;
+    box-shadow: 0 40px 120px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.08);
+    backdrop-filter: blur(30px);
+  }
+  .bar { height: 22px; border-radius: 11px; background: var(--line); }
+  .bar.t { height: 30px; background: rgba(255,255,255,0.28); }
+  .row { display: flex; align-items: center; gap: 34px; }
+  .box { width: 62px; height: 62px; border-radius: 20px; border: 5px solid rgba(255,255,255,0.28); box-sizing: border-box; flex: none; }
+  .box.on { border: none; background: var(--accent); display: grid; place-items: center; }
+  .dot { width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,0.28); flex: none; }
+
+  /* Note */
+  .note { left: 250px; top: 895px; width: 470px; height: 330px; padding: 54px 58px;
+          transform: rotate(-7deg); display: flex; flex-direction: column; gap: 30px; opacity: 0.85; }
+  /* Liste de tâches */
+  .todo { left: 300px; top: 1600px; width: 520px; height: 270px; padding: 46px 54px;
+          transform: rotate(4deg); display: flex; flex-direction: column; justify-content: center; gap: 44px; opacity: 0.55; }
+  .done .bar { background: rgba(255,255,255,0.12); }
+  /* Calendrier */
+  .cal { right: 240px; top: 880px; width: 440px; height: 400px; padding: 48px 52px;
+         transform: rotate(6deg); opacity: 0.85; }
+  .grid { margin-top: 30px; display: grid; grid-template-columns: repeat(7, 1fr); grid-auto-rows: 52px; place-items: center; }
+  .grid i { width: 20px; height: 20px; border-radius: 50%; background: rgba(255,255,255,0.2); display: block; }
+  .grid i.today { width: 46px; height: 46px; background: var(--accent); box-shadow: 0 0 30px rgba(110,90,255,0.6); }
+  .grid i.dim { background: rgba(255,255,255,0.08); }
+  /* Liste */
+  .list { right: 320px; top: 300px; width: 500px; height: 250px; padding: 48px 56px;
+          transform: rotate(-5deg); display: flex; flex-direction: column; justify-content: center; gap: 40px; opacity: 0.55; }
+
+  /* Lointains, visibles seulement sur télé */
+  .far { filter: blur(6px); opacity: 0.35; }
+  .f1 { left: 620px; top: 200px; width: 560px; height: 300px; transform: rotate(10deg); padding: 60px; display: flex; flex-direction: column; gap: 34px; }
+  .f2 { right: 1300px; top: 90px; width: 420px; height: 260px; transform: rotate(-9deg); padding: 60px; display: flex; flex-direction: column; justify-content: center; gap: 40px; }
+  .f3 { left: 1300px; bottom: 90px; width: 480px; height: 270px; transform: rotate(-6deg); padding: 56px; display: flex; flex-direction: column; justify-content: center; gap: 40px; }
+  .f4 { right: 640px; bottom: 170px; width: 560px; height: 300px; transform: rotate(8deg); padding: 60px; display: flex; flex-direction: column; gap: 34px; }
+
+  .spark { position: absolute; border-radius: 50%; background: #fff; }
+</style>
+</head>
+<body>
+  <div class="glow g3"></div>
+  <div class="glow g4"></div>
+  <div class="glow g1"></div>
+  <div class="glow g2"></div>
+
+  <!-- Lointains -->
+  <div class="card far f1"><div class="bar t" style="width:55%"></div><div class="bar" style="width:92%"></div><div class="bar" style="width:78%"></div><div class="bar" style="width:62%"></div></div>
+  <div class="card far f2"><div class="row"><div class="box on"></div><div class="bar" style="flex:1"></div></div><div class="row"><div class="box"></div><div class="bar" style="width:60%"></div></div></div>
+  <div class="card far f3"><div class="row"><div class="dot"></div><div class="bar" style="flex:1"></div></div><div class="row"><div class="dot"></div><div class="bar" style="width:70%"></div></div></div>
+  <div class="card far f4"><div class="bar t" style="width:40%"></div><div class="bar" style="width:88%"></div><div class="bar" style="width:70%"></div><div class="bar" style="width:80%"></div></div>
+
+  <!-- Note -->
+  <div class="card note">
+    <div class="row" style="gap:24px"><div style="width:20px;height:20px;border-radius:50%;background:var(--accent)"></div><div class="bar t" style="width:58%"></div></div>
+    <div class="bar" style="width:100%"></div>
+    <div class="bar" style="width:86%"></div>
+    <div class="bar" style="width:92%"></div>
+    <div class="bar" style="width:54%"></div>
+  </div>
+
+  <!-- Tâches -->
+  <div class="card todo">
+    <div class="row done"><div class="box on"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><div class="bar" style="flex:1"></div></div>
+    <div class="row"><div class="box"></div><div class="bar" style="width:62%"></div></div>
+  </div>
+
+  <!-- Calendrier -->
+  <div class="card cal">
+    <div class="row" style="justify-content:space-between"><div class="bar t" style="width:46%"></div><div class="row" style="gap:22px"><div class="dot" style="width:20px;height:20px"></div><div class="dot" style="width:20px;height:20px"></div></div></div>
+    <div class="grid">
+      <i class="dim"></i><i class="dim"></i><i></i><i></i><i></i><i></i><i></i>
+      <i></i><i></i><i></i><i></i><i class="today"></i><i></i><i></i>
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      <i></i><i></i><i></i><i class="dim"></i><i class="dim"></i><i class="dim"></i><i class="dim"></i>
+    </div>
+  </div>
+
+  <!-- Liste -->
+  <div class="card list">
+    <div class="row"><div class="dot" style="background:var(--accent)"></div><div class="bar" style="flex:1"></div></div>
+    <div class="row"><div class="dot"></div><div class="bar" style="width:72%"></div></div>
+    <div class="row"><div class="dot"></div><div class="bar" style="width:84%"></div></div>
+  </div>
+
+  <!-- Étincelles -->
+  <div class="spark" style="left:900px;top:700px;width:8px;height:8px;opacity:.35"></div>
+  <div class="spark" style="left:2980px;top:690px;width:6px;height:6px;opacity:.3"></div>
+  <div class="spark" style="left:3020px;top:1450px;width:9px;height:9px;opacity:.25"></div>
+  <div class="spark" style="left:820px;top:1430px;width:6px;height:6px;opacity:.3"></div>
+  <div class="spark" style="left:1500px;top:560px;width:5px;height:5px;opacity:.2"></div>
+  <div class="spark" style="left:2420px;top:1600px;width:5px;height:5px;opacity:.2"></div>
+
+  <div class="vignette"></div>
+
+  <!-- Centre, zone sûre 2319 × 634 -->
+  <div class="center">
+    <img class="logo" src="logo.png" alt="">
+    <div class="words">
+      <div class="name">Minglezy</div>
+      <div class="tag">Organize everything. Keep it simple.</div>
+    </div>
+  </div>
+</body>
+</html>
