@@ -254,4 +254,136 @@ final class PreviewVideoTests: XCTestCase {
         pause(1.4)
         finish("preview-b")
     }
+
+    // MARK: - Short YouTube : une prise pour tous les plans filmés
+
+    /// Le Short vertical de présentation (`docs/video/short/script.md`). Chaque plan filmé commence par un repère « scene »
+    /// que `Scripts/short/short4k.swift` lit pour découper la prise. Les attentes sans intérêt sont raccourcies au montage.
+    func testShortPresentation() {
+        let app = launch(["-fake-plus", "-fake-calendar", "-demo-attachments", "-demo-no-video"])
+        XCTAssertTrue(app.staticTexts["Weekend ideas"].waitForExistence(timeout: 10))
+        // Avant le film : les tâches en calendrier avec les événements, pour que le plan 5 les montre dès l'onglet ouvert
+        // (l'app retient ces choix).
+        app.tabBars.buttons["Tasks"].tap()
+        app.showTasks(asCalendar: true)
+        let show = app.buttons["calendar.events.show"]
+        XCTAssertTrue(show.waitForExistence(timeout: 8))
+        show.tap()
+        _ = app.staticTexts["Team meeting"].waitForExistence(timeout: 5)
+        // La semaine seule : le plan 5 déplie le mois à l'écran. L'app retient ce choix d'un lancement à l'autre.
+        let expand = app.buttons["calendar.expand"]
+        if expand.waitForExistence(timeout: 3), expand.label.localizedCaseInsensitiveContains("week") { expand.tap() }
+        app.tabBars.buttons["Notes"].tap()
+        showGallery(app)
+        mark("start")
+        pause(1)
+
+        // Plan 3. Écrire tout de suite.
+        mark("scene", "write")
+        pause(0.6)
+        tap(app.buttons["New Note"])
+        let title = app.textFields["note.title"]
+        wait(title)
+        tap(title)
+        type("Packing list", into: title, fast: 1)
+        let body = app.textViews["note.body"]
+        tap(body)
+        type("Don't forget\n", into: body, fast: 1)
+        pause(0.4)
+
+        // Plan 4. Des cases à cocher, puis les tâches d'un geste.
+        mark("scene", "tasks")
+        tap(app.buttons["toolbar.checkbox"])
+        type("Buy train tickets\nCall Anna about dinner\nCharge the camera", into: body, fast: 3)
+        speed(4)
+        app.leaveNote()
+        let accept = app.buttons["suggestion.accept"]
+        XCTAssertTrue(accept.waitForExistence(timeout: 6))
+        speed(1)
+        pause(0.5)
+        tap(accept)
+        pause(0.8)
+
+        // Plan 5. Les tâches et les événements dans le calendrier, préparés avant le film.
+        mark("scene", "calendar")
+        tap(app.tabBars.buttons["Tasks"])
+        wait(app.staticTexts["Team meeting"])
+        pause(0.3)
+        // Deux gestes pour que le plan vive : le mois se déplie, puis une tâche du jour est cochée (« Call the dentist »,
+        // la deuxième du jour).
+        tap(app.buttons["calendar.expand"])
+        pause(0.5)
+        let complete = app.buttons.matching(identifier: "task.complete").element(boundBy: 1)
+        wait(complete)
+        tap(complete)
+        pause(1.2)
+
+        // Plan 6. Une note avec ses pièces jointes.
+        mark("scene", "attachments")
+        tap(app.tabBars.buttons["Notes"])
+        let attachments = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Attachments")).firstMatch
+        wait(attachments, 10)
+        if !attachments.isHittable { app.swipeUp(velocity: .slow) }
+        tap(attachments)
+        let note = app.textViews["note.body"]
+        wait(note, 10)
+        pause(0.6)
+        // Un court défilement, jusqu'à la carte du lieu : plus bas, le dessin de démo n'a pas sa place dans le Short
+        // (retour de Jeff).
+        let from = note.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8))
+        from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -220)), withVelocity: .slow,
+                   thenHoldForDuration: 0.1)
+        pause(1)
+
+        // Plan 7. La recherche.
+        mark("scene", "search")
+        speed(4)
+        app.leaveNote()
+        speed(1)
+        tap(app.tabBars.buttons["Search"])
+        let field = app.searchFields.firstMatch
+        wait(field)
+        tap(field)
+        type("plan", into: field, fast: 1)
+        speed(3)
+        XCTAssertTrue(app.staticTexts["Chapter 3 plan"].firstMatch.waitForExistence(timeout: 5))
+        field.typeText("\n")
+        _ = app.keyboards.firstMatch.waitForNonExistence(timeout: 5)
+        speed(1)
+        pause(1.2)
+
+        // Plan 9. Un dossier, les tâches en haut et les notes dessous.
+        mark("scene", "folders")
+        tap(app.tabBars.buttons["Folders"])
+        let folder = app.staticTexts["Lisbon trip"]
+        wait(folder)
+        pause(0.4)
+        tap(folder)
+        speed(3)
+        XCTAssertTrue(app.staticTexts["Lisbon itinerary"].firstMatch.waitForExistence(timeout: 5))
+        speed(1)
+        pause(1.4)
+
+        shortCalculate(app)
+        finish("short")
+    }
+
+    /// Plan 10 du Short. Calculer dans une note (Minglezy Plus) : un résultat et une équation, que l'app écrit en vert.
+    /// Pas de graphique, trop long à créer pour les quatre secondes du plan.
+    private func shortCalculate(_ app: XCUIApplication) {
+        mark("scene", "calculate")
+        tap(app.tabBars.buttons["Notes"])
+        tap(app.buttons["New Note"])
+        let budget = app.textFields["note.title"]
+        wait(budget)
+        tap(budget)
+        type("Budget", into: budget, fast: 2)
+        let sheet = app.textViews["note.body"]
+        tap(sheet)
+        sheet.typeText("rent = 850\nrent × 12 =\n2x + 3 = 11 ?\n")
+        // Le clavier se range pour laisser voir les résultats.
+        let dismiss = app.buttons["toolbar.dismiss"]
+        if dismiss.exists { tap(dismiss) }
+        pause(1.6)
+    }
 }
