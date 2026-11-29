@@ -1,4 +1,6 @@
-# Audit de Minglezy avant la soumission à l'App Store
+# Audit historique de Minglezy avant la soumission à l'App Store
+
+> **État du produit au 29 novembre 2026.** Le produit est livré. La version **1.0.1** est en production sur l'App Store et a été testée sur iPhone. Ce document décrit un audit réalisé avant la livraison ; ses listes « à faire » et « non couvert » ne constituent pas le statut actuel de la version publiée.
 
 *Audit fait les 10 et 11 novembre 2026, sur `main` au commit `5abf451`. Les corrections ont suivi le 11 novembre (D147), et le dernier état est dans « État au 12 novembre 2026 » plus bas. Le résumé et le tableau des constats décrivent l'app avant ces corrections.*
 

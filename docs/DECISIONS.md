@@ -2333,3 +2333,11 @@ Ce que Jeff demande contredit D61 : toutes les occurrences visibles dans le cale
 - Un en-tête de section de `List` (`Section { } header:`) peut se couper sur une ligne et se griser, même avec `.foregroundStyle(.primary)` : un grand titre va dans une rangée sans fond (`.listRowBackground(Color.clear)`). Cette rangée garde les coins arrondis de la carte, qui rognent la première lettre de sa dernière ligne sans marge en bas (D143).
 - Dans une `List`, un dépôt n'est reçu que sur les lignes d'un `ForEach` qui porte `dropDestination`, et une ligne marquée `moveDisabled` n'est pas une destination. Pour qu'une zone (ligne d'ajout, prochaines fois) accepte le glisser « en dernier », elle fait partie du même `ForEach` que les tâches, sans `moveDisabled` (D179).
 - `ViewThatFits` compare la taille idéale des vues : un texte avec `minimumScaleFactor` n'y tient jamais mieux. Pour proposer une version plus petite, borner sa taille de texte (`.dynamicTypeSize(...DynamicTypeSize.xLarge)`). Une rangée de liste hors écran n'existe pas pour XCUITest tant qu'on n'a pas fait défiler (D143).
+
+### D181. Le produit est livré en version 1.0.1
+
+*Statut communiqué par Jeff le 29 novembre 2026.*
+
+- **Fait.** Le produit Minglezy est livré et la version **1.0.1** est en production sur l'App Store.
+- **Validation terrain.** La version en production a été testée sur un iPhone.
+- **Conséquence documentaire.** Les audits et les checklists de soumission antérieurs restent utiles comme historique et pour les prochaines versions, mais ils ne décrivent plus une version en attente de publication.

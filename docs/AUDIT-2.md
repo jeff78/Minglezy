@@ -1,5 +1,7 @@
 # Second audit de Minglezy, bugs et sécurité
 
+> **État du produit au 29 novembre 2026.** Le produit est livré. La version **1.0.1** est en production sur l'App Store et a été testée sur iPhone. Ce document décrit l'état audité les 16 et 17 novembre 2026 ; ses constats et ses lots proposés sont historiques.
+
 *Audit fait dans la nuit du 16 au 17 novembre 2026, sur `main` au commit `dca2870`, en suivant `docs/PROMPT-AUDIT.md`. Il part du premier audit (`docs/AUDIT.md`, commit `5abf451`) et vise surtout le code écrit depuis, soit 57 commits. Les constats décrivent l'app à ce commit. Les corrections qui ont suivi le 17 novembre (D180) sont dans la section suivante.*
 
 *Les constats sont numérotés N1 à N13, pour ne pas les confondre avec ceux d'AUDIT.md (A1 à A43, et B-1, F-1… dans son annexe). Dans le compte rendu de la conversation, ils s'appelaient F1 à F13, dans le même ordre.*

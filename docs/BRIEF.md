@@ -5,7 +5,7 @@
 
 ---
 
-> **État au 12 novembre 2026.** Ce brief est le point de départ, il n'est plus mis à jour ligne par ligne. Les décisions de `docs/DECISIONS.md` priment, et l'état actuel de l'app est résumé dans le [README](../README.md). Les jalons 0 à 8 sont faits. Principaux écarts avec ce qui est écrit plus bas :
+> **État au 29 novembre 2026.** Ce brief est le point de départ, il n'est plus mis à jour ligne par ligne. Les décisions de `docs/DECISIONS.md` priment, et l'état actuel de l'app est résumé dans le [README](../README.md). Les jalons 0 à 8 sont faits. La version **1.0.1 est en production sur l'App Store**, testée sur iPhone. Principaux écarts avec ce qui est écrit plus bas :
 >
 > | Le brief dit | L'app, aujourd'hui | Décision |
 > |---|---|---|
@@ -320,7 +320,7 @@ Chaque jalon se termine par : une démo sur simulateur ou iPhone, des tests qui 
 | 4 | Recherche | Recherche plein texte FTS5, insensible aux accents |
 | 5 | Synchronisation iCloud | `CKSyncEngine`, images en `CKAsset`, conflits, cas sans iCloud |
 | 6 | Premier lancement | Onboarding, modèles, suggestions locales |
-| 7 | Export et publication | Export Markdown / CSV, accessibilité, performances, fiche App Store, build TestFlight |
+| 7 | Export et publication | Export Markdown / CSV, accessibilité, performances, fiche App Store, version diffusée |
 | 8 | Minglezy Plus (après le MVP) | StoreKit 2, `EntitlementService`, écran d'abonnement, première fonction Plus, tests avec le fichier `.storekit` |
 
 ---
@@ -341,6 +341,6 @@ Donne ta recommandation argumentée pour chacune :
 
 - Tous les critères d'acceptation de la section 4 sont vérifiés.
 - Les principes de la section 3 sont mesurés et respectés.
-- Un utilisateur peut : installer l'app via TestFlight, écrire une note sans rien configurer, créer une tâche avec rappel, ranger dans un projet, retrouver par recherche, travailler en mode avion, supprimer puis réinstaller l'app et retrouver toutes ses données via iCloud, et tout exporter.
-- L'app est prête à être soumise à la validation App Store.
+- Un utilisateur peut : installer l'app depuis l'App Store, écrire une note sans rien configurer, créer une tâche avec rappel, ranger dans un dossier, retrouver par recherche, travailler en mode avion, supprimer puis réinstaller l'app et retrouver toutes ses données via iCloud, et tout exporter.
+- Le produit est livré. La version 1.0.1 est en production sur l'App Store et a été testée sur iPhone.
 - Les fonctions sont découpées de façon à pouvoir réserver une fonction à Minglezy Plus sans refonte.

@@ -1,6 +1,6 @@
-# Fiche App Store et passage en TestFlight
+# Fiche App Store et publication
 
-Textes à copier dans App Store Connect, écrits au tutoiement comme l'app (décision D6). Les longueurs respectent les limites d'Apple. Rien ici n'a été soumis : il faut un compte Apple Developer. Mis à jour le 12 novembre 2026, avec la collaboration sortie de la V1 (D151), le site publié (D159), les captures en anglais américain (D161) et les deux vidéos d'aperçu (D166). Descriptions relues contre l'app le 12 novembre (D169).
+Textes de référence pour App Store Connect, écrits au tutoiement comme l'app (décision D6). Les longueurs respectent les limites d'Apple. **Le produit est livré : la version 1.0.1 est en production sur l'App Store et a été testée sur iPhone.** Mis à jour le 29 novembre 2026. Les sections relatives à la première soumission et à TestFlight sont conservées comme historique et comme checklist de maintenance.
 
 ## Fiche
 
@@ -215,9 +215,9 @@ Version 1.0.0 said « The first version of Minglezy. Write, organize, find. »
 - **Liens dans la description** (règle 3.1.2, abonnement) : la politique de confidentialité **et** les conditions d'utilisation, en fin de description, dans chaque langue. Seuls ces deux liens y figurent : le site n'est pas mis en avant. `python3 Scripts/appstore_links.py https://minglezy.pages.dev` écrit le bloc de chaque langue. Les conditions sont celles, standard, d'Apple (`PlusLinks.termsOfService` dans l'app, sur l'écran d'abonnement et dans les Réglages, D172). Les treize autres langues de la fiche sont dans [APPSTORE-LANGUES.md](APPSTORE-LANGUES.md) (D173).
 - **URL de politique de confidentialité** : la page de la langue de la fiche (`https://minglezy.pages.dev/fr/`, `/en/`, …), ou la racine (la politique en anglais). Le site est dans `site/` (D153, D154, [SITE.md](SITE.md)).
 - **URL d'assistance** (champ obligatoire) : `https://minglezy.pages.dev/fr/support/`, la page d'aide et de contact de la langue (D156). Elle n'est pas la page de la politique : elle donne l'adresse e-mail et répond aux questions fréquentes.
-- **Avant de saisir ces adresses** : `python3 Scripts/check_site.py https://minglezy.pages.dev` doit tout passer. Le site en ligne doit d'abord être republié depuis `site/` : il garde les anciens en-têtes de sécurité tant que D160 n'est pas déployé.
+- **Contrôle des adresses** : `python3 Scripts/check_site.py https://minglezy.pages.dev` vérifie le site public. Après toute modification de `site/`, republie le dossier avant de réutiliser ces adresses.
 
-## Notes pour l'équipe de relecture
+## Archive de la première soumission
 
 Apple a répondu à la première soumission par la règle 2.1 (« Information Needed », D177) et demande six informations dans le champ **Notes** de *App Review Information*. Le texte ci-dessous les contient toutes, **en anglais** (les relecteurs d'Apple le lisent ainsi) et en 3 758 caractères, sous la limite de 4 000 du champ. Copie-le depuis le bloc de code. Il reprend aussi ton texte « Testing Minglezy Plus » déjà saisi dans le champ (section 3). Seule la ligne `<LINK TO THE RECORDING>` reste à remplacer.
 
@@ -469,11 +469,11 @@ Format : 886 × 1920, H.264 High niveau 4.0, 30 images par seconde, 11 Mbit/s, a
 
 À vérifier à l'œil : l'icône sur l'écran d'accueil du simulateur, en clair, sombre et teintée (iOS 26 applique ses propres variantes à partir de ce seul fichier). Le logo n'a pas de variante claire dessinée.
 
-## Passage en TestFlight
+## Publication et maintenance
 
-Ce qui est prêt dans le dépôt : version 1.0.1, identifiant `com.minglezy.app`, manifeste de confidentialité, icône, `ITSAppUsesNonExemptEncryption` à faux, entitlements iCloud et notifications, script Xcode Cloud (`ci_scripts/ci_post_clone.sh`). Le build de diffusion (configuration Release, plateforme iPhone) compile sans signature.
+La version 1.0.1 est publiée sur l'App Store, avec l'identifiant `com.minglezy.app`, le manifeste de confidentialité, l'icône, `ITSAppUsesNonExemptEncryption` à faux, les entitlements iCloud et notifications, et le script Xcode Cloud (`ci_scripts/ci_post_clone.sh`). Elle a été testée sur iPhone. Le build de diffusion (configuration Release, plateforme iPhone) compile sans signature.
 
-Ce qui demande ton compte Apple Developer, dans cet ordre :
+La checklist ci-dessous documente les réglages de publication et les contrôles à refaire pour une prochaine version :
 
 1. **Équipe de signature** : dans Xcode, cible Minglezy, *Signing & Capabilities*, choisir l'équipe. Le dépôt n'en contient pas volontairement.
 2. **Conteneur iCloud** : cocher `iCloud.com.minglezy.app` (CloudKit). Il est déclaré dans `project.yml`, il doit exister dans le portail.
@@ -487,10 +487,10 @@ Ce qui demande ton compte Apple Developer, dans cet ordre :
    - `Attachment` : `noteId`, `mimeType`, `localFileName`, `width`, `height`, `asset` (fichier).
    - `cloudkit.share`, créé au premier partage : **jamais en V1**, la collaboration est sortie (D151).
    - **Avant ce déploiement**, `Task.checklist` doit être chiffré (D147). S'il existe déjà en clair dans le schéma de Développement, supprime ce champ dans la console (ou réinitialise l'environnement de Développement) pour qu'il soit recréé chiffré.
-   - **Fait le 12 novembre 2026 (D174).** Le schéma est en Production, relu champ par champ. Reste à vérifier un vrai envoi avec le build TestFlight : une note de plus de 200 Ko, une tâche avec rappels en plus, une liste intelligente de tâches. Un nouveau champ synchronisé se crée d'abord en Development puis se déploie, il ne se retire jamais de Production.
-5. **App Store Connect** : créer l'app (identifiant `com.minglezy.app`), remplir la fiche ci-dessus, l'étiquette de confidentialité et l'adresse de la politique de confidentialité. Le site est publié sur `https://minglezy.pages.dev` (D159) : les adresses à saisir sont dans `python3 Scripts/appstore_links.py https://minglezy.pages.dev`. L'app, elle, affiche sa propre copie (voir D54).
-6. **Xcode Cloud** : *Integrate, Create Workflow*, relier le dépôt GitLab, action Archive puis distribution TestFlight interne. Xcode Cloud incrémente le numéro de build.
-7. **Minglezy Plus** : signer le contrat des apps payantes (banque et fiscalité). Créer le groupe et les deux abonnements, **sans offre d'introduction** (pas d'essai gratuit, D171) avec les identifiants de `StoreKit/Minglezy.storekit`, une description de 45 caractères au plus et le nom du groupe dans chaque langue (tableaux de `docs/APPSTORE-LANGUES.md`, D175, avec le nom et la description de chaque abonnement), puis une capture de l'écran d'achat pour la relecture. Soumettre les abonnements avec la version 1.0. L'app ne dépend plus de l'identifiant du groupe (D147).
+   - **Fait le 12 novembre 2026 (D174).** Le schéma est en Production, relu champ par champ. Le contrôle d'un vrai envoi avec le build distribué reste un contrôle technique utile pour une prochaine version : une note de plus de 200 Ko, une tâche avec rappels en plus et une liste intelligente de tâches. Un nouveau champ synchronisé se crée d'abord en Development puis se déploie, il ne se retire jamais de Production.
+5. **App Store Connect** : l'app est créée et la version 1.0.1 est en production. Pour une prochaine mise à jour, réutiliser la fiche ci-dessus, l'étiquette de confidentialité et les adresses produites par `python3 Scripts/appstore_links.py https://minglezy.pages.dev`. L'app affiche sa propre copie de la politique (voir D54).
+6. **Xcode Cloud** : le workflow peut lancer une archive et une distribution TestFlight interne pour chaque prochaine version. Xcode Cloud incrémente le numéro de build.
+7. **Minglezy Plus** : les deux abonnements sont documentés sans offre d'introduction (D171), avec les identifiants de `StoreKit/Minglezy.storekit`. Pour une prochaine version, conserver les localisations, les descriptions de 45 caractères au plus et les captures de l'écran d'achat (tableaux de `docs/APPSTORE-LANGUES.md`, D175). L'app ne dépend plus de l'identifiant du groupe (D147).
 8. **Programme App Store Small Business** : à demander pour la commission de 15 %.
 
-Ce que la bêta TestFlight doit vérifier, car le simulateur ne le dit pas : le démarrage à froid sur un iPhone de trois ans (principe « ouverture instantanée », moins d'une seconde jusqu'à la saisie), la synchronisation entre deux appareils, les rappels qui sonnent app fermée, la prise de photo avec l'appareil photo, l'ouverture d'une très longue note.
+Contrôles à refaire avant une prochaine version, car le simulateur ne les dit pas toujours : le démarrage à froid sur un iPhone de trois ans (principe « ouverture instantanée », moins d'une seconde jusqu'à la saisie), la synchronisation entre deux appareils, les rappels qui sonnent app fermée, la prise de photo avec l'appareil photo, l'ouverture d'une très longue note.

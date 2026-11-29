@@ -1,6 +1,6 @@
 # Politique de confidentialité de Minglezy
 
-*Mise à jour le 12 novembre 2026.*
+*Mise à jour le 29 novembre 2026. La version 1.0.1 est en production sur l'App Store.*
 
 ## En bref
 

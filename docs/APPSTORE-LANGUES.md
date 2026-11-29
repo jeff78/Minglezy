@@ -1,6 +1,6 @@
 # Fiche App Store dans les autres langues
 
-Traductions et adaptations des trois champs de texte de la fiche pour les **13 langues** qui s'ajoutent au français (langue principale) et à l'anglais américain, tous deux dans [APPSTORE.md](APPSTORE.md). Mis à jour le 12 novembre 2026. Rien n'a été saisi dans App Store Connect.
+Traductions et adaptations des trois champs de texte de la fiche pour les **13 langues** qui s'ajoutent au français (langue principale) et à l'anglais américain, tous deux dans [APPSTORE.md](APPSTORE.md). Mis à jour le 29 novembre 2026 pour accompagner la version 1.0.1 en production. Ce fichier reste le référentiel des textes de localisation et des futures mises à jour ; la présence de chaque localisation dans App Store Connect n'est pas inventoriée ici.
 
 ## Comment les lire
 
@@ -33,7 +33,7 @@ Comptées en caractères, liens de fin compris pour la description.
 | Chinese (Simplified) | 49 | 62 | 1178 |
 | Chinese (Traditional) | 51 | 62 | 1199 |
 
-## Avant de les envoyer
+## Avant une prochaine mise à jour
 
 - **Pas de relecteur natif.** Comme les traductions de l'app (D140 à D142), celles-ci sont faites par Claude. À faire relire en priorité : l'hindi, le coréen, le chinois traditionnel, le russe et le portugais du Portugal.
 - **Mots-clés à vérifier.** Ce sont des choix de vocabulaire courant, sans donnée de recherche réelle. Les affiner après les premières semaines avec les statistiques de recherche d'App Store Connect.
@@ -42,7 +42,7 @@ Comptées en caractères, liens de fin compris pour la description.
 
 ## Groupe d'abonnement Minglezy Plus dans les quinze langues
 
-À saisir dans App Store Connect, *Abonnements*, groupe *Minglezy Plus*, *Localisation du groupe d'abonnement*. Chaque langue demande deux champs.
+Référentiel à conserver dans App Store Connect, dans *Abonnements*, groupe *Minglezy Plus*, *Localisation du groupe d'abonnement*. Chaque langue demande deux champs.
 
 - **Nom d'affichage du groupe.** « Minglezy Plus » dans toutes les langues. C'est le nom de l'offre, comme dans l'app, qui ne le traduit pas non plus.
 - **Nom de l'app.** Le nom que l'écran d'achat affiche à la place de « Minglezy » seul. Il reprend « Minglezy » suivi de « Notes et tâches » dans la langue, avec les mêmes mots que les onglets de l'app. La ligne anglaise est celle de ta capture. Ni tiret, ni deux-points, ni « & ».
@@ -69,7 +69,7 @@ Comme le reste, ces traductions sont faites par Claude sans relecteur natif.
 
 ## Les deux abonnements dans les quinze langues
 
-À saisir dans App Store Connect, sur chaque abonnement, *Localisation de l'abonnement*, bouton « Ajouter un nom d'affichage et une description ». Le français est la ligne de `StoreKit/Minglezy.storekit`, l'anglais américain en est la traduction directe.
+Référentiel à conserver dans App Store Connect, sur chaque abonnement, *Localisation de l'abonnement*, bouton « Ajouter un nom d'affichage et une description ». Le français est la ligne de `StoreKit/Minglezy.storekit`, l'anglais américain en est la traduction directe.
 
 - **Limites.** La fenêtre d'App Store Connect affiche 35 caractères pour le nom et 55 pour la description. J'ai gardé **30 et 45**, les limites habituelles, pour être sûr de passer si l'affichage est trompeur. Rien n'est plus long.
 - **Mots.** Ceux de l'app et de la fiche, par exemple *funciones* en Espagne, *recursos* au Brésil et *funcionalidades* au Portugal. Pas de prix et pas d'essai gratuit (D171). Ni deux-points, ni point-virgule, ni tiret.
@@ -1261,7 +1261,7 @@ https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 
 ## Nouveautés de la version 1.0.1 dans les quinze langues
 
-Texte du champ « Nouveautés de cette version » (4 000 caractères au plus), à copier depuis le bloc. Quatre corrections visibles : les tâches qui se répètent dans Terminées (D178), le glisser sur « Ajouter une tâche » (D179), « x » pour multiplier et le CSV selon la région (D180). Même ton et mêmes règles de ponctuation que les descriptions (D6, D140). Les traductions viennent de Jeff, le français est ajouté. Rien n'a été saisi dans App Store Connect.
+Texte de référence du champ « Nouveautés de cette version » (4 000 caractères au plus). Il documente les quatre corrections visibles de la version 1.0.1 : les tâches qui se répètent dans Terminées (D178), le glisser sur « Ajouter une tâche » (D179), « x » pour multiplier et le CSV selon la région (D180). Même ton et mêmes règles de ponctuation que les descriptions (D6, D140). Les traductions viennent de Jeff.
 
 ### Français (`fr`)
 

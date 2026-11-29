@@ -5,15 +5,15 @@
 App iPhone native (Swift 6, SwiftUI) pour les notes, les tâches et les dossiers. Local-first, synchronisée avec iCloud, sans compte, en quinze langues.
 
 - Brief produit et technique (le point de départ) : [docs/BRIEF.md](docs/BRIEF.md)
-- Décisions techniques, D1 à D161, qui priment sur le brief : [docs/DECISIONS.md](docs/DECISIONS.md)
-- Fiche App Store et passage en TestFlight : [docs/APPSTORE.md](docs/APPSTORE.md)
+- Décisions techniques, D1 à D181, qui priment sur le brief : [docs/DECISIONS.md](docs/DECISIONS.md)
+- Fiche App Store et publication : [docs/APPSTORE.md](docs/APPSTORE.md)
 - Site de la politique de confidentialité et de l'aide : [docs/SITE.md](docs/SITE.md)
-- Audit avant la soumission : [docs/AUDIT.md](docs/AUDIT.md)
+- Audit avant la soumission, conservé comme historique : [docs/AUDIT.md](docs/AUDIT.md)
 - Second audit, bugs et sécurité (16 et 17 novembre 2026) : [docs/AUDIT-2.md](docs/AUDIT-2.md)
 
 ## Où en est l'app
 
-*Au 12 novembre 2026.* Les jalons 0 à 8 du brief sont faits, puis les demandes de Jeff qui ont suivi (D57 et suivantes). Le code est prêt pour la version 1.0.0, il reste les démarches qui demandent un compte Apple Developer et un essai sur de vrais iPhone (voir [docs/APPSTORE.md](docs/APPSTORE.md)). Rien n'a été soumis.
+*Au 29 novembre 2026.* Le produit est **livré**. La version **1.0.1** est en production sur l'App Store, testée sur iPhone. Les jalons 0 à 8 du brief sont faits, puis les demandes de Jeff qui ont suivi (D57 et suivantes).
 
 **Gratuit, sans limite.** Quatre onglets : Dossiers, Notes, Tâches et Recherche.
 - Éditeur de notes riche (titres, listes, cases à cocher, tableaux, couleurs, liens entre notes), pièces jointes (photos, vidéos, sons, fichiers, lieux, scans, dessins, PDF annotés), étiquettes, notes épinglées, galerie.
@@ -75,7 +75,7 @@ Les tests d'interface lancent l'app avec `-reset-data`, qui repart d'une base vi
 | `MinglezyStoreTests` | Abonnement Minglezy Plus avec `StoreKit/Minglezy.storekit`, sans compte sandbox ; intentions Siri et Raccourcis (tests hébergés par l'app) |
 | `MinglezyUITests` | Parcours de bout en bout, pièces jointes, audits d'accessibilité et d'affichage dans les quinze langues, aide et contact, captures de la fiche App Store |
 
-Au 12 novembre 2026 : environ 925 tests unitaires et 250 tests d'interface. Deux tests d'interface sont instables dans la suite complète (`NotesTests.testAnyColorCanBePickedFromTheSystemPicker`, `SpacesTests.testDraggingATaskInAFolderKeepsItsPlace`), voir D148 et D152.
+Dernier inventaire automatisé documenté au 17 novembre 2026 : environ 925 tests unitaires et 250 tests d'interface. Deux tests d'interface sont instables dans la suite complète (`NotesTests.testAnyColorCanBePickedFromTheSystemPicker`, `SpacesTests.testDraggingATaskInAFolderKeepsItsPlace`), voir D148 et D152.
 
 Arguments de lancement réservés aux tests : `-reset-data`, `-first-launch`, `-demo-data`, `-demo-english`, `-demo-no-video`, `-many-folders`, `-many-tags`, `-fake-plus`, `-fake-plus-off`, `-fake-sync`, `-fake-biometrics`, `-fake-transcriber`, `-fake-calendar`, `-force-dark`, `-demo-attachments`, `-demo-schema`, `-demo-shared`, `-demo-shared-folder`, `-show-touches` (un rond à chaque appui, pour les vidéos) et `-enable-collaboration` (décisions D41, D47, D84, D99, D114 à D118, D123, D128, D151, D152, D158, D161, D166 et D170). Ils ne sont lus que dans la configuration Debug : l'app publiée (Release) les ignore tous, et le code de démonstration n'y est même pas compilé.
 
@@ -93,7 +93,7 @@ Sans compte iCloud, ou sur le simulateur, l'app fonctionne en local et les régl
 
 ## Publication
 
-La fiche App Store, la liste de ce qui demande un compte Apple Developer et le passage en TestFlight sont dans [docs/APPSTORE.md](docs/APPSTORE.md). La politique de confidentialité (texte de référence, identique à l'écran de l'app) est dans [docs/PRIVACY.md](docs/PRIVACY.md). Elle est publiée avec la page d'aide sur [minglezy.pages.dev](https://minglezy.pages.dev), voir ci-dessous.
+La version 1.0.1 est publiée sur l'App Store et a été testée sur iPhone. La fiche, l'historique de soumission et les contrôles à refaire pour une prochaine version sont dans [docs/APPSTORE.md](docs/APPSTORE.md). La politique de confidentialité (texte de référence, identique à l'écran de l'app) est dans [docs/PRIVACY.md](docs/PRIVACY.md). Elle est publiée avec la page d'aide sur [minglezy.pages.dev](https://minglezy.pages.dev), voir ci-dessous.
 
 ## Site (politique et aide)
 

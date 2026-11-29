@@ -1,5 +1,7 @@
 # Site de Minglezy
 
+> **État au 29 novembre 2026.** Le site public accompagne la version 1.0.1 livrée sur l'App Store. Après toute modification de `site/`, republier le dossier puis contrôler l'URL publique avec `Scripts/check_site.py`.
+
 Le site ne contient que la **politique de confidentialité** et la **page d'aide** (l'URL d'assistance exigée par l'App Store), dans les quinze langues de l'app. Il est statique : des fichiers HTML et un fichier de style, sans JavaScript de suivi, sans cookie, sans police ni image venues d'ailleurs. Une politique de sécurité (`Content-Security-Policy`) interdit tout chargement extérieur.
 
 ## Où est-il
@@ -101,7 +103,7 @@ Le lien vers les conditions d'Apple porte `rel="noopener noreferrer"`.
 
 `check_site.py` vérifie ces en-têtes de deux façons : dans `site/_headers` (toujours), et sur le site en ligne, sur la page d'accueil, une page de langue, l'aide et la feuille de style (sauf avec `--allow-http`). **Après un changement d'en-têtes, il faut redéployer** : le site en ligne garde les anciens tant que `site/` n'est pas republié.
 
-## Contrôler le site en ligne, avant de saisir son adresse
+## Contrôler le site en ligne
 
 ```
 python3 Scripts/check_site.py https://minglezy.pages.dev
@@ -113,7 +115,7 @@ Pour la racine, les quinze pages de langue et leurs pages d'aide : réponse 200,
 
 Le site est sur **Cloudflare Pages**, à `https://minglezy.pages.dev` (D159), sans nom de domaine propre pour l'instant. On lui indique `site` comme dossier à publier. N'importe quel hébergeur de fichiers statiques conviendrait aussi (Netlify lit le même fichier `_headers`). GitHub Pages ne publie que la racine ou `docs/` : il faudrait une action qui publie `site/`.
 
-**Après chaque changement de `site/`, il faut republier.** Au 12 novembre 2026, les en-têtes de sécurité de D160 sont dans `site/_headers` mais le site en ligne n'a pas été redéployé : il envoie encore les anciens. Contrôler ensuite avec `python3 Scripts/check_site.py https://minglezy.pages.dev`.
+**Après chaque changement de `site/`, il faut republier.** Le site public accompagne la version 1.0.1. Contrôler ensuite avec `python3 Scripts/check_site.py https://minglezy.pages.dev`.
 
 ## Ce qui n'est pas vérifié
 
