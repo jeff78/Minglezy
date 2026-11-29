@@ -10,6 +10,17 @@ build/
 .build/
 .swiftpm/
 Packages/MinglezyKit/.swiftpm/
+Packages/*/.build/
+
+# Secrets & certificats
+.env*
+*.p8
+*.p12
+*.pem
+*.cer
+*.key
+*.pfx
+*.keystore
 
 # Enregistrements vidéo
 *.mov
